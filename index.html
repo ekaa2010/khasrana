@@ -504,11 +504,51 @@
       .mode-btn .mode-name{ display:block; font-weight:900; font-size:20px; line-height:1.3; color:var(--gold-3); }
       .mode-btn .mode-desc{ display:block; font-size:12px; font-weight:600; color:#cfe0d2; margin-top:3px; line-height:1.6; }
       .mode-btn.online{
-        background:rgba(255,255,255,.04); border:1.5px dashed rgba(255,255,255,.28);
-        box-shadow:none; cursor:not-allowed; opacity:.62;
+        background:linear-gradient(180deg, rgba(63,174,114,.26), rgba(63,174,114,.07));
+        border:1.5px solid #5ec98d;
+        box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14);
       }
-      .mode-btn.online .mode-name{ color:#d8e2da; }
-      .mode-btn.online .mode-desc{ color:#9fb0a4; }
+      .mode-btn.online .mode-name{ color:#d9f7e6; }
+      .mode-btn.online .mode-desc{ color:#cfe0d2; }
+
+      /* ---------- Online screens (setup + lobby) ---------- */
+      .online-input{
+        width:100%; font-family:inherit; font-weight:800; font-size:16px; color:var(--cream);
+        background:rgba(0,0,0,.35); border:1.5px solid rgba(255,255,255,.25); border-radius:12px;
+        padding:11px 14px; text-align:center; outline:none;
+      }
+      .online-input:focus{ border-color:var(--gold); }
+      .online-input::placeholder{ color:#7e8f83; font-weight:600; }
+      .code-input{ letter-spacing:.35em; text-transform:uppercase; font-size:21px; }
+      .join-row{ display:flex; gap:9px; align-items:stretch; }
+      .join-row .online-input{ flex:1; min-width:0; }
+      .join-row .btn{ flex:0 0 auto; }
+      .online-err{ display:none; color:#ffb4a3; font-weight:800; font-size:13.5px; margin:10px 0 0; line-height:1.7; }
+      .online-err.show{ display:block; }
+      .online-status{ color:#9fb0a4; font-weight:700; font-size:12.5px; margin:8px 0 0; line-height:1.6; }
+      .lobby-code{
+        font-size:54px; font-weight:900; letter-spacing:.28em; margin-inline-start:.28em;
+        color:var(--gold-2); line-height:1.25; text-shadow:0 4px 18px rgba(0,0,0,.5);
+      }
+      .seat-list{ display:flex; flex-direction:column; gap:8px; margin:16px 0 4px; }
+      .lobby-seat{
+        display:flex; align-items:center; gap:8px; text-align:start;
+        background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); border-radius:12px;
+        padding:9px 14px; font-weight:800; font-size:15px;
+      }
+      .lobby-seat.empty{ color:#9fb0a4; border-style:dashed; font-weight:700; }
+      .lobby-seat .host-badge{
+        margin-inline-start:auto; font-size:11px; font-weight:900; color:#241a02; line-height:1.5;
+        background:linear-gradient(180deg,#ffe9a8,#f5c542); padding:1px 9px; border-radius:999px;
+      }
+      .lobby-seat .me-badge{
+        font-size:11px; font-weight:900; color:#06301c; line-height:1.5;
+        background:#8be0b0; padding:1px 9px; border-radius:999px;
+      }
+      .dc-tag{
+        font-size:11px; font-weight:900; color:#ffb4a3; line-height:1.5;
+        background:rgba(120,34,18,.85); border:1px solid #ff8a70; border-radius:999px; padding:1px 10px;
+      }
       .soon-badge{
         display:inline-block; vertical-align:middle; margin-inline-start:8px;
         font-size:11px; font-weight:900; color:#241a02; line-height:1.4;
@@ -609,9 +649,9 @@
                 <span class="mode-name">🎮 العب مع الكمبيوتر</span>
                 <span class="mode-desc">زوجي أو ٣ أو ٤ لاعبين — واختار مستوى صعوبة الكمبيوتر</span>
               </button>
-              <button class="mode-btn online" id="onlineBtn" type="button" disabled aria-disabled="true">
-                <span class="mode-name">🌐 العب أونلاين<span class="soon-badge">قريباً</span></span>
-                <span class="mode-desc">اللعب الأونلاين لسه بيتبني — هنحتاج سيرفر، وهنظبطه بعدين</span>
+              <button class="mode-btn online" id="onlineBtn" type="button">
+                <span class="mode-name">🌐 العب أونلاين</span>
+                <span class="mode-desc">غرف خاصة بكود — اعمل غرفة وابعث الكود لصحابك، أو ادخل غرفة بكود وصلك</span>
               </button>
             </div>
           </div>
@@ -664,6 +704,55 @@
           </div>
 
           <button class="btn primary start-go" id="startBtn" type="button">ابدأ اللعب</button>
+          </div>
+
+          <!-- Screen 3 (online setup): name + create a room / join a room -->
+          <div id="onlineSetup" hidden>
+            <div class="setup-head">
+              <button class="back-btn" id="onlineBackBtn" type="button" aria-label="رجوع لاختيار طريقة اللعب">→</button>
+              <div class="start-sec">العب أونلاين — غرف خاصة بكود</div>
+            </div>
+            <p class="start-sub">اعمل غرفة وابعث الكود لصحابك، أو ادخل غرفة بكود وصلك.</p>
+
+            <div class="start-sec">اسمك</div>
+            <input class="online-input" id="onlineName" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" />
+
+            <div class="start-sec">اعمل غرفة جديدة</div>
+            <div class="choice-row" id="onlineCountChoices" role="group" aria-label="عدد اللاعبين في الغرفة">
+              <button type="button" class="choice online-count-choice selected" data-count="2">
+                <span class="choice-name">زوجي</span>
+                <span class="choice-desc">لاعبين</span>
+              </button>
+              <button type="button" class="choice online-count-choice" data-count="3">
+                <span class="choice-name">٣ لاعبين</span>
+                <span class="choice-desc">ترابيزة تلاتة</span>
+              </button>
+              <button type="button" class="choice online-count-choice" data-count="4">
+                <span class="choice-name">٤ لاعبين</span>
+                <span class="choice-desc">ترابيزة كاملة</span>
+              </button>
+            </div>
+            <button class="btn primary start-go" id="createRoomBtn" type="button">اعمل غرفة</button>
+
+            <div class="start-sec">ادخل غرفة بكود</div>
+            <div class="join-row">
+              <input class="online-input code-input" id="joinCode" type="text" maxlength="4" placeholder="الكود" autocomplete="off" autocapitalize="characters" />
+              <button class="btn primary" id="joinRoomBtn" type="button">دخول</button>
+            </div>
+            <p class="online-status" id="onlineStatus"></p>
+            <p class="online-err" id="onlineErr"></p>
+          </div>
+
+          <!-- Screen 4 (lobby): room code + seats, host starts when full -->
+          <div id="lobbyView" hidden>
+            <div class="start-sec">غرفتك جاهزة — ابعث الكود لصحابك</div>
+            <div class="lobby-code" id="lobbyCode">----</div>
+            <button class="btn" id="copyCodeBtn" type="button">📋 نسخ الكود</button>
+            <p class="online-status" id="copyNote"></p>
+            <div class="seat-list" id="lobbySeats"></div>
+            <button class="btn primary start-go" id="lobbyStartBtn" type="button" style="display:none">ابدأ اللعب</button>
+            <button class="btn start-go" id="lobbyLeaveBtn" type="button" style="margin-top:10px">خروج من الغرفة</button>
+            <p class="online-err" id="lobbyErr"></p>
           </div>
         </div>
       </div>
@@ -1659,6 +1748,8 @@
         srow("خسارة البصرات", function(p){ return p.basraPts; }) +
         srow("ورق مأكول", function(p){ return p.cap.length; });
       $("soundBtn").textContent = soundOn ? "الصوت: شغال" : "الصوت: مكتوم";
+      $("settingsBtn").style.display = "";
+      $("newMatchBtn").style.display = "";
     }
     function renderLog(){
       var ul = $("logList"); if (!ul) return;
@@ -1848,6 +1939,7 @@
     }
 
     $("suggestBtn").addEventListener("click", function(){
+      if (gameMode === "online"){ onlineSuggestStart(); return; }
       if (!selCard || !myTurnActive()) return;
       if (isSweeper(selCard)) return;               // a sweep takes everything — nothing to pick
       if (!suggestCapture(selCard, S.floor)) return; // this card cannot capture anything
@@ -1855,8 +1947,12 @@
       hideBanner();
       render();
     });
-    $("confirmBtn").addEventListener("click", confirmSuggest);
+    $("confirmBtn").addEventListener("click", function(){
+      if (gameMode === "online"){ onlineConfirmSuggest(); return; }
+      confirmSuggest();
+    });
     $("cancelSuggestBtn").addEventListener("click", function(){
+      if (gameMode === "online"){ suggestMode = false; selFloor = new Set(); renderOnline(); return; }
       suggestMode = false; selFloor = new Set(); render();
     });
     $("newMatchBtn").addEventListener("click", function(){ hideModal(); hideMenu(); startMatch(); });
@@ -1865,6 +1961,7 @@
     $("menuPanel").addEventListener("click", function(e){ if (e.target === this) hideMenu(); });
     function hideMenu(){ $("menuPanel").classList.remove("show"); }
     $("settingsBtn").addEventListener("click", function(){
+      if (gameMode === "online") return; // no «تغيير الإعدادات» in online mode
       hideMenu();
       showStartHome();
       $("startMenu").classList.add("show", "can-close");
@@ -1876,6 +1973,7 @@
        goes straight back. */
     function goHome(){
       $("homeConfirm").classList.remove("show");
+      if (gameMode === "online" || onlinePhase === "lobby" || onlinePhase === "playing") leaveOnlineRoom();
       hideModal();
       hideMenu();
       startMatch(); // a fresh table behind the menu, exactly like first load
@@ -1883,6 +1981,13 @@
       $("startMenu").classList.add("show", "can-close");
     }
     $("homeBtn").addEventListener("click", function(){
+      if (gameMode === "online"){
+        // Leaving an online room sends «leave» and closes the socket (in
+        // goHome → leaveOnlineRoom). Mid-game it asks «هل انت متأكد؟» first.
+        if (onlinePhase === "playing" && O && O.phase === "playing") $("homeConfirm").classList.add("show");
+        else goHome();
+        return;
+      }
       var midGame = gameStarted && S && S.players.length && !S.over;
       if (midGame) $("homeConfirm").classList.add("show");
       else goHome();
@@ -1896,21 +2001,607 @@
       if (soundOn) playCluck(); // a little taste of the chicken when you turn it back on
     });
 
+    /* ================= Online mode — private rooms by code =================
+       The computer game above is untouched: online is a parallel mode that
+       renders the SAME table from server state. The server is the referee —
+       it deals, validates every play (forced Basras, «غير مسموح», burn
+       rules) and sends each player only his own hand. */
+    var ONLINE_SERVER = "wss://khasrana-server.onrender.com";
+    var gameMode = "cpu";              // "cpu" | "online"
+    var ws = null, wsIntentionalClose = false;
+    var onlineSize = 2;                // room size chosen on the online screen
+    var onlinePhase = "idle";          // idle | connecting | lobby | playing
+    var mySeat = -1, roomCode = "", roomToken = "", roomSize = 2, roomHost = -1;
+    var O = null;                      // last {t:"state"} message from the server
+    var lobbyData = null;
+    var reconnectTimer = null, reconnecting = false, reconnectTries = 0;
+    var lastEventKey = "", lastTurnBannerKey = "", shownSummaryKey = "";
+    var skipNextEvent = true;          // don't replay sounds for the state we (re)join into
+
+    /* Server-supplied strings (other players' names, the room code) are
+       data, never markup: escape them before any innerHTML interpolation. */
+    function escHtml(s){
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+    function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+    function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+
+    function setOnlineErr(t){ var e = $("onlineErr"); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
+    function setLobbyErr(t){ var e = $("lobbyErr"); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
+    function setOnlineStatus(t){ var e = $("onlineStatus"); if (e) e.textContent = t || ""; }
+    function getOnlineName(){
+      var v = $("onlineName").value.trim();
+      if (v) lsSet("khasrana_name", v);   // the name is remembered between visits
+      return v;
+    }
+    function wsSend(obj){ if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+
+    function onlineConnect(sendMsg){
+      wsIntentionalClose = false;
+      try { ws = new WebSocket(ONLINE_SERVER); }
+      catch(e){ onlineConnectFailed(); return; }
+      ws.onopen = function(){ if (sendMsg) wsSend(sendMsg); };
+      ws.onmessage = function(ev){
+        var m = null;
+        try { m = JSON.parse(ev.data); } catch(e){ return; }
+        if (m) onlineOnMessage(m);
+      };
+      ws.onerror = function(){ /* onclose follows and handles it */ };
+      ws.onclose = function(){
+        if (wsIntentionalClose) return;
+        if (roomCode && roomToken && onlinePhase !== "idle") startReconnect();
+        else if (onlinePhase === "connecting") onlineConnectFailed();
+      };
+    }
+    /* The server could not be reached at all (first connect): a clear error
+       and back to the online screen. */
+    function onlineConnectFailed(){
+      onlinePhase = "idle";
+      setOnlineStatus("");
+      $("startMenu").classList.add("show");
+      showOnlineSetup();
+      setOnlineErr("مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني");
+    }
+    /* Mid-room drop: keep trying to rejoin the same seat with the saved
+       {code, token} until the server lets us back in. */
+    function startReconnect(){
+      if (reconnectTimer) return;
+      reconnecting = true;
+      banner("الاتصال قطع… بنحاول نرجع", "forced-b");
+      reconnectTries = 0;
+      var attempt = function(){
+        if (!reconnecting) return;
+        if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+        reconnectTries++;
+        if (reconnectTries > 30){
+          stopReconnect();
+          banner("الاتصال قطع ومش عارفين نرجع للسيرفر — ارجع للقائمة الرئيسية وحاول تاني.", "forced-b");
+          return;
+        }
+        var saved = null;
+        try { saved = JSON.parse(lsGet("khasrana_room") || "null"); } catch(e){}
+        var code = (saved && saved.code) || roomCode;
+        var token = (saved && saved.token) || roomToken;
+        if (!code || !token){ stopReconnect(); return; }
+        onlineConnect({ t: "rejoin", code: code, token: token });
+      };
+      attempt();
+      reconnectTimer = setInterval(attempt, 3000);
+    }
+    function stopReconnect(){
+      reconnecting = false;
+      if (reconnectTimer){ clearInterval(reconnectTimer); reconnectTimer = null; }
+    }
+    function leaveOnlineRoom(){
+      stopReconnect();
+      try { wsSend({ t: "leave" }); } catch(e){}
+      wsIntentionalClose = true;
+      if (ws){ try { ws.close(); } catch(e){} ws = null; }
+      lsDel("khasrana_room");
+      roomCode = ""; roomToken = ""; mySeat = -1; roomHost = -1;
+      O = null; lobbyData = null;
+      onlinePhase = "idle";
+      gameMode = "cpu";
+      lastEventKey = ""; lastTurnBannerKey = ""; shownSummaryKey = "";
+      clearSelection();
+    }
+
+    function onlineOnMessage(m){
+      if (m.t === "joined"){
+        roomCode = m.code; mySeat = m.seat; roomToken = m.token;
+        if (m.size) roomSize = m.size;
+        lsSet("khasrana_room", JSON.stringify({ code: roomCode, token: roomToken }));
+        onlinePhase = "lobby";
+        skipNextEvent = true;
+        if (reconnecting){ stopReconnect(); hideBanner(); }
+        setOnlineStatus("");
+        showLobbyView();
+        $("lobbyCode").textContent = roomCode || "----";
+      } else if (m.t === "lobby"){
+        if (onlinePhase === "lobby" || onlinePhase === "connecting") renderLobby(m);
+      } else if (m.t === "state"){
+        O = m;
+        gameMode = "online";
+        gameStarted = true;
+        if (S){ S.over = true; S.busy = false; }   // park the computer game behind us
+        if (m.phase === "lobby"){ onlinePhase = "lobby"; renderLobby(m); return; }
+        onlinePhase = "playing";
+        if (reconnecting){ stopReconnect(); }
+        $("startMenu").classList.remove("show");
+        renderOnline();
+        handleLastEvent(m);
+        if (m.phase === "roundOver" || m.phase === "matchOver") showOnlineSummary(m);
+        else { hideModal(); shownSummaryKey = ""; }
+      } else if (m.t === "error"){
+        var txt = m.error || "حصل خطأ من السيرفر";
+        setOnlineStatus("");
+        if (!roomCode && onlinePhase === "connecting") onlinePhase = "idle";
+        if (!$("lobbyView").hidden) setLobbyErr(txt);
+        else if (onlinePhase === "playing") banner(txt, "forced-b");
+        else setOnlineErr(txt);
+      }
+    }
+
+    /* ---------- Lobby ---------- */
+    function renderLobby(m){
+      lobbyData = m;
+      if (m.code) roomCode = m.code;
+      if (typeof m.host === "number") roomHost = m.host;
+      if (m.size) roomSize = m.size;
+      showLobbyView();
+      $("lobbyCode").textContent = roomCode || "----";
+      setLobbyErr("");
+      var list = $("lobbySeats"); list.innerHTML = "";
+      for (var i = 0; i < roomSize; i++){
+        var s = (m.seats && m.seats[i]) ? m.seats[i] : null;
+        var row = document.createElement("div");
+        if (s && s.name){
+          row.className = "lobby-seat";
+          var nm = document.createElement("span");
+          nm.textContent = s.name + (s.connected === false ? " (الاتصال قطع)" : "");
+          row.appendChild(nm);
+          if (i === mySeat){
+            var mb = document.createElement("span");
+            mb.className = "me-badge"; mb.textContent = "أنت";
+            row.appendChild(mb);
+          }
+          if (i === roomHost){
+            var hb = document.createElement("span");
+            hb.className = "host-badge"; hb.textContent = "صاحب الغرفة";
+            row.appendChild(hb);
+          }
+        } else {
+          row.className = "lobby-seat empty";
+          row.textContent = "مستني لاعب…";
+        }
+        list.appendChild(row);
+      }
+      var startBtn = $("lobbyStartBtn");
+      if (mySeat === roomHost){
+        startBtn.style.display = "";
+        startBtn.disabled = !m.canStart;
+        startBtn.textContent = m.canStart ? "ابدأ اللعب" : "مستني اللاعبين يكملوا…";
+      } else startBtn.style.display = "none";
+    }
+    $("createRoomBtn").addEventListener("click", function(){
+      if (onlinePhase === "connecting") return;
+      var name = getOnlineName();
+      if (!name){ setOnlineErr("اكتب اسمك الأول"); return; }
+      setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
+      onlinePhase = "connecting";
+      onlineConnect({ t: "create", name: name, size: onlineSize });
+    });
+    $("joinRoomBtn").addEventListener("click", function(){
+      if (onlinePhase === "connecting") return;
+      var name = getOnlineName();
+      if (!name){ setOnlineErr("اكتب اسمك الأول"); return; }
+      var code = $("joinCode").value.trim().toUpperCase();
+      if (code.length !== 4){ setOnlineErr("الكود 4 حروف — اكتبه زي ما وصلك بالظبط"); return; }
+      setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
+      onlinePhase = "connecting";
+      onlineConnect({ t: "join", code: code, name: name });
+    });
+    $("joinCode").addEventListener("input", function(){ this.value = this.value.toUpperCase(); });
+    $("copyCodeBtn").addEventListener("click", function(){
+      var note = $("copyNote");
+      function done(){ note.textContent = "اتنسخ الكود ✓ ابعته لصحابك"; }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = roomCode;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch(e){ note.textContent = "الكود هو: " + roomCode; }
+        ta.remove();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(roomCode).then(done, fallback);
+      else fallback();
+    });
+    $("lobbyStartBtn").addEventListener("click", function(){ wsSend({ t: "start" }); });
+    $("lobbyLeaveBtn").addEventListener("click", function(){
+      leaveOnlineRoom();
+      $("startMenu").classList.add("show");
+      showOnlineSetup();
+    });
+
+    /* ---------- Online table: same seats, state from the server ---------- */
+    /* Where an absolute seat sits on MY table: I am always at the bottom,
+       the rest follow turn order after me.
+       زوجي: next → top. ٣: next → top, then → left.
+       ٤: next → left, then → top, then → right. */
+    function relSeat(abs){
+      if (abs === mySeat) return "me";
+      var off = (abs - mySeat + roomSize) % roomSize;
+      if (roomSize === 2) return "top";
+      if (roomSize === 3) return off === 1 ? "top" : "left";
+      return off === 1 ? "left" : (off === 2 ? "top" : "right");
+    }
+    function myTurnOnline(){ return !!(O && O.phase === "playing" && O.turn === mySeat); }
+
+    function setSeatInfo(seat, p, abs){
+      var seatEl = $("seat-" + seat);
+      $("name-" + seat).textContent = p.name;
+      var av = seatEl.querySelector(".avatar");
+      if (av) av.textContent = seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟");
+      $("pile-" + seat).textContent = p.capCount || 0;
+      $("pilebox-" + seat).classList.toggle("zero", !p.capCount);
+      seatEl.classList.toggle("active", O.phase === "playing" && O.turn === abs);
+      var dc = seatEl.querySelector(".dc-tag");
+      if (p.connected === false){
+        if (!dc){
+          dc = document.createElement("div");
+          dc.className = "dc-tag"; dc.textContent = "الاتصال قطع";
+          seatEl.appendChild(dc);
+        }
+      } else if (dc) dc.remove();
+    }
+
+    function renderOnline(){
+      if (!O || !O.players) return;
+      roomSize = O.players.length || roomSize;
+      $("stage").className = "stage p" + roomSize;
+      $("seat-top").style.display = "";
+      $("seat-left").style.display = roomSize >= 3 ? "" : "none";
+      $("seat-right").style.display = roomSize >= 4 ? "" : "none";
+      $("roundNum").textContent = Math.max(1, O.round || 1);
+      $("deckCount").textContent = O.deckCount || 0;
+
+      // Re-resolve the selection against the fresh hand the server sent.
+      var hand = O.yourHand || [];
+      if (selCard){
+        var found = null;
+        hand.forEach(function(c){ if (c.id === selCard.id) found = c; });
+        if (found) selCard = found;
+        else { selCard = null; suggestMode = false; selFloor = new Set(); }
+      }
+      if (!myTurnOnline() && suggestMode){ suggestMode = false; selFloor = new Set(); }
+
+      O.players.forEach(function(p, abs){
+        var seat = relSeat(abs);
+        setSeatInfo(seat, p, abs);
+        if (seat === "top"){
+          var tb = $("topBacks"); tb.innerHTML = "";
+          var n = p.handCount || 0, mid = (n - 1) / 2;
+          for (var j = 0; j < n; j++){
+            var bel = backCardEl();
+            bel.style.setProperty("--rot", ((j - mid) * 7) + "deg");
+            bel.style.setProperty("--arc", (Math.abs(j - mid) * 4) + "px");
+            bel.style.zIndex = j + 1;
+            tb.appendChild(bel);
+          }
+        } else if (seat !== "me"){
+          var sb = $("backs-" + seat); sb.innerHTML = "";
+          for (var k = 0; k < (p.handCount || 0); k++){
+            var d = document.createElement("div");
+            d.className = "mini-back";
+            sb.appendChild(d);
+          }
+        }
+      });
+
+      // Floor
+      var fc = $("floorCards"); fc.innerHTML = "";
+      var floor = O.floor || [];
+      if (!floor.length) fc.innerHTML = "<div class='floor-empty'>الأرض فاضية — اللي يلعب دلوقتي يرمي ورقة ويبدأ فخ جديد</div>";
+      var lastId = (O.lastEvent && O.lastEvent.card) ? O.lastEvent.card.id : -1;
+      floor.forEach(function(c){
+        var el = faceCardEl(c, (selFloor.has(c.id) ? " picked" : "") + (c.id === lastId ? " last-played" : ""));
+        if (O.komiTrap && isKomi(c)){
+          el.classList.add("burned");
+          var btag = document.createElement("span");
+          btag.className = "burn-tag"; btag.textContent = "محروق";
+          el.appendChild(btag);
+        }
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", "ورقة على الأرض: " + cardName(c));
+        el.tabIndex = 0;
+        el.addEventListener("click", function(){ onlineFloorClick(c); });
+        el.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onlineFloorClick(c); } });
+        fc.appendChild(el);
+      });
+      var tc = $("trapChip");
+      if (O.komiTrap && floor.length){
+        tc.textContent = "🔥 كومي محروق: أي ورقة تتلعب دلوقتي هتاخده بصرة إجباري";
+        tc.classList.add("show");
+      } else if (floor.length && isBasraAble(floor)){
+        var traps = sweepValues(floor);
+        tc.textContent = traps.length
+          ? "⚠ فخ جاهز: الأرض دي بصرة جاهزة — تتلمّ بورقة " + traps.join(" أو ") + " أو بالكومي"
+          : "⚠ فخ جاهز: الأرض دي بصرة جاهزة — اللي معاه الورقة المطابقة أو الكومي هيلبسها";
+        tc.classList.add("show");
+      } else tc.classList.remove("show");
+
+      // My hand — only mine is face-up. Forced-Basra cards glow red exactly
+      // like the computer game; when it is not my turn the hand is locked.
+      var forcedIds = {};
+      (O.forced || []).forEach(function(id){ forcedIds[id] = true; });
+      var hasForced = myTurnOnline() && (O.forced || []).length > 0;
+      var mh = $("myHand"); mh.innerHTML = "";
+      var nYou = hand.length, midYou = (nYou - 1) / 2;
+      hand.forEach(function(c, i){
+        var cls = "";
+        if (selCard && selCard.id === c.id) cls += " selected";
+        if (!myTurnOnline()) cls += " locked";
+        else if (hasForced) cls += forcedIds[c.id] ? " forced" : " locked";
+        var el = faceCardEl(c, cls);
+        el.style.setProperty("--rot", ((i - midYou) * 5.5) + "deg");
+        el.style.setProperty("--arc", (Math.abs(i - midYou) * 5) + "px");
+        el.style.zIndex = (selCard && selCard.id === c.id) ? 30 : i + 1;
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", "ورقة في إيدك: " + cardName(c));
+        el.tabIndex = 0;
+        el.addEventListener("click", function(){
+          var now = Date.now();
+          if (!suggestMode && selCard && selCard.id === c.id && lastTap.id === c.id && now - lastTap.t < 350){
+            lastTap = { id: -1, t: 0 };
+            onlinePlaySelected();
+            return;
+          }
+          lastTap = { id: c.id, t: now };
+          onlineHandClick(c);
+        });
+        el.addEventListener("dblclick", function(){ if (!suggestMode) onlinePlaySelected(); });
+        el.addEventListener("keydown", function(e){
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            if (!suggestMode && selCard && selCard.id === c.id) onlinePlaySelected();
+            else onlineHandClick(c);
+          }
+        });
+        mh.appendChild(el);
+      });
+      if (!hand.length) mh.innerHTML = "<div class='fan-note'>إيدك فاضية</div>";
+
+      // Turn banner — refreshed only when the turn actually changes, so a
+      // server error («غير مسموح»…) stays on screen until the next state.
+      var bk = (O.round || 0) + "|" + O.turn + "|" + O.phase + "|" + (O.komiTrap ? 1 : 0);
+      if (bk !== lastTurnBannerKey){
+        lastTurnBannerKey = bk;
+        if (O.phase === "playing" && myTurnOnline()){
+          if (O.komiTrap) banner("🔥 الكومي محروق على الأرض! الشرط مقلوب: أي ورقة من إيدك تلعبها هتاخد الكومي المحروق وتتحسب بصرة عليك — اختر أرخص ورقة تضحي بيها.", "forced-b");
+          else if (hasForced) banner("⚠ بصرة إجباري! الورقة المضيئة بالأحمر تقدر تلمّ الأرض كلها — ورقك التاني مقفول، لازم تلعب البصرة وتشيل الـ10.", "forced-b");
+          else hideBanner();
+        } else if (O.phase === "playing") hideBanner();
+      }
+      renderOnlineMenu();
+      updateOnlineActions();
+    }
+
+    function renderOnlineMenu(){
+      if (!O || !O.players) return;
+      var chips = $("scoreChips"); chips.innerHTML = "";
+      O.players.forEach(function(p, abs){
+        var d = document.createElement("div");
+        d.className = "score-chip" + (abs === mySeat ? " you" : " cpu");
+        var who = document.createElement("span"); who.className = "who";
+        who.textContent = abs === mySeat ? "خسارتك" : "خسارة " + p.name;
+        var pts = document.createElement("span"); pts.className = "pts";
+        pts.innerHTML = (p.total || 0) + " <small>نقطة</small>";
+        d.appendChild(who); d.appendChild(pts);
+        chips.appendChild(d);
+      });
+      $("settingsLine").innerHTML = "وضع أونلاين — غرفة <b>" + escHtml(roomCode) + "</b> — اللاعبين: <b>" + roomSize + "</b>";
+      var head = "<tr><th></th>" + O.players.map(function(p){ return "<th>" + escHtml(p.name) + "</th>"; }).join("") + "</tr>";
+      function srow(label, fn){
+        return "<tr><td>" + label + "</td>" + O.players.map(function(p){ return "<td>" + fn(p) + "</td>"; }).join("") + "</tr>";
+      }
+      $("statsTable").innerHTML = head +
+        srow("بصرات الجولة", function(p){ return p.basra || 0; }) +
+        srow("خسارة البصرات", function(p){ return p.basraPts || 0; }) +
+        srow("ورق مأكول", function(p){ return p.capCount || 0; });
+      $("soundBtn").textContent = soundOn ? "الصوت: شغال" : "الصوت: مكتوم";
+      $("settingsBtn").style.display = "none";   // no «تغيير الإعدادات» online
+      $("newMatchBtn").style.display = "none";
+    }
+
+    function updateOnlineActions(){
+      var sugBtn = $("suggestBtn"), confBtn = $("confirmBtn"), cancBtn = $("cancelSuggestBtn"), hint = $("hint");
+      sugBtn.style.display = ""; confBtn.style.display = "none"; cancBtn.style.display = "none";
+      sugBtn.disabled = true;
+      if (!O || O.phase !== "playing"){ hint.textContent = "استنى…"; return; }
+      if (!myTurnOnline()){
+        suggestMode = false;
+        var tp = O.players[O.turn];
+        hint.textContent = "دور " + (tp ? tp.name : "…") + " — ورقك مقفول لحد ما ييجي دورك.";
+        return;
+      }
+      if (suggestMode && selCard){
+        sugBtn.style.display = "none"; confBtn.style.display = ""; cancBtn.style.display = "";
+        var picked = (O.floor || []).filter(function(c){ return selFloor.has(c.id); });
+        hint.textContent = "علّم على الورق اللي عايز تاكله من الأرض بالـ" + cardName(selCard) + " — اخترت " + picked.length + " ورقة. لما تخلّص دوس «تأكيد الأكلة» — والسيرفر هيراجع أكلك.";
+        return;
+      }
+      if (O.komiTrap){
+        hint.textContent = !selCard
+          ? "🔥 الكومي محروق على الأرض! الشرط مقلوب: دبل كليك على أرخص ورقة في إيدك تضحي بيها — أي ورقة هتلعبها هتاخد الكومي المحروق وتتحسب بصرة عليك."
+          : "الـ" + cardName(selCard) + " هياخد الكومي المحروق غصب لو لعبته — بصرة إجباري، " + (isJack(selCard) ? 30 : 10) + " خسارة عليك. دبل كليك عليه للتأكيد، أو اختر ورقة تانية تضحي بيها.";
+        return;
+      }
+      if ((O.forced || []).length){
+        hint.textContent = !selCard
+          ? "عندك بصرة إجباري! دبل كليك على الورقة المضيئة بالأحمر — غيرها مقفول."
+          : "دبل كليك على الـ" + cardName(selCard) + " عشان تلمّ الأرض كلها — بصرة إجباري، 10 خسارة عليك.";
+        return;
+      }
+      if (!selCard){
+        hint.textContent = "دورك! دبل كليك على أي ورقة من إيدك عشان تلعبها على طول — أو اختر ورقة ودوس «اقترح أكلة» وعلّم على أكلك بنفسك.";
+        return;
+      }
+      if (!isSweeper(selCard) && (O.floor || []).length) sugBtn.disabled = false;
+      hint.textContent = "اخترت الـ" + cardName(selCard) + " — دبل كليك عليه عشان تلعبه، أو دوس «اقترح أكلة» وعلّم بنفسك على الورق اللي عايز تاكله.";
+    }
+
+    /* ---------- Online play ---------- */
+    function onlineHandClick(c){
+      if (!myTurnOnline()) return;
+      if (suggestMode){
+        if (selCard && selCard.id === c.id) return;
+        suggestMode = false; selFloor = new Set(); selCard = c; renderOnline();
+        return;
+      }
+      selCard = c; selFloor = new Set();
+      renderOnline();
+    }
+    function onlineFloorClick(c){
+      if (!myTurnOnline() || !selCard || !suggestMode) return;
+      if (isSweeper(selCard)) return; // a sweep takes everything — nothing to pick
+      if (selFloor.has(c.id)) selFloor.delete(c.id); else selFloor.add(c.id);
+      renderOnline();
+    }
+    function onlinePlaySelected(){
+      if (!selCard || !myTurnOnline() || suggestMode) return;
+      wsSend({ t: "play", cardId: selCard.id });
+    }
+    function onlineSuggestStart(){
+      if (!selCard || !myTurnOnline()) return;
+      if (isSweeper(selCard)) return;
+      if (!O || !(O.floor || []).length) return;
+      suggestMode = true; selFloor = new Set();
+      hideBanner();
+      renderOnline();
+    }
+    function onlineConfirmSuggest(){
+      if (!suggestMode || !selCard || !myTurnOnline()) return;
+      var picked = (O.floor || []).filter(function(c){ return selFloor.has(c.id); });
+      if (!picked.length){
+        banner("لازم تعلّم على ورق من الأرض الأول — اختر الورق اللي عايز تاكله بالـ" + cardName(selCard) + " وبعدين دوس تأكيد.", "info");
+        return;
+      }
+      var ids = picked.map(function(c){ return c.id; });
+      suggestMode = false; selFloor = new Set();
+      wsSend({ t: "play", cardId: selCard.id, picks: ids });
+    }
+
+    /* ---------- Server events: sounds + the chicken ---------- */
+    function handleLastEvent(m){
+      var le = m.lastEvent;
+      if (!le || !le.card) return;
+      var capLen = (le.captured && le.captured.length) ? le.captured.length : 0;
+      var key = (m.round || 0) + "|" + le.player + "|" + le.card.id + "|" + le.kind + "|" + capLen + "|" + (le.isBasra ? 1 : 0);
+      if (key === lastEventKey) return;
+      lastEventKey = key;
+      if (skipNextEvent){ skipNextEvent = false; return; }
+      playCardSound();
+      if (le.isBasra){
+        playCluck();
+        var seat = relSeat(le.player);
+        setTimeout(function(){ showChicken(seat); }, 60);
+      } else if (le.kind === "capture") playCaptureSound();
+    }
+
+    /* ---------- Round / match end (same table as the computer game) ---------- */
+    function showOnlineSummary(m){
+      var rs = m.roundSummary;
+      if (!rs || !O || !O.players) return;
+      var key = (rs.round || m.round) + "|" + m.phase;
+      if (key === shownSummaryKey) return;
+      shownSummaryKey = key;
+      var matchOver = !!rs.matchOver;
+      var notes = "";
+      if (rs.leftoverCount > 0 && typeof rs.leftoverTo === "number" && rs.leftoverTo >= 0 && O.players[rs.leftoverTo]){
+        notes += "<p style='font-weight:700;line-height:1.8'>الورق اللي فضل على الأرض (" + rs.leftoverCount + ") راح لآخر واحد أكل: " + escHtml(O.players[rs.leftoverTo].name) + ".</p>";
+      }
+      if (rs.komiCarried){
+        notes += "<p style='font-weight:700;line-height:1.8'>🔥 الكومي المحروق فضل على الأرض — الفخ هينتقل للراوند الجاي: أول ورقة تتلعب هتاخده بصرة إجباري.</p>";
+      }
+      var head = "<tr><th></th>" + O.players.map(function(p){ return "<th>" + escHtml(p.name) + "</th>"; }).join("") + "</tr>";
+      function mrow(label, arr, extra){
+        return "<tr><td>" + label + "</td>" + O.players.map(function(p, i){
+          return "<td class='num'>" + (arr && typeof arr[i] !== "undefined" ? arr[i] : 0) + (extra ? extra(i) : "") + "</td>";
+        }).join("") + "</tr>";
+      }
+      var mostArr = O.players.map(function(p, i){ return (rs.roundPts && rs.roundPts[i] || 0) - (rs.basraPts && rs.basraPts[i] || 0); });
+      var html = notes + "<table>" + head +
+        mrow("ورق مأكول", rs.counts) +
+        mrow("نقاط البصرات", rs.basraPts, function(i){ return " (" + (rs.basras ? rs.basras[i] : 0) + " بصرة)"; }) +
+        mrow("أكلة الأكتر (+30)", mostArr) +
+        mrow("خسارة الجولة", rs.roundPts) +
+        mrow("إجمالي الماتش", rs.totals) +
+        "</table>";
+      if (matchOver){
+        if (typeof rs.winner === "number" && rs.winner === mySeat){
+          html += "<p class='winner-line'>🏆 كسبت الماتش! انت الأقل خسارة — الباقيين لبسوا الخسارة الكبيرة.</p>";
+        } else {
+          var wName = typeof rs.winner === "number"
+            ? (O.players[rs.winner] ? O.players[rs.winner].name : "")
+            : (rs.winner || "");
+          if (wName) html += "<p class='winner-line'>" + escHtml(wName) + " كسب الماتش بأقل خسارة. المرة الجاية اعمل الفخ صح!</p>";
+        }
+      } else if (rs.totals && rs.totals.length){
+        var minT = Math.min.apply(null, rs.totals);
+        var leaders = O.players.filter(function(p, i){ return rs.totals[i] === minT; }).map(function(p){ return escHtml(p.name); }).join(" و ");
+        html += "<p style='font-weight:700'>الأقل خسارة لحد دلوقتي: <b>" + leaders + "</b> — واللي يوصل 100 يخسر.</p>";
+      }
+      showModal(matchOver ? "نهاية الماتش!" : "نهاية الجولة " + (rs.round || m.round), html, matchOver ? "ماتش جديد" : "الجولة اللي بعدها", matchOver);
+    }
+
     /* ================= Start menu wiring ================= */
-    /* Two screens inside the one overlay: HOME (play vs computer / online
-       coming soon) and SETUP (the player-count + difficulty choices).
-       Online is a disabled placeholder only — no server exists yet. */
-    function showStartHome(){
-      $("startHome").hidden = false;
+    /* Screens inside the one overlay: HOME (play vs computer / online),
+       SETUP (player-count + difficulty for the computer game), ONLINE
+       (name + create/join a private room) and LOBBY (room code + seats). */
+    function hideStartScreens(){
+      $("startHome").hidden = true;
       $("startSetup").hidden = true;
+      $("onlineSetup").hidden = true;
+      $("lobbyView").hidden = true;
+    }
+    function showStartHome(){
+      hideStartScreens();
+      $("startHome").hidden = false;
     }
     function showStartSetup(){
-      $("startHome").hidden = true;
+      hideStartScreens();
       $("startSetup").hidden = false;
+    }
+    function showOnlineSetup(){
+      hideStartScreens();
+      $("onlineSetup").hidden = false;
+      $("startMenu").classList.remove("can-close");
+      var saved = lsGet("khasrana_name");
+      if (saved && !$("onlineName").value) $("onlineName").value = saved;
+      setOnlineErr(""); setOnlineStatus("");
+    }
+    function showLobbyView(){
+      hideStartScreens();
+      $("lobbyView").hidden = false;
+      $("startMenu").classList.add("show");
+      $("startMenu").classList.remove("can-close");
+      $("lobbyCode").textContent = roomCode || "----";
     }
     $("playCpuBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
       showStartSetup();
+    });
+    $("onlineBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      showOnlineSetup();
+    });
+    $("onlineBackBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      showStartHome();
     });
     $("backHomeBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
@@ -1937,6 +2628,7 @@
     }
     wireChoices("countChoices", "data-count", function(v){ playerCount = parseInt(v, 10); });
     wireChoices("diffChoices", "data-diff", function(v){ difficulty = v; });
+    wireChoices("onlineCountChoices", "data-count", function(v){ onlineSize = parseInt(v, 10); });
     $("startBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
       gameStarted = true;
@@ -1960,6 +2652,12 @@
     }
     function hideModal(){ $("overlay").classList.remove("show"); }
     $("modalBtn").addEventListener("click", function(){
+      if (gameMode === "online"){
+        hideModal();
+        if (O && O.phase === "matchOver") wsSend({ t: "newMatch" });
+        else if (O && O.phase === "roundOver") wsSend({ t: "nextRound" });
+        return;
+      }
       hideModal();
       if (modalMatchOver) startMatch();
       else startRound(); // startRound rotates who opens by round number
