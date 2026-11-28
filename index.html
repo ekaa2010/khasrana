@@ -692,6 +692,161 @@
       .ap-cur .sw-table{ width:44px; height:30px; }
       .ap-cur .card.back{ --cw:26px; animation:none; }
 
+      /* ---------- Online chat + avatar emotes ----------
+         Room-only UI: the 💬 / 😀 buttons live in the lobby and in the
+         in-game action bar (both carry .room-ui and are shown by JS only
+         while inside a room). The chat panel is a slide-up overlay; the
+         emote strip is a small pill that floats just above the action
+         bar; an incoming emote pops big over its owner's avatar (or over
+         his lobby seat row while still in the lobby). */
+      .chat-btn{ position:relative; }
+      .chat-dot{
+        display:none; position:absolute; top:-3px; inset-inline-end:-3px;
+        width:11px; height:11px; border-radius:50%;
+        background:#e5483c; border:2px solid #fff;
+        box-shadow:0 2px 6px rgba(0,0,0,.5);
+      }
+      .chat-dot.show{ display:block; animation:pulse 1.2s infinite; }
+      .chat-overlay{
+        position:fixed; inset:0; z-index:78; display:none;
+        background:rgba(2,4,5,.72); backdrop-filter:blur(3px);
+        align-items:flex-end; justify-content:center;
+      }
+      .chat-overlay.show{ display:flex; }
+      .chat-panel{
+        width:100%; max-width:540px; height:min(74dvh, 580px);
+        display:flex; flex-direction:column;
+        background:linear-gradient(180deg, #0d3a29, #062418);
+        border:2px solid var(--gold); border-bottom:none;
+        border-radius:20px 20px 0 0;
+        box-shadow:0 -14px 44px rgba(0,0,0,.6);
+        animation:chatSlide .25s ease backwards;
+      }
+      @keyframes chatSlide{ from{ transform:translateY(36px); opacity:.35; } to{ transform:none; opacity:1; } }
+      .chat-head{
+        display:flex; align-items:center; justify-content:space-between;
+        padding:9px 14px; border-bottom:1px solid rgba(201,162,39,.32);
+      }
+      .chat-title{ font-weight:900; color:var(--gold-2); font-size:15.5px; }
+      .chat-close{
+        font-family:inherit; cursor:pointer; flex:0 0 auto;
+        width:36px; height:36px; min-height:36px; border-radius:50%;
+        border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.4);
+        color:#e8ece9; font-size:14px; line-height:1;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .chat-close:active{ transform:scale(.94); }
+      .chat-msgs{
+        flex:1; overflow-y:auto; padding:12px;
+        display:flex; flex-direction:column; gap:8px;
+      }
+      .chat-empty{
+        text-align:center; color:#9fb0a4; font-weight:700;
+        font-size:13px; line-height:1.8; padding:20px 10px;
+      }
+      .chat-msg{
+        max-width:82%; align-self:flex-start;
+        background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15);
+        border-radius:14px; padding:6px 11px 7px;
+      }
+      .chat-msg.mine{
+        align-self:flex-end;
+        background:linear-gradient(180deg, rgba(201,162,39,.32), rgba(201,162,39,.13));
+        border-color:rgba(201,162,39,.55);
+      }
+      .chat-name{ font-size:11px; font-weight:900; color:var(--gold-2); margin-bottom:1px; }
+      .chat-msg.mine .chat-name{ color:#8be0b0; }
+      .chat-text{
+        font-size:14px; font-weight:600; line-height:1.6; color:#f2f5f0;
+        word-break:break-word; white-space:pre-wrap;
+      }
+      .chat-emoji-row{
+        display:flex; justify-content:space-between; gap:1px;
+        padding:7px 10px 1px; border-top:1px solid rgba(255,255,255,.09);
+      }
+      .chat-emoji-row button{
+        background:none; border:none; cursor:pointer; flex:1 1 0;
+        font-size:20px; line-height:1.25; padding:3px 0; min-height:0;
+      }
+      .chat-emoji-row button:active{ transform:scale(1.3); }
+      .chat-input-row{
+        display:flex; gap:8px; align-items:stretch;
+        padding:9px 12px calc(10px + env(safe-area-inset-bottom));
+      }
+      .chat-input-row .online-input{ flex:1; min-width:0; text-align:start; }
+      .chat-input-row .btn{ flex:0 0 auto; }
+      .emote-strip{
+        position:fixed; left:50%; bottom:124px; z-index:79;
+        transform:translateX(-50%);
+        display:none; gap:1px; max-width:94vw; overflow-x:auto;
+        background:rgba(8,12,10,.96); border:1.5px solid var(--gold);
+        border-radius:999px; padding:7px 9px;
+        box-shadow:0 12px 30px rgba(0,0,0,.65);
+      }
+      .emote-strip.show{ display:flex; animation:stripIn .18s ease backwards; }
+      @keyframes stripIn{ from{ opacity:0; transform:translateX(-50%) translateY(10px); } to{ opacity:1; transform:translateX(-50%) translateY(0); } }
+      .emote-strip button{
+        background:none; border:none; cursor:pointer; flex:0 0 auto;
+        font-size:25px; line-height:1.2; padding:2px 2.5px; min-height:0;
+      }
+      .emote-strip button:active{ transform:scale(1.3); }
+      .emote-pop{
+        position:absolute; top:-36px; left:50%; z-index:31;
+        transform:translateX(-50%);
+        font-size:46px; line-height:1; pointer-events:none;
+        filter:drop-shadow(0 5px 10px rgba(0,0,0,.55));
+        animation:emoteBounce 2s ease forwards;
+      }
+      @keyframes emoteBounce{
+        0%{ opacity:0; transform:translateX(-50%) translateY(12px) scale(.3); }
+        14%{ opacity:1; transform:translateX(-50%) translateY(-4px) scale(1.25); }
+        26%{ transform:translateX(-50%) translateY(0) scale(1); }
+        38%{ transform:translateX(-50%) translateY(-9px) scale(1.08); }
+        50%{ transform:translateX(-50%) translateY(0) scale(1); }
+        62%{ transform:translateX(-50%) translateY(-6px) scale(1.05); }
+        74%{ transform:translateX(-50%) translateY(0) scale(1); }
+        84%{ opacity:1; }
+        100%{ opacity:0; transform:translateX(-50%) translateY(-14px) scale(.92); }
+      }
+      .lobby-seat{ position:relative; }
+      .emote-pop.in-lobby{
+        top:-15px; left:auto; inset-inline-end:10px; transform:none;
+        font-size:30px; animation:emoteBounceSide 2s ease forwards;
+      }
+      @keyframes emoteBounceSide{
+        0%{ opacity:0; transform:translateY(8px) scale(.3); }
+        14%{ opacity:1; transform:translateY(-3px) scale(1.25); }
+        26%{ transform:translateY(0) scale(1); }
+        40%{ transform:translateY(-6px) scale(1.06); }
+        55%{ transform:translateY(0) scale(1); }
+        70%{ transform:translateY(-4px) scale(1.03); }
+        84%{ opacity:1; }
+        100%{ opacity:0; transform:translateY(-10px) scale(.92); }
+      }
+
+      /* ---------- Room voice chat (WebRTC) ----------
+         The 🎤 button sits in the same .room-ui rows as chat/emoji. Once
+         voice is on it stays green and pulsing while my mic is live, and
+         turns red-ish while muted. Whoever is actually speaking — me
+         included — gets a green ring around his avatar (and a green
+         outline on his lobby seat row), driven by AnalyserNode levels. */
+      .mic-btn.voice-live{
+        background:linear-gradient(180deg, rgba(63,174,114,.5), rgba(63,174,114,.18));
+        border-color:#5ec98d; color:#eafff2;
+        animation:pulse 1.4s infinite;
+      }
+      .mic-btn.voice-muted{
+        background:linear-gradient(180deg, rgba(228,87,61,.38), rgba(228,87,61,.14));
+        border-color:#ff8a70; color:#ffe9e2;
+      }
+      .seat .avatar.speaking{
+        box-shadow:0 0 0 3px #43d17c, 0 0 22px rgba(67,209,124,.85), 0 6px 18px rgba(0,0,0,.6);
+      }
+      .lobby-seat.speaking{
+        border-color:#43d17c;
+        box-shadow:0 0 0 2px #43d17c, 0 0 16px rgba(67,209,124,.45);
+      }
+
       @media (max-width:560px){
         .felt{ border-radius:34px; min-height:348px; padding:32px 10px 22px; }
         .table3d::before{ border-radius:34px; transform:translateY(11px); }
@@ -982,6 +1137,11 @@
               <button class="btn primary start-go" id="lobbyBotsBtn" type="button" style="display:none">🤖 ابدأ وكمّل الباقي كمبيوتر</button>
             </div>
             <button class="btn primary start-go" id="lobbyStartBtn" type="button" style="display:none">ابدأ اللعب</button>
+            <div class="mp-row room-ui" id="lobbyChatRow" style="display:none">
+              <button class="btn chat-btn" id="chatBtnLobby" type="button">💬 الشات<span class="chat-dot" aria-hidden="true"></span></button>
+              <button class="btn" id="emoteBtnLobby" type="button">😀 إيموجي</button>
+              <button class="btn mic-btn" id="micBtnLobby" type="button" aria-label="تشغيل الصوت مع اللاعبين">🎤</button>
+            </div>
             <button class="btn start-go" id="lobbyLeaveBtn" type="button" style="margin-top:10px">خروج من الغرفة</button>
             <p class="online-err" id="lobbyErr"></p>
           </div>
@@ -1053,6 +1213,9 @@
           <button class="btn primary" id="suggestBtn" type="button" disabled>اقترح أكلة</button>
           <button class="btn primary" id="confirmBtn" type="button" style="display:none">تأكيد الأكلة</button>
           <button class="btn" id="cancelSuggestBtn" type="button" style="display:none">إلغاء</button>
+          <button class="btn chat-btn room-ui" id="chatBtnGame" type="button" style="display:none" aria-label="شات الغرفة">💬<span class="chat-dot" aria-hidden="true"></span></button>
+          <button class="btn room-ui" id="emoteBtnGame" type="button" style="display:none" aria-label="ابعت إيموجي للاعبين">😀</button>
+          <button class="btn mic-btn room-ui" id="micBtnGame" type="button" style="display:none" aria-label="تشغيل الصوت مع اللاعبين">🎤</button>
         </div>
       </div>
 
@@ -1138,6 +1301,32 @@
       </div>
     </div>
 
+    <!-- Room chat: slide-up panel (online rooms only) -->
+    <div class="chat-overlay" id="chatOverlay">
+      <div class="chat-panel" role="dialog" aria-modal="true" aria-label="شات الغرفة">
+        <div class="chat-head">
+          <span class="chat-title">💬 شات الغرفة</span>
+          <button class="chat-close" id="chatCloseBtn" type="button" aria-label="إغلاق الشات">✕</button>
+        </div>
+        <div class="chat-msgs" id="chatMsgs">
+          <div class="chat-empty" id="chatEmpty">لسه مفيش رسايل في الغرفة دي — ابدأ انت الكلام 👋</div>
+        </div>
+        <div class="chat-emoji-row" id="chatEmojiRow" aria-label="إيموجي سريع"></div>
+        <div class="chat-input-row">
+          <input class="online-input" id="chatInput" type="text" maxlength="300" placeholder="اكتب رسالة…" autocomplete="off" />
+          <button class="btn primary" id="chatSendBtn" type="button">ابعت</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Emote strip: floats just above the action bar (online rooms only) -->
+    <div class="emote-strip" id="emoteStrip" role="group" aria-label="اختار إيموجي يظهر على أفاتارك"></div>
+
+    <!-- Remote voice streams (WebRTC) play from hidden <audio> elements
+         the voice module parks here — one per connected player, removed
+         when he leaves or disconnects. -->
+    <div id="voiceAudioBox" style="display:none" aria-hidden="true"></div>
+
     </div>
 
     <script>
@@ -1183,6 +1372,12 @@
       var t = audioCtx.currentTime;
       tone(520, 720, t, 0.06, "triangle", 0.06);
       tone(720, 940, t + 0.06, 0.07, "triangle", 0.06);
+    }
+    /* A soft little «pop» for non-chicken avatar emotes. */
+    function playPopSound(){
+      if (!soundOn) return;
+      ensureAudio(); if (!audioCtx) return;
+      tone(480, 920, audioCtx.currentTime, 0.07, "sine", 0.09);
     }
     /* The chicken pops at the victim's seat so everyone sees who got trapped. */
     function showChicken(seat){
@@ -2261,6 +2456,8 @@
     var reconnectTimer = null, reconnecting = false, reconnectTries = 0;
     var lastEventKey = "", lastTurnBannerKey = "", shownSummaryKey = "";
     var skipNextEvent = true;          // don't replay sounds for the state we (re)join into
+    var chatMessages = [];             // this room's chat, in arrival order — lives and dies with the room
+    var chatOpen = false, chatRoomCode = "";   // chatRoomCode: the room the current chatMessages belong to
 
     /* Server-supplied strings (other players' names, the room code) are
        data, never markup: escape them before any innerHTML interpolation. */
@@ -2304,10 +2501,12 @@
     /* The server could not be reached at all (first connect): a clear error
        and back to the online screen. */
     function onlineConnectFailed(){
+      voiceTeardown();
       closeRoomsList();
       stopTurnTimer();
       if (roomTheme){ roomTheme = null; applyThemes(); }   // no room → my own saved theme again
       onlinePhase = "idle";
+      refreshRoomUI();
       setOnlineStatus("");
       $("startMenu").classList.add("show");
       showOnlineSetup();
@@ -2433,6 +2632,7 @@
     }
 
     function leaveOnlineRoom(){
+      voiceTeardown();   // voice dies with the room: peers closed, mic stopped
       stopReconnect();
       stopTurnTimer();
       closeRoomsList();
@@ -2448,15 +2648,26 @@
       gameMode = "cpu";
       lastEventKey = ""; lastTurnBannerKey = ""; shownSummaryKey = "";
       clearSelection();
+      clearChat(); chatRoomCode = "";   // the room's chat dies with the room
+      refreshRoomUI();
     }
 
     function onlineOnMessage(m){
       if (m.t === "rooms"){
         if (roomsOpen) renderRoomsList(m.rooms || []);
+      } else if (m.t === "chat"){
+        addChatMessage(m);
+      } else if (m.t === "emote"){
+        showEmotePop(m.seat, m.id);
+      } else if (m.t === "rtc"){
+        onRtcMessage(m.from, m.data);
       } else if (m.t === "joined"){
         closeRoomsList();
         roomCode = m.code; mySeat = m.seat; roomToken = m.token;
         if (m.size) roomSize = m.size;
+        // A rejoin into the SAME room keeps its chat; a different room
+        // starts with an empty one.
+        if (chatRoomCode !== roomCode){ clearChat(); chatRoomCode = roomCode; }
         lsSet("khasrana_room", JSON.stringify({ code: roomCode, token: roomToken }));
         onlinePhase = "lobby";
         skipNextEvent = true;
@@ -2464,22 +2675,27 @@
         setOnlineStatus("");
         showLobbyView();
         $("lobbyCode").textContent = roomCode || "----";
+        refreshRoomUI();
       } else if (m.t === "lobby"){
         stopTurnTimer();
+        voiceNoteMembership(m.seats);
         if (typeof m.host === "number") roomHost = m.host;
         if (onlinePhase === "lobby" || onlinePhase === "connecting") renderLobby(m);
         syncRoomTheme(m.theme);
+        refreshRoomUI();
       } else if (m.t === "state"){
         closeRoomsList();
         O = m;
+        voiceNoteMembership(m.players);
         if (typeof m.host === "number") roomHost = m.host;
         syncRoomTheme(m.theme);
         updateTurnTimer(m);
         gameMode = "online";
         gameStarted = true;
         if (S){ S.over = true; S.busy = false; }   // park the computer game behind us
-        if (m.phase === "lobby"){ onlinePhase = "lobby"; renderLobby(m); return; }
+        if (m.phase === "lobby"){ onlinePhase = "lobby"; refreshRoomUI(); renderLobby(m); return; }
         onlinePhase = "playing";
+        refreshRoomUI();
         if (reconnecting){ stopReconnect(); }
         $("startMenu").classList.remove("show");
         renderOnline();
@@ -2977,6 +3193,514 @@
         setTimeout(function(){ showChicken(seat); }, 60);
       } else if (le.kind === "capture") playCaptureSound();
     }
+
+    /* ---------- Room chat + avatar emotes ----------
+       The server relays {t:"chat", seat, name, text} and {t:"emote",
+       seat, id} to everyone in the room, sender included — so nothing is
+       rendered locally on send; the echo IS the render. Both work in the
+       lobby and mid-game, for 2/3/4 players: an absolute seat becomes a
+       screen position through the same relSeat() mapping as the table
+       (in the lobby it lands on that player's lobby seat row instead). */
+    var EMOTES = [
+      { id: "chicken", ch: "🐔" }, { id: "laugh", ch: "🤣" }, { id: "joy", ch: "😂" },
+      { id: "cry", ch: "😭" }, { id: "wow", ch: "😮" }, { id: "angry", ch: "😡" },
+      { id: "clap", ch: "👏" }, { id: "fire", ch: "🔥" }, { id: "heart", ch: "❤️" },
+      { id: "sleep", ch: "😴" }
+    ];
+    function emoteChar(id){
+      for (var i = 0; i < EMOTES.length; i++) if (EMOTES[i].id === id) return EMOTES[i].ch;
+      return null;
+    }
+    /* The 💬 / 😀 buttons exist twice (lobby + action bar) and are shown
+       only while inside a room; leaving the room also closes the panel
+       and the strip so nothing room-scoped lingers on other screens. */
+    function refreshRoomUI(){
+      var inRoom = !!roomCode && (onlinePhase === "lobby" || onlinePhase === "playing");
+      document.querySelectorAll(".room-ui").forEach(function(el){
+        el.style.display = inRoom ? "" : "none";
+      });
+      if (!inRoom){ closeChat(); closeEmoteStrip(); }
+    }
+    function setChatUnread(on){
+      document.querySelectorAll(".chat-dot").forEach(function(d){
+        d.classList.toggle("show", !!on);
+      });
+    }
+    function scrollChatBottom(){
+      var box = $("chatMsgs");
+      box.scrollTop = box.scrollHeight;
+    }
+    function renderChatMessage(msg){
+      var empty = $("chatEmpty"); if (empty) empty.remove();
+      var box = $("chatMsgs");
+      var row = document.createElement("div");
+      row.className = "chat-msg" + (msg.mine ? " mine" : "");
+      if (!msg.mine){
+        var nm = document.createElement("div");
+        nm.className = "chat-name";
+        nm.textContent = msg.name || "لاعب";
+        row.appendChild(nm);
+      }
+      var tx = document.createElement("div");
+      tx.className = "chat-text";
+      tx.textContent = msg.text;
+      row.appendChild(tx);
+      box.appendChild(row);
+    }
+    function addChatMessage(m){
+      if (!roomCode || typeof m.text !== "string") return;
+      var msg = {
+        seat: m.seat,
+        name: m.name || "",
+        text: m.text,
+        mine: typeof m.seat === "number" && m.seat === mySeat
+      };
+      chatMessages.push(msg);
+      if (chatMessages.length > 100) chatMessages.shift();
+      renderChatMessage(msg);
+      if (chatOpen) scrollChatBottom();
+      else if (!msg.mine) setChatUnread(true);
+    }
+    function clearChat(){
+      chatMessages = [];
+      var box = $("chatMsgs");
+      box.innerHTML = "";
+      var empty = document.createElement("div");
+      empty.className = "chat-empty"; empty.id = "chatEmpty";
+      empty.textContent = "لسه مفيش رسايل في الغرفة دي — ابدأ انت الكلام 👋";
+      box.appendChild(empty);
+      setChatUnread(false);
+      closeChat();
+    }
+    function openChat(){
+      closeEmoteStrip();
+      chatOpen = true;
+      $("chatOverlay").classList.add("show");
+      setChatUnread(false);
+      scrollChatBottom();
+      setTimeout(function(){ try { $("chatInput").focus({ preventScroll: true }); } catch(e){} }, 60);
+    }
+    function closeChat(){
+      chatOpen = false;
+      var ov = $("chatOverlay"); if (ov) ov.classList.remove("show");
+    }
+    function sendChat(){
+      var inp = $("chatInput");
+      var text = inp.value.trim();
+      if (!text) return;
+      wsSend({ t: "chat", text: text });
+      inp.value = "";
+      inp.focus();
+    }
+    function openEmoteStrip(){
+      var strip = $("emoteStrip");
+      if (strip.classList.contains("show")){ closeEmoteStrip(); return; }
+      // Float the strip just above the action bar, wherever it sits now.
+      var act = document.querySelector(".actions");
+      var bottom = 124;
+      if (act){
+        var r = act.getBoundingClientRect();
+        if (r && r.height) bottom = Math.max(70, Math.round(window.innerHeight - r.top + 10));
+      }
+      strip.style.bottom = bottom + "px";
+      strip.classList.add("show");
+    }
+    function closeEmoteStrip(){
+      var strip = $("emoteStrip"); if (strip) strip.classList.remove("show");
+    }
+    function sendEmote(id){
+      wsSend({ t: "emote", id: id });
+      closeEmoteStrip();
+    }
+    function popEmoteInto(host, ch, inLobby){
+      if (!host) return;
+      var old = host.querySelector(".emote-pop"); if (old) old.remove();
+      var d = document.createElement("div");
+      d.className = "emote-pop" + (inLobby ? " in-lobby" : "");
+      d.setAttribute("aria-hidden", "true");
+      d.textContent = ch;
+      host.appendChild(d);
+      setTimeout(function(){ if (d.parentNode) d.remove(); }, 2050);
+    }
+    function showEmotePop(absSeat, id){
+      var ch = emoteChar(id);
+      if (!ch || typeof absSeat !== "number") return;
+      // The chicken emote clucks on EVERY screen, exactly like a Basra;
+      // the rest get just a soft pop.
+      if (id === "chicken") playCluck(); else playPopSound();
+      var inLobby = !$("lobbyView").hidden && onlinePhase === "lobby";
+      if (inLobby){
+        var rows = $("lobbySeats").children;
+        if (rows[absSeat]){ popEmoteInto(rows[absSeat], ch, true); return; }
+      }
+      popEmoteInto($("seat-" + relSeat(absSeat)), ch, false);
+    }
+    /* Build the two emoji pickers once: the strip (sends {t:"emote"})
+       and the chat panel's quick row (inserts into the message text). */
+    (function buildEmoteUI(){
+      var strip = $("emoteStrip");
+      EMOTES.forEach(function(e){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = e.ch;
+        b.setAttribute("aria-label", "إيموجي " + e.id);
+        b.addEventListener("click", function(){ ensureAudio(); sendEmote(e.id); });
+        strip.appendChild(b);
+      });
+      var row = $("chatEmojiRow");
+      EMOTES.forEach(function(e){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = e.ch;
+        b.setAttribute("aria-label", "حط " + e.ch + " في الرسالة");
+        b.addEventListener("click", function(){
+          var inp = $("chatInput");
+          inp.value += e.ch;
+          inp.focus();
+        });
+        row.appendChild(b);
+      });
+    })();
+    ["chatBtnGame", "chatBtnLobby"].forEach(function(id){
+      $(id).addEventListener("click", function(){ ensureAudio(); playCardSound(); openChat(); });
+    });
+    ["emoteBtnGame", "emoteBtnLobby"].forEach(function(id){
+      $(id).addEventListener("click", function(){ ensureAudio(); playCardSound(); openEmoteStrip(); });
+    });
+    $("chatCloseBtn").addEventListener("click", closeChat);
+    $("chatOverlay").addEventListener("click", function(e){ if (e.target === this) closeChat(); });
+    $("chatSendBtn").addEventListener("click", sendChat);
+    $("chatInput").addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ e.preventDefault(); sendChat(); }
+    });
+
+    /* ---------- Room voice chat (WebRTC mesh over the room socket) ----------
+       Live voice between the HUMAN players of a room — fully optional.
+       The game server only relays signaling: I send
+       {t:"rtc", to:<seat>, data:{…}} and it arrives back here as
+       {t:"rtc", from:<seat>, data:{…}}. The audio itself flows
+       peer-to-peer: one RTCPeerConnection per other human seat (bot
+       seats are skipped), STUN only, payloads {kind:"offer"|"answer",
+       sdp} and {kind:"ice", candidate}.
+       Discovery: turning my mic on announces {kind:"voice-on"} to every
+       other human seat in the room; a seat whose voice is on replies
+       with its own voice-on, so both sides learn the other is on — and
+       members who join (or turn voice on) later are announced to the
+       same way by the membership sync on every lobby/state message.
+       Glare rule: the SMALLER seat number creates the offer; an offer
+       arriving from a seat I have no live connection with is answered.
+       A player who never turns his mic on is never connected and never
+       blocks anyone else. Leaving the room tears everything down and
+       stops the microphone (see voiceTeardown, called from
+       leaveOnlineRoom / onlineConnectFailed). */
+    var voiceOn = false, voiceMuted = false;
+    var voiceStream = null;            // my microphone stream
+    var voicePeers = {};               // absSeat -> { pc, audio, analyser }
+    var voiceIceQ = {};                // absSeat -> candidates waiting for a remote description
+    var voiceNotified = {};            // absSeat -> true once I sent them my voice-on this session
+    var voiceKnownOn = {};             // absSeat -> true once they told me their voice is on
+    var voiceSeats = {};               // absSeat -> "human" | "bot" for seats currently filled
+    var myAnalyser = null, voiceTickInt = null;
+    var VOICE_ERR = "مش قادر أوصل للمايك — ادّي اللعبة إذن المايك وجرب تاني";
+
+    function voiceSupported(){
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.RTCPeerConnection);
+    }
+    function voiceShowErr(){
+      if (!$("lobbyView").hidden) setLobbyErr(VOICE_ERR);
+      else banner(VOICE_ERR, "forced-b");
+    }
+    function refreshMicBtns(){
+      ["micBtnLobby", "micBtnGame"].forEach(function(id){
+        var b = $(id); if (!b) return;
+        b.textContent = voiceOn && voiceMuted ? "🔇" : "🎤";
+        b.classList.toggle("voice-live", voiceOn && !voiceMuted);
+        b.classList.toggle("voice-muted", voiceOn && voiceMuted);
+        b.setAttribute("aria-label",
+          !voiceOn ? "تشغيل الصوت مع اللاعبين" : (voiceMuted ? "فتح المايك" : "كتم المايك"));
+      });
+    }
+    function voiceHumanSeats(){
+      var out = [];
+      Object.keys(voiceSeats).forEach(function(k){
+        var seat = +k;
+        if (voiceSeats[k] === "human" && seat !== mySeat) out.push(seat);
+      });
+      return out;
+    }
+    /* Fed by every lobby/state message: remembers who sits where (and
+       whether a seat is a bot), drops peers whose seat left or turned
+       into a bot, and — while my voice is on — announces me to anyone
+       new and (re)builds the mesh. */
+    function voiceNoteMembership(arr){
+      if (!arr) return;
+      var next = {};
+      for (var i = 0; i < arr.length; i++){
+        var s = arr[i];
+        if (s && (s.name || s.bot)) next[i] = s.bot ? "bot" : "human";
+      }
+      voiceSeats = next;
+      Object.keys(voicePeers).forEach(function(k){
+        if (voiceSeats[k] !== "human") voiceDropPeer(+k);
+      });
+      Object.keys(voiceNotified).forEach(function(k){
+        if (voiceSeats[k] !== "human") delete voiceNotified[k];
+      });
+      Object.keys(voiceKnownOn).forEach(function(k){
+        if (voiceSeats[k] !== "human") delete voiceKnownOn[k];
+      });
+      if (voiceOn) voiceSyncMesh();
+    }
+    function voiceSyncMesh(){
+      if (!voiceOn) return;
+      voiceHumanSeats().forEach(function(seat){
+        if (!voiceNotified[seat]){
+          voiceNotified[seat] = true;
+          wsSend({ t: "rtc", to: seat, data: { kind: "voice-on" } });
+        }
+        maybeOffer(seat);
+      });
+    }
+    /* Only the smaller seat number offers, and only to a seat known to
+       have its voice on — that is what keeps two willing players from
+       offering at each other at the same time. */
+    function maybeOffer(seat){
+      if (!voiceOn || !voiceKnownOn[seat]) return;
+      if (mySeat < 0 || mySeat >= seat) return;
+      var rec = voicePeers[seat];
+      if (rec){
+        var cs = rec.pc.connectionState;
+        if (cs !== "closed" && cs !== "failed") return;   // a live (or forming) connection already exists
+        voiceDropPeer(seat);
+      }
+      rec = voiceCreatePeer(seat);
+      var pc = rec.pc;
+      pc.createOffer()
+        .then(function(off){ return pc.setLocalDescription(off); })
+        .then(function(){
+          wsSend({ t: "rtc", to: seat, data: { kind: "offer", sdp: pc.localDescription } });
+        })
+        .catch(function(){});
+    }
+    function voiceCreatePeer(seat){
+      var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+      var rec = { pc: pc, audio: null, analyser: null };
+      voicePeers[seat] = rec;
+      if (voiceStream){
+        voiceStream.getAudioTracks().forEach(function(tr){
+          try { pc.addTrack(tr, voiceStream); } catch(e){}
+        });
+      }
+      pc.onicecandidate = function(e){
+        if (e.candidate) wsSend({ t: "rtc", to: seat, data: { kind: "ice", candidate: e.candidate } });
+      };
+      pc.ontrack = function(e){
+        var stream = (e.streams && e.streams[0]) ? e.streams[0] : null;
+        if (!stream){ stream = new MediaStream(); stream.addTrack(e.track); }
+        voiceAttachAudio(seat, stream);
+      };
+      pc.onconnectionstatechange = function(){
+        if (pc.connectionState === "failed" || pc.connectionState === "closed"){
+          voiceDropPeer(seat);
+          // Rebuild from the smaller-seat rule: if that is me I re-offer,
+          // otherwise the other side's own failure handler re-offers to me.
+          if (voiceOn && voiceKnownOn[seat]) maybeOffer(seat);
+        }
+      };
+      return rec;
+    }
+    /* Each remote player's voice plays from his own hidden <audio
+       autoplay> element; the same stream feeds his speaking analyser. */
+    function voiceAttachAudio(seat, stream){
+      var rec = voicePeers[seat]; if (!rec) return;
+      if (rec.audio){
+        try { rec.audio.pause(); rec.audio.srcObject = null; rec.audio.remove(); } catch(e){}
+        rec.audio = null;
+      }
+      var a = document.createElement("audio");
+      a.autoplay = true;
+      a.setAttribute("playsinline", "");
+      a.srcObject = stream;
+      $("voiceAudioBox").appendChild(a);
+      var pr = null;
+      try { pr = a.play(); } catch(e){}
+      if (pr && pr.catch) pr.catch(function(){});
+      rec.audio = a;
+      rec.analyser = makeVoiceAnalyser(stream);
+    }
+    function voiceDropPeer(seat){
+      var rec = voicePeers[seat]; if (!rec) return;
+      delete voicePeers[seat];
+      try { rec.pc.close(); } catch(e){}
+      if (rec.audio){
+        try { rec.audio.pause(); rec.audio.srcObject = null; rec.audio.remove(); } catch(e){}
+      }
+      setSpeaking(seat, false);
+    }
+    function voiceFlushIce(seat){
+      var rec = voicePeers[seat]; if (!rec) return;
+      var q = voiceIceQ[seat] || [];
+      voiceIceQ[seat] = [];
+      q.forEach(function(cand){
+        try { rec.pc.addIceCandidate(new RTCIceCandidate(cand)); } catch(e){}
+      });
+    }
+    /* Signaling in: {t:"rtc", from, data} relayed by the server. */
+    function onRtcMessage(from, data){
+      if (typeof from !== "number" || !data || typeof data.kind !== "string") return;
+      if (data.kind === "voice-on"){
+        voiceKnownOn[from] = true;
+        if (voiceOn){
+          if (!voiceNotified[from]){
+            voiceNotified[from] = true;
+            wsSend({ t: "rtc", to: from, data: { kind: "voice-on" } });
+          }
+          maybeOffer(from);   // offers only if I am the smaller seat
+        }
+        return;
+      }
+      if (data.kind === "voice-off"){
+        delete voiceKnownOn[from];
+        voiceDropPeer(from);
+        return;
+      }
+      if (!voiceOn) return;   // offers/answers/ice only matter while my voice is on
+      if (data.kind === "offer"){
+        voiceKnownOn[from] = true;
+        var rec = voicePeers[from];
+        // Glare: I already offered to this seat. The smaller seat's offer
+        // wins — if that is me, ignore theirs; if it is them, roll mine
+        // back below and answer theirs.
+        if (rec && rec.pc.signalingState === "have-local-offer" && mySeat >= 0 && mySeat < from) return;
+        if (!rec) rec = voiceCreatePeer(from);
+        var pc = rec.pc;
+        Promise.resolve()
+          .then(function(){
+            if (pc.signalingState === "have-local-offer") return pc.setLocalDescription({ type: "rollback" });
+          })
+          .then(function(){ return pc.setRemoteDescription(data.sdp); })
+          .then(function(){
+            voiceFlushIce(from);
+            return pc.createAnswer();
+          })
+          .then(function(ans){ return pc.setLocalDescription(ans); })
+          .then(function(){
+            wsSend({ t: "rtc", to: from, data: { kind: "answer", sdp: pc.localDescription } });
+          })
+          .catch(function(){});
+      } else if (data.kind === "answer"){
+        var r2 = voicePeers[from];
+        if (r2 && r2.pc.signalingState === "have-local-offer"){
+          r2.pc.setRemoteDescription(data.sdp)
+            .then(function(){ voiceFlushIce(from); })
+            .catch(function(){});
+        }
+      } else if (data.kind === "ice"){
+        if (!data.candidate) return;
+        var r3 = voicePeers[from];
+        if (r3 && r3.pc.remoteDescription){
+          try { r3.pc.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch(e){}
+        } else {
+          (voiceIceQ[from] = voiceIceQ[from] || []).push(data.candidate);
+        }
+      }
+    }
+    /* ---------- Speaking indicator (AnalyserNode levels) ---------- */
+    function makeVoiceAnalyser(stream){
+      try {
+        ensureAudio();
+        if (!audioCtx) return null;
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        var src = audioCtx.createMediaStreamSource(stream);
+        var an = audioCtx.createAnalyser();
+        an.fftSize = 512;
+        src.connect(an);
+        return an;
+      } catch(e){ return null; }
+    }
+    function voiceLevel(an){
+      if (!an) return 0;
+      var buf = new Uint8Array(an.fftSize);
+      an.getByteTimeDomainData(buf);
+      var sum = 0;
+      for (var i = 0; i < buf.length; i++){
+        var v = (buf[i] - 128) / 128;
+        sum += v * v;
+      }
+      return Math.sqrt(sum / buf.length);
+    }
+    function setSpeaking(seat, on){
+      var pos = null;
+      if (seat === mySeat) pos = "me";
+      else { try { pos = relSeat(seat); } catch(e){ pos = null; } }
+      if (pos){
+        var seatEl = $("seat-" + pos);
+        if (seatEl){
+          var av = seatEl.querySelector(".avatar");
+          if (av) av.classList.toggle("speaking", !!on);
+        }
+      }
+      var rows = $("lobbySeats");
+      if (rows && rows.children && rows.children[seat]) rows.children[seat].classList.toggle("speaking", !!on);
+    }
+    function voiceTick(){
+      if (mySeat >= 0) setSpeaking(mySeat, voiceOn && !voiceMuted && voiceLevel(myAnalyser) > 0.055);
+      Object.keys(voicePeers).forEach(function(k){
+        var rec = voicePeers[k];
+        setSpeaking(+k, !!(rec && rec.analyser && voiceLevel(rec.analyser) > 0.055));
+      });
+    }
+    /* ---------- The mic button: first tap turns voice on (asks for the
+       microphone); later taps only mute/unmute MY mic — the connections
+       stay up. Voice ends only when I leave the room. ---------- */
+    function enableVoice(){
+      if (!voiceSupported()){ voiceShowErr(); return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+        voiceStream = stream;
+        voiceOn = true; voiceMuted = false;
+        myAnalyser = makeVoiceAnalyser(stream);
+        if (!voiceTickInt) voiceTickInt = setInterval(voiceTick, 160);
+        refreshMicBtns();
+        voiceSyncMesh();
+      }).catch(function(){ voiceShowErr(); });
+    }
+    function toggleVoiceMute(){
+      voiceMuted = !voiceMuted;
+      if (voiceStream){
+        voiceStream.getAudioTracks().forEach(function(tr){ tr.enabled = !voiceMuted; });
+      }
+      refreshMicBtns();
+    }
+    function onMicBtn(){
+      ensureAudio();
+      if (!voiceOn) enableVoice();
+      else toggleVoiceMute();
+    }
+    /* Full stop: tell the room my voice is gone (best effort — the
+       socket may already be closing), close every peer connection,
+       remove every remote <audio>, and stop my microphone tracks. */
+    function voiceTeardown(){
+      if (voiceOn){
+        Object.keys(voiceNotified).forEach(function(k){
+          wsSend({ t: "rtc", to: +k, data: { kind: "voice-off" } });
+        });
+      }
+      Object.keys(voicePeers).forEach(function(k){ voiceDropPeer(+k); });
+      if (voiceStream){
+        voiceStream.getTracks().forEach(function(tr){ try { tr.stop(); } catch(e){} });
+        voiceStream = null;
+      }
+      if (mySeat >= 0) setSpeaking(mySeat, false);
+      voiceOn = false; voiceMuted = false;
+      voiceNotified = {}; voiceKnownOn = {}; voiceIceQ = {}; voiceSeats = {};
+      myAnalyser = null;
+      if (voiceTickInt){ clearInterval(voiceTickInt); voiceTickInt = null; }
+      refreshMicBtns();
+    }
+    ["micBtnLobby", "micBtnGame"].forEach(function(id){
+      $(id).addEventListener("click", onMicBtn);
+    });
+    refreshMicBtns();
 
     /* ---------- Round / match end (same table as the computer game) ---------- */
     function showOnlineSummary(m){
