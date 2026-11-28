@@ -2723,7 +2723,12 @@
     function renderOnline(){
       if (!O || !O.players) return;
       roomSize = O.players.length || roomSize;
-      $("stage").className = "stage p" + roomSize;
+      // Preserve .tt-on across renders: assigning className outright used
+      // to wipe it on the SAME state message that set it (updateTurnTimer
+      // runs, then this render erased the class), so the turn-countdown
+      // badge on the active player's avatar could never appear.
+      var stageEl = $("stage");
+      stageEl.className = "stage p" + roomSize + (stageEl.classList.contains("tt-on") ? " tt-on" : "");
       $("seat-top").style.display = "";
       $("seat-left").style.display = roomSize >= 3 ? "" : "none";
       $("seat-right").style.display = roomSize >= 4 ? "" : "none";
