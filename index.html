@@ -2189,6 +2189,7 @@
     var mySeat = -1, roomCode = "", roomToken = "", roomSize = 2, roomHost = -1;
     var O = null;                      // last {t:"state"} message from the server
     var lobbyData = null;
+    var roomTheme = null;              // host's {table, cards} override while in a room (non-hosts only); null = use my own saved theme
     var reconnectTimer = null, reconnecting = false, reconnectTries = 0;
     var lastEventKey = "", lastTurnBannerKey = "", shownSummaryKey = "";
     var skipNextEvent = true;          // don't replay sounds for the state we (re)join into
@@ -2236,6 +2237,7 @@
        and back to the online screen. */
     function onlineConnectFailed(){
       closeRoomsList();
+      if (roomTheme){ roomTheme = null; applyThemes(); }   // no room → my own saved theme again
       onlinePhase = "idle";
       setOnlineStatus("");
       $("startMenu").classList.add("show");
@@ -2272,9 +2274,40 @@
       reconnecting = false;
       if (reconnectTimer){ clearInterval(reconnectTimer); reconnectTimer = null; }
     }
+    /* ---------- Room theme sync (host's table + cards for everyone) ----------
+       The host's theme rides in the create message and in every lobby/state
+       message. A non-host applies it to the page ONLY (data-table/data-cards)
+       — his own saved pick in localStorage is never touched — and the moment
+       he leaves the room his saved theme comes back. The host always sees
+       his own theme: he is the source. A null theme (old room) changes
+       nothing: everyone keeps their local theme. */
+    function syncRoomTheme(theme){
+      var amHost = roomHost >= 0 && mySeat === roomHost;
+      var next = null;
+      if (!amHost && theme && theme.table && theme.cards){
+        next = { table: validTheme(TABLE_THEMES, theme.table), cards: validTheme(CARD_THEMES, theme.cards) };
+      }
+      var changed = (next === null) !== (roomTheme === null) ||
+        (next && roomTheme && (next.table !== roomTheme.table || next.cards !== roomTheme.cards)) ||
+        (amHost && roomTheme !== null);
+      roomTheme = next;
+      if (changed) applyThemes();
+    }
+    /* Called from the theme setters: when the HOST changes his appearance
+       while inside an online room (lobby or mid-game), push the new pick to
+       the server so it reaches everyone with the next state. */
+    function pushThemeToRoom(){
+      if (roomCode && roomHost >= 0 && mySeat === roomHost &&
+          (onlinePhase === "lobby" || onlinePhase === "playing")){
+        wsSend({ t: "theme", theme: { table: tableTheme, cards: cardTheme } });
+      }
+    }
+
     function leaveOnlineRoom(){
       stopReconnect();
       closeRoomsList();
+      roomTheme = null;   // back to my own saved theme the moment I leave
+      applyThemes();
       try { wsSend({ t: "leave" }); } catch(e){}
       wsIntentionalClose = true;
       if (ws){ try { ws.close(); } catch(e){} ws = null; }
@@ -2302,10 +2335,14 @@
         showLobbyView();
         $("lobbyCode").textContent = roomCode || "----";
       } else if (m.t === "lobby"){
+        if (typeof m.host === "number") roomHost = m.host;
         if (onlinePhase === "lobby" || onlinePhase === "connecting") renderLobby(m);
+        syncRoomTheme(m.theme);
       } else if (m.t === "state"){
         closeRoomsList();
         O = m;
+        if (typeof m.host === "number") roomHost = m.host;
+        syncRoomTheme(m.theme);
         gameMode = "online";
         gameStarted = true;
         if (S){ S.over = true; S.busy = false; }   // park the computer game behind us
@@ -2401,7 +2438,7 @@
       if (!name){ setOnlineErr("اكتب اسمك الأول"); return; }
       setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
       onlinePhase = "connecting";
-      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed });
+      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: { table: tableTheme, cards: cardTheme } });
     });
     $("joinRoomBtn").addEventListener("click", function(){
       if (onlinePhase === "connecting") return;
@@ -2970,8 +3007,10 @@
        data-table / data-cards attributes on <html>. The pick is saved per
        device in localStorage (separate keys) and applied before the first
        table is drawn — the tiny script in <head> covers first paint, this
-       block re-applies and wires the pickers. It never touches game logic,
-       and online it restyles only YOUR screen. */
+       block re-applies and wires the pickers. It never touches game logic.
+       Online, the room HOST's pick is the room's theme: guests see it on
+       screen (see syncRoomTheme in the online block) while their own saved
+       pick stays untouched and returns when they leave. */
     var TABLE_THEMES = [
       { id: "t1", name: "زمردي ملكي" }, { id: "t2", name: "أحمر مخملي" },
       { id: "t3", name: "أزرق ملكي" }, { id: "t4", name: "بنفسجي ليلي" },
@@ -3001,9 +3040,18 @@
     function miniBackHTML(cls){
       return "<span class='card back " + cls + "'><span class='back-frame'><span class='back-suits'>♠ ♥ ♣ ♦</span><span class='back-logo'>خسرانة</span><span class='back-div'></span><span class='back-en'>KHASRANA</span></span></span>";
     }
+    /* What the page actually shows: my saved pick — EXCEPT while I am a
+       guest in an online room, where the host's theme (roomTheme, kept by
+       the online block) wins on screen. My saved pick and the pickers'
+       selection always stay mine; only the html attributes follow the room. */
+    function shownTheme(){
+      if (roomTheme && !(roomHost >= 0 && mySeat === roomHost)) return roomTheme;
+      return { table: tableTheme, cards: cardTheme };
+    }
     function applyThemes(){
-      document.documentElement.setAttribute("data-table", tableTheme);
-      document.documentElement.setAttribute("data-cards", cardTheme);
+      var shown = shownTheme();
+      document.documentElement.setAttribute("data-table", shown.table);
+      document.documentElement.setAttribute("data-cards", shown.cards);
       [["tableThemeGrid", tableTheme], ["cardThemeGrid", cardTheme]].forEach(function(pair){
         var box = $(pair[0]); if (!box) return;
         box.querySelectorAll(".theme-opt").forEach(function(b){
@@ -3020,11 +3068,13 @@
       tableTheme = validTheme(TABLE_THEMES, id);
       lsSet("khasrana_table_theme", tableTheme);
       applyThemes();
+      pushThemeToRoom();   // no-op unless I am the host inside an online room
     }
     function setCardTheme(id){
       cardTheme = validTheme(CARD_THEMES, id);
       lsSet("khasrana_card_theme", cardTheme);
       applyThemes();
+      pushThemeToRoom();   // no-op unless I am the host inside an online room
     }
     function buildThemeGrids(){
       var tg = $("tableThemeGrid");
