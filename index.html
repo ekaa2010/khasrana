@@ -122,8 +122,18 @@
         display:flex; align-items:center; justify-content:center;
         font-weight:900; font-size:17px; color:#241a02;
         background:radial-gradient(circle at 35% 30%, #f5e3ac, #c9a227 70%);
-        border:3px solid rgba(255,255,255,.85); box-shadow:0 6px 18px rgba(0,0,0,.6), inset 0 -4px 8px rgba(0,0,0,.25);
+        border:3px solid #e9c860; box-shadow:0 6px 18px rgba(0,0,0,.6), inset 0 -4px 8px rgba(0,0,0,.25);
         transition:box-shadow .2s;
+        position:relative; overflow:hidden; padding:0;
+      }
+      /* A chosen character (SVG) fills the whole circle; the gloss
+         overlay below keeps the embossed gold-ring look — top light,
+         glass shine and a soft inner shade — over art and letter alike. */
+      .avatar svg{ width:100%; height:100%; display:block; }
+      .avatar::after{
+        content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
+        background:radial-gradient(circle at 32% 22%, rgba(255,255,255,.45), rgba(255,255,255,0) 48%);
+        box-shadow:inset 0 -5px 9px rgba(0,0,0,.22), inset 0 2px 4px rgba(255,255,255,.35);
       }
       .avatar.you-av{ background:radial-gradient(circle at 35% 30%, #d9f7e6, #3fae72 70%); color:#06301c; }
       .seat.active .avatar{ box-shadow:0 0 0 3px #ffd94d, 0 0 26px rgba(255,217,77,.55), 0 6px 18px rgba(0,0,0,.6); }
@@ -697,8 +707,10 @@
          in-game action bar (both carry .room-ui and are shown by JS only
          while inside a room). The chat panel is a slide-up overlay; the
          emote strip is a small pill that floats just above the action
-         bar; an incoming emote pops big over its owner's avatar (or over
-         his lobby seat row while still in the lobby). */
+         bar; an incoming emote pops big in a speech bubble BESIDE its
+         owner's avatar — always on the side facing the heart of the
+         table, never above it, so it can never spill off the top of
+         the screen (in the lobby it pops beside the player's seat row). */
       .chat-btn{ position:relative; }
       .chat-dot{
         display:none; position:absolute; top:-3px; inset-inline-end:-3px;
@@ -778,50 +790,145 @@
       .emote-strip{
         position:fixed; left:50%; bottom:124px; z-index:79;
         transform:translateX(-50%);
-        display:none; gap:1px; max-width:94vw; overflow-x:auto;
-        background:rgba(8,12,10,.96); border:1.5px solid var(--gold);
-        border-radius:999px; padding:7px 9px;
+        display:none; flex-direction:column; gap:7px;
+        width:min(94vw, 440px); box-sizing:border-box;
+        background:rgba(8,12,10,.97); border:1.5px solid var(--gold);
+        border-radius:20px; padding:10px 12px;
         box-shadow:0 12px 30px rgba(0,0,0,.65);
       }
       .emote-strip.show{ display:flex; animation:stripIn .18s ease backwards; }
       @keyframes stripIn{ from{ opacity:0; transform:translateX(-50%) translateY(10px); } to{ opacity:1; transform:translateX(-50%) translateY(0); } }
-      .emote-strip button{
+      .es-emojis{ display:flex; justify-content:space-between; }
+      .es-emojis button{
         background:none; border:none; cursor:pointer; flex:0 0 auto;
         font-size:25px; line-height:1.2; padding:2px 2.5px; min-height:0;
       }
-      .emote-strip button:active{ transform:scale(1.3); }
-      .emote-pop{
-        position:absolute; top:-36px; left:50%; z-index:31;
-        transform:translateX(-50%);
-        font-size:46px; line-height:1; pointer-events:none;
-        filter:drop-shadow(0 5px 10px rgba(0,0,0,.55));
-        animation:emoteBounce 2s ease forwards;
+      .es-emojis button:active{ transform:scale(1.3); }
+      /* Second section of the strip: famous Egyptian movie one-liners.
+         Tapping one sends it like an emote ({t:"emote", id:"ef_…"}) and
+         it pops beside the sender's avatar as a full-text bubble. */
+      .es-title{
+        font-size:12.5px; font-weight:900; color:var(--gold-2); text-align:center;
+        border-top:1px solid rgba(255,255,255,.12); padding-top:8px;
       }
-      @keyframes emoteBounce{
-        0%{ opacity:0; transform:translateX(-50%) translateY(12px) scale(.3); }
-        14%{ opacity:1; transform:translateX(-50%) translateY(-4px) scale(1.25); }
-        26%{ transform:translateX(-50%) translateY(0) scale(1); }
-        38%{ transform:translateX(-50%) translateY(-9px) scale(1.08); }
-        50%{ transform:translateX(-50%) translateY(0) scale(1); }
-        62%{ transform:translateX(-50%) translateY(-6px) scale(1.05); }
-        74%{ transform:translateX(-50%) translateY(0) scale(1); }
+      .es-quotes{ display:flex; flex-wrap:wrap; gap:6px; }
+      .es-quote{
+        font-family:inherit; cursor:pointer; flex:1 1 44%; min-height:0;
+        background:rgba(255,255,255,.07); border:1px solid rgba(201,162,39,.45);
+        color:#f5efdb; border-radius:999px; padding:6px 10px;
+        font-size:13.5px; font-weight:800; line-height:1.5; white-space:nowrap;
+      }
+      .es-quote:active{ transform:scale(.96); background:rgba(201,162,39,.25); }
+      /* Emote bubble: a big, clear speech bubble that pops BESIDE its
+         owner's avatar — never above it. (The old spot, directly over
+         the avatar, ran off the top of the screen for the top seat and
+         got clipped.) It is appended into the seat's .av-wrap — the
+         relative shell around the avatar itself — and a direction class
+         picks the side, always facing the heart of the table: .dir-r
+         puts it on the avatar's physical right (the left seat), .dir-l
+         on its physical left (the right seat, and the centered top /
+         bottom seats, which have open room on that side). The little
+         tail (::after, a rotated square) points back at the avatar.
+         Nothing on the .av-wrap → .seat → .arena/.table-row → .stage
+         path clips overflow, and the bubble rides at z-index 31 above
+         the felt. It stays for the same 2s pop as before. */
+      .emote-pop{
+        position:absolute; top:50%; z-index:31;
+        display:flex; align-items:center; justify-content:center;
+        min-width:58px; height:58px; padding:4px 9px; box-sizing:border-box;
+        background:linear-gradient(180deg, #fffdf4, #f3e9c8);
+        border:2px solid var(--gold); border-radius:18px;
+        font-size:38px; line-height:1; pointer-events:none;
+        box-shadow:0 8px 20px rgba(0,0,0,.55);
+      }
+      .emote-pop::after{
+        content:""; position:absolute; top:50%; width:14px; height:14px;
+        background:#f9f3de; border:2px solid var(--gold);
+        transform:translateY(-50%) rotate(45deg);
+      }
+      /* bubble on the avatar's physical LEFT; tail on its right edge,
+         pointing right, back at the avatar */
+      .emote-pop.dir-l{ right:calc(100% + 13px); animation:emotePopL 2s ease forwards; }
+      .emote-pop.dir-l::after{ right:-9px; border-bottom:none; border-left:none; }
+      /* bubble on the avatar's physical RIGHT; tail on its left edge */
+      .emote-pop.dir-r{ left:calc(100% + 13px); animation:emotePopR 2s ease forwards; }
+      .emote-pop.dir-r::after{ left:-9px; border-top:none; border-right:none; }
+      @keyframes emotePopL{
+        0%{ opacity:0; transform:translateY(-50%) translateX(10px) scale(.3); }
+        14%{ opacity:1; transform:translateY(-50%) translateX(-3px) scale(1.18); }
+        26%{ transform:translateY(-50%) translateX(0) scale(1); }
+        40%{ transform:translateY(-50%) translateX(-2px) scale(1.05); }
+        55%{ transform:translateY(-50%) translateX(0) scale(1); }
+        70%{ transform:translateY(-50%) translateX(-1px) scale(1.02); }
         84%{ opacity:1; }
-        100%{ opacity:0; transform:translateX(-50%) translateY(-14px) scale(.92); }
+        100%{ opacity:0; transform:translateY(-50%) translateX(-6px) scale(.92); }
+      }
+      @keyframes emotePopR{
+        0%{ opacity:0; transform:translateY(-50%) translateX(-10px) scale(.3); }
+        14%{ opacity:1; transform:translateY(-50%) translateX(3px) scale(1.18); }
+        26%{ transform:translateY(-50%) translateX(0) scale(1); }
+        40%{ transform:translateY(-50%) translateX(2px) scale(1.05); }
+        55%{ transform:translateY(-50%) translateX(0) scale(1); }
+        70%{ transform:translateY(-50%) translateX(1px) scale(1.02); }
+        84%{ opacity:1; }
+        100%{ opacity:0; transform:translateY(-50%) translateX(6px) scale(.92); }
       }
       .lobby-seat{ position:relative; }
+      /* Lobby: the same bubble, vertically centered BESIDE the player's
+         seat row at its far end — not floating above the row — with its
+         tail pointing back toward the player's name. */
       .emote-pop.in-lobby{
-        top:-15px; left:auto; inset-inline-end:10px; transform:none;
-        font-size:30px; animation:emoteBounceSide 2s ease forwards;
+        top:50%; inset-inline-end:8px;
+        min-width:46px; height:46px; padding:3px 7px; border-radius:14px;
+        font-size:28px; animation:emotePopLobby 2s ease forwards;
       }
-      @keyframes emoteBounceSide{
-        0%{ opacity:0; transform:translateY(8px) scale(.3); }
-        14%{ opacity:1; transform:translateY(-3px) scale(1.25); }
-        26%{ transform:translateY(0) scale(1); }
-        40%{ transform:translateY(-6px) scale(1.06); }
-        55%{ transform:translateY(0) scale(1); }
-        70%{ transform:translateY(-4px) scale(1.03); }
+      .emote-pop.in-lobby::after{ right:-9px; border-bottom:none; border-left:none; }
+      @keyframes emotePopLobby{
+        0%{ opacity:0; transform:translateY(-50%) scale(.3); }
+        14%{ opacity:1; transform:translateY(-50%) scale(1.22); }
+        26%{ transform:translateY(-50%) scale(1); }
+        40%{ transform:translateY(-50%) translateX(-2px) scale(1.05); }
+        55%{ transform:translateY(-50%) scale(1); }
+        70%{ transform:translateY(-50%) translateX(-1px) scale(1.02); }
         84%{ opacity:1; }
-        100%{ opacity:0; transform:translateY(-10px) scale(.92); }
+        100%{ opacity:0; transform:translateY(-50%) scale(.92); }
+      }
+      /* A movie one-liner in the same bubble: full text in a clear bold
+         font instead of one emoji, sized to the line, staying 2.5s. */
+      .emote-pop.quote{
+        width:max-content; max-width:200px; height:auto; min-height:56px;
+        padding:9px 13px; border-radius:16px;
+        font-family:"Cairo", sans-serif; font-size:15.5px; font-weight:900;
+        line-height:1.55; color:#3a2a04; text-align:center; white-space:normal;
+      }
+      .emote-pop.quote.dir-l, .emote-pop.quote.dir-r,
+      .emote-pop.quote.in-lobby{ animation-duration:2.5s; }
+      .emote-pop.quote.in-lobby{ font-size:14px; max-width:172px; min-height:46px; }
+
+      /* ---------- Character avatars: picker + lobby rows ----------
+         The online screen's picker is a 4×2 grid of the eight Egyptian
+         cinema characters (SVG art, see the avatar block in the script);
+         the picked one gets the gold glow. In the lobby each seat row
+         leads with a small version of the same avatar circle. */
+      .avatar-picker{
+        display:grid; grid-template-columns:repeat(4, 1fr);
+        gap:10px 4px; margin:6px 0 2px;
+      }
+      .avatar-pick{
+        font-family:inherit; cursor:pointer; background:none; border:none; min-height:0;
+        display:flex; flex-direction:column; align-items:center; gap:5px;
+        padding:6px 2px 5px; border-radius:14px;
+      }
+      .avatar-pick .avatar{ width:54px; height:54px; border-width:2.5px; }
+      .avatar-pick .avp-name{ font-size:12px; font-weight:800; color:#b9cabd; line-height:1.3; }
+      .avatar-pick.selected{ background:rgba(201,162,39,.13); }
+      .avatar-pick.selected .avatar{
+        box-shadow:0 0 0 3px #ffd94d, 0 0 18px rgba(255,217,77,.55), 0 6px 14px rgba(0,0,0,.55);
+      }
+      .avatar-pick.selected .avp-name{ color:var(--gold-2); }
+      .avatar-pick:active .avatar{ transform:scale(.93); }
+      .lobby-seat .avatar.lobby-av{
+        width:38px; height:38px; font-size:13px; border-width:2px;
       }
 
       /* ---------- Room voice chat (WebRTC) ----------
@@ -1020,6 +1127,10 @@
 
             <div class="start-sec">اسمك</div>
             <input class="online-input" id="onlineName" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" />
+
+            <div class="start-sec">شخصيتك</div>
+            <p class="start-sub">اختار الشخصية اللي هتظهر بيها عند كل اللي في الغرفة.</p>
+            <div class="avatar-picker" id="avatarPicker" role="group" aria-label="اختار شخصيتك"></div>
 
             <button class="mode-btn online" id="openRoomsBtn" type="button" style="margin-top:16px">
               <span class="mode-name">🚪 الغرف المفتوحة</span>
@@ -1611,8 +1722,12 @@
       var names = playerCount === 2
         ? ["أنت", "الكمبيوتر"]
         : ["أنت", "الكمبيوتر ١", "الكمبيوتر ٢", "الكمبيوتر ٣"];
+      // Characters: I play my picked avatar; the computers take the
+      // remaining ones in order, by seat.
+      var rest = AVATARS.map(function(a){ return a.id; }).filter(function(id){ return id !== myAvatar; });
       return seats.map(function(seat, i){
-        return { name: names[i], human: i === 0, seat: seat, hand: [], cap: [], basra: 0, basraPts: 0, total: 0 };
+        return { name: names[i], human: i === 0, seat: seat, hand: [], cap: [], basra: 0, basraPts: 0, total: 0,
+                 avatar: i === 0 ? myAvatar : rest[i - 1] };
       });
     }
     function handOf(p){ return S.players[p].hand; }
@@ -1637,7 +1752,11 @@
       [["top", 1], ["left", 2], ["right", 3]].forEach(function(pair){
         $("seat-" + pair[0]).style.display = playerCount > pair[1] ? "" : "none";
       });
-      S.players.forEach(function(p){ $("name-" + p.seat).textContent = p.name; });
+      S.players.forEach(function(p){
+        $("name-" + p.seat).textContent = p.name;
+        var seatEl = $("seat-" + p.seat);
+        paintAvatar(seatEl ? seatEl.querySelector(".avatar") : null, p.avatar, p.human ? "أنت" : p.name.charAt(0));
+      });
       startRound();
     }
     function startRound(){
@@ -2738,6 +2857,10 @@
         if (s && s.name){
           joinedCount++;
           row.className = "lobby-seat";
+          var avs = document.createElement("span");
+          avs.className = "avatar lobby-av";
+          paintAvatar(avs, s.avatar, s.name.charAt(0));
+          row.appendChild(avs);
           var nm = document.createElement("span");
           nm.textContent = s.name + (s.connected === false ? " (الاتصال قطع)" : "");
           row.appendChild(nm);
@@ -2789,7 +2912,7 @@
       if (!name){ setOnlineErr("اكتب اسمك الأول"); return; }
       setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
       onlinePhase = "connecting";
-      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime });
+      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, avatar: myAvatar });
     });
     $("joinRoomBtn").addEventListener("click", function(){
       if (onlinePhase === "connecting") return;
@@ -2799,7 +2922,7 @@
       if (code.length !== 4){ setOnlineErr("الكود 4 حروف — اكتبه زي ما وصلك بالظبط"); return; }
       setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
       onlinePhase = "connecting";
-      onlineConnect({ t: "join", code: code, name: name });
+      onlineConnect({ t: "join", code: code, name: name, avatar: myAvatar });
     });
     $("joinCode").addEventListener("input", function(){ this.value = this.value.toUpperCase(); });
     $("copyCodeBtn").addEventListener("click", function(){
@@ -2886,8 +3009,8 @@
       var name = getOnlineName();
       if (!name){ setRoomsErr("اكتب اسمك الأول — ارجع لشاشة الأونلاين واكتبه فوق"); return; }
       setRoomsErr("");
-      if (ws && ws.readyState === 1) wsSend({ t: "join", code: code, name: name });
-      else onlineConnect({ t: "join", code: code, name: name });
+      if (ws && ws.readyState === 1) wsSend({ t: "join", code: code, name: name, avatar: myAvatar });
+      else onlineConnect({ t: "join", code: code, name: name, avatar: myAvatar });
     }
     $("openRoomsBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
@@ -2922,7 +3045,7 @@
       var seatEl = $("seat-" + seat);
       $("name-" + seat).textContent = p.name + (p.bot ? " 🤖" : "");
       var av = seatEl.querySelector(".avatar");
-      if (av) av.textContent = seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟");
+      if (av) paintAvatar(av, p.avatar, seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟"));
       $("pile-" + seat).textContent = p.capCount || 0;
       $("pilebox-" + seat).classList.toggle("zero", !p.capCount);
       seatEl.classList.toggle("active", O.phase === "playing" && O.turn === abs);
@@ -3194,6 +3317,310 @@
       } else if (le.kind === "capture") playCaptureSound();
     }
 
+    /* ---------- Character avatars (Egyptian cinema archetypes) ----------
+       Eight hand-drawn SVG characters — layered shapes over radial skin /
+       background gradients, so each reads as a glossy 3D-cartoon portrait
+       inside the existing gold-ringed avatar circle. The player's pick is
+       saved in localStorage (khasrana_avatar), rides in the create/join
+       messages, and the server hands every player's avatar back in the
+       lobby seats and the in-game players — each seat paints its owner's
+       character, and anyone without one (old-version guests) keeps the
+       first-letter fallback. In computer mode I play my picked character
+       and the computers take the remaining ones in seat order. */
+    var AVATARS = [
+      { id: "moalem", name: "المعلم" }, { id: "basha", name: "الباشا" },
+      { id: "omda", name: "العمدة" }, { id: "zarif", name: "الظريف" },
+      { id: "cap", name: "الكاجوال" }, { id: "set", name: "الست الشعبية" },
+      { id: "ostaz", name: "الأستاذ" }, { id: "negm", name: "النجم" }
+    ];
+    function validAvatar(id){
+      for (var i = 0; i < AVATARS.length; i++) if (AVATARS[i].id === id) return id;
+      return "moalem";
+    }
+    var myAvatar = validAvatar(lsGet("khasrana_avatar"));
+    var avatarUid = 0;
+
+    /* Shared portrait parts. Geometry: a 100×100 circle, face centred at
+       (50, 46.5) — clothes first, then neck, face, features, headwear. */
+    function avBase(P, ch){
+      return "<path d='M13 100 C13 79.5 29.5 71 50 71 C70.5 71 87 79.5 87 100 Z' fill='url(#" + P + "cl)'/>" +
+        "<ellipse cx='50' cy='72.5' rx='12.5' ry='3.8' fill='rgba(0,0,0,.14)'/>" +
+        "<rect x='44.5' y='56' width='11' height='17' rx='4.5' fill='" + ch.neck + "'/>";
+    }
+    function avFace(P){
+      return "<circle cx='29.4' cy='49' r='4.5' fill='url(#" + P + "sk)'/>" +
+        "<circle cx='70.6' cy='49' r='4.5' fill='url(#" + P + "sk)'/>" +
+        "<ellipse cx='50' cy='46.5' rx='20.5' ry='23.5' fill='url(#" + P + "sk)'/>";
+    }
+    function avEyes(y){
+      y = y || 45;
+      return "<ellipse cx='42.4' cy='" + y + "' rx='3.7' ry='4.3' fill='#ffffff'/>" +
+        "<ellipse cx='57.6' cy='" + y + "' rx='3.7' ry='4.3' fill='#ffffff'/>" +
+        "<circle cx='42.4' cy='" + (y + 0.7) + "' r='2.05' fill='#2a1a0e'/>" +
+        "<circle cx='57.6' cy='" + (y + 0.7) + "' r='2.05' fill='#2a1a0e'/>" +
+        "<circle cx='41.6' cy='" + (y - 0.7) + "' r='0.78' fill='#ffffff'/>" +
+        "<circle cx='56.8' cy='" + (y - 0.7) + "' r='0.78' fill='#ffffff'/>";
+    }
+    function avBrows(y, color, w){
+      return "<path d='M37.6 " + (y + 1.6) + " Q42.4 " + y + " 47.2 " + (y + 1.4) + "' fill='none' stroke='" + color + "' stroke-width='" + w + "' stroke-linecap='round'/>" +
+        "<path d='M52.8 " + (y + 1.4) + " Q57.6 " + y + " 62.4 " + (y + 1.6) + "' fill='none' stroke='" + color + "' stroke-width='" + w + "' stroke-linecap='round'/>";
+    }
+    function avNose(){
+      return "<path d='M50.2 47.5 L48.6 55.3 Q50.1 57.2 52.3 55.7' fill='none' stroke='rgba(122,62,20,.5)' stroke-width='1.6' stroke-linecap='round'/>";
+    }
+    function avSmile(d, color){
+      return "<path d='" + (d || "M44.8 60.5 Q50 64 55.2 60.5") + "' fill='none' stroke='" + (color || "#8a4b26") + "' stroke-width='2' stroke-linecap='round'/>";
+    }
+    function avGlasses(color, w){
+      return "<circle cx='42.4' cy='45.5' r='6.3' fill='rgba(255,255,255,.08)' stroke='" + color + "' stroke-width='" + w + "'/>" +
+        "<circle cx='57.6' cy='45.5' r='6.3' fill='rgba(255,255,255,.08)' stroke='" + color + "' stroke-width='" + w + "'/>" +
+        "<path d='M48.7 44.6 Q50 43.7 51.3 44.6' fill='none' stroke='" + color + "' stroke-width='" + w + "'/>" +
+        "<path d='M36.1 44.5 L30 43' stroke='" + color + "' stroke-width='" + (w - 0.4) + "'/>" +
+        "<path d='M63.9 44.5 L70 43' stroke='" + color + "' stroke-width='" + (w - 0.4) + "'/>";
+    }
+    function avSideHair(color){
+      return "<path d='M30.1 36.5 Q29.1 44.5 30.7 50.5 L33.3 50.5 Q31.9 43.5 32.7 37 Z' fill='" + color + "'/>" +
+        "<path d='M69.9 36.5 Q70.9 44.5 69.3 50.5 L66.7 50.5 Q68.1 43.5 67.3 37 Z' fill='" + color + "'/>";
+    }
+
+    var AVATAR_ART = {
+      /* المعلم — galabeya, bald shine, and the big moustache */
+      moalem: {
+        skin: ["#ffe3ba", "#f0bd82", "#cd8f4d"], neck: "#d89e5f",
+        bg: ["#14784a", "#05301c"], clothes: ["#f2e8ce", "#d8c69c"],
+        body: function(P, ch){
+          return avBase(P, ch) +
+            "<path d='M45.5 71.5 L50 81 L54.5 71.5 L54.5 100 L45.5 100 Z' fill='#e6d7ae'/>" +
+            "<path d='M45.5 71.5 L50 81 L54.5 71.5 L51.5 71.5 L50 75.5 L48.5 71.5 Z' fill='#6b4e2e'/>" +
+            "<circle cx='50' cy='86' r='1.5' fill='#8a6b3f'/><circle cx='50' cy='93' r='1.5' fill='#8a6b3f'/>" +
+            avFace(P) + avSideHair("#2e2015") +
+            "<ellipse cx='41' cy='29.5' rx='9.5' ry='5.5' fill='#ffffff' opacity='.26'/>" +
+            avBrows(37.8, "#2e2015", 3.1) + avEyes(45) + avNose() +
+            "<path d='M50 57.4 C45.2 53.9 36.6 54.3 33.8 58.3 C36.1 63 44.6 62.6 50 60 C55.4 62.6 63.9 63 66.2 58.3 C63.4 54.3 54.8 53.9 50 57.4 Z' fill='#2e2015'/>" +
+            "<path d='M46.2 64 Q50 65.8 53.8 64' fill='none' stroke='#8a4b26' stroke-width='1.7' stroke-linecap='round'/>";
+        }
+      },
+      /* الباشا — red tarboush with tassel, suit and bow tie */
+      basha: {
+        skin: ["#ffe9c6", "#f4cd97", "#dda763"], neck: "#e0aa68",
+        bg: ["#2a4a7f", "#0d1b31"], clothes: ["#2e3138", "#16181c"],
+        defs: function(P){
+          return "<linearGradient id='" + P + "fz' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#e0493a'/><stop offset='100%' stop-color='#9c1f14'/></linearGradient>";
+        },
+        body: function(P, ch){
+          return avBase(P, ch) +
+            "<path d='M44.5 71.5 L50 85 L55.5 71.5 L52.5 71.5 L50 77.5 L47.5 71.5 Z' fill='#f6f3ea'/>" +
+            "<path d='M43.8 73.2 L50 76.4 L56.2 73.2 L56.2 79.4 L50 76.9 L43.8 79.4 Z' fill='#a01e28'/>" +
+            "<circle cx='50' cy='76.4' r='1.7' fill='#7c1420'/>" +
+            avFace(P) + avSideHair("#241a12") +
+            avBrows(38.4, "#2b1c10", 2.3) + avEyes(45) + avNose() +
+            "<path d='M50 57.6 C46.2 55.6 41.2 55.9 39.6 58.1 C41.6 60.7 46.6 60.4 50 58.9 C53.4 60.4 58.4 60.7 60.4 58.1 C58.8 55.9 53.8 55.6 50 57.6 Z' fill='#2b1c10'/>" +
+            avSmile("M45.2 62.6 Q50 65 54.8 62.6") +
+            "<path d='M63.5 10.5 Q71.5 15.5 70.5 25' fill='none' stroke='#191920' stroke-width='2'/>" +
+            "<circle cx='70.4' cy='27.6' r='2.7' fill='#191920'/>" +
+            "<path d='M32.6 33.5 L35.9 12.8 Q50 8.2 64.1 12.8 L67.4 33.5 Q50 29 32.6 33.5 Z' fill='url(#" + P + "fz)'/>" +
+            "<ellipse cx='50' cy='11.8' rx='14.1' ry='3.3' fill='#c23327'/>" +
+            "<path d='M32.6 33.5 Q50 29 67.4 33.5 L67.1 30 Q50 25.8 32.9 30 Z' fill='rgba(0,0,0,.16)'/>";
+        }
+      },
+      /* العمدة — white عمّة with a hanging tail, dark galabeya, grey-flecked moustache */
+      omda: {
+        skin: ["#ffdfb0", "#ecb87e", "#cf9250"], neck: "#d89e5f",
+        bg: ["#8a6220", "#3a2708"], clothes: ["#503722", "#2e1f12"],
+        defs: function(P){
+          return "<linearGradient id='" + P + "tb' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#fdfaf0'/><stop offset='100%' stop-color='#d9cda9'/></linearGradient>";
+        },
+        body: function(P, ch){
+          return avBase(P, ch) +
+            "<path d='M43 71.5 L50 90 L57 71.5 L53.5 71.5 L50 81 L46.5 71.5 Z' fill='#eadfc2'/>" +
+            "<path d='M35 75 Q39.5 87 37.5 100' fill='none' stroke='#e8dcbc' stroke-width='4' opacity='.75'/>" +
+            "<path d='M65 75 Q60.5 87 62.5 100' fill='none' stroke='#e8dcbc' stroke-width='4' opacity='.75'/>" +
+            avFace(P) +
+            "<path d='M69.5 29 Q75.5 39 72.8 51.5 L67.2 49.5 Q68.8 39 67 32 Z' fill='#f3ecd8'/>" +
+            avBrows(38.6, "#4a3826", 2.8) + avEyes(45.5) + avNose() +
+            "<path d='M50 57.6 C45.4 54.2 37.2 54.6 34.6 58.4 C36.9 62.9 45 62.5 50 60 C55 62.5 63.1 62.9 65.4 58.4 C62.8 54.6 54.6 54.2 50 57.6 Z' fill='#574433'/>" +
+            "<path d='M40 57.4 Q45 55.8 49 57.6' fill='none' stroke='#8a7350' stroke-width='1.3' opacity='.8'/>" +
+            avSmile("M45.4 63.4 Q50 65.6 54.6 63.4") +
+            "<path d='M27.8 36.5 Q25.5 15.5 50 13.5 Q74.5 15.5 72.2 36.5 Q50 29.5 27.8 36.5 Z' fill='url(#" + P + "tb)'/>" +
+            "<path d='M28.6 29.5 Q50 23 71.4 29.5' fill='none' stroke='#c9b992' stroke-width='2.2'/>" +
+            "<path d='M30.5 22.8 Q50 16.8 69.5 22.8' fill='none' stroke='#d8cba4' stroke-width='2'/>" +
+            "<ellipse cx='50' cy='26.8' rx='5.2' ry='3.5' fill='#efe6cc'/>";
+        }
+      },
+      /* الظريف — curly hair, round glasses, and the widest grin in cinema */
+      zarif: {
+        skin: ["#ffebc9", "#f6d09c", "#e2af6c"], neck: "#e3b273",
+        bg: ["#129e8f", "#05423c"], clothes: ["#3c5a68", "#20333d"],
+        body: function(P, ch){
+          return avBase(P, ch) +
+            "<path d='M44.5 71.5 L50 84 L55.5 71.5 L52.5 71.5 L50 77 L47.5 71.5 Z' fill='#f6f3ea'/>" +
+            "<path d='M44 73.4 L50 76.4 L56 73.4 L56 79.2 L50 76.8 L44 79.2 Z' fill='#c22e42'/>" +
+            "<circle cx='50' cy='76.3' r='1.6' fill='#8f1d2f'/>" +
+            avFace(P) +
+            "<circle cx='32.5' cy='33' r='5' fill='#33231a'/><circle cx='37.5' cy='27.5' r='6' fill='#33231a'/>" +
+            "<circle cx='44.5' cy='24.8' r='6.4' fill='#3a281c'/><circle cx='52' cy='24.2' r='6.4' fill='#33231a'/>" +
+            "<circle cx='59' cy='25.4' r='6' fill='#3a281c'/><circle cx='65' cy='28.6' r='5.4' fill='#33231a'/>" +
+            "<circle cx='68.2' cy='33.5' r='4.4' fill='#33231a'/>" +
+            avBrows(36.8, "#33231a", 2.4) + avEyes(45.5) + avGlasses("#22262c", 2.1) + avNose() +
+            "<circle cx='35.6' cy='54.5' r='3.4' fill='#f0937a' opacity='.45'/>" +
+            "<circle cx='64.4' cy='54.5' r='3.4' fill='#f0937a' opacity='.45'/>" +
+            "<path d='M38.6 56.4 Q50 70.2 61.4 56.4 Q50 61.2 38.6 56.4 Z' fill='#7c2d1e'/>" +
+            "<path d='M40.8 57.1 Q50 62.6 59.2 57.1 Q58.2 61.8 50 62.9 Q41.8 61.8 40.8 57.1 Z' fill='#ffffff'/>" +
+            "<path d='M50 59.9 L50 62.6' stroke='#d9d0bf' stroke-width='.9'/>";
+        }
+      },
+      /* الكاجوال — cap, dark sunglasses, t-shirt and a smirk */
+      cap: {
+        skin: ["#ffe2ba", "#f2c184", "#d69c58"], neck: "#dda763",
+        bg: ["#e8933f", "#8a4416"], clothes: ["#25a3a3", "#0e6063"],
+        defs: function(P){
+          return "<linearGradient id='" + P + "cp' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#e8503c'/><stop offset='100%' stop-color='#a32418'/></linearGradient>";
+        },
+        body: function(P, ch){
+          return avBase(P, ch) +
+            "<path d='M42.8 71.3 Q50 77.5 57.2 71.3 L57.2 75.6 Q50 81.4 42.8 75.6 Z' fill='#f2efe6'/>" +
+            avFace(P) + avSideHair("#2b1c11") + avNose() +
+            "<rect x='33.2' y='40.8' width='15' height='11' rx='4.6' fill='#141a20'/>" +
+            "<rect x='51.8' y='40.8' width='15' height='11' rx='4.6' fill='#141a20'/>" +
+            "<rect x='47.4' y='44' width='5.2' height='2.6' rx='1.3' fill='#141a20'/>" +
+            "<path d='M36.2 43 L42.2 43 L38.6 49.8 L34.8 49.8 Z' fill='#ffffff' opacity='.26'/>" +
+            "<path d='M54.8 43 L60.8 43 L57.2 49.8 L53.4 49.8 Z' fill='#ffffff' opacity='.26'/>" +
+            avSmile("M44.6 61.2 Q51 64.8 57.2 60.4") +
+            "<path d='M28.6 33.5 Q29.2 13 50 12.4 Q70.8 13 71.4 33.5 Q50 27.2 28.6 33.5 Z' fill='url(#" + P + "cp)'/>" +
+            "<path d='M50 12.6 L50 27.8' stroke='rgba(0,0,0,.14)' stroke-width='1.6'/>" +
+            "<ellipse cx='50' cy='33.8' rx='26.8' ry='4.8' fill='#b02a1d'/>" +
+            "<circle cx='50' cy='12.6' r='2.3' fill='#8f1f14'/>";
+        }
+      },
+      /* الست الشعبية — طرحة with a gold trim, gold earrings and necklace, red lips */
+      set: {
+        skin: ["#ffe6c0", "#f3c48d", "#dda05e"], neck: "#e2ac69",
+        bg: ["#93265f", "#3c0d29"], clothes: ["#6d1f3e", "#38091d"],
+        defs: function(P){
+          return "<linearGradient id='" + P + "hj' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#2e2e38'/><stop offset='100%' stop-color='#111118'/></linearGradient>";
+        },
+        body: function(P, ch){
+          return avBase(P, ch) +
+            "<path d='M37.5 75.5 Q50 86.5 62.5 75.5' fill='none' stroke='#e9c860' stroke-width='2.6'/>" +
+            "<path d='M41 74.8 Q50 82 59 74.8' fill='none' stroke='#d9b23c' stroke-width='1.6'/>" +
+            "<circle cx='50' cy='85.2' r='3.1' fill='#e9c860' stroke='#a37f16' stroke-width='1'/>" +
+            "<path d='M50 7.5 C29.5 7.5 22.2 25.5 22.6 43.5 C22.9 57.5 25.8 67.5 29.8 74 L70.2 74 C74.2 67.5 77.1 57.5 77.4 43.5 C77.8 25.5 70.5 7.5 50 7.5 Z' fill='url(#" + P + "hj)'/>" +
+            "<ellipse cx='50' cy='45' rx='19.2' ry='22.6' fill='url(#" + P + "sk)'/>" +
+            "<ellipse cx='50' cy='45' rx='19.9' ry='23.3' fill='none' stroke='#c9a227' stroke-width='1.7' opacity='.8'/>" +
+            "<circle cx='23.4' cy='56' r='2.9' fill='#e9c860'/><circle cx='23.4' cy='61.8' r='2' fill='#d9b23c'/>" +
+            "<circle cx='76.6' cy='56' r='2.9' fill='#e9c860'/><circle cx='76.6' cy='61.8' r='2' fill='#d9b23c'/>" +
+            avBrows(37.6, "#241611", 2.5) +
+            "<ellipse cx='42.6' cy='45.6' rx='3.5' ry='4' fill='#ffffff'/>" +
+            "<ellipse cx='57.4' cy='45.6' rx='3.5' ry='4' fill='#ffffff'/>" +
+            "<circle cx='42.6' cy='46.2' r='1.95' fill='#2a1a0e'/><circle cx='57.4' cy='46.2' r='1.95' fill='#2a1a0e'/>" +
+            "<circle cx='41.9' cy='44.9' r='.72' fill='#ffffff'/><circle cx='56.7' cy='44.9' r='.72' fill='#ffffff'/>" +
+            "<path d='M38.4 43.8 Q42.6 41 46.8 43.8' fill='none' stroke='#1d1410' stroke-width='2.3' stroke-linecap='round'/>" +
+            "<path d='M53.2 43.8 Q57.4 41 61.6 43.8' fill='none' stroke='#1d1410' stroke-width='2.3' stroke-linecap='round'/>" +
+            "<path d='M50.1 47.8 L49 54.4 Q50.2 55.9 51.9 54.8' fill='none' stroke='rgba(122,62,20,.5)' stroke-width='1.4' stroke-linecap='round'/>" +
+            "<circle cx='36.8' cy='54.8' r='3.2' fill='#f0937a' opacity='.4'/>" +
+            "<circle cx='63.2' cy='54.8' r='3.2' fill='#f0937a' opacity='.4'/>" +
+            "<path d='M44.4 61.4 Q47.4 59.1 50 61.1 Q52.6 59.1 55.6 61.4 Q52.9 65.9 50 66 Q47.1 65.9 44.4 61.4 Z' fill='#c22e42'/>" +
+            "<circle cx='48.2' cy='62.6' r='.85' fill='#ffffff' opacity='.55'/>" +
+            "<circle cx='57.8' cy='58.6' r='.95' fill='#3a2415'/>";
+        }
+      },
+      /* الأستاذ — full beard with grey streaks, reading glasses, tie */
+      ostaz: {
+        skin: ["#ffe6c2", "#f0c48d", "#d69c58"], neck: "#dda763",
+        bg: ["#40648a", "#18293c"], clothes: ["#5f4a33", "#38291a"],
+        body: function(P, ch){
+          return avBase(P, ch) +
+            "<path d='M44.5 71.5 L50 85 L55.5 71.5 L52.5 71.5 L50 77.5 L47.5 71.5 Z' fill='#eef0ea'/>" +
+            "<path d='M48.6 74 L50 86 L51.4 74 L50 71.8 Z' fill='#7a2430'/>" +
+            avFace(P) +
+            "<path d='M30.6 45.5 C30.2 63.5 36.5 73.5 50 76 C63.5 73.5 69.8 63.5 69.4 45.5 C67.2 55.5 63.2 60.8 57.2 63.4 C52.4 65.4 47.6 65.4 42.8 63.4 C36.8 60.8 32.8 55.5 30.6 45.5 Z' fill='#454049'/>" +
+            "<path d='M36 62 Q37.5 67 40.5 70' fill='none' stroke='#8b8794' stroke-width='1.5' opacity='.75'/>" +
+            "<path d='M64 62 Q62.5 67 59.5 70' fill='none' stroke='#8b8794' stroke-width='1.5' opacity='.75'/>" +
+            "<path d='M29.2 40.5 Q27.6 19.5 50 19 Q72.4 19.5 70.8 40.5 Q70.2 31 63.8 28.3 Q50 23.4 36.2 28.3 Q29.8 31 29.2 40.5 Z' fill='#4a4038'/>" +
+            "<path d='M36 26.5 Q44 22.8 52 23.4' fill='none' stroke='#6e6259' stroke-width='1.6' opacity='.8'/>" +
+            avBrows(38.2, "#3a332c", 2.5) + avEyes(45.5) + avGlasses("#77808c", 1.9) + avNose() +
+            "<path d='M50 57.2 C46.2 55.2 41.6 55.4 40.2 57.5 C41.7 60 46.4 59.8 50 58.4 C53.6 59.8 58.3 60 59.8 57.5 C58.4 55.4 53.8 55.2 50 57.2 Z' fill='#454049'/>" +
+            avSmile("M46.4 62.2 Q50 63.9 53.6 62.2", "#6e3a24");
+        }
+      },
+      /* النجم — pompadour, gold-framed aviators, open shirt and total confidence */
+      negm: {
+        skin: ["#ffe3ba", "#f0bd82", "#cd8f4d"], neck: "#d89e5f",
+        bg: ["#b08a1e", "#4a3606"], clothes: ["#2b2b31", "#101014"],
+        body: function(P, ch){
+          return avBase(P, ch) +
+            "<path d='M44 71.5 L50 86.5 L56 71.5 L53.2 71.5 L50 79 L46.8 71.5 Z' fill='#f4f1e8'/>" +
+            "<path d='M41.5 73.2 Q50 80.5 58.5 73.2' fill='none' stroke='#e9c860' stroke-width='2'/>" +
+            avFace(P) +
+            "<path d='M28.6 40.5 Q25.8 21.5 38 16 Q51.5 9.8 62.5 16.5 Q73.5 23 71.4 40.5 Q70.2 29.8 61.8 26.8 Q50 22.2 38.2 26.8 Q29.8 30 28.6 40.5 Z' fill='#221812'/>" +
+            "<path d='M35.5 20.5 Q45.5 14.8 56 16.8' fill='none' stroke='#5a4632' stroke-width='2.6' stroke-linecap='round' opacity='.85'/>" +
+            avNose() +
+            "<path d='M33.8 41.3 L48.2 41.3 Q48.2 51.2 41 52.8 Q33.8 51.2 33.8 41.3 Z' fill='#171c22' stroke='#c9a227' stroke-width='1.6'/>" +
+            "<path d='M51.8 41.3 L66.2 41.3 Q66.2 51.2 59 52.8 Q51.8 51.2 51.8 41.3 Z' fill='#171c22' stroke='#c9a227' stroke-width='1.6'/>" +
+            "<path d='M48.2 43.6 Q50 42.6 51.8 43.6' fill='none' stroke='#c9a227' stroke-width='1.6'/>" +
+            "<path d='M36.4 43.4 L43 43.4 L39.2 50.4 L35.6 50.4 Z' fill='#ffffff' opacity='.24'/>" +
+            "<path d='M54.4 43.4 L61 43.4 L57.2 50.4 L53.6 50.4 Z' fill='#ffffff' opacity='.24'/>" +
+            "<path d='M41.5 66.5 Q50 71.5 58.5 66.5 Q50 69 41.5 66.5 Z' fill='rgba(40,26,16,.22)'/>" +
+            avSmile("M44.2 61.6 Q50.5 64.4 56.8 60.2");
+        }
+      }
+    };
+    /* The full SVG for a character id (null for an unknown id, so callers
+       fall back to the letter). Gradient ids are unique per instance —
+       the same character can sit in the picker, the lobby and on the
+       table at once. */
+    function avatarSVG(id){
+      var ch = AVATAR_ART[id];
+      if (!ch) return null;
+      var P = "av" + (++avatarUid) + "_";
+      var defs = "<defs>" +
+        "<radialGradient id='" + P + "bg' cx='38%' cy='26%' r='90%'><stop offset='0%' stop-color='" + ch.bg[0] + "'/><stop offset='100%' stop-color='" + ch.bg[1] + "'/></radialGradient>" +
+        "<radialGradient id='" + P + "sk' cx='38%' cy='28%' r='82%'><stop offset='0%' stop-color='" + ch.skin[0] + "'/><stop offset='55%' stop-color='" + ch.skin[1] + "'/><stop offset='100%' stop-color='" + ch.skin[2] + "'/></radialGradient>" +
+        "<linearGradient id='" + P + "cl' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='" + ch.clothes[0] + "'/><stop offset='100%' stop-color='" + ch.clothes[1] + "'/></linearGradient>" +
+        (ch.defs ? ch.defs(P) : "") + "</defs>";
+      return "<svg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg' aria-hidden='true' focusable='false'>" + defs +
+        "<circle cx='50' cy='50' r='50' fill='url(#" + P + "bg)'/>" +
+        "<circle cx='50' cy='40' r='31' fill='#ffffff' opacity='.07'/>" +
+        ch.body(P, ch) +
+        "<ellipse cx='33' cy='17' rx='27' ry='12' fill='#ffffff' opacity='.10'/></svg>";
+    }
+    /* Paint an .avatar element: the character if the id is known, else
+       the fallback text (first letter / «أنت»). Classes on the element
+       (you-av, speaking…) are left untouched. */
+    function paintAvatar(el, id, fallback){
+      if (!el) return;
+      var svg = id ? avatarSVG(id) : null;
+      if (svg){ el.innerHTML = svg; el.classList.add("has-char"); }
+      else { el.innerHTML = ""; el.textContent = fallback || "؟"; el.classList.remove("has-char"); }
+    }
+    /* The online screen's character picker: eight buttons with the art
+       and the name; the pick is saved and rides in create/join. */
+    (function buildAvatarPicker(){
+      var box = $("avatarPicker"); if (!box) return;
+      AVATARS.forEach(function(a){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "avatar-pick" + (a.id === myAvatar ? " selected" : "");
+        b.setAttribute("data-avatar", a.id);
+        b.setAttribute("aria-label", "شخصية " + a.name);
+        var av = document.createElement("span");
+        av.className = "avatar";
+        av.innerHTML = avatarSVG(a.id);
+        var nm = document.createElement("span");
+        nm.className = "avp-name"; nm.textContent = a.name;
+        b.appendChild(av); b.appendChild(nm);
+        b.addEventListener("click", function(){
+          myAvatar = a.id;
+          lsSet("khasrana_avatar", a.id);
+          box.querySelectorAll(".avatar-pick").forEach(function(x){
+            x.classList.toggle("selected", x === b);
+          });
+          ensureAudio(); playCardSound();
+        });
+        box.appendChild(b);
+      });
+    })();
+
     /* ---------- Room chat + avatar emotes ----------
        The server relays {t:"chat", seat, name, text} and {t:"emote",
        seat, id} to everyone in the room, sender included — so nothing is
@@ -3209,6 +3636,24 @@
     ];
     function emoteChar(id){
       for (var i = 0; i < EMOTES.length; i++) if (EMOTES[i].id === id) return EMOTES[i].ch;
+      return null;
+    }
+    /* إفيهات الأفلام — famous Egyptian movie one-liners, sent exactly
+       like emotes ({t:"emote", id:"ef_…"}) and shown in the same bubble
+       beside the sender's avatar, but as the full line in a clear font
+       and for 2.5s instead of one emoji for 2s. */
+    var EFHAT = [
+      { id: "ef_baba", text: "أنا بابا يلااا 👑" },
+      { id: "ef_nahar", text: "يا نهار أسود! 😱" },
+      { id: "ef_halawa", text: "إيه الحلاوة دي 😍" },
+      { id: "ef_kalam", text: "ده كلام؟! 🤨" },
+      { id: "ef_moalem", text: "يا معلم! 😎" },
+      { id: "ef_mashmaoul", text: "مش معقول! 🙀" },
+      { id: "ef_khosara", text: "يا خسارة! 😩" },
+      { id: "ef_laab", text: "جينا نلعب ولا نهزر؟ 🃏" }
+    ];
+    function efhatText(id){
+      for (var i = 0; i < EFHAT.length; i++) if (EFHAT[i].id === id) return EFHAT[i].text;
       return null;
     }
     /* The 💬 / 😀 buttons exist twice (lobby + action bar) and are shown
@@ -3312,41 +3757,75 @@
       wsSend({ t: "emote", id: id });
       closeEmoteStrip();
     }
-    function popEmoteInto(host, ch, inLobby){
+    function popEmoteInto(host, ch, cls, dur){
       if (!host) return;
       var old = host.querySelector(".emote-pop"); if (old) old.remove();
       var d = document.createElement("div");
-      d.className = "emote-pop" + (inLobby ? " in-lobby" : "");
+      d.className = "emote-pop " + cls;
       d.setAttribute("aria-hidden", "true");
       d.textContent = ch;
       host.appendChild(d);
-      setTimeout(function(){ if (d.parentNode) d.remove(); }, 2050);
+      setTimeout(function(){ if (d.parentNode) d.remove(); }, dur || 2050);
     }
     function showEmotePop(absSeat, id){
-      var ch = emoteChar(id);
+      var quote = efhatText(id);
+      var ch = quote || emoteChar(id);
       if (!ch || typeof absSeat !== "number") return;
       // The chicken emote clucks on EVERY screen, exactly like a Basra;
       // the rest get just a soft pop.
       if (id === "chicken") playCluck(); else playPopSound();
+      var qcls = quote ? " quote" : "";
+      var dur = quote ? 2550 : 2050;
       var inLobby = !$("lobbyView").hidden && onlinePhase === "lobby";
       if (inLobby){
         var rows = $("lobbySeats").children;
-        if (rows[absSeat]){ popEmoteInto(rows[absSeat], ch, true); return; }
+        if (rows[absSeat]){ popEmoteInto(rows[absSeat], ch, "in-lobby" + qcls, dur); return; }
       }
-      popEmoteInto($("seat-" + relSeat(absSeat)), ch, false);
+      // In game the bubble pops BESIDE the avatar (inside its .av-wrap
+      // shell), on the side facing the heart of the table so it can
+      // never run off the screen: the left seat's bubble goes on its
+      // physical right (toward the center); the right seat's — and the
+      // centered top and bottom seats' — on the physical left (the
+      // right seat's left side faces the center too, and the centered
+      // seats have open room on that side at their own level).
+      var seatPos = relSeat(absSeat);
+      var seatEl = $("seat-" + seatPos);
+      var wrap = seatEl ? seatEl.querySelector(".av-wrap") : null;
+      popEmoteInto(wrap || seatEl, ch, (seatPos === "left" ? "dir-r" : "dir-l") + qcls, dur);
     }
-    /* Build the two emoji pickers once: the strip (sends {t:"emote"})
-       and the chat panel's quick row (inserts into the message text). */
+    /* Build the emoji pickers once: the strip — an emoji row plus the
+       «إفيهات الأفلام 🎬» section of quote chips, both sending
+       {t:"emote"} — and the chat panel's quick row (inserts the emoji
+       into the message text). */
     (function buildEmoteUI(){
       var strip = $("emoteStrip");
+      var erow = document.createElement("div");
+      erow.className = "es-emojis";
       EMOTES.forEach(function(e){
         var b = document.createElement("button");
         b.type = "button";
         b.textContent = e.ch;
         b.setAttribute("aria-label", "إيموجي " + e.id);
         b.addEventListener("click", function(){ ensureAudio(); sendEmote(e.id); });
-        strip.appendChild(b);
+        erow.appendChild(b);
       });
+      strip.appendChild(erow);
+      var et = document.createElement("div");
+      et.className = "es-title";
+      et.textContent = "إفيهات الأفلام 🎬";
+      strip.appendChild(et);
+      var qrow = document.createElement("div");
+      qrow.className = "es-quotes";
+      EFHAT.forEach(function(q){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "es-quote";
+        b.textContent = q.text;
+        b.setAttribute("aria-label", "إفيه: " + q.text);
+        b.addEventListener("click", function(){ ensureAudio(); sendEmote(q.id); });
+        qrow.appendChild(b);
+      });
+      strip.appendChild(qrow);
       var row = $("chatEmojiRow");
       EMOTES.forEach(function(e){
         var b = document.createElement("button");
@@ -3380,15 +3859,25 @@
        {t:"rtc", to:<seat>, data:{…}} and it arrives back here as
        {t:"rtc", from:<seat>, data:{…}}. The audio itself flows
        peer-to-peer: one RTCPeerConnection per other human seat (bot
-       seats are skipped), STUN only, payloads {kind:"offer"|"answer",
-       sdp} and {kind:"ice", candidate}.
-       Discovery: turning my mic on announces {kind:"voice-on"} to every
-       other human seat in the room; a seat whose voice is on replies
-       with its own voice-on, so both sides learn the other is on — and
-       members who join (or turn voice on) later are announced to the
-       same way by the membership sync on every lobby/state message.
+       seats are skipped), payloads {kind:"offer"|"answer", sdp} and
+       {kind:"ice", candidate}. ICE uses Google STUN plus the free Open
+       Relay TURN servers — direct peer paths are blocked on many mobile
+       networks (that is why phone↔laptop voice never arrived), and TURN
+       relays the audio through those.
+       Discovery: turning my mic on announces {kind:"voice-on"} AND a
+       {kind:"hello"} to every other human seat in the room; a seat whose
+       voice is on replies with its own voice-on, so both sides learn the
+       other is on — and members who join (or turn voice on) later are
+       announced to the same way by the membership sync on every
+       lobby/state message. Whoever receives a hello while his voice is
+       on and he is the SMALLER seat (re)builds his offer to that seat,
+       so the connection forms whatever order the mics were switched on.
        Glare rule: the SMALLER seat number creates the offer; an offer
        arriving from a seat I have no live connection with is answered.
+       If a connection reaches "failed", the smaller seat tries ONE
+       restartIce; if it fails again the player is told once —
+       «الصوت مش واصل لـ…» — and we stop retrying that seat until he
+       says hello again or the connection recovers.
        A player who never turns his mic on is never connected and never
        blocks anyone else. Leaving the room tears everything down and
        stops the microphone (see voiceTeardown, called from
@@ -3400,8 +3889,20 @@
     var voiceNotified = {};            // absSeat -> true once I sent them my voice-on this session
     var voiceKnownOn = {};             // absSeat -> true once they told me their voice is on
     var voiceSeats = {};               // absSeat -> "human" | "bot" for seats currently filled
+    var voiceIceRestarted = {};        // absSeat -> true once the one allowed restartIce was spent
+    var voiceFailTold = {};            // absSeat -> true once the «الصوت مش واصل» notice was shown
+    var voiceGaveUp = {};              // absSeat -> true once retries to that seat stopped
     var myAnalyser = null, voiceTickInt = null;
     var VOICE_ERR = "مش قادر أوصل للمايك — ادّي اللعبة إذن المايك وجرب تاني";
+    var VOICE_ICE = { iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: [
+          "turn:openrelay.metered.ca:80",
+          "turn:openrelay.metered.ca:443",
+          "turn:openrelay.metered.ca:443?transport=tcp"
+        ],
+        username: "openrelayproject", credential: "openrelayproject" }
+    ] };
 
     function voiceSupported(){
       return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.RTCPeerConnection);
@@ -3409,6 +3910,19 @@
     function voiceShowErr(){
       if (!$("lobbyView").hidden) setLobbyErr(VOICE_ERR);
       else banner(VOICE_ERR, "forced-b");
+    }
+    function voiceSeatName(seat){
+      if (O && O.players && O.players[seat] && O.players[seat].name) return O.players[seat].name;
+      if (lobbyData && lobbyData.seats && lobbyData.seats[seat] && lobbyData.seats[seat].name) return lobbyData.seats[seat].name;
+      return "لاعب";
+    }
+    /* Shown once per player when his voice connection has failed even
+       after the single ICE restart — so a silent failure is never a
+       mystery. */
+    function voiceFailNotice(seat){
+      var msg = "الصوت مش واصل لـ" + voiceSeatName(seat);
+      if (!$("lobbyView").hidden) setLobbyErr(msg);
+      else banner(msg, "forced-b");
     }
     function refreshMicBtns(){
       ["micBtnLobby", "micBtnGame"].forEach(function(id){
@@ -3449,6 +3963,15 @@
       Object.keys(voiceKnownOn).forEach(function(k){
         if (voiceSeats[k] !== "human") delete voiceKnownOn[k];
       });
+      Object.keys(voiceIceRestarted).forEach(function(k){
+        if (voiceSeats[k] !== "human") delete voiceIceRestarted[k];
+      });
+      Object.keys(voiceFailTold).forEach(function(k){
+        if (voiceSeats[k] !== "human") delete voiceFailTold[k];
+      });
+      Object.keys(voiceGaveUp).forEach(function(k){
+        if (voiceSeats[k] !== "human") delete voiceGaveUp[k];
+      });
       if (voiceOn) voiceSyncMesh();
     }
     function voiceSyncMesh(){
@@ -3457,33 +3980,47 @@
         if (!voiceNotified[seat]){
           voiceNotified[seat] = true;
           wsSend({ t: "rtc", to: seat, data: { kind: "voice-on" } });
+          // The hello rides with the announcement: whoever has his
+          // voice on and is the smaller seat (re)builds his offer to
+          // me, so the mesh forms in any mic-on order.
+          wsSend({ t: "rtc", to: seat, data: { kind: "hello" } });
         }
         maybeOffer(seat);
       });
     }
-    /* Only the smaller seat number offers, and only to a seat known to
-       have its voice on — that is what keeps two willing players from
-       offering at each other at the same time. */
-    function maybeOffer(seat){
-      if (!voiceOn || !voiceKnownOn[seat]) return;
-      if (mySeat < 0 || mySeat >= seat) return;
-      var rec = voicePeers[seat];
-      if (rec){
-        var cs = rec.pc.connectionState;
-        if (cs !== "closed" && cs !== "failed") return;   // a live (or forming) connection already exists
-        voiceDropPeer(seat);
-      }
-      rec = voiceCreatePeer(seat);
+    /* Create (or, with iceRestart, re-create) my offer to a seat and
+       send it over the room socket. */
+    function voiceSendOffer(seat, iceRestart){
+      var rec = voicePeers[seat]; if (!rec) return;
       var pc = rec.pc;
-      pc.createOffer()
+      pc.createOffer(iceRestart ? { iceRestart: true } : undefined)
         .then(function(off){ return pc.setLocalDescription(off); })
         .then(function(){
           wsSend({ t: "rtc", to: seat, data: { kind: "offer", sdp: pc.localDescription } });
         })
         .catch(function(){});
     }
+    /* Only the smaller seat number offers, and only to a seat known to
+       have its voice on — that is what keeps two willing players from
+       offering at each other at the same time. With force (a hello just
+       arrived) an existing but not-yet-connected peer is rebuilt; a
+       connected one is always left alone. */
+    function maybeOffer(seat, force){
+      if (!voiceOn || !voiceKnownOn[seat]) return;
+      if (mySeat < 0 || mySeat >= seat) return;
+      if (voiceGaveUp[seat]) return;
+      var rec = voicePeers[seat];
+      if (rec){
+        var cs = rec.pc.connectionState;
+        if (cs === "connected") return;
+        if (!force && cs !== "closed" && cs !== "failed") return;   // a live (or forming) connection already exists
+        voiceDropPeer(seat);
+      }
+      voiceCreatePeer(seat);
+      voiceSendOffer(seat, false);
+    }
     function voiceCreatePeer(seat){
-      var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+      var pc = new RTCPeerConnection(VOICE_ICE);
       var rec = { pc: pc, audio: null, analyser: null };
       voicePeers[seat] = rec;
       if (voiceStream){
@@ -3500,12 +4037,34 @@
         voiceAttachAudio(seat, stream);
       };
       pc.onconnectionstatechange = function(){
-        if (pc.connectionState === "failed" || pc.connectionState === "closed"){
-          voiceDropPeer(seat);
-          // Rebuild from the smaller-seat rule: if that is me I re-offer,
-          // otherwise the other side's own failure handler re-offers to me.
-          if (voiceOn && voiceKnownOn[seat]) maybeOffer(seat);
+        var cs = pc.connectionState;
+        if (cs === "connected"){
+          // A working path resets the failure bookkeeping for this seat.
+          delete voiceIceRestarted[seat];
+          delete voiceFailTold[seat];
+          delete voiceGaveUp[seat];
+          return;
         }
+        if (cs === "failed"){
+          // One restartIce, from the smaller seat only: renegotiate and
+          // let ICE try again (the TURN relay is the usual way through).
+          if (voiceOn && mySeat >= 0 && mySeat < seat && !voiceIceRestarted[seat]){
+            voiceIceRestarted[seat] = true;
+            try { pc.restartIce(); } catch(e){}
+            voiceSendOffer(seat, true);
+            return;   // keep this peer — the restart plays out on it
+          }
+          // The restart was already spent (or I am not the offerer):
+          // tell the player once, then stop retrying this seat.
+          if (!voiceFailTold[seat]){
+            voiceFailTold[seat] = true;
+            if (voiceOn) voiceFailNotice(seat);
+          }
+          voiceGaveUp[seat] = true;
+          voiceDropPeer(seat);
+          return;
+        }
+        if (cs === "closed") voiceDropPeer(seat);
       };
       return rec;
     }
@@ -3550,6 +4109,7 @@
       if (typeof from !== "number" || !data || typeof data.kind !== "string") return;
       if (data.kind === "voice-on"){
         voiceKnownOn[from] = true;
+        delete voiceGaveUp[from];   // a fresh announcement earns a fresh try
         if (voiceOn){
           if (!voiceNotified[from]){
             voiceNotified[from] = true;
@@ -3562,6 +4122,22 @@
       if (data.kind === "voice-off"){
         delete voiceKnownOn[from];
         voiceDropPeer(from);
+        return;
+      }
+      if (data.kind === "hello"){
+        // He just switched his voice on. Remember it, forgive any past
+        // failure with him, answer his discovery if needed, and — if I
+        // am the smaller seat — (re)build my offer to him right away,
+        // whatever state my old connection to him was in.
+        voiceKnownOn[from] = true;
+        delete voiceGaveUp[from];
+        if (voiceOn){
+          if (!voiceNotified[from]){
+            voiceNotified[from] = true;
+            wsSend({ t: "rtc", to: from, data: { kind: "voice-on" } });
+          }
+          maybeOffer(from, true);
+        }
         return;
       }
       if (!voiceOn) return;   // offers/answers/ice only matter while my voice is on
@@ -3662,6 +4238,12 @@
         if (!voiceTickInt) voiceTickInt = setInterval(voiceTick, 160);
         refreshMicBtns();
         voiceSyncMesh();
+        // Say hello to every human seat in the room: whoever already
+        // has his voice on and is the smaller seat (re)builds his offer
+        // to me, so the mesh forms whatever order the mics came on in.
+        voiceHumanSeats().forEach(function(seat){
+          wsSend({ t: "rtc", to: seat, data: { kind: "hello" } });
+        });
       }).catch(function(){ voiceShowErr(); });
     }
     function toggleVoiceMute(){
@@ -3693,6 +4275,7 @@
       if (mySeat >= 0) setSpeaking(mySeat, false);
       voiceOn = false; voiceMuted = false;
       voiceNotified = {}; voiceKnownOn = {}; voiceIceQ = {}; voiceSeats = {};
+      voiceIceRestarted = {}; voiceFailTold = {}; voiceGaveUp = {};
       myAnalyser = null;
       if (voiceTickInt){ clearInterval(voiceTickInt); voiceTickInt = null; }
       refreshMicBtns();
