@@ -31,6 +31,12 @@
         --danger:#e4573d;
         --panel:#10151a;
         --panel-line:rgba(201,162,39,.35);
+        /* ===== TABLE surface + CARD FACE (defaults = theme 1) — the theme
+           blocks further down override these per chosen style ===== */
+        --felt-a:#1e8a5b; --felt-b:#146845; --felt-c:#0b4a30; --felt-d:#073a26;
+        --edge-a:#0d5a3c; --edge-b:#07402a; --edge-c:#042418;
+        --face-bg:linear-gradient(170deg, #ffffff, #fdfcf7 70%, #f4f1e6);
+        --face-ink:#23202b; --face-red:#c1272d; --face-line:#ddd6c2; --face-ring:#fffdf6;
         /* ===== CARD BACK (design #1: Emerald Royal Gold) — swappable: change only this block ===== */
         --card-back-bg:
           radial-gradient(120% 90% at 50% 0%, #116149 0%, #0a4230 45%, #062a1f 100%);
@@ -193,14 +199,14 @@
       .table3d::before{ /* the table's side edge / thickness */
         content:""; position:absolute; inset:0; transform:translateY(15px);
         border-radius:44px;
-        background:linear-gradient(180deg, #0d5a3c 0%, #07402a 55%, #042418 100%);
+        background:linear-gradient(180deg, var(--edge-a) 0%, var(--edge-b) 55%, var(--edge-c) 100%);
         box-shadow:0 34px 55px rgba(0,0,0,.75);
       }
       .felt{
         position:relative; border-radius:44px; overflow:hidden;
         min-height:400px; padding:38px 16px 26px;
         background:
-          radial-gradient(ellipse 95% 72% at 50% 36%, #1e8a5b 0%, #146845 46%, #0b4a30 78%, #073a26 100%);
+          radial-gradient(ellipse 95% 72% at 50% 36%, var(--felt-a) 0%, var(--felt-b) 46%, var(--felt-c) 78%, var(--felt-d) 100%);
         box-shadow:
           inset 0 2px 0 rgba(255,255,255,.16),
           inset 0 0 0 2px rgba(0,0,0,.18),
@@ -248,12 +254,12 @@
       }
       @keyframes dealIn{ from{ opacity:0; transform:translateY(-10px) scale(.92);} to{ opacity:1; } }
       .card.face{
-        background:linear-gradient(170deg, #ffffff, #fdfcf7 70%, #f4f1e6);
-        color:var(--black);
-        box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 0 0 1px #ddd6c2;
+        background:var(--face-bg);
+        color:var(--face-ink);
+        box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 0 0 1px var(--face-line);
         cursor:default;
       }
-      .card.red{ color:var(--red); }
+      .card.red{ color:var(--face-red); }
       .card .corner{ position:absolute; display:flex; flex-direction:column; align-items:center; line-height:.92; font-weight:900; z-index:2; }
       .card .corner b{ font-size:calc(var(--cw) * .27); }
       .card .corner i{ font-style:normal; font-size:calc(var(--cw) * .22); }
@@ -274,7 +280,7 @@
       .card .face-art{
         position:absolute; inset:15% 17%; border-radius:5px;
         border:1.5px solid currentColor;
-        box-shadow: inset 0 0 0 2.5px #fffdf6, inset 0 0 0 4px currentColor;
+        box-shadow: inset 0 0 0 2.5px var(--face-ring), inset 0 0 0 4px currentColor;
         background:linear-gradient(170deg, rgba(0,0,0,.05), rgba(0,0,0,0) 55%);
         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
       }
@@ -339,7 +345,7 @@
         cursor:pointer; transform-origin:50% 105%;
         transform:rotate(var(--rot, 0deg)) translateY(calc(var(--arc, 0px) + var(--lift, 0px)));
         transition:transform .15s ease, box-shadow .15s ease;
-        box-shadow:0 10px 22px rgba(0,0,0,.55), inset 0 0 0 1px #ddd6c2;
+        box-shadow:0 10px 22px rgba(0,0,0,.55), inset 0 0 0 1px var(--face-line);
       }
       .my-hand .card.face:hover{ --lift:-12px; }
       .my-hand .card.face.selected{ --lift:-24px; box-shadow:0 0 0 3px var(--gold), 0 18px 30px rgba(0,0,0,.6); }
@@ -479,7 +485,7 @@
       /* mini table diagram inside the player-count choices */
       .mini-table{
         position:relative; width:46px; height:36px; border-radius:8px; display:block; margin:0 auto 7px;
-        background:radial-gradient(ellipse 95% 80% at 50% 40%, #1e8a5b, #0b4a30);
+        background:radial-gradient(ellipse 95% 80% at 50% 40%, var(--felt-a), var(--felt-c));
         box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.3), 0 3px 8px rgba(0,0,0,.4);
       }
       .mini-table .dot{ position:absolute; width:10px; height:10px; border-radius:50%; background:#e8cf7a; border:1.5px solid rgba(255,255,255,.5); }
@@ -549,6 +555,12 @@
         font-size:11px; font-weight:900; color:#ffb4a3; line-height:1.5;
         background:rgba(120,34,18,.85); border:1px solid #ff8a70; border-radius:999px; padding:1px 10px;
       }
+      .bot-badge{
+        font-size:11px; font-weight:900; color:#d9f7e6; line-height:1.5;
+        background:rgba(20,70,45,.9); border:1px solid #5ec98d; border-radius:999px; padding:1px 10px;
+      }
+      .lobby-seat .join-btn{ margin-inline-start:auto; flex:0 0 auto; padding:5px 18px; font-size:13.5px; min-height:2.4rem; }
+      .rooms-refresh{ font-size:17px; }
       .soon-badge{
         display:inline-block; vertical-align:middle; margin-inline-start:8px;
         font-size:11px; font-weight:900; color:#241a02; line-height:1.4;
@@ -573,6 +585,81 @@
       .dl-section .btn{ text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
       .dl-note{ display:none; text-align:center; font-size:12.5px; color:var(--gold-3); font-weight:700; line-height:1.7; margin-top:4px; }
       .dl-note.show{ display:block; }
+
+      /* ================= THEMES =================
+         Table themes: felt surface + table edge + trim/accent (the --gold
+         family). Card themes: face (bg / ink / red / line / court ring) +
+         back (bg pattern / frame / logo). The SAME variable blocks serve
+         the live game (html[data-table] / html[data-cards]) and the picker
+         previews (.tt-N / .ct-N), so a preview is the real style, shrunk.
+         INVARIANT for every card theme: the back always carries «خسرانة»
+         + KHASRANA inside its frame — only colors/pattern change. */
+      html[data-table="t1"], .tt-1{ --felt-a:#1e8a5b; --felt-b:#146845; --felt-c:#0b4a30; --felt-d:#073a26; --edge-a:#0d5a3c; --edge-b:#07402a; --edge-c:#042418; --gold:#c9a227; --gold-2:#e8cf7a; --gold-3:#f5e3ac; --gold-dim:#8a7225; }
+      html[data-table="t2"], .tt-2{ --felt-a:#a52a33; --felt-b:#7c1d26; --felt-c:#571219; --felt-d:#3d0b10; --edge-a:#6d1a21; --edge-b:#4a1015; --edge-c:#2c080b; --gold:#c9a227; --gold-2:#e8cf7a; --gold-3:#f5e3ac; --gold-dim:#8a7225; }
+      html[data-table="t3"], .tt-3{ --felt-a:#2a5f9e; --felt-b:#1d4476; --felt-c:#122c50; --felt-d:#0a1e38; --edge-a:#1c4066; --edge-b:#122a47; --edge-c:#081627; --gold:#aebdc9; --gold-2:#d7e1ea; --gold-3:#eef3f8; --gold-dim:#71808e; }
+      html[data-table="t4"], .tt-4{ --felt-a:#5b3a8e; --felt-b:#422a6b; --felt-c:#2c1c49; --felt-d:#1d1233; --edge-a:#3a2560; --edge-b:#271741; --edge-c:#150b26; --gold:#b9a8d9; --gold-2:#d9cdf0; --gold-3:#efe8fa; --gold-dim:#7d6ba3; }
+      html[data-table="t5"], .tt-5{ --felt-a:#4c4c52; --felt-b:#35353a; --felt-c:#232327; --felt-d:#131316; --edge-a:#333338; --edge-b:#1f1f23; --edge-c:#0b0b0d; --gold:#c47b4a; --gold-2:#e0a878; --gold-3:#f2cdb0; --gold-dim:#8a5636; }
+      html[data-table="t6"], .tt-6{ --felt-a:#7a4a2a; --felt-b:#5a3420; --felt-c:#3d2313; --felt-d:#2a170b; --edge-a:#4e2e1a; --edge-b:#33200f; --edge-c:#1c0f05; --gold:#e3d3ae; --gold-2:#f0e5c8; --gold-3:#faf3e0; --gold-dim:#a08c5f; }
+      html[data-table="t7"], .tt-7{ --felt-a:#bb9057; --felt-b:#96703c; --felt-c:#6f5228; --felt-d:#4f3a1c; --edge-a:#7d5c2e; --edge-b:#573f1e; --edge-c:#382812; --gold:#a8742c; --gold-2:#d9ab55; --gold-3:#eed9a8; --gold-dim:#77571f; }
+      html[data-table="t8"], .tt-8{ --felt-a:#1e8a94; --felt-b:#146a74; --felt-c:#0b4a52; --felt-d:#06333a; --edge-a:#125e66; --edge-b:#0a4149; --edge-c:#05262b; --gold:#c3d4d8; --gold-2:#e2edef; --gold-3:#f4f9fa; --gold-dim:#7e969c; }
+      html[data-table="t9"], .tt-9{ --felt-a:#5d6b7a; --felt-b:#46525f; --felt-c:#2f3944; --felt-d:#20262e; --edge-a:#3c4652; --edge-b:#272f38; --edge-c:#141a20; --gold:#7fa3c4; --gold-2:#a9c4de; --gold-3:#d3e2f0; --gold-dim:#55748f; }
+      html[data-table="t10"], .tt-10{ --felt-a:#6e4525; --felt-b:#513218; --felt-c:#38220f; --felt-d:#261708; --edge-a:#452b14; --edge-b:#2c1c0a; --edge-c:#190f04; --gold:#c9973f; --gold-2:#e3bc6a; --gold-3:#f2ddab; --gold-dim:#8f6c2a; }
+
+      html[data-cards="c1"], .ct-1{ --face-bg:linear-gradient(170deg,#ffffff,#fdfcf7 70%,#f4f1e6); --face-ink:#23202b; --face-red:#c1272d; --face-line:#ddd6c2; --face-ring:#fffdf6; --card-back-bg:radial-gradient(120% 90% at 50% 0%, #116149 0%, #0a4230 45%, #062a1f 100%); --card-back-frame:#d9b64a; --card-back-frame-soft:rgba(217,182,74,.55); --card-back-logo:#ecd284; }
+      html[data-cards="c2"], .ct-2{ --face-bg:linear-gradient(170deg,#2c2c33,#17171c 70%,#0b0b0f); --face-ink:#e3c566; --face-red:#e08a3c; --face-line:#45402a; --face-ring:#0b0b0f; --card-back-bg:repeating-linear-gradient(45deg, rgba(217,182,74,.15) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, rgba(217,182,74,.15) 0 2px, transparent 2px 16px), radial-gradient(120% 90% at 50% 0%, #2b2b31 0%, #151519 50%, #060607 100%); --card-back-frame:#d9b64a; --card-back-frame-soft:rgba(217,182,74,.55); --card-back-logo:#ecd284; }
+      html[data-cards="c3"], .ct-3{ --face-bg:linear-gradient(170deg,#fffaf0,#fdf6e3 70%,#f3e9d2); --face-ink:#26241f; --face-red:#b3202c; --face-line:#e0d3ae; --face-ring:#fffdf6; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #b03038 0%, #8c1f28 45%, #5f121c 100%); --card-back-frame:#e8cf7a; --card-back-frame-soft:rgba(232,207,122,.5); --card-back-logo:#ffffff; }
+      html[data-cards="c4"], .ct-4{ --face-bg:linear-gradient(170deg,#ffffff,#f4f9ff 70%,#e2edfb); --face-ink:#16324f; --face-red:#c1272d; --face-line:#b9d0ea; --face-ring:#ffffff; --card-back-bg:repeating-radial-gradient(circle at 50% 135%, transparent 0 9px, rgba(255,255,255,.14) 9px 11px, transparent 11px 20px), radial-gradient(120% 90% at 50% 0%, #1d6fb8 0%, #114e86 45%, #082f57 100%); --card-back-frame:#cfe6f7; --card-back-frame-soft:rgba(207,230,247,.5); --card-back-logo:#ffffff; }
+      html[data-cards="c5"], .ct-5{ --face-bg:linear-gradient(170deg,#f7f2ff,#efe7fd 70%,#e0d1f8); --face-ink:#4b2a7a; --face-red:#a03fae; --face-line:#c9b6ef; --face-ring:#fbf8ff; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.09) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, rgba(255,255,255,.09) 0 2px, transparent 2px 16px), radial-gradient(120% 90% at 50% 0%, #5b3a9e 0%, #3d2470 45%, #221243 100%); --card-back-frame:#c9c2d9; --card-back-frame-soft:rgba(201,194,217,.5); --card-back-logo:#e8e4f2; }
+      html[data-cards="c6"], .ct-6{ --face-bg:linear-gradient(170deg,#fffdf4,#fdf8e7 70%,#f5ecc9); --face-ink:#2b2418; --face-red:#b02a30; --face-line:#dcc887; --face-ring:#d9b64a; --card-back-bg:repeating-linear-gradient(45deg, rgba(90,60,5,.16) 0 2px, transparent 2px 14px), repeating-linear-gradient(-45deg, rgba(90,60,5,.16) 0 2px, transparent 2px 14px), radial-gradient(120% 90% at 50% 0%, #eed88f 0%, #cfa93e 45%, #96721c 100%); --card-back-frame:#6d5310; --card-back-frame-soft:rgba(109,83,16,.55); --card-back-logo:#3d2c05; }
+      html[data-cards="c7"], .ct-7{ --face-bg:linear-gradient(170deg,#fff8fa,#fff1f5 70%,#fadfe8); --face-ink:#57424e; --face-red:#d6577f; --face-line:#efc2d1; --face-ring:#fffafd; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #c24d78 0%, #9c2f58 45%, #6d1a3c 100%); --card-back-frame:#f6cfdd; --card-back-frame-soft:rgba(246,207,221,.5); --card-back-logo:#ffffff; }
+      html[data-cards="c8"], .ct-8{ --face-bg:linear-gradient(170deg,#141b2e,#0b0f1a 70%,#05070d); --face-ink:#39ff88; --face-red:#ff4fd8; --face-line:#274b3a; --face-ring:#05070d; --card-back-bg:repeating-linear-gradient(0deg, rgba(57,255,136,.10) 0 2px, transparent 2px 14px), repeating-linear-gradient(90deg, rgba(57,255,136,.10) 0 2px, transparent 2px 14px), radial-gradient(120% 90% at 50% 0%, #131c2e 0%, #0a0f1c 50%, #03040a 100%); --card-back-frame:#39ff88; --card-back-frame-soft:rgba(57,255,136,.5); --card-back-logo:#39ff88; }
+      html[data-cards="c9"], .ct-9{ --face-bg:linear-gradient(170deg,#f6ead0,#efe0b4 70%,#e2cb90); --face-ink:#4a3520; --face-red:#8a4b2a; --face-line:#c6ad72; --face-ring:#f8efd2; --card-back-bg:repeating-linear-gradient(45deg, rgba(247,241,222,.13) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(247,241,222,.13) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #8a5f36 0%, #654321 45%, #3c2510 100%); --card-back-frame:#d9c491; --card-back-frame-soft:rgba(217,196,145,.5); --card-back-logo:#f7f1de; }
+      html[data-cards="c10"], .ct-10{ --face-bg:linear-gradient(170deg,#ffffff,#ffffff 70%,#f0f1f2); --face-ink:#3c4043; --face-red:#8f959b; --face-line:#dde0e3; --face-ring:#ffffff; --card-back-bg:radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #e8ebed 55%, #d3d8db 100%); --card-back-frame:#9aa0a6; --card-back-frame-soft:rgba(154,160,166,.55); --card-back-logo:#3c4043; }
+
+      /* ---------- Appearance picker (☰ menu grids + start-screen cyclers) ---------- */
+      .appearance{ margin-top:14px; border-top:1px solid rgba(201,162,39,.3); padding-top:12px; }
+      .appearance h3{ margin:0 0 2px; font-size:14px; color:var(--gold-2); font-weight:900; text-align:center; }
+      .ap-sub{ font-size:12.5px; font-weight:900; color:var(--gold-2); margin:12px 0 7px; }
+      .theme-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+      .theme-opt{
+        font-family:inherit; cursor:pointer; position:relative; min-height:0;
+        display:flex; flex-direction:column; align-items:center; gap:5px;
+        background:rgba(255,255,255,.04); border:1.5px solid rgba(255,255,255,.14); border-radius:12px;
+        padding:8px 4px 7px; color:var(--cream);
+        transition:border-color .15s, background .15s, transform .08s;
+      }
+      .theme-opt:active{ transform:scale(.97); }
+      .theme-opt.selected{
+        border-color:var(--gold);
+        background:linear-gradient(180deg, rgba(201,162,39,.20), rgba(201,162,39,.05));
+        box-shadow:0 0 0 1px var(--gold);
+      }
+      .theme-opt.selected::after{
+        content:"✓"; position:absolute; top:-7px; inset-inline-end:-5px; z-index:2;
+        width:19px; height:19px; border-radius:50%; font-size:11px; font-weight:900; line-height:19px; text-align:center;
+        background:linear-gradient(180deg,#f0d98c,#c9a227); color:#241a02; border:1.5px solid #fff3c4;
+      }
+      .sw-table{
+        display:block; width:100%; height:38px; border-radius:7px; flex:0 0 auto;
+        background:radial-gradient(ellipse 95% 72% at 50% 36%, var(--felt-a) 0%, var(--felt-b) 46%, var(--felt-c) 78%, var(--felt-d) 100%);
+        border:2.5px solid var(--gold);
+        box-shadow:inset 0 0 10px rgba(0,0,0,.35);
+      }
+      .theme-name{ font-size:10.5px; font-weight:800; line-height:1.35; text-align:center; }
+      .theme-opt .card.back{ --cw:40px; animation:none; }
+      .ap-compact{ margin-top:16px; border-top:1px solid rgba(217,182,74,.25); padding-top:12px; display:flex; flex-direction:column; gap:9px; }
+      .ap-row{ display:flex; align-items:center; gap:8px; }
+      .ap-label{ font-size:12.5px; font-weight:900; color:var(--gold-2); flex:0 0 46px; text-align:start; }
+      .ap-arrow{
+        font-family:inherit; cursor:pointer; flex:0 0 auto; width:34px; height:34px; min-height:34px; border-radius:50%;
+        border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.35); color:#e8ece9; font-size:17px; line-height:1;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .ap-arrow:active{ transform:scale(.94); }
+      .ap-cur{ flex:1; display:flex; align-items:center; gap:9px; justify-content:center; min-width:0; }
+      .ap-cur .theme-name{ font-size:13px; }
+      .ap-cur .sw-table{ width:44px; height:30px; }
+      .ap-cur .card.back{ --cw:26px; animation:none; }
 
       @media (max-width:560px){
         .felt{ border-radius:34px; min-height:348px; padding:32px 10px 22px; }
@@ -601,6 +688,10 @@
         .mini-back{ width:14px; height:20px; }
         .mini-back + .mini-back{ margin-inline-start:-7px; }
         .choice-grid{ grid-template-columns:1fr; }
+        .theme-grid{ gap:6px; }
+        .theme-name{ font-size:9.5px; }
+        .theme-opt .card.back{ --cw:33px; }
+        .sw-table{ height:31px; }
         .choice-row{ gap:7px; }
         .choice-name{ font-size:14.5px; }
         .chicken-pop{ font-size:26px; }
@@ -622,6 +713,19 @@
         *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
       }
     </style>
+    <script>
+      /* Apply the saved appearance (table + card themes) before first paint,
+         so the table never flashes in the default style. The full theme
+         system lives in the main script at the end of the body. */
+      try {
+        var _tt = localStorage.getItem("khasrana_table_theme");
+        var _ct = localStorage.getItem("khasrana_card_theme");
+        if (!/^t([1-9]|10)$/.test(_tt || "")) _tt = "t1";
+        if (!/^c([1-9]|10)$/.test(_ct || "")) _ct = "c1";
+        document.documentElement.setAttribute("data-table", _tt);
+        document.documentElement.setAttribute("data-cards", _ct);
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div class="wrap">
@@ -653,6 +757,20 @@
                 <span class="mode-name">🌐 العب أونلاين</span>
                 <span class="mode-desc">غرف خاصة بكود — اعمل غرفة وابعث الكود لصحابك، أو ادخل غرفة بكود وصلك</span>
               </button>
+            </div>
+            <div class="ap-compact" aria-label="المظهر">
+              <div class="ap-row">
+                <span class="ap-label">الطاولة</span>
+                <button class="ap-arrow" id="tblPrev" type="button" aria-label="ستايل الطاولة السابق">‹</button>
+                <span class="ap-cur"><span class="sw-table tt-1" id="tblSwatch"></span><span class="theme-name" id="tblName">زمردي ملكي</span></span>
+                <button class="ap-arrow" id="tblNext" type="button" aria-label="ستايل الطاولة التالي">›</button>
+              </div>
+              <div class="ap-row">
+                <span class="ap-label">الورق</span>
+                <button class="ap-arrow" id="crdPrev" type="button" aria-label="ستايل الورق السابق">‹</button>
+                <span class="ap-cur"><span id="crdSwatch"></span><span class="theme-name" id="crdName">زمردي ملكي ذهبي</span></span>
+                <button class="ap-arrow" id="crdNext" type="button" aria-label="ستايل الورق التالي">›</button>
+              </div>
             </div>
           </div>
 
@@ -717,6 +835,11 @@
             <div class="start-sec">اسمك</div>
             <input class="online-input" id="onlineName" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" />
 
+            <button class="mode-btn online" id="openRoomsBtn" type="button" style="margin-top:16px">
+              <span class="mode-name">🚪 الغرف المفتوحة</span>
+              <span class="mode-desc">شوف الغرف العامة اللي مستنية لاعبين وادخل أي واحدة على طول — من غير كود</span>
+            </button>
+
             <div class="start-sec">اعمل غرفة جديدة</div>
             <div class="choice-row" id="onlineCountChoices" role="group" aria-label="عدد اللاعبين في الغرفة">
               <button type="button" class="choice online-count-choice selected" data-count="2">
@@ -732,6 +855,17 @@
                 <span class="choice-desc">ترابيزة كاملة</span>
               </button>
             </div>
+            <div class="start-sec">ظهور الغرفة</div>
+            <div class="choice-grid" id="listedChoices" role="group" aria-label="ظهور الغرفة">
+              <button type="button" class="choice listed-choice selected" data-listed="1">
+                <span class="choice-name">غرفة عامة</span>
+                <span class="choice-desc">بتظهر في قائمة «الغرف المفتوحة» — أي حد يقدر يدخلها</span>
+              </button>
+              <button type="button" class="choice listed-choice" data-listed="0">
+                <span class="choice-name">خاصة بالكود بس</span>
+                <span class="choice-desc">ما بتظهرش في القائمة — الدخول بالكود بس</span>
+              </button>
+            </div>
             <button class="btn primary start-go" id="createRoomBtn" type="button">اعمل غرفة</button>
 
             <div class="start-sec">ادخل غرفة بكود</div>
@@ -743,13 +877,45 @@
             <p class="online-err" id="onlineErr"></p>
           </div>
 
+          <!-- Screen 5 (open rooms): public rooms anyone can join -->
+          <div id="roomsView" hidden>
+            <div class="setup-head">
+              <button class="back-btn" id="roomsBackBtn" type="button" aria-label="رجوع لشاشة الأونلاين">→</button>
+              <div class="start-sec">الغرف المفتوحة</div>
+              <button class="back-btn rooms-refresh" id="roomsRefreshBtn" type="button" aria-label="تحديث قائمة الغرف">↻</button>
+            </div>
+            <p class="start-sub">دوس «ادخل» على أي غرفة وهتلاقي نفسك في اللوبي على طول. القائمة بتتحدث لوحدها كل شوية.</p>
+            <div class="seat-list" id="roomsList"></div>
+            <p class="online-status" id="roomsStatus">بنحمّل الغرف…</p>
+            <p class="online-err" id="roomsErr"></p>
+          </div>
+
           <!-- Screen 4 (lobby): room code + seats, host starts when full -->
           <div id="lobbyView" hidden>
             <div class="start-sec">غرفتك جاهزة — ابعث الكود لصحابك</div>
             <div class="lobby-code" id="lobbyCode">----</div>
             <button class="btn" id="copyCodeBtn" type="button">📋 نسخ الكود</button>
             <p class="online-status" id="copyNote"></p>
+            <p class="online-status" id="lobbyListed"></p>
             <div class="seat-list" id="lobbySeats"></div>
+            <div id="botControls" style="display:none">
+              <div class="start-sec">مستوى الكمبيوتر — للكراسي اللي هتتكمل</div>
+              <div class="choice-grid" id="botDiffChoices" role="group" aria-label="مستوى الكمبيوتر في الغرفة">
+                <button type="button" class="choice bot-diff-choice" data-level="easy">
+                  <span class="choice-name">سهل</span>
+                </button>
+                <button type="button" class="choice bot-diff-choice selected" data-level="medium">
+                  <span class="choice-name">متوسط</span>
+                </button>
+                <button type="button" class="choice bot-diff-choice" data-level="hard">
+                  <span class="choice-name">صعب</span>
+                </button>
+                <button type="button" class="choice bot-diff-choice" data-level="pro">
+                  <span class="choice-name">محترف</span>
+                </button>
+              </div>
+              <button class="btn primary start-go" id="lobbyBotsBtn" type="button" style="display:none">🤖 ابدأ وكمّل الباقي كمبيوتر</button>
+            </div>
             <button class="btn primary start-go" id="lobbyStartBtn" type="button" style="display:none">ابدأ اللعب</button>
             <button class="btn start-go" id="lobbyLeaveBtn" type="button" style="margin-top:10px">خروج من الغرفة</button>
             <p class="online-err" id="lobbyErr"></p>
@@ -839,6 +1005,13 @@
           <button class="btn" id="soundBtn" type="button">الصوت: شغال</button>
           <button class="btn" id="homeBtn" type="button">العودة للقائمة الرئيسية</button>
         </div>
+        <section class="appearance" aria-label="المظهر">
+          <h3>🎨 المظهر</h3>
+          <div class="ap-sub">ستايل الطاولة</div>
+          <div class="theme-grid" id="tableThemeGrid" role="group" aria-label="ستايل الطاولة"></div>
+          <div class="ap-sub">ستايل الورق</div>
+          <div class="theme-grid" id="cardThemeGrid" role="group" aria-label="ستايل الورق"></div>
+        </section>
         <section class="dl-section" aria-label="تنزيل اللعبة و GitHub">
           <h3>📦 اللعبة كملف — GitHub والموبايل</h3>
           <p>اللعبة ملف واحد بيشتغل في المتصفح على طول، وتقدر تثبّتها على الموبايل كتطبيق من المتصفح نفسه.</p>
@@ -2010,6 +2183,8 @@
     var gameMode = "cpu";              // "cpu" | "online"
     var ws = null, wsIntentionalClose = false;
     var onlineSize = 2;                // room size chosen on the online screen
+    var onlineListed = true;           // new room is public (listed) by default
+    var roomsOpen = false, roomsTimer = null;   // open-rooms list screen + its 4s auto-refresh
     var onlinePhase = "idle";          // idle | connecting | lobby | playing
     var mySeat = -1, roomCode = "", roomToken = "", roomSize = 2, roomHost = -1;
     var O = null;                      // last {t:"state"} message from the server
@@ -2030,6 +2205,7 @@
     function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
 
     function setOnlineErr(t){ var e = $("onlineErr"); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
+    function setRoomsErr(t){ var e = $("roomsErr"); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
     function setLobbyErr(t){ var e = $("lobbyErr"); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
     function setOnlineStatus(t){ var e = $("onlineStatus"); if (e) e.textContent = t || ""; }
     function getOnlineName(){
@@ -2059,6 +2235,7 @@
     /* The server could not be reached at all (first connect): a clear error
        and back to the online screen. */
     function onlineConnectFailed(){
+      closeRoomsList();
       onlinePhase = "idle";
       setOnlineStatus("");
       $("startMenu").classList.add("show");
@@ -2097,6 +2274,7 @@
     }
     function leaveOnlineRoom(){
       stopReconnect();
+      closeRoomsList();
       try { wsSend({ t: "leave" }); } catch(e){}
       wsIntentionalClose = true;
       if (ws){ try { ws.close(); } catch(e){} ws = null; }
@@ -2110,7 +2288,10 @@
     }
 
     function onlineOnMessage(m){
-      if (m.t === "joined"){
+      if (m.t === "rooms"){
+        if (roomsOpen) renderRoomsList(m.rooms || []);
+      } else if (m.t === "joined"){
+        closeRoomsList();
         roomCode = m.code; mySeat = m.seat; roomToken = m.token;
         if (m.size) roomSize = m.size;
         lsSet("khasrana_room", JSON.stringify({ code: roomCode, token: roomToken }));
@@ -2123,6 +2304,7 @@
       } else if (m.t === "lobby"){
         if (onlinePhase === "lobby" || onlinePhase === "connecting") renderLobby(m);
       } else if (m.t === "state"){
+        closeRoomsList();
         O = m;
         gameMode = "online";
         gameStarted = true;
@@ -2139,7 +2321,8 @@
         var txt = m.error || "حصل خطأ من السيرفر";
         setOnlineStatus("");
         if (!roomCode && onlinePhase === "connecting") onlinePhase = "idle";
-        if (!$("lobbyView").hidden) setLobbyErr(txt);
+        if (roomsOpen) setRoomsErr(txt);
+        else if (!$("lobbyView").hidden) setLobbyErr(txt);
         else if (onlinePhase === "playing") banner(txt, "forced-b");
         else setOnlineErr(txt);
       }
@@ -2154,15 +2337,27 @@
       showLobbyView();
       $("lobbyCode").textContent = roomCode || "----";
       setLobbyErr("");
+      if (typeof m.listed === "boolean"){
+        $("lobbyListed").textContent = m.listed
+          ? "غرفة عامة — ظاهرة في قائمة «الغرف المفتوحة» لأي حد"
+          : "غرفة خاصة — الدخول بالكود بس";
+      }
+      var joinedCount = 0;
       var list = $("lobbySeats"); list.innerHTML = "";
       for (var i = 0; i < roomSize; i++){
         var s = (m.seats && m.seats[i]) ? m.seats[i] : null;
         var row = document.createElement("div");
         if (s && s.name){
+          joinedCount++;
           row.className = "lobby-seat";
           var nm = document.createElement("span");
           nm.textContent = s.name + (s.connected === false ? " (الاتصال قطع)" : "");
           row.appendChild(nm);
+          if (s.bot){
+            var bb = document.createElement("span");
+            bb.className = "bot-badge"; bb.textContent = "🤖 كمبيوتر";
+            row.appendChild(bb);
+          }
           if (i === mySeat){
             var mb = document.createElement("span");
             mb.className = "me-badge"; mb.textContent = "أنت";
@@ -2185,6 +2380,20 @@
         startBtn.disabled = !m.canStart;
         startBtn.textContent = m.canStart ? "ابدأ اللعب" : "مستني اللاعبين يكملوا…";
       } else startBtn.style.display = "none";
+      // Host-only bot fill: pick the bots' difficulty, and — once at least
+      // two real players are in — start now and let the server fill the
+      // empty seats with computer players.
+      var isHost = mySeat === roomHost;
+      $("botControls").style.display = isHost ? "" : "none";
+      if (isHost){
+        var lvl = m.botDifficulty || "medium";
+        $("botDiffChoices").querySelectorAll(".bot-diff-choice").forEach(function(b){
+          b.classList.toggle("selected", b.getAttribute("data-level") === lvl);
+        });
+        var humans = (typeof m.humans === "number") ? m.humans : joinedCount;
+        var botsBtn = $("lobbyBotsBtn");
+        botsBtn.style.display = (joinedCount < roomSize && humans >= 2) ? "" : "none";
+      }
     }
     $("createRoomBtn").addEventListener("click", function(){
       if (onlinePhase === "connecting") return;
@@ -2192,7 +2401,7 @@
       if (!name){ setOnlineErr("اكتب اسمك الأول"); return; }
       setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
       onlinePhase = "connecting";
-      onlineConnect({ t: "create", name: name, size: onlineSize });
+      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed });
     });
     $("joinRoomBtn").addEventListener("click", function(){
       if (onlinePhase === "connecting") return;
@@ -2221,10 +2430,90 @@
       else fallback();
     });
     $("lobbyStartBtn").addEventListener("click", function(){ wsSend({ t: "start" }); });
+    $("lobbyBotsBtn").addEventListener("click", function(){ wsSend({ t: "start", bots: true }); });
+    $("botDiffChoices").querySelectorAll(".bot-diff-choice").forEach(function(b){
+      b.addEventListener("click", function(){
+        $("botDiffChoices").querySelectorAll(".bot-diff-choice").forEach(function(x){ x.classList.remove("selected"); });
+        b.classList.add("selected");
+        ensureAudio(); playCardSound();
+        wsSend({ t: "botDifficulty", level: b.getAttribute("data-level") });
+      });
+    });
     $("lobbyLeaveBtn").addEventListener("click", function(){
       leaveOnlineRoom();
       $("startMenu").classList.add("show");
       showOnlineSetup();
+    });
+
+    /* ---------- Open rooms list (public rooms anyone can join) ---------- */
+    function showRoomsView(){
+      hideStartScreens();
+      $("roomsView").hidden = false;
+      $("startMenu").classList.add("show");
+      $("startMenu").classList.remove("can-close");
+    }
+    function requestRoomList(){
+      if (!roomsOpen) return;
+      if (ws && ws.readyState === 1) wsSend({ t: "list" });
+      else if (ws && ws.readyState === 0) { /* still connecting — its open sends nothing; retry next tick */ }
+      else onlineConnect({ t: "list" });
+    }
+    function openRoomsList(){
+      roomsOpen = true;
+      setRoomsErr("");
+      $("roomsStatus").textContent = "بنحمّل الغرف…";
+      showRoomsView();
+      requestRoomList();
+      if (roomsTimer) clearInterval(roomsTimer);
+      roomsTimer = setInterval(requestRoomList, 4000);
+    }
+    function closeRoomsList(){
+      roomsOpen = false;
+      if (roomsTimer){ clearInterval(roomsTimer); roomsTimer = null; }
+    }
+    function renderRoomsList(rooms){
+      var list = $("roomsList"); list.innerHTML = "";
+      var status = $("roomsStatus");
+      if (!rooms.length){
+        status.textContent = "مفيش غرف مفتوحة دلوقتي — اعمل انت غرفة واصحابك هيلاقوها هنا";
+        return;
+      }
+      status.textContent = "";
+      rooms.forEach(function(r){
+        var row = document.createElement("div");
+        row.className = "lobby-seat";
+        var nm = document.createElement("span");
+        nm.textContent = "غرفة " + (r.host || "…") + " — " + (r.joined || 0) + "/" + (r.size || 0);
+        row.appendChild(nm);
+        var jb = document.createElement("button");
+        jb.type = "button";
+        jb.className = "btn primary join-btn";
+        jb.textContent = "ادخل";
+        jb.addEventListener("click", function(){ joinListedRoom(r.code); });
+        row.appendChild(jb);
+        list.appendChild(row);
+      });
+    }
+    function joinListedRoom(code){
+      var name = getOnlineName();
+      if (!name){ setRoomsErr("اكتب اسمك الأول — ارجع لشاشة الأونلاين واكتبه فوق"); return; }
+      setRoomsErr("");
+      if (ws && ws.readyState === 1) wsSend({ t: "join", code: code, name: name });
+      else onlineConnect({ t: "join", code: code, name: name });
+    }
+    $("openRoomsBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      openRoomsList();
+    });
+    $("roomsBackBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      closeRoomsList();
+      showOnlineSetup();
+    });
+    $("roomsRefreshBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      $("roomsStatus").textContent = "بنحدّث…";
+      requestRoomList();
     });
 
     /* ---------- Online table: same seats, state from the server ---------- */
@@ -2243,7 +2532,7 @@
 
     function setSeatInfo(seat, p, abs){
       var seatEl = $("seat-" + seat);
-      $("name-" + seat).textContent = p.name;
+      $("name-" + seat).textContent = p.name + (p.bot ? " 🤖" : "");
       var av = seatEl.querySelector(".avatar");
       if (av) av.textContent = seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟");
       $("pile-" + seat).textContent = p.capCount || 0;
@@ -2566,6 +2855,7 @@
       $("startHome").hidden = true;
       $("startSetup").hidden = true;
       $("onlineSetup").hidden = true;
+      $("roomsView").hidden = true;
       $("lobbyView").hidden = true;
     }
     function showStartHome(){
@@ -2629,6 +2919,17 @@
     wireChoices("countChoices", "data-count", function(v){ playerCount = parseInt(v, 10); });
     wireChoices("diffChoices", "data-diff", function(v){ difficulty = v; });
     wireChoices("onlineCountChoices", "data-count", function(v){ onlineSize = parseInt(v, 10); });
+    wireChoices("listedChoices", "data-listed", function(v){ onlineListed = v === "1"; });
+    /* Explicit handler for the room-visibility buttons (.listed-choice):
+       moves .selected to the clicked button and sets onlineListed from
+       data-listed ("1" = public/listed, "0" = private, code only). */
+    document.querySelectorAll(".listed-choice").forEach(function(b){
+      b.addEventListener("click", function(){
+        document.querySelectorAll(".listed-choice").forEach(function(x){ x.classList.remove("selected"); });
+        b.classList.add("selected");
+        onlineListed = b.getAttribute("data-listed") === "1";
+      });
+    });
     $("startBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
       gameStarted = true;
@@ -2662,6 +2963,98 @@
       if (modalMatchOver) startMatch();
       else startRound(); // startRound rotates who opens by round number
     });
+
+    /* ================= Themes / appearance =================
+       Purely personal cosmetics: the table style (felt + trim/accent) and
+       the card style (face + back) live in CSS variables switched by the
+       data-table / data-cards attributes on <html>. The pick is saved per
+       device in localStorage (separate keys) and applied before the first
+       table is drawn — the tiny script in <head> covers first paint, this
+       block re-applies and wires the pickers. It never touches game logic,
+       and online it restyles only YOUR screen. */
+    var TABLE_THEMES = [
+      { id: "t1", name: "زمردي ملكي" }, { id: "t2", name: "أحمر مخملي" },
+      { id: "t3", name: "أزرق ملكي" }, { id: "t4", name: "بنفسجي ليلي" },
+      { id: "t5", name: "أسود فحمي" }, { id: "t6", name: "بني جلدي" },
+      { id: "t7", name: "ذهبي رملي" }, { id: "t8", name: "فيروزي" },
+      { id: "t9", name: "رمادي حجري" }, { id: "t10", name: "خشب كلاسيك" }
+    ];
+    var CARD_THEMES = [
+      { id: "c1", name: "زمردي ملكي ذهبي" }, { id: "c2", name: "ليلي ذهبي" },
+      { id: "c3", name: "أحمر كلاسيك" }, { id: "c4", name: "أزرق محيطي" },
+      { id: "c5", name: "بنفسجي ملكي" }, { id: "c6", name: "ذهبي فاخر" },
+      { id: "c7", name: "وردي هادي" }, { id: "c8", name: "نيون أركيد" },
+      { id: "c9", name: "عتيق" }, { id: "c10", name: "أبيض مينيمال" }
+    ];
+    function validTheme(list, id){
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return id;
+      return list[0].id;
+    }
+    function themeIndex(list, id){
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+      return 0;
+    }
+    var tableTheme = validTheme(TABLE_THEMES, lsGet("khasrana_table_theme"));
+    var cardTheme = validTheme(CARD_THEMES, lsGet("khasrana_card_theme"));
+    /* A miniature of the REAL card back (same markup + classes as
+       backCardEl) — the .ct-N class pins this one preview to its theme. */
+    function miniBackHTML(cls){
+      return "<span class='card back " + cls + "'><span class='back-frame'><span class='back-suits'>♠ ♥ ♣ ♦</span><span class='back-logo'>خسرانة</span><span class='back-div'></span><span class='back-en'>KHASRANA</span></span></span>";
+    }
+    function applyThemes(){
+      document.documentElement.setAttribute("data-table", tableTheme);
+      document.documentElement.setAttribute("data-cards", cardTheme);
+      [["tableThemeGrid", tableTheme], ["cardThemeGrid", cardTheme]].forEach(function(pair){
+        var box = $(pair[0]); if (!box) return;
+        box.querySelectorAll(".theme-opt").forEach(function(b){
+          b.classList.toggle("selected", b.getAttribute("data-theme") === pair[1]);
+        });
+      });
+      var ti = themeIndex(TABLE_THEMES, tableTheme), ci = themeIndex(CARD_THEMES, cardTheme);
+      var ts = $("tblSwatch"); if (ts) ts.className = "sw-table tt-" + (ti + 1);
+      var tn = $("tblName"); if (tn) tn.textContent = TABLE_THEMES[ti].name;
+      var cs = $("crdSwatch"); if (cs) cs.innerHTML = miniBackHTML("ct-" + (ci + 1));
+      var cn = $("crdName"); if (cn) cn.textContent = CARD_THEMES[ci].name;
+    }
+    function setTableTheme(id){
+      tableTheme = validTheme(TABLE_THEMES, id);
+      lsSet("khasrana_table_theme", tableTheme);
+      applyThemes();
+    }
+    function setCardTheme(id){
+      cardTheme = validTheme(CARD_THEMES, id);
+      lsSet("khasrana_card_theme", cardTheme);
+      applyThemes();
+    }
+    function buildThemeGrids(){
+      var tg = $("tableThemeGrid");
+      TABLE_THEMES.forEach(function(t, i){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
+        b.setAttribute("aria-label", "ستايل الطاولة: " + t.name);
+        b.innerHTML = "<span class='sw-table tt-" + (i + 1) + "'></span><span class='theme-name'>" + t.name + "</span>";
+        b.addEventListener("click", function(){ setTableTheme(t.id); playCardSound(); });
+        tg.appendChild(b);
+      });
+      var cg = $("cardThemeGrid");
+      CARD_THEMES.forEach(function(t, i){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
+        b.setAttribute("aria-label", "ستايل الورق: " + t.name);
+        b.innerHTML = miniBackHTML("ct-" + (i + 1)) + "<span class='theme-name'>" + t.name + "</span>";
+        b.addEventListener("click", function(){ setCardTheme(t.id); playCardSound(); });
+        cg.appendChild(b);
+      });
+    }
+    function cycleTheme(list, cur, dir){
+      return list[(themeIndex(list, cur) + dir + list.length) % list.length].id;
+    }
+    $("tblPrev").addEventListener("click", function(){ setTableTheme(cycleTheme(TABLE_THEMES, tableTheme, -1)); playCardSound(); });
+    $("tblNext").addEventListener("click", function(){ setTableTheme(cycleTheme(TABLE_THEMES, tableTheme, 1)); playCardSound(); });
+    $("crdPrev").addEventListener("click", function(){ setCardTheme(cycleTheme(CARD_THEMES, cardTheme, -1)); playCardSound(); });
+    $("crdNext").addEventListener("click", function(){ setCardTheme(cycleTheme(CARD_THEMES, cardTheme, 1)); playCardSound(); });
+    buildThemeGrids();
+    applyThemes();
 
     /* ================= Go =================
        A default 2-player / hard game is dealt behind the start menu so the
