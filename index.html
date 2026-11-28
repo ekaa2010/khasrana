@@ -154,6 +154,29 @@
       }
       .seat-pile.zero{ opacity:.45; }
 
+      /* online turn countdown: a pill under the name of whoever's turn it
+         is — seconds left + a shrinking bar. Shown only while the stage
+         carries .tt-on (set by the online timer) AND the seat is .active.
+         When the turn is MINE the pill turns gold and pulses so I notice
+         the clock; under 6 seconds the number goes red for anyone. */
+      .turn-timer{
+        display:none; align-items:center; gap:6px; min-width:76px; justify-content:center;
+        background:rgba(8,10,11,.8); border:1px solid rgba(255,255,255,.28); border-radius:999px;
+        padding:2px 9px; font-size:12.5px; font-weight:900; color:#fff;
+        box-shadow:0 3px 8px rgba(0,0,0,.45);
+      }
+      .stage.tt-on .seat.active .turn-timer{ display:flex; }
+      .turn-timer .tt-bar{ flex:1; min-width:32px; height:5px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; }
+      .turn-timer .tt-bar i{ display:block; height:100%; width:100%; background:#7be495; border-radius:99px; }
+      .turn-timer.mine{
+        background:linear-gradient(180deg, #f0d98c, #c9a227 65%, #a37f16);
+        color:#241a02; border-color:#f5e3ac; animation:pulse 1s infinite;
+      }
+      .turn-timer.mine .tt-bar{ background:rgba(36,26,2,.28); }
+      .turn-timer.mine .tt-bar i{ background:#7a2d12; }
+      .turn-timer.low .tt-num{ color:#ff7b6b; }
+      .turn-timer.mine.low .tt-num{ color:#a11212; }
+
       /* side seats (3rd / 4th player): a normal-flow grid column at the
          table's left / right edge, vertically centered on the table.
          Stack mirrors the top seat exactly: avatar, name pill, then the
@@ -481,6 +504,7 @@
       .choice-desc{ display:block; font-size:11.5px; color:#aebbb2; font-weight:600; margin-top:3px; line-height:1.55; }
       .choice.selected .choice-desc{ color:#e6d9ae; }
       .choice-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+      .choice-row.tt-row{ grid-template-columns:repeat(4,1fr); }
       .choice-grid{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
       /* mini table diagram inside the player-count choices */
       .mini-table{
@@ -866,6 +890,39 @@
                 <span class="choice-desc">ما بتظهرش في القائمة — الدخول بالكود بس</span>
               </button>
             </div>
+            <div class="start-sec">ثيم الغرفة</div>
+            <p class="start-sub">الثيم اللي تختاره هنا هو اللي هيتطبق على كل اللي يدخلوا الغرفة.</p>
+            <div class="ap-compact" style="margin-top:2px;border-top:none;padding-top:0" aria-label="ثيم الغرفة">
+              <div class="ap-row">
+                <span class="ap-label">الطاولة</span>
+                <button class="ap-arrow" id="roomTblPrev" type="button" aria-label="ستايل طاولة الغرفة السابق">‹</button>
+                <span class="ap-cur"><span class="sw-table tt-1" id="roomTblSwatch"></span><span class="theme-name" id="roomTblName">زمردي ملكي</span></span>
+                <button class="ap-arrow" id="roomTblNext" type="button" aria-label="ستايل طاولة الغرفة التالي">›</button>
+              </div>
+              <div class="ap-row">
+                <span class="ap-label">الورق</span>
+                <button class="ap-arrow" id="roomCrdPrev" type="button" aria-label="ستايل ورق الغرفة السابق">‹</button>
+                <span class="ap-cur"><span id="roomCrdSwatch"></span><span class="theme-name" id="roomCrdName">زمردي ملكي ذهبي</span></span>
+                <button class="ap-arrow" id="roomCrdNext" type="button" aria-label="ستايل ورق الغرفة التالي">›</button>
+              </div>
+            </div>
+            <div class="start-sec">وقت الدور</div>
+            <div class="choice-row tt-row" id="turnTimeChoices" role="group" aria-label="وقت الدور">
+              <button type="button" class="choice turntime-choice" data-secs="10">
+                <span class="choice-name">10 ثوانٍ</span>
+              </button>
+              <button type="button" class="choice turntime-choice selected" data-secs="20">
+                <span class="choice-name">20 ثانية</span>
+              </button>
+              <button type="button" class="choice turntime-choice" data-secs="30">
+                <span class="choice-name">30 ثانية</span>
+              </button>
+              <button type="button" class="choice turntime-choice" data-secs="60">
+                <span class="choice-name">دقيقة</span>
+                <span class="choice-desc">60 ثانية</span>
+              </button>
+            </div>
+            <p class="start-sub">لو اللاعب ما لعبش قبل ما الوقت يخلص، الكمبيوتر هيلعب مكانه تلقائياً.</p>
             <button class="btn primary start-go" id="createRoomBtn" type="button">اعمل غرفة</button>
 
             <div class="start-sec">ادخل غرفة بكود</div>
@@ -897,6 +954,7 @@
             <button class="btn" id="copyCodeBtn" type="button">📋 نسخ الكود</button>
             <p class="online-status" id="copyNote"></p>
             <p class="online-status" id="lobbyListed"></p>
+            <p class="online-status" id="lobbyTurnTime"></p>
             <div class="seat-list" id="lobbySeats"></div>
             <div id="botControls" style="display:none">
               <div class="start-sec">مستوى الكمبيوتر — للكراسي اللي هتتكمل</div>
@@ -936,6 +994,7 @@
           <div class="seat player-zone seat-top" id="seat-top">
             <div class="avatar">ك</div>
             <div class="name-pill"><span id="name-top">الكمبيوتر</span><span class="turn-dot"></span></div>
+            <div class="turn-timer" id="timer-top"><span class="tt-num"></span><span class="tt-bar"><i></i></span></div>
             <div class="seat-pile zero" id="pilebox-top"><span class="pile-ico"></span><span id="pile-top">0</span></div>
           </div>
 
@@ -946,6 +1005,7 @@
           <div class="seat player-zone seat-side seat-left" id="seat-left" style="display:none">
             <div class="avatar">ك</div>
             <div class="name-pill"><span id="name-left">الكمبيوتر ٢</span><span class="turn-dot"></span></div>
+            <div class="turn-timer" id="timer-left"><span class="tt-num"></span><span class="tt-bar"><i></i></span></div>
             <div class="seat-backs" id="backs-left"></div>
             <div class="seat-pile zero" id="pilebox-left"><span class="pile-ico"></span><span id="pile-left">0</span></div>
           </div>
@@ -954,6 +1014,7 @@
           <div class="seat player-zone seat-side seat-right" id="seat-right" style="display:none">
             <div class="avatar">ك</div>
             <div class="name-pill"><span id="name-right">الكمبيوتر ٣</span><span class="turn-dot"></span></div>
+            <div class="turn-timer" id="timer-right"><span class="tt-num"></span><span class="tt-bar"><i></i></span></div>
             <div class="seat-backs" id="backs-right"></div>
             <div class="seat-pile zero" id="pilebox-right"><span class="pile-ico"></span><span id="pile-right">0</span></div>
           </div>
@@ -977,6 +1038,7 @@
           <div class="seat player-zone seat-me" id="seat-me">
             <div class="avatar you-av">أنت</div>
             <div class="name-pill gold"><span id="name-me">أنت</span><span class="turn-dot"></span></div>
+            <div class="turn-timer" id="timer-me"><span class="tt-num"></span><span class="tt-bar"><i></i></span></div>
             <div class="seat-pile zero" id="pilebox-me"><span class="pile-ico"></span><span id="pile-me">0</span></div>
           </div>
         </div>
@@ -2190,6 +2252,9 @@
     var O = null;                      // last {t:"state"} message from the server
     var lobbyData = null;
     var roomTheme = null;              // host's {table, cards} override while in a room (non-hosts only); null = use my own saved theme
+    var roomPickTable = null, roomPickCards = null;   // create-screen «ثيم الغرفة» pick; null = follow my current theme
+    var onlineTurnTime = 20;           // create-screen «وقت الدور» pick, in seconds (10/20/30/60)
+    var turnTimerInt = null, turnDeadline = 0, turnTotalMs = 0;   // turn-countdown state (online)
     var reconnectTimer = null, reconnecting = false, reconnectTries = 0;
     var lastEventKey = "", lastTurnBannerKey = "", shownSummaryKey = "";
     var skipNextEvent = true;          // don't replay sounds for the state we (re)join into
@@ -2237,6 +2302,7 @@
        and back to the online screen. */
     function onlineConnectFailed(){
       closeRoomsList();
+      stopTurnTimer();
       if (roomTheme){ roomTheme = null; applyThemes(); }   // no room → my own saved theme again
       onlinePhase = "idle";
       setOnlineStatus("");
@@ -2303,8 +2369,70 @@
       }
     }
 
+    /* ---------- Create-screen room setup: explicit theme + turn time ----------
+       The «ثيم الغرفة» cyclers on the create screen pick the theme THIS room
+       imposes on everyone. They start from the host's current theme (the
+       pick is reset every time the online screen opens) and never touch his
+       saved pick — the choice only rides in the create message. */
+    function roomThemePick(){
+      return {
+        table: roomPickTable ? validTheme(TABLE_THEMES, roomPickTable) : tableTheme,
+        cards: roomPickCards ? validTheme(CARD_THEMES, roomPickCards) : cardTheme
+      };
+    }
+    function refreshRoomThemePickers(){
+      var pick = roomThemePick();
+      var ti = themeIndex(TABLE_THEMES, pick.table), ci = themeIndex(CARD_THEMES, pick.cards);
+      var ts = $("roomTblSwatch"); if (ts) ts.className = "sw-table tt-" + (ti + 1);
+      var tn = $("roomTblName"); if (tn) tn.textContent = TABLE_THEMES[ti].name;
+      var cs = $("roomCrdSwatch"); if (cs) cs.innerHTML = miniBackHTML("ct-" + (ci + 1));
+      var cn = $("roomCrdName"); if (cn) cn.textContent = CARD_THEMES[ci].name;
+    }
+
+    /* ---------- Turn countdown (online) ----------
+       Every {t:"state"} carries turnTime (the room's per-turn seconds) and
+       turnEndsIn (ms left in the current turn at send time, or null). The
+       pill at the active player's seat counts down locally from turnEndsIn
+       and is re-anchored by every new state. If the clock runs out the
+       server plays a bot move for the idle player, which simply arrives as
+       the next state — no error anywhere, the timer just resets. The pill
+       is hidden in the lobby, between rounds and at match end (any phase
+       other than "playing", or a null turnEndsIn). */
+    function stopTurnTimer(){
+      if (turnTimerInt){ clearInterval(turnTimerInt); turnTimerInt = null; }
+      turnDeadline = 0; turnTotalMs = 0;
+      var st = $("stage"); if (st) st.classList.remove("tt-on");
+    }
+    function paintTurnTimer(){
+      var left = Math.max(0, turnDeadline - Date.now());
+      var secs = Math.ceil(left / 1000);
+      var pct = turnTotalMs > 0 ? Math.max(0, Math.min(100, left / turnTotalMs * 100)) : 0;
+      var mine = myTurnOnline();
+      ["top", "left", "right", "me"].forEach(function(seat){
+        var el = $("timer-" + seat); if (!el) return;
+        el.querySelector(".tt-num").textContent = secs;
+        el.querySelector(".tt-bar i").style.width = pct + "%";
+        el.classList.toggle("mine", mine);
+        el.classList.toggle("low", secs <= 5);
+      });
+      if (left <= 0 && turnTimerInt){ clearInterval(turnTimerInt); turnTimerInt = null; }
+    }
+    function updateTurnTimer(m){
+      if (!m || m.phase !== "playing" || typeof m.turnEndsIn !== "number" || !m.turnTime){
+        stopTurnTimer();
+        return;
+      }
+      turnTotalMs = m.turnTime * 1000;
+      turnDeadline = Date.now() + m.turnEndsIn;
+      $("stage").classList.add("tt-on");
+      paintTurnTimer();
+      if (turnTimerInt) clearInterval(turnTimerInt);
+      turnTimerInt = setInterval(paintTurnTimer, 200);
+    }
+
     function leaveOnlineRoom(){
       stopReconnect();
+      stopTurnTimer();
       closeRoomsList();
       roomTheme = null;   // back to my own saved theme the moment I leave
       applyThemes();
@@ -2335,6 +2463,7 @@
         showLobbyView();
         $("lobbyCode").textContent = roomCode || "----";
       } else if (m.t === "lobby"){
+        stopTurnTimer();
         if (typeof m.host === "number") roomHost = m.host;
         if (onlinePhase === "lobby" || onlinePhase === "connecting") renderLobby(m);
         syncRoomTheme(m.theme);
@@ -2343,6 +2472,7 @@
         O = m;
         if (typeof m.host === "number") roomHost = m.host;
         syncRoomTheme(m.theme);
+        updateTurnTimer(m);
         gameMode = "online";
         gameStarted = true;
         if (S){ S.over = true; S.busy = false; }   // park the computer game behind us
@@ -2379,6 +2509,9 @@
           ? "غرفة عامة — ظاهرة في قائمة «الغرف المفتوحة» لأي حد"
           : "غرفة خاصة — الدخول بالكود بس";
       }
+      if (typeof m.turnTime === "number" && m.turnTime > 0){
+        $("lobbyTurnTime").textContent = "وقت الدور: " + (m.turnTime === 60 ? "دقيقة" : m.turnTime + " ثانية");
+      } else $("lobbyTurnTime").textContent = "";
       var joinedCount = 0;
       var list = $("lobbySeats"); list.innerHTML = "";
       for (var i = 0; i < roomSize; i++){
@@ -2438,7 +2571,7 @@
       if (!name){ setOnlineErr("اكتب اسمك الأول"); return; }
       setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
       onlinePhase = "connecting";
-      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: { table: tableTheme, cards: cardTheme } });
+      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime });
     });
     $("joinRoomBtn").addEventListener("click", function(){
       if (onlinePhase === "connecting") return;
@@ -2909,6 +3042,10 @@
       $("startMenu").classList.remove("can-close");
       var saved = lsGet("khasrana_name");
       if (saved && !$("onlineName").value) $("onlineName").value = saved;
+      // The room-theme pick starts from my CURRENT theme every time this
+      // screen opens; cycling it afterwards changes only the room's theme.
+      roomPickTable = null; roomPickCards = null;
+      refreshRoomThemePickers();
       setOnlineErr(""); setOnlineStatus("");
     }
     function showLobbyView(){
@@ -2965,6 +3102,17 @@
         document.querySelectorAll(".listed-choice").forEach(function(x){ x.classList.remove("selected"); });
         b.classList.add("selected");
         onlineListed = b.getAttribute("data-listed") === "1";
+      });
+    });
+    /* Explicit handler for the turn-time buttons (.turntime-choice):
+       10 / 20 / 30 / 60 seconds per turn, sent as turnTime in the create
+       message; the server auto-plays a bot move when a turn runs out. */
+    document.querySelectorAll(".turntime-choice").forEach(function(b){
+      b.addEventListener("click", function(){
+        document.querySelectorAll(".turntime-choice").forEach(function(x){ x.classList.remove("selected"); });
+        b.classList.add("selected");
+        onlineTurnTime = parseInt(b.getAttribute("data-secs"), 10) || 20;
+        ensureAudio(); playCardSound();
       });
     });
     $("startBtn").addEventListener("click", function(){
@@ -3103,8 +3251,17 @@
     $("tblNext").addEventListener("click", function(){ setTableTheme(cycleTheme(TABLE_THEMES, tableTheme, 1)); playCardSound(); });
     $("crdPrev").addEventListener("click", function(){ setCardTheme(cycleTheme(CARD_THEMES, cardTheme, -1)); playCardSound(); });
     $("crdNext").addEventListener("click", function(){ setCardTheme(cycleTheme(CARD_THEMES, cardTheme, 1)); playCardSound(); });
+    /* Create-screen «ثيم الغرفة» cyclers: same compact style as the start
+       screen's, but they only move the room pick (roomPickTable/Cards) —
+       the host's own saved theme stays untouched; the pick is sent with
+       the create message and applied to everyone in the room. */
+    $("roomTblPrev").addEventListener("click", function(){ roomPickTable = cycleTheme(TABLE_THEMES, roomThemePick().table, -1); refreshRoomThemePickers(); playCardSound(); });
+    $("roomTblNext").addEventListener("click", function(){ roomPickTable = cycleTheme(TABLE_THEMES, roomThemePick().table, 1); refreshRoomThemePickers(); playCardSound(); });
+    $("roomCrdPrev").addEventListener("click", function(){ roomPickCards = cycleTheme(CARD_THEMES, roomThemePick().cards, -1); refreshRoomThemePickers(); playCardSound(); });
+    $("roomCrdNext").addEventListener("click", function(){ roomPickCards = cycleTheme(CARD_THEMES, roomThemePick().cards, 1); refreshRoomThemePickers(); playCardSound(); });
     buildThemeGrids();
     applyThemes();
+    refreshRoomThemePickers();
 
     /* ================= Go =================
        A default 2-player / hard game is dealt behind the start menu so the
