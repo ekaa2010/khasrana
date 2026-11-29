@@ -1413,6 +1413,140 @@
       .emote-pop.quote.in-lobby{ animation-duration:2.5s; }
       .emote-pop.quote.in-lobby{ font-size:14px; max-width:172px; min-height:46px; }
 
+      /* ---------- Crazy reactions (تفاعلات مجنونة) ----------
+         A scene layer fixed over the table and under every dialog:
+         dragons, waves, tomatoes, bombs… fly between the seats' real
+         positions inside it. Purely cosmetic — pointer-events:none
+         everywhere, and the after-effects ride on the target seat's
+         .av-wrap / .avatar like the emote bubbles do. The picker lives
+         in the other player's profile sheet (table seats only). */
+      #fxLayer{ position:fixed; inset:0; z-index:48; pointer-events:none; overflow:hidden; }
+      #fxLayer svg, .fx-bit svg{ width:100%; height:auto; display:block; }
+      .fx-el{ position:absolute; left:0; top:0; will-change:transform,opacity; }
+      .fx-glow{
+        position:absolute; inset:0; opacity:0; transition:opacity .35s ease;
+        background:radial-gradient(ellipse at center, transparent 52%, rgba(255,116,26,.30) 88%, rgba(255,80,10,.42));
+      }
+      .fx-glow.on{ opacity:1; }
+      .fx-fire{
+        position:absolute; left:0; top:0; transform-origin:0 50%;
+        background:linear-gradient(90deg, rgba(255,246,180,.97), rgba(255,176,54,.92) 42%, rgba(255,96,22,.62) 74%, rgba(255,60,10,0));
+        clip-path:polygon(0 44%, 100% 2%, 100% 98%, 0 56%);
+        filter:blur(1.2px); border-radius:50%;
+        animation:fxFireFlicker .11s ease-in-out infinite alternate;
+      }
+      @keyframes fxFireFlicker{ from{ transform:scaleY(.92) skewY(-1.2deg); } to{ transform:scaleY(1.07) skewY(1.4deg); } }
+      .fx-ember{
+        position:absolute; border-radius:50%; pointer-events:none;
+        background:radial-gradient(circle at 40% 35%, #fff3b0, #ffb03a 55%, rgba(255,90,10,0) 78%);
+      }
+      .fx-dragon{ filter:drop-shadow(0 14px 14px rgba(0,0,0,.45)); }
+      .fx-dragon .fxd-wing{ transform-box:fill-box; transform-origin:88% 92%; animation:fxWing .42s ease-in-out infinite alternate; }
+      @keyframes fxWing{ from{ transform:rotate(7deg); } to{ transform:rotate(-16deg); } }
+      .fx-dragon .fxd-jaw{ transform-box:fill-box; transform-origin:6% 12%; transition:transform .16s ease; }
+      .fx-dragon.open .fxd-jaw{ transform:rotate(26deg); }
+      .fx-wave{ filter:drop-shadow(0 10px 12px rgba(0,20,40,.45)); }
+      .fx-drop{
+        position:absolute; border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+        background:radial-gradient(circle at 38% 30%, #dff4ff, #57b6f2 60%, #1c7fd0);
+      }
+      .fx-glove{ filter:drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
+      .fx-heart{ position:absolute; will-change:transform,opacity; filter:drop-shadow(0 4px 6px rgba(120,0,30,.35)); }
+      .fx-bomb{ filter:drop-shadow(0 10px 10px rgba(0,0,0,.5)); }
+      .fx-flash{
+        position:absolute; border-radius:50%;
+        background:radial-gradient(circle, #fffbe8 0%, #ffd94d 34%, rgba(255,140,30,.75) 58%, rgba(255,80,10,0) 72%);
+      }
+      .fx-chicken{ position:absolute; will-change:transform,opacity; animation:fxFlap .3s ease-in-out infinite alternate; }
+      @keyframes fxFlap{ from{ transform:rotate(-7deg) translateY(0); } to{ transform:rotate(7deg) translateY(-5px); } }
+      /* After-effects pinned inside the target's .av-wrap */
+      .fx-bit{ position:absolute; pointer-events:none; z-index:32; }
+      .fx-flame-bit{ animation:fxFlameBit .34s ease-in-out infinite alternate; }
+      @keyframes fxFlameBit{ from{ transform:translate(-50%,0) scale(.82) rotate(-5deg); } to{ transform:translate(-50%,-4px) scale(1.12) rotate(5deg); } }
+      .av-wrap.fx-burning .avatar{
+        animation:fxBurnRing .3s ease-in-out infinite alternate;
+      }
+      @keyframes fxBurnRing{
+        from{ box-shadow:0 0 0 3px #ffdf6b, 0 0 18px 5px rgba(255,140,26,.75), 0 6px 18px rgba(0,0,0,.6); }
+        to{ box-shadow:0 0 0 4px #ffb03a, 0 0 30px 10px rgba(255,96,10,.9), 0 6px 18px rgba(0,0,0,.6); }
+      }
+      .avatar.fx-soot{ filter:brightness(.38) contrast(1.15) sepia(.45); }
+      .avatar.fx-wet{ filter:brightness(.82) saturate(1.25) hue-rotate(-8deg); }
+      .avatar.fx-frozen{ filter:brightness(1.12) saturate(.55) hue-rotate(12deg); }
+      .fx-smoke-bit{
+        border-radius:50%;
+        background:radial-gradient(circle, rgba(70,70,70,.85), rgba(70,70,70,0) 70%);
+        animation:fxSmokeRise 1.15s ease-out forwards;
+      }
+      @keyframes fxSmokeRise{ from{ transform:translate(-50%,0) scale(.5); opacity:.9; } to{ transform:translate(-30%,-46px) scale(1.5); opacity:0; } }
+      .fx-drip-bit{
+        width:7px; height:11px; border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+        background:radial-gradient(circle at 38% 30%, #dff4ff, #57b6f2 60%, #1c7fd0);
+        animation:fxDripFall .8s ease-in forwards;
+      }
+      @keyframes fxDripFall{ from{ transform:translateY(0); opacity:0; } 18%{ opacity:1; } to{ transform:translateY(30px); opacity:0; } }
+      .fx-star-bit{ animation:fxStarOrbit 1.05s linear infinite; }
+      @keyframes fxStarOrbit{ from{ transform:rotate(0deg) translateX(30px) rotate(0deg) scale(1); } to{ transform:rotate(360deg) translateX(30px) rotate(-360deg) scale(1); } }
+      .av-wrap.fx-cough{ animation:fxCough .34s ease-in-out 5; }
+      @keyframes fxCough{ 0%,100%{ transform:translateX(0); } 30%{ transform:translateX(-2.5px) rotate(-1.4deg); } 65%{ transform:translateX(2.5px) rotate(1.2deg); } }
+      .av-wrap.fx-shiver{ animation:fxShiver .09s linear infinite; }
+      @keyframes fxShiver{ 0%,100%{ transform:translate(0,0); } 25%{ transform:translate(-1.6px,.8px); } 75%{ transform:translate(1.6px,-.8px); } }
+      .av-wrap.fx-recoil{ animation:fxRecoil .55s cubic-bezier(.2,2.2,.4,1); }
+      @keyframes fxRecoil{ 0%{ transform:translateX(0) rotate(0); } 22%{ transform:translateX(var(--fx-push,10px)) rotate(7deg); } 55%{ transform:translateX(calc(var(--fx-push,10px) * -.35)) rotate(-3deg); } 100%{ transform:none; } }
+      .av-wrap.fx-wobble{ animation:fxWobble .5s ease-in-out 4; }
+      @keyframes fxWobble{ 0%,100%{ transform:rotate(0); } 25%{ transform:rotate(-6deg); } 75%{ transform:rotate(6deg); } }
+      .seat.fx-shake{ animation:fxSeatShake .5s ease-in-out; }
+      @keyframes fxSeatShake{ 0%,100%{ transform:translate(0,0); } 18%{ transform:translate(-5px,2px); } 38%{ transform:translate(5px,-2px); } 58%{ transform:translate(-4px,-1px); } 78%{ transform:translate(3px,1px); } }
+      .fx-splat{ inset:-7px; animation:fxSplatIn .18s ease-out; }
+      @keyframes fxSplatIn{ from{ transform:scale(.4); opacity:.4; } to{ transform:scale(1); opacity:1; } }
+      .fx-splat-bye{ transition:transform .5s ease-in, opacity .5s ease-in; transform:translateY(12px); opacity:0; }
+      .fx-frost{ inset:-6px; border-radius:50%; animation:fxFrostIn .45s ease-out;
+        background:radial-gradient(circle at 34% 28%, rgba(230,248,255,.92), rgba(150,214,255,.55) 55%, rgba(90,170,240,.28) 78%, rgba(90,170,240,0));
+        box-shadow:inset 0 0 14px rgba(160,220,255,.8), 0 0 16px rgba(120,200,255,.5);
+      }
+      @keyframes fxFrostIn{ from{ transform:scale(.55); opacity:0; } to{ transform:scale(1); opacity:1; } }
+      .fx-shard{
+        width:12px; height:12px;
+        background:linear-gradient(135deg, #e8f8ff, #8fd0ff);
+        clip-path:polygon(50% 0, 100% 78%, 18% 100%, 0 30%);
+        animation:fxShardFall .6s ease-in forwards;
+      }
+      @keyframes fxShardFall{ from{ transform:translateY(0) rotate(0); opacity:1; } to{ transform:translateY(38px) rotate(140deg); opacity:0; } }
+      .fx-chicken-sit{ position:absolute; left:50%; top:-27px; transform:translateX(-50%); font-size:31px; z-index:32; animation:fxFlap .3s ease-in-out infinite alternate; pointer-events:none; }
+      /* The wave's mini scene: the soaked player wringing his shirt dry,
+         in a bubble beside his avatar toward the table center. */
+      .fx-dry{
+        position:absolute; top:50%; z-index:32; width:104px; padding:7px 8px 6px;
+        background:linear-gradient(180deg, #ffffff, #e8f4ff); border:2px solid #7fc4f5; border-radius:14px;
+        box-shadow:0 8px 20px rgba(0,0,0,.45); text-align:center; pointer-events:none;
+        animation:fxDryIn .3s ease-out;
+      }
+      .fx-dry.dir-l{ right:calc(100% + 10px); transform:translateY(-50%); }
+      .fx-dry.dir-r{ left:calc(100% + 10px); transform:translateY(-50%); }
+      .fx-dry .fx-dry-cap{ display:block; font-size:11.5px; font-weight:900; color:#14507e; line-height:1.45; margin-top:2px; }
+      @keyframes fxDryIn{ from{ opacity:0; scale:.6; } to{ opacity:1; scale:1; } }
+      /* The profile-sheet picker */
+      .pl-fx-box{ margin-top:14px; border-top:1px solid rgba(201,162,39,.3); padding-top:12px; }
+      .pl-fx-title{ font-weight:900; color:var(--gold-2); font-size:16px; text-align:center; margin-bottom:10px; }
+      .fx-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+      .fx-pick{
+        font-family:inherit; cursor:pointer; min-height:64px; padding:7px 2px 6px;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+        border-radius:14px; color:var(--cream);
+        background:linear-gradient(165deg, rgba(255,255,255,.07), rgba(255,255,255,.015) 48%, rgba(0,0,0,.26));
+        border:1.5px solid rgba(255,255,255,.16);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 4px 10px rgba(0,0,0,.3);
+        transition:transform .08s, border-color .15s;
+      }
+      .fx-pick:active{ transform:scale(.93); border-color:var(--gold); }
+      .fx-pick .fx-emo{ font-size:26px; line-height:1.1; }
+      .fx-pick .fx-lab{ font-size:11.5px; font-weight:900; line-height:1.3; }
+      .pl-fx-note{ text-align:center; font-size:12.5px; font-weight:800; color:#ffb59d; min-height:18px; margin:8px 0 0; }
+      @media (prefers-reduced-motion: reduce){
+        .av-wrap.fx-cough, .av-wrap.fx-shiver, .av-wrap.fx-wobble, .av-wrap.fx-recoil, .seat.fx-shake{ animation:none; }
+        .fx-dragon .fxd-wing, .fx-chicken, .fx-chicken-sit, .fx-flame-bit, .fx-star-bit{ animation:none; }
+      }
+
       /* ---------- Character avatars: picker + lobby rows ----------
          The online screen's picker is a grid of the ten Egyptian
          cinema characters (SVG art, see the avatar block in the script);
@@ -1758,6 +1892,11 @@
       .upd-newver{ color:#9fb0a4; font-weight:700; font-size:14.5px; margin-top:2px; }
       .upd-perm{ margin-top:22px; }
       .upd-perm p{ color:#ffd9a8; font-weight:800; font-size:16.5px; line-height:1.9; margin:0 0 14px; }
+      /* Download-failure state on the same screen: a clear message plus
+         retry / home buttons (see updShowProgressError in the script). */
+      .upd-err{ margin-top:22px; }
+      .upd-err p{ color:#ff9d8a; font-weight:800; font-size:16.5px; line-height:1.9; margin:0 0 14px; }
+      .upd-err .btn{ margin-top:10px; }
       .upd-done-title{ color:#fff; font-weight:900; font-size:27px; margin:24px 0 0; }
       .upd-done-ver{ font-size:16px; font-weight:900; color:var(--gold-2); margin:6px 0 0; }
       .upd-done-list{
@@ -2626,6 +2765,12 @@
         </div>
       </div>
 
+    <!-- Crazy-reactions scene layer: fixed over the table, under every
+         dialog; purely decorative, never intercepts a tap. The FX
+         module flies dragons / waves / tomatoes… between the seats
+         inside it, using the seats' real on-screen positions. -->
+    <div id="fxLayer" aria-hidden="true"></div>
+
     <!-- Menu panel: match score, settings, round stats, log and rules -->
     <div class="page" id="menuPanel">
       <div class="page-bar">
@@ -2750,7 +2895,7 @@
           <div class="set-links">
             <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
           </div>
-          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b id="setAboutVer">الإصدار 43</b></p>
+          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b id="setAboutVer">الإصدار 44</b></p>
           <div class="set-row">
             <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 43</span></div>
             <button class="btn" id="setUpdateBtn" type="button">تحقق</button>
@@ -2816,7 +2961,7 @@
       <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="updOkTitle">
         <div class="m-logo">خسرانة</div>
         <h2 id="updOkTitle">أنت على أحدث إصدار ✓</h2>
-        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 43</p>
+        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 44</p>
         <p style="font-weight:700;line-height:1.8;margin:4px 0 2px">مفيش تحديثات جديدة دلوقتي — اللعبة عندك آخر نسخة.</p>
         <button class="btn primary" id="updOkBtn" type="button">تمام</button>
       </div>
@@ -2857,6 +3002,11 @@
         </div>
         <div id="updInstallBtnWrap" hidden>
           <button class="btn primary" id="updInstallBtn" type="button">فتح التثبيت</button>
+        </div>
+        <div class="upd-err" id="updProgError" hidden>
+          <p id="updProgErrorTxt">حصلت مشكلة واحنا بنبدأ تحميل التحديث.</p>
+          <button class="btn primary" id="updProgRetryBtn" type="button">حاول تاني</button>
+          <button class="btn" id="updProgErrHomeBtn" type="button">الرجوع للرئيسية</button>
         </div>
       </div>
     </div>
@@ -3041,6 +3191,15 @@
         </div>
         <p class="online-status" id="plStatus"></p>
         <div class="pl-friend-box" id="plFriendBox"></div>
+        <!-- Crazy reactions: only when this sheet was opened from a seat
+             at the table (an online opponent or a computer player) —
+             picking one closes the sheet and plays the scene on him.
+             Painted/wired by the FX module in the script. -->
+        <div class="pl-fx-box" id="plFxBox" hidden>
+          <div class="pl-fx-title">تفاعلات مجنونة 😜</div>
+          <div class="fx-grid" id="plFxGrid"></div>
+          <p class="pl-fx-note" id="plFxNote"></p>
+        </div>
       </div>
       </div>
     </div>
@@ -3576,6 +3735,7 @@
       S.players.forEach(function(p){
         $("name-" + p.seat).textContent = p.name;
         var seatEl = $("seat-" + p.seat);
+        if (seatEl) seatEl.classList.toggle("pl-openable", !p.human);   // computer seats open the profile sheet too (crazy reactions live there)
         paintAvatarEx(seatEl ? seatEl.querySelector(".avatar") : null, p.avatar, p.human ? acctMyPhotoUrl() : null, p.human ? "أنت" : p.name.charAt(0));
       });
       startRound();
@@ -4629,6 +4789,12 @@
         addChatMessage(m);
       } else if (m.t === "emote"){
         showEmotePop(m.seat, m.id);
+      } else if (m.t === "fx"){
+        // Crazy reactions: the server broadcasts {t:"fx", fx, from, to}
+        // to the whole room, sender included — the scene plays ONLY
+        // here, on receipt, so it never doubles. Seats are drawn
+        // relatively per screen through relSeat(), like everything else.
+        if (typeof m.from === "number" && typeof m.to === "number") fxPlayScene(relSeat(m.from), relSeat(m.to), m.fx);
       } else if (m.t === "rtc"){
         onRtcMessage(m.from, m.data);
       } else if (m.t === "joined"){
@@ -4936,7 +5102,7 @@
       var seatEl = $("seat-" + seat);
       // Remember who sits here (uid included) so tapping his avatar or
       // name on the table opens his profile sheet.
-      plSeatInfo[seat] = { uid: p.uid || null, name: p.name || "لاعب", avatar: p.avatar || null, photoUrl: p.photoUrl || null, bot: !!p.bot };
+      plSeatInfo[seat] = { uid: p.uid || null, name: p.name || "لاعب", avatar: p.avatar || null, photoUrl: p.photoUrl || null, bot: !!p.bot, fxAbs: abs, fxPos: seat, fxOnTable: true };
       seatEl.classList.toggle("pl-openable", seat !== "me");
       $("name-" + seat).textContent = p.name + (p.bot ? " 🤖" : "");
       var av = seatEl.querySelector(".avatar");
@@ -8470,7 +8636,7 @@
 
     /* ================= Update checker (فاحص التحديثات) =================
        APP_VERSION is THIS build's number — bump it on every publish; it
-       matches the «الإصدار 43» shown in «عن خسرانة» on the settings page.
+       matches the «الإصدار» line shown in «عن خسرانة» on the settings page.
        Once per launch, after the splash, the game fetches version.json
        from the live site (no cache, 8s timeout). ANY failure — offline,
        404, bad JSON — is swallowed silently: the checker never breaks
@@ -8485,12 +8651,12 @@
        the app downloads the APK itself and opens the install screen,
        while a full-screen progress layer polls
        AndroidBridge.getUpdateProgress() (see the progress block below);
-       on an older APK without the bridge (WebView — the same
-       acctIsWebView() detection that guards Google sign-in) it opens
-       the apk_url so the system downloads the APK and offers to
-       install it; in a browser it just reloads the page, which serves
-       the new build. */
-    var APP_VERSION = 43;
+       on an older APK without the bridge it opens the apk_url so the
+       system downloads the APK and offers to install it. The update
+       path NEVER reloads the page (see the download-button handler):
+       a failure shows the progress screen's error state with a retry
+       button instead of silently restarting the app. */
+    var APP_VERSION = 44;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -8591,23 +8757,33 @@
       }
       updHideNotice();
     });
+    /* «حمّل التحديث»: close the notice, then start the download via
+       updStartDownload (progress screen FIRST, one bridge call, every
+       failure surfaced on that screen with a retry button). The old
+       handler called the bridge inside one big try and fell through
+       ANY exception — a throwing bridge call, a throwing progress
+       screen, a missing apk_url — to an unconditional
+       location.reload(), which inside the installed app looked like
+       the game silently restarting with no download at all. There is
+       NO page reload anywhere in the update path now: a build without
+       the native bridge hands the apk_url itself to the system /
+       browser to download, and a route-less failure lands on the
+       progress screen's error state instead of a restart. */
     $("updDownloadBtn").addEventListener("click", function(){
       var info = updInfo;
       updHideNotice();
       try {
+        if (info && info.apk_url && window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstall === "function"){
+          updStartDownload(info);
+          return;
+        }
         if (info && info.apk_url){
-          if (window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstall === "function"){
-            window.AndroidBridge.downloadAndInstall(info.apk_url);   // the app downloads the APK itself and opens the install screen
-            updShowProgress(info);   // full-screen in-app progress while it downloads (polled below)
-            return;
-          }
-          if (acctIsWebView()){
-            location.assign(info.apk_url);   // older APK without the bridge: the system downloads the APK and offers to install it
-            return;
-          }
+          location.assign(info.apk_url);   // older APK without the bridge (or a plain browser): the system/browser downloads the APK file itself
+          return;
         }
       } catch(e){}
-      location.reload();   // browser build: a reload serves the new version
+      try { updShowProgress(info && info.version ? info : { version: "—", changelog: [] }); } catch(e){}
+      updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني");
     });
     $("updOkBtn").addEventListener("click", function(){ $("updOkOverlay").classList.remove("show"); });
     $("updOkOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
@@ -8656,6 +8832,7 @@
        while the existing downloadAndInstall flow runs untouched —
        graceful degradation, nothing breaks. */
     var updProgTimer = null;
+    var updDlBusy = false;          // a downloadAndInstall call is in flight for the current attempt — the bridge is called exactly once per attempt; terminal poll states (-2 / 100), an error, a retry, or leaving the screen clear it
     var updInstallCalled = false;   // installUpdate() fires exactly once per download, when progress first hits 100
     var updInstallBtnTimer = null;  // reveals the manual «فتح التثبيت» button 5s after 100 if the screen is still up
     var updPermPending = false;     // an update download was interrupted by the -2 permission state and is waiting to resume
@@ -8701,6 +8878,7 @@
       if (typeof p !== "number" || isNaN(p)) p = -1;
       if (p === -2){
         updStopProgress();
+        updDlBusy = false;   // the attempt ended at the permission gate: a later resume may call the bridge again
         updPermPending = true;   // interrupted by the permission: resume automatically when the player returns (see updTryResumeAfterPerm)
         updResumeTried = false;
         updSetProgress(-1);
@@ -8709,6 +8887,7 @@
         return;
       }
       if (p >= 100){
+        updDlBusy = false;   // the attempt is complete
         updPermPending = false;   // the download made it through: nothing left pending on the permission
         updSetProgress(100);
         $("updProgStatus").textContent = "اكتمل التحميل — جاري فتح التثبيت…";
@@ -8741,6 +8920,7 @@
       $("updProgStatus").textContent = "جاري تحميل التحديث…";
       $("updProgPerm").hidden = true;
       $("updInstallBtnWrap").hidden = true;
+      $("updProgError").hidden = true;
       updInstallCalled = false;
       updSetProgress(-1);
       $("updProgressScreen").classList.add("show");
@@ -8748,7 +8928,69 @@
       updProgTimer = setInterval(updPollProgress, 300);
       updPollProgress();
     }
+    /* The progress screen's failure state: polling stops, the bar
+       freezes, and a clear message + «حاول تاني» / «الرجوع للرئيسية»
+       replace the download UI. This is where EVERY failed download
+       attempt lands — never a page reload, never a silent restart. */
+    function updShowProgressError(msg){
+      updDlBusy = false;
+      updStopProgress();
+      try {
+        $("updProgressScreen").classList.add("show");
+        $("updProgStatus").textContent = "مكملش تحميل التحديث ⚠️";
+        $("updProgPerm").hidden = true;
+        $("updInstallBtnWrap").hidden = true;
+        updSetProgress(-1);
+        $("updProgErrorTxt").textContent = msg || "حصلت مشكلة واحنا بنحمّل التحديث — اتأكد من النت وجرّب تاني";
+        $("updProgError").hidden = false;
+      } catch(e){}
+    }
+    /* Start ONE download attempt: the progress screen goes up FIRST,
+       then the native bridge is called exactly once (updDlBusy guards
+       re-entry — a double-tap, or a retry racing a resume, can never
+       fire it twice). A throwing bridge call is caught HERE and lands
+       on the error state above; it can no longer fall through to
+       anything destructive. */
+    function updStartDownload(info){
+      if (updDlBusy) return;
+      if (!info || !info.apk_url){
+        try { updShowProgress(info && info.version ? info : { version: "—", changelog: [] }); } catch(e){}
+        updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني");
+        return;
+      }
+      if (!(window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstall === "function")){
+        try { location.assign(info.apk_url); } catch(e){ updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني"); }
+        return;
+      }
+      updDlBusy = true;
+      try { updShowProgress(info); } catch(e){}
+      try {
+        window.AndroidBridge.downloadAndInstall(info.apk_url);   // the app downloads the APK itself; progress is polled on the screen already up
+      } catch(e){
+        updShowProgressError("حصلت مشكلة واحنا بنبدأ تحميل التحديث — اتأكد من النت وجرّب تاني");
+      }
+    }
+    /* «حاول تاني» on the error state: refetch version.json (the saved
+       info may be stale), then start a fresh single attempt with it. */
+    function updRetryDownload(){
+      $("updProgError").hidden = true;
+      $("updProgStatus").textContent = "بنحاول تاني…";
+      updFetchInfo().then(function(info){
+        if (info && info.version > APP_VERSION){ updInfo = info; updStartDownload(info); return; }
+        if (updInfo && updInfo.apk_url){ updStartDownload(updInfo); return; }
+        updShowProgressError("لسه مش قادرين نوصل لملف التحديث — اتأكد من النت وجرّب تاني كمان شوية");
+      }).catch(function(){
+        updShowProgressError("لسه مش قادرين نوصل لملف التحديث — اتأكد من النت وجرّب تاني كمان شوية");
+      });
+    }
+    $("updProgRetryBtn").addEventListener("click", function(){ updDlBusy = false; updRetryDownload(); });
+    $("updProgErrHomeBtn").addEventListener("click", function(){
+      updDlBusy = false;
+      updStopProgress();
+      $("updProgressScreen").classList.remove("show");
+    });
     $("updProgHomeBtn").addEventListener("click", function(){
+      updDlBusy = false;
       updStopProgress();
       $("updProgressScreen").classList.remove("show");
       /* updPermPending stays set on purpose: if the player left this
@@ -8780,8 +9022,7 @@
       var screenUp = $("updProgressScreen").classList.contains("show");
       var permState = screenUp && !$("updProgPerm").hidden;
       if (permState){
-        try { window.AndroidBridge.downloadAndInstall(info.apk_url); } catch(e){ return; }
-        updShowProgress(info);   // back to the progress bar + polling (also clears updPermPending)
+        updStartDownload(info);   // back to the progress bar + polling via the one guarded starter (also clears updPermPending; a throwing bridge lands on the error state, not a silent return)
       } else if (!screenUp){
         updShowNotice(info);     // re-offer the interrupted update
       }
@@ -9408,7 +9649,9 @@
 
     function plOpen(info){
       if (!info) return;
-      plTarget = { uid: info.uid || null, name: info.name || "لاعب", avatar: info.avatar || null, photoUrl: info.photoUrl || null, bot: !!info.bot };
+      plTarget = { uid: info.uid || null, name: info.name || "لاعب", avatar: info.avatar || null, photoUrl: info.photoUrl || null, bot: !!info.bot,
+                   fxAbs: (typeof info.fxAbs === "number") ? info.fxAbs : null, fxPos: info.fxPos || null,
+                   fxCpuIdx: (typeof info.fxCpuIdx === "number") ? info.fxCpuIdx : null, fxOnTable: !!info.fxOnTable };
       ensureAudio(); playCardSound();
       paintAvatarEx($("plAvatar"), plTarget.avatar, plTarget.photoUrl, (plTarget.name || "؟").charAt(0));
       $("plName").textContent = plTarget.name;
@@ -9419,6 +9662,18 @@
       $("plLevel").textContent = "—";
       ["plPlayed", "plWins", "plLosses", "plRate"].forEach(function(id){ $(id).textContent = "—"; });
       $("plFriendBox").innerHTML = "";
+      // Crazy reactions live only on a sheet opened from a table seat —
+      // an online opponent (absolute seat known) or a computer player.
+      var fxBox = $("plFxBox");
+      if (fxBox){
+        var fxCan = plTarget.fxOnTable && (
+          (gameMode === "online" && plTarget.fxAbs !== null) ||
+          (gameMode === "cpu" && plTarget.fxCpuIdx !== null && plTarget.fxCpuIdx > 0)
+        );
+        fxBox.hidden = !fxCan;
+        var fxNote = $("plFxNote");
+        if (fxNote) fxNote.textContent = "";
+      }
       var st = $("plStatus");
       if (!plTarget.uid){
         $("plLevelRow").style.display = "none";
@@ -9523,12 +9778,515 @@
       [seatEl.querySelector(".av-wrap"), seatEl.querySelector(".name-pill")].forEach(function(t){
         if (!t) return;
         t.addEventListener("click", function(){
-          if (gameMode !== "online") return;
-          var info = plSeatInfo[pos];
-          if (info) plOpen(info);
+          if (gameMode === "online"){
+            var info = plSeatInfo[pos];
+            if (info) plOpen(info);
+            return;
+          }
+          // Computer game: a bot's seat opens his (plain) sheet too —
+          // the crazy-reactions grid in it targets him on this table.
+          if (gameMode === "cpu" && S && S.players){
+            for (var i = 0; i < S.players.length; i++){
+              var p = S.players[i];
+              if (p.seat === pos && !p.human){
+                plOpen({ name: p.name, avatar: p.avatar, bot: true, fxPos: pos, fxCpuIdx: i, fxOnTable: true });
+                return;
+              }
+            }
+          }
         });
       });
     });
+
+    /* ================= Crazy reactions (تفاعلات مجنونة) =================
+       Targeted cosmetic scenes between two seats, picked from the
+       «تفاعلات مجنونة 😜» grid in a table player's profile sheet
+       (plFxBox, painted by plOpen only for sheets opened from a seat).
+       ONLINE: picking one sends {t:"fx", fx, to:<absolute seat>} and
+       NOTHING plays locally — the server broadcasts {t:"fx", fx, from,
+       to} to the whole room and onlineOnMessage plays the scene on
+       receipt (seats mapped relatively via relSeat), so it can never
+       double. OFFLINE: the scene plays locally at once, and the bot
+       who got hit has a small chance to answer with a random reaction
+       of his own — once per match per bot. A 5-second cooldown gates
+       sending. The scenes NEVER touch game state: everything lives in
+       #fxLayer (pointer-events:none, above the cards, below the
+       dialogs) or as short-lived classes/bits on the target's avatar,
+       positioned from the seats' real on-screen rectangles. Sounds are
+       small WebAudio syntheses riding the existing soundOn switch. */
+    var FX_LIST = [
+      { id: "dragon",     emo: "🐉", label: "تنين ناري" },
+      { id: "wave",       emo: "🌊", label: "موجة" },
+      { id: "tomato",     emo: "🍅", label: "طماطم" },
+      { id: "bomb",       emo: "💣", label: "قنبلة" },
+      { id: "chickenfly", emo: "🐔", label: "فرخة" },
+      { id: "freeze",     emo: "❄️", label: "تجميد" },
+      { id: "punch",      emo: "🥊", label: "بوكس" },
+      { id: "hearts",     emo: "❤️", label: "قلوب" }
+    ];
+    var FX_COOLDOWN = 5000;
+    var fxLastSentAt = 0;
+    var fxBotReplied = {};       // cpu player index -> already answered this match
+    var fxBotMatchRef = null;    // the S object those answers belong to
+    var FX_REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    var FX_DRAGON_SVG = "<svg viewBox='0 0 220 140' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>"
+      + "<defs>"
+      + "<linearGradient id='fxdBody' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2fd68a'/><stop offset='.55' stop-color='#0e9e63'/><stop offset='1' stop-color='#07663f'/></linearGradient>"
+      + "<linearGradient id='fxdGold' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f7e7ae'/><stop offset='1' stop-color='#c9a227'/></linearGradient>"
+      + "<linearGradient id='fxdWing' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ffe9a8'/><stop offset='1' stop-color='#d99a26'/></linearGradient>"
+      + "</defs>"
+      + "<path d='M54,84 C22,92 8,74 14,57 C18,45 32,42 38,51 C29,58 32,69 46,71 Z' fill='url(#fxdBody)'/>"
+      + "<path d='M15,56 L1,46 L9,67 Z' fill='url(#fxdGold)'/>"
+      + "<g class='fxd-wing'><path d='M97,54 C84,16 110,1 131,10 C120,17 123,25 135,22 C125,33 131,43 144,40 C127,54 109,58 97,54 Z' fill='url(#fxdWing)' stroke='#8a6a14' stroke-width='2' stroke-linejoin='round'/></g>"
+      + "<path d='M46,74 C50,52 84,40 118,46 C146,51 160,44 177,40 L197,37 C207,36 211,43 209,51 L207,59 C205,67 197,71 187,71 L150,76 C120,84 84,92 62,88 C50,86 44,82 46,74 Z' fill='url(#fxdBody)'/>"
+      + "<path d='M72,83 C98,89 128,83 150,74 C126,87 96,91 72,83 Z' fill='url(#fxdGold)' opacity='.85'/>"
+      + "<path d='M70,53 L79,40 L87,50 L97,38 L105,49 L114,40' fill='none' stroke='url(#fxdGold)' stroke-width='4' stroke-linejoin='round'/>"
+      + "<path d='M186,41 L180,20 L194,33 L199,15 L205,37 Z' fill='url(#fxdGold)' stroke='#8a6a14' stroke-width='1.4' stroke-linejoin='round'/>"
+      + "<circle cx='195' cy='47' r='3.6' fill='#12211a'/><circle cx='196.4' cy='45.6' r='1.3' fill='#fff'/>"
+      + "<path d='M203,52 C206,53 208,55 209,57' stroke='#5c430a' stroke-width='1.6' fill='none'/>"
+      + "<g class='fxd-jaw'><path d='M184,60 C194,65 205,63 210,56 L209,69 C201,76 189,73 183,67 Z' fill='#0b7a4c'/></g>"
+      + "<path d='M78,85 L73,100 L84,100 L88,87 Z' fill='#0b7a4c'/><path d='M128,79 L125,94 L136,94 L139,77 Z' fill='#0b7a4c'/>"
+      + "</svg>";
+    var FX_WAVE_SVG = "<svg viewBox='0 0 200 170' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>"
+      + "<defs><linearGradient id='fxwBody' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#7fd4ff'/><stop offset='.5' stop-color='#2b9be8'/><stop offset='1' stop-color='#0f62b4'/></linearGradient></defs>"
+      + "<path d='M8,168 C10,108 34,56 84,33 C122,15 168,25 186,57 C199,80 192,104 172,110 C154,115 140,102 146,86 C150,74 163,70 171,77 C161,52 128,40 98,54 C58,72 40,116 38,168 Z' fill='url(#fxwBody)'/>"
+      + "<path d='M84,33 C101,23 124,19 142,25 C125,30 108,37 95,47 Z' fill='#eaf9ff' opacity='.92'/>"
+      + "<circle cx='58' cy='72' r='6' fill='#eaf9ff' opacity='.8'/><circle cx='150' cy='50' r='5' fill='#eaf9ff' opacity='.8'/><circle cx='118' cy='92' r='4' fill='#eaf9ff' opacity='.7'/>"
+      + "</svg>";
+    var FX_TOMATO_SVG = "<svg viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>"
+      + "<circle cx='30' cy='35' r='22' fill='#e5322d'/><ellipse cx='22' cy='28' rx='7' ry='5' fill='#ff8a80' opacity='.85'/>"
+      + "<path d='M30,16 L34,7 L38,14 L47,10 L44,18 L52,20 L44,24 L47,32 L39,27 L30,31 L21,27 L13,32 L16,24 L8,20 L16,18 L13,10 L22,14 L26,7 Z' fill='#2e9e4f'/>"
+      + "</svg>";
+    var FX_SPLAT_SVG = "<svg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>"
+      + "<path d='M50,6 C66,4 84,14 90,30 C96,45 92,58 88,70 L86,91 C85,96 80,96 79,91 L77,74 C72,84 62,88 52,86 L51,95 C51,99 46,99 46,95 L45,87 C34,87 24,82 19,73 L16,89 C15,94 10,93 10,88 L11,66 C4,54 6,36 16,25 C26,13 36,8 50,6 Z' fill='#d92323' opacity='.95'/>"
+      + "<circle cx='36' cy='34' r='6' fill='#ff6b61' opacity='.8'/><circle cx='63' cy='55' r='4.5' fill='#ff6b61' opacity='.7'/>"
+      + "</svg>";
+    var FX_BOMB_SVG = "<svg viewBox='0 0 70 80' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>"
+      + "<circle cx='35' cy='51' r='26' fill='#23262b'/><ellipse cx='26' cy='42' rx='8' ry='6' fill='#5a6068'/>"
+      + "<rect x='29' y='17' width='12' height='10' rx='2' fill='#3a3e45'/>"
+      + "<path d='M35,17 C38,9 46,6 53,10' stroke='#8a6a14' stroke-width='3' fill='none' stroke-linecap='round'/>"
+      + "<text x='50' y='16' font-size='14'>✨</text></svg>";
+    var FX_CRYSTAL_SVG = "<svg viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>"
+      + "<g stroke='#bfe9ff' stroke-width='3' stroke-linecap='round'><path d='M20,3 V37 M6,11 L34,29 M34,11 L6,29'/><path d='M20,3 L14,9 M20,3 L26,9 M20,37 L14,31 M20,37 L26,31'/></g></svg>";
+    var FX_DRY_SVG = "<svg viewBox='0 0 96 62' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>"
+      + "<circle cx='24' cy='10' r='7.5' fill='#f2c894'/><path d='M24,18 L24,36 M24,24 L40,28 M24,38 L17,52 M24,38 L31,52' stroke='#37505e' stroke-width='4.5' stroke-linecap='round' fill='none'/>"
+      + "<path d='M44,20 L58,15 L70,19 L76,28 L66,31 L66,47 L48,47 L48,31 L39,28 Z' fill='#ffd94d' stroke='#c9a227' stroke-width='2' stroke-linejoin='round'/>"
+      + "<path d='M50,33 L64,33 M51,40 L63,40' stroke='#c9a227' stroke-width='2'/>"
+      + "<path d='M52,52 C49,56 49,59 52,60 C55,59 55,56 52,52 Z' fill='#57b6f2'/><path d='M63,52 C60,56 60,59 63,60 C66,59 66,56 63,52 Z' fill='#57b6f2'/>"
+      + "</svg>";
+
+    /* ----- geometry / DOM helpers ----- */
+    function fxSeatEl(pos){ return $("seat-" + pos); }
+    function fxWrap(pos){ var s = fxSeatEl(pos); return s ? s.querySelector(".av-wrap") : null; }
+    function fxAv(pos){ var s = fxSeatEl(pos); return s ? s.querySelector(".avatar") : null; }
+    function fxPoint(pos){
+      var w = fxWrap(pos); if (!w) return null;
+      var r = w.getBoundingClientRect();
+      if (!r || !r.width) return null;
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    function fxSpawn(html, cls){
+      var d = document.createElement("div");
+      d.className = "fx-el " + (cls || "");
+      d.innerHTML = html;
+      $("fxLayer").appendChild(d);
+      return d;
+    }
+    function fxPlace(el, pt){ el.style.transform = "translate(" + pt.x + "px," + pt.y + "px) translate(-50%,-50%)"; }
+    function fxFlyTo(el, from, to, dur, arc, spinDeg){
+      if (FX_REDUCED) dur = Math.min(dur, 60);
+      if (!el.animate){ fxPlace(el, to); return null; }
+      var midX = (from.x + to.x) / 2, midY = Math.min(from.y, to.y) - (arc || 80);
+      return el.animate([
+        { transform: "translate(" + from.x + "px," + from.y + "px) translate(-50%,-50%) rotate(0deg)", opacity: 1 },
+        { transform: "translate(" + midX + "px," + midY + "px) translate(-50%,-50%) rotate(" + (spinDeg ? spinDeg / 2 : 0) + "deg)", opacity: 1, offset: 0.55 },
+        { transform: "translate(" + to.x + "px," + to.y + "px) translate(-50%,-50%) rotate(" + (spinDeg || 0) + "deg)", opacity: 1 }
+      ], { duration: dur, easing: "cubic-bezier(.35,.55,.35,1)", fill: "forwards" });
+    }
+    function fxBit(pos, cls, html, styles, dur){
+      var w = fxWrap(pos); if (!w) return null;
+      var s = document.createElement("span");
+      s.className = "fx-bit " + (cls || "");
+      if (html) s.innerHTML = html;
+      if (styles) for (var k in styles) s.style[k] = styles[k];
+      w.appendChild(s);
+      if (dur) setTimeout(function(){ if (s.parentNode) s.remove(); }, dur);
+      return s;
+    }
+    function fxAvClass(pos, cls, dur){
+      var av = fxAv(pos); if (!av) return;
+      av.classList.add(cls);
+      setTimeout(function(){ av.classList.remove(cls); }, dur);
+    }
+    function fxWrapClass(pos, cls, dur){
+      var w = fxWrap(pos); if (!w) return;
+      w.classList.add(cls);
+      setTimeout(function(){ w.classList.remove(cls); }, dur);
+    }
+    function fxSmoke(pos, n, step){
+      for (var i = 0; i < n; i++){
+        (function(i){
+          setTimeout(function(){
+            fxBit(pos, "fx-smoke-bit", "", { left: (36 + Math.random() * 26) + "%", top: "-8px", width: "26px", height: "26px" }, 1200);
+          }, i * (step || 260));
+        })(i);
+      }
+    }
+    function fxSpray(pt){
+      var layer = $("fxLayer");
+      for (var i = 0; i < 11; i++){
+        var dr = document.createElement("div");
+        dr.className = "fx-drop";
+        var sz = 4 + Math.random() * 7;
+        dr.style.width = sz + "px"; dr.style.height = (sz * 1.35) + "px";
+        layer.appendChild(dr);
+        var dx = (Math.random() * 130 - 65), dy = (Math.random() * -70 - 8), dy2 = dy + 74 + Math.random() * 30;
+        if (dr.animate){
+          dr.animate([
+            { transform: "translate(" + pt.x + "px," + pt.y + "px)", opacity: 1 },
+            { transform: "translate(" + (pt.x + dx) + "px," + (pt.y + dy) + "px)", opacity: 1, offset: 0.55 },
+            { transform: "translate(" + (pt.x + dx * 1.15) + "px," + (pt.y + dy2) + "px)", opacity: 0 }
+          ], { duration: 560 + Math.random() * 200, easing: "ease-out", fill: "forwards" });
+        } else fxPlace(dr, pt);
+        setTimeout(function(){ if (dr.parentNode) dr.remove(); }, 800);
+      }
+    }
+
+    /* ----- sounds (WebAudio syntheses on the existing soundOn switch) ----- */
+    function fxSndOk(){ if (!soundOn) return false; ensureAudio(); return !!audioCtx; }
+    function sfxRoar(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; tone(150, 52, t, 0.55, "sawtooth", 0.18); tone(96, 40, t, 0.62, "square", 0.09); noiseHit(t, 0.4, 500, 140, 0.12); }
+    function sfxFireHiss(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; for (var i = 0; i < 11; i++) noiseHit(t + i * 0.11, 0.13, 3300, 1200, 0.04); }
+    function sfxSplash(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; noiseHit(t, 0.45, 800, 2600, 0.15); noiseHit(t + 0.16, 0.4, 2500, 650, 0.12); tone(230, 90, t, 0.3, "sine", 0.07); }
+    function sfxSplat(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; noiseHit(t, 0.16, 650, 200, 0.22); tone(250, 65, t, 0.18, "sine", 0.16); }
+    function sfxBoom(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; tone(125, 27, t, 0.55, "sine", 0.5); noiseHit(t, 0.42, 2800, 130, 0.3); }
+    function sfxFreezeSnd(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; [1568, 2093, 2637].forEach(function(f, i){ tone(f, f * 0.99, t + i * 0.13, 0.16, "sine", 0.07); }); }
+    function sfxCrack(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; noiseHit(t, 0.07, 4200, 2400, 0.13); noiseHit(t + 0.06, 0.09, 3600, 1800, 0.11); }
+    function sfxPunchSnd(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; tone(205, 52, t, 0.13, "sine", 0.4); noiseHit(t, 0.07, 1100, 280, 0.2); }
+    function sfxSparkle(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; [740, 988, 1319, 1568].forEach(function(f, i){ tone(f, f, t + i * 0.07, 0.12, "sine", 0.06); }); }
+
+    /* ----- the eight scenes: (fromPos, toPos) are screen positions ----- */
+    function fxSceneDragon(fromPos, toPos){
+      var from = fxPoint(fromPos), to = fxPoint(toPos);
+      if (!to) return;
+      if (!from) from = { x: to.x, y: to.y + 220 };
+      sfxRoar();
+      var flip = to.x < from.x;
+      var d = fxSpawn(FX_DRAGON_SVG, "fx-dragon");
+      d.style.width = "152px";
+      var svgEl = d.querySelector("svg");
+      if (svgEl && flip) svgEl.style.transform = "scaleX(-1)";
+      var hover = { x: to.x, y: Math.max(58, to.y - 108) };
+      fxFlyTo(d, from, hover, 950, 120, 0);
+      var mouth = { x: hover.x + (flip ? -66 : 66), y: hover.y - 6 };
+      var glow = document.createElement("div");
+      glow.className = "fx-glow";
+      $("fxLayer").appendChild(glow);
+      var emberInt = null, fireWrap = null;
+      setTimeout(function(){   // the breath: jaw opens, fire cone + embers for ~1.2s
+        d.classList.add("open");
+        var len = Math.max(44, Math.hypot(to.x - mouth.x, to.y - mouth.y));
+        var ang = Math.atan2(to.y - mouth.y, to.x - mouth.x);
+        fireWrap = fxSpawn("", "");
+        fireWrap.style.left = mouth.x + "px"; fireWrap.style.top = mouth.y + "px";
+        fireWrap.style.width = len + "px"; fireWrap.style.height = "42px";
+        fireWrap.style.transform = "translateY(-50%) rotate(" + ang + "rad)";
+        fireWrap.style.transformOrigin = "0 50%";
+        var fire = document.createElement("div");
+        fire.className = "fx-fire";
+        fire.style.cssText = "left:0;top:0;width:100%;height:100%;";
+        fireWrap.appendChild(fire);
+        glow.classList.add("on");
+        sfxFireHiss();
+        fxWrapClass(toPos, "fx-burning", 1250);
+        [[16, -8], [50, -15], [84, -8]].forEach(function(pp){
+          fxBit(toPos, "fx-flame-bit", "🔥", { left: pp[0] + "%", top: pp[1] + "px", fontSize: "19px" }, 1250);
+        });
+        var layer = $("fxLayer");
+        emberInt = setInterval(function(){
+          var e = document.createElement("div");
+          e.className = "fx-ember";
+          var sz = 5 + Math.random() * 8;
+          e.style.width = sz + "px"; e.style.height = sz + "px";
+          layer.appendChild(e);
+          var sx = mouth.x + (Math.random() * 16 - 8), sy = mouth.y + (Math.random() * 10 - 5);
+          var ex = to.x + (Math.random() * 46 - 23), ey = to.y + (Math.random() * 38 - 19);
+          if (e.animate) e.animate([
+            { transform: "translate(" + sx + "px," + sy + "px)", opacity: 1 },
+            { transform: "translate(" + ex + "px," + ey + "px)", opacity: 0 }
+          ], { duration: 300 + Math.random() * 160, easing: "ease-in", fill: "forwards" });
+          setTimeout(function(){ if (e.parentNode) e.remove(); }, 500);
+        }, 70);
+      }, 960);
+      setTimeout(function(){   // breath over: the dragon leaves, the soot stays ~2.5s
+        if (emberInt) clearInterval(emberInt);
+        if (fireWrap && fireWrap.parentNode) fireWrap.remove();
+        d.classList.remove("open");
+        glow.classList.remove("on");
+        setTimeout(function(){ if (glow.parentNode) glow.remove(); }, 430);
+        if (d.animate) d.animate([
+          { transform: "translate(" + hover.x + "px," + hover.y + "px) translate(-50%,-50%)", opacity: 1 },
+          { transform: "translate(" + (hover.x + (flip ? -150 : 150)) + "px," + (hover.y - 190) + "px) translate(-50%,-50%)", opacity: 0 }
+        ], { duration: 550, easing: "ease-in", fill: "forwards" });
+        setTimeout(function(){ if (d.parentNode) d.remove(); }, 580);
+        fxAvClass(toPos, "fx-soot", 2500);
+        fxWrapClass(toPos, "fx-cough", 1750);
+        fxSmoke(toPos, 4, 300);
+      }, 2210);
+    }
+    function fxSceneWave(fromPos, toPos){
+      var from = fxPoint(fromPos), to = fxPoint(toPos);
+      if (!to) return;
+      if (!from) from = { x: to.x - 180, y: to.y };
+      var w = fxSpawn(FX_WAVE_SVG, "fx-wave");
+      w.style.width = "168px";
+      if (w.animate) w.animate([
+        { transform: "translate(" + from.x + "px," + (from.y + 66) + "px) translate(-50%,-50%) scale(.55)", opacity: 0 },
+        { transform: "translate(" + from.x + "px," + from.y + "px) translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.3 },
+        { transform: "translate(" + to.x + "px," + (to.y + 4) + "px) translate(-50%,-50%) scale(1.06) rotate(" + (to.x >= from.x ? 3 : -3) + "deg)", opacity: 1, offset: 0.82 },
+        { transform: "translate(" + to.x + "px," + (to.y + 26) + "px) translate(-50%,-50%) scale(1.12)", opacity: 0 }
+      ], { duration: 980, easing: "ease-out", fill: "forwards" });
+      else fxPlace(w, to);
+      setTimeout(function(){ if (w.parentNode) w.remove(); }, 1010);
+      setTimeout(function(){ sfxSplash(); }, 760);
+      setTimeout(function(){   // the crash: spray, a dripping avatar, and the drying-his-clothes scene beside him
+        fxSpray(to);
+        fxAvClass(toPos, "fx-wet", 3000);
+        for (var i = 0; i < 6; i++){
+          (function(i){
+            setTimeout(function(){
+              fxBit(toPos, "fx-drip-bit", "", { left: (18 + Math.random() * 60) + "%", bottom: "-4px" }, 850);
+            }, i * 380);
+          })(i);
+        }
+        fxBit(toPos, "fx-dry " + (toPos === "left" ? "dir-r" : "dir-l"),
+          FX_DRY_SVG + "<span class='fx-dry-cap'>بينشّف هدومه 😂</span>", {}, 3000);
+      }, 800);
+    }
+    function fxSceneTomato(fromPos, toPos){
+      var from = fxPoint(fromPos), to = fxPoint(toPos);
+      if (!to) return;
+      if (!from) from = { x: to.x - 150, y: to.y - 60 };
+      var t = fxSpawn(FX_TOMATO_SVG, "");
+      t.style.width = "46px";
+      fxFlyTo(t, from, to, 620, 120, 320);
+      setTimeout(function(){
+        if (t.parentNode) t.remove();
+        sfxSplat();
+        var sp = fxBit(toPos, "fx-splat", FX_SPLAT_SVG, {}, 0);
+        if (sp){
+          setTimeout(function(){ sp.classList.add("fx-splat-bye"); }, 1950);
+          setTimeout(function(){ if (sp.parentNode) sp.remove(); }, 2500);
+        }
+        for (var i = 0; i < 3; i++){
+          (function(i){
+            setTimeout(function(){
+              fxBit(toPos, "fx-drip-bit", "", { left: (24 + Math.random() * 48) + "%", bottom: "-4px",
+                background: "radial-gradient(circle at 38% 30%, #ff9d94, #e5322d 60%, #b01e14)" }, 850);
+            }, 300 + i * 420);
+          })(i);
+        }
+      }, 630);
+    }
+    function fxSceneBomb(fromPos, toPos){
+      var to = fxPoint(toPos);
+      if (!to) return;
+      var b = fxSpawn(FX_BOMB_SVG, "fx-bomb");
+      b.style.width = "54px";
+      var start = { x: to.x, y: to.y - 210 };
+      if (b.animate) b.animate([
+        { transform: "translate(" + start.x + "px," + start.y + "px) translate(-50%,-50%) rotate(-8deg)", opacity: 1 },
+        { transform: "translate(" + to.x + "px," + (to.y - 8) + "px) translate(-50%,-50%) rotate(6deg)", opacity: 1 }
+      ], { duration: 540, easing: "cubic-bezier(.55,0,1,1)", fill: "forwards" });
+      else fxPlace(b, to);
+      setTimeout(function(){
+        if (b.parentNode) b.remove();
+        sfxBoom();
+        var fl = fxSpawn("", "fx-flash");
+        fl.style.width = "170px"; fl.style.height = "170px";
+        fxPlace(fl, to);
+        if (fl.animate) fl.animate([
+          { transform: "translate(" + to.x + "px," + to.y + "px) translate(-50%,-50%) scale(.3)", opacity: 1 },
+          { transform: "translate(" + to.x + "px," + to.y + "px) translate(-50%,-50%) scale(1.35)", opacity: 0 }
+        ], { duration: 380, easing: "ease-out", fill: "forwards" });
+        setTimeout(function(){ if (fl.parentNode) fl.remove(); }, 400);
+        var seat = fxSeatEl(toPos);
+        if (seat){ seat.classList.add("fx-shake"); setTimeout(function(){ seat.classList.remove("fx-shake"); }, 520); }
+        fxAvClass(toPos, "fx-soot", 2000);
+        fxWrapClass(toPos, "fx-wobble", 2000);
+        fxSmoke(toPos, 4, 200);
+      }, 545);
+    }
+    function fxSceneChicken(fromPos, toPos){
+      var from = fxPoint(fromPos), to = fxPoint(toPos);
+      if (!to) return;
+      if (!from) from = { x: to.x - 170, y: to.y - 40 };
+      var c = fxSpawn("", "fx-chicken");
+      c.textContent = "🐔";
+      c.style.fontSize = "42px";
+      fxFlyTo(c, from, { x: to.x, y: to.y - 36 }, 900, 130, 0);
+      setTimeout(function(){
+        if (c.parentNode) c.remove();
+        playCluck();   // the same «قاك قاك» as a Basra
+        var sit = fxBit(toPos, "fx-chicken-sit", "🐔", {}, 2500);
+        setTimeout(function(){ playCluck(); }, 950);
+        setTimeout(function(){
+          if (sit && sit.parentNode) sit.remove();
+          var p2 = fxPoint(toPos) || to;
+          var c2 = fxSpawn("", "fx-chicken");
+          c2.textContent = "🐔";
+          c2.style.fontSize = "42px";
+          if (c2.animate) c2.animate([
+            { transform: "translate(" + p2.x + "px," + (p2.y - 36) + "px) translate(-50%,-50%)", opacity: 1 },
+            { transform: "translate(" + (p2.x + 120) + "px," + (p2.y - 230) + "px) translate(-50%,-50%)", opacity: 0 }
+          ], { duration: 620, easing: "ease-in", fill: "forwards" });
+          else fxPlace(c2, p2);
+          setTimeout(function(){ if (c2.parentNode) c2.remove(); }, 650);
+        }, 2500);
+      }, 910);
+    }
+    function fxSceneFreeze(fromPos, toPos){
+      var to = fxPoint(toPos);
+      if (!to) return;
+      sfxFreezeSnd();
+      var frost = fxBit(toPos, "fx-frost", "", {}, 0);
+      var crys = [];
+      [
+        { left: "-10px", top: "-12px", width: "30px" },
+        { right: "-12px", top: "-8px", width: "24px" },
+        { right: "-6px", bottom: "-10px", width: "22px" }
+      ].forEach(function(st){
+        st.animation = "fxFrostIn .45s ease-out";
+        crys.push(fxBit(toPos, "", FX_CRYSTAL_SVG, st, 0));
+      });
+      fxAvClass(toPos, "fx-frozen", 2050);
+      fxWrapClass(toPos, "fx-shiver", 1950);
+      setTimeout(function(){   // the ice cracks and falls
+        sfxCrack();
+        if (frost && frost.parentNode) frost.remove();
+        crys.forEach(function(cr){ if (cr && cr.parentNode) cr.remove(); });
+        for (var i = 0; i < 5; i++){
+          fxBit(toPos, "fx-shard", "", { left: (14 + Math.random() * 62) + "%", top: "58%" }, 650);
+        }
+      }, 1980);
+    }
+    function fxScenePunch(fromPos, toPos){
+      var from = fxPoint(fromPos), to = fxPoint(toPos);
+      if (!to) return;
+      if (!from) from = { x: to.x + 150, y: to.y };
+      var dist = Math.max(60, Math.hypot(to.x - from.x, to.y - from.y));
+      var ang = Math.atan2(to.y - from.y, to.x - from.x);
+      var holder = fxSpawn("", "fx-arm");
+      holder.style.left = from.x + "px"; holder.style.top = from.y + "px";
+      holder.style.width = "26px"; holder.style.height = "0";
+      holder.style.transform = "rotate(" + ang + "rad)";
+      holder.style.transformOrigin = "0 50%";
+      var spring = document.createElement("div");
+      spring.innerHTML = "<svg viewBox='0 0 100 20' preserveAspectRatio='none' style='width:100%;height:20px;display:block' aria-hidden='true'><polyline points='0,10 8,2 16,18 24,2 32,18 40,2 48,18 56,2 64,18 72,2 80,18 88,2 96,18 100,10' fill='none' stroke='#c8ccd2' stroke-width='3'/></svg>";
+      spring.style.cssText = "position:absolute;left:0;top:-10px;width:100%;";
+      var glove = document.createElement("div");
+      glove.className = "fx-glove";
+      glove.textContent = "🥊";
+      glove.style.cssText = "position:absolute;right:-8px;top:-25px;font-size:46px;";
+      holder.appendChild(spring);
+      holder.appendChild(glove);
+      if (holder.animate) holder.animate([{ width: "26px" }, { width: dist + "px" }], { duration: 240, easing: "cubic-bezier(.3,.7,.4,1)", fill: "forwards" });
+      else holder.style.width = dist + "px";
+      setTimeout(function(){
+        sfxPunchSnd();
+        var wrap = fxWrap(toPos);
+        if (wrap){
+          wrap.style.setProperty("--fx-push", (to.x >= from.x ? 11 : -11) + "px");
+          fxWrapClass(toPos, "fx-recoil", 580);
+        }
+        for (var i = 0; i < 3; i++){
+          fxBit(toPos, "fx-star-bit", "⭐", { left: "calc(50% - 10px)", top: "calc(50% - 10px)", fontSize: "19px", animationDelay: (i * 0.35) + "s" }, 2000);
+        }
+        if (holder.animate) holder.animate([{ width: dist + "px" }, { width: "26px" }], { duration: 260, delay: 140, easing: "ease-in", fill: "forwards" });
+        setTimeout(function(){ if (holder.parentNode) holder.remove(); }, 520);
+      }, 250);
+    }
+    function fxSceneHearts(fromPos, toPos){
+      var from = fxPoint(fromPos), to = fxPoint(toPos);
+      if (!to) return;
+      if (!from) from = { x: to.x, y: to.y + 160 };
+      sfxSparkle();
+      ["❤️", "💗", "💖", "💕", "❤️", "💗"].forEach(function(ch, i){
+        setTimeout(function(){
+          var h = fxSpawn("", "fx-heart");
+          h.textContent = ch;
+          h.style.fontSize = (19 + Math.random() * 13) + "px";
+          var jx = to.x + (Math.random() * 38 - 19), jy = to.y + (Math.random() * 30 - 15);
+          fxFlyTo(h, from, { x: jx, y: jy }, 640 + Math.random() * 160, 60 + Math.random() * 50, 0);
+          setTimeout(function(){
+            if (h.animate) h.animate([
+              { transform: "translate(" + jx + "px," + jy + "px) translate(-50%,-50%) scale(1)", opacity: 1 },
+              { transform: "translate(" + jx + "px," + jy + "px) translate(-50%,-50%) scale(1.65)", opacity: 0 }
+            ], { duration: 280, easing: "ease-out", fill: "forwards" });
+            setTimeout(function(){ if (h.parentNode) h.remove(); }, 300);
+          }, 680);
+        }, i * 95);
+      });
+    }
+    var FX_SCENES = {
+      dragon: fxSceneDragon, wave: fxSceneWave, tomato: fxSceneTomato, bomb: fxSceneBomb,
+      chickenfly: fxSceneChicken, freeze: fxSceneFreeze, punch: fxScenePunch, hearts: fxSceneHearts
+    };
+    function fxPlayScene(fromPos, toPos, id){
+      var fn = FX_SCENES[id];
+      if (!fn || !toPos || fromPos === toPos) return;
+      try { fn(fromPos, toPos); } catch(e){}
+    }
+
+    /* ----- sending: picker grid, cooldown, online relay, bot answers ----- */
+    (function buildFxGrid(){
+      var grid = $("plFxGrid");
+      if (!grid) return;
+      FX_LIST.forEach(function(f){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "fx-pick";
+        var emo = document.createElement("span");
+        emo.className = "fx-emo"; emo.textContent = f.emo;
+        var lab = document.createElement("span");
+        lab.className = "fx-lab"; lab.textContent = f.label;
+        b.appendChild(emo); b.appendChild(lab);
+        b.setAttribute("aria-label", "تفاعل: " + f.label);
+        b.addEventListener("click", function(){ fxSend(f.id); });
+        grid.appendChild(b);
+      });
+    })();
+    function fxSend(id){
+      if (!plTarget) return;
+      var now = Date.now();
+      if (now - fxLastSentAt < FX_COOLDOWN){
+        var note = $("plFxNote");
+        if (note) note.textContent = "استنى شوية بين التفاعلات ⏳ (" + Math.ceil((FX_COOLDOWN - (now - fxLastSentAt)) / 1000) + " ثواني)";
+        return;
+      }
+      var tgt = plTarget;
+      fxLastSentAt = now;
+      ensureAudio();
+      plClose();   // picking a reaction closes the sheet and fires the scene
+      if (gameMode === "online" && typeof tgt.fxAbs === "number"){
+        wsSend({ t: "fx", fx: id, to: tgt.fxAbs });   // plays on the broadcast echo, never locally on send
+      } else if (gameMode === "cpu" && typeof tgt.fxCpuIdx === "number" && tgt.fxCpuIdx > 0){
+        fxPlayScene("me", tgt.fxPos, id);
+        fxMaybeBotReply(tgt.fxCpuIdx);
+      }
+    }
+    function fxMaybeBotReply(idx){
+      if (!S || !S.players || !S.players[idx]) return;
+      if (fxBotMatchRef !== S){ fxBotMatchRef = S; fxBotReplied = {}; }   // a new match re-arms every bot
+      if (fxBotReplied[idx]) return;                                      // once per match per bot
+      if (Math.random() > 0.35) return;                                   // a small chance only
+      fxBotReplied[idx] = true;
+      var bot = S.players[idx];
+      var id = FX_LIST[Math.floor(Math.random() * FX_LIST.length)].id;
+      setTimeout(function(){
+        if (S && S.players[idx] === bot) fxPlayScene(bot.seat, "me", id);
+      }, 1500 + Math.random() * 1200);
+    }
 
     /* ================= Global back (زر الرجوع في الأندرويد) =================
        window.__khasranaBack() closes the topmost open page or dialog
@@ -9543,8 +10301,9 @@
     window.__khasranaBack = function(){
       try {
         if ($("updProgressScreen").classList.contains("show")){
-          if (!$("updProgPerm").hidden) $("updProgHomeBtn").click();
-          return true;   // mid-download the progress screen stays up; only its permission state has a way out (home)
+          if (!$("updProgError").hidden) $("updProgErrHomeBtn").click();
+          else if (!$("updProgPerm").hidden) $("updProgHomeBtn").click();
+          return true;   // mid-download the progress screen stays up; only its permission and error states have a way out (home)
         }
         if ($("updatedScreen").classList.contains("show")){ $("updatedStartBtn").click(); return true; }
         if ($("updateOverlay").classList.contains("show")){ $("updLaterBtn").click(); return true; }
