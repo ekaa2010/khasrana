@@ -683,6 +683,15 @@
       .join-row .btn{ flex:0 0 auto; }
       .online-err{ display:none; color:#ffb4a3; font-weight:800; font-size:13.5px; margin:10px 0 0; line-height:1.7; }
       .online-err.show{ display:block; }
+      /* Voice diagnostics line: tiny, dim, tap-to-copy — sits beside the
+         voice failure notice so any failure can be read off a screenshot. */
+      .voice-diag{
+        display:none; margin:6px auto 0; max-width:680px; padding:0 4px;
+        font-size:11px; font-weight:600; line-height:1.6; color:#8fa398;
+        text-align:center; word-break:break-word;
+        -webkit-user-select:text; user-select:text; -webkit-touch-callout:default;
+      }
+      .voice-diag.show{ display:block; }
       .online-status{ color:#9fb0a4; font-weight:700; font-size:12.5px; margin:8px 0 0; line-height:1.6; }
       .lobby-code{
         font-size:54px; font-weight:900; letter-spacing:.28em; margin-inline-start:.28em;
@@ -2688,6 +2697,7 @@
             <button class="btn start-go" id="lobbyInviteBtn" type="button" style="display:none;margin-top:10px">✉️ ادعُ صديق لغرفتك</button>
             <button class="btn start-go" id="lobbyLeaveBtn" type="button" style="margin-top:10px">خروج من الغرفة</button>
             <p class="online-err" id="lobbyErr"></p>
+            <p class="voice-diag" id="voiceDiagLobby" dir="ltr"></p>
             </div>
           </div>
         </div>
@@ -2753,6 +2763,7 @@
         </div>
 
         <div class="banner" id="banner" role="status"></div>
+        <div class="voice-diag" id="voiceDiagGame" dir="ltr"></div>
 
         <div class="actions">
           <div class="hint" id="hint">دبل كليك على ورقة من إيدك عشان تلعبها.</div>
@@ -2946,6 +2957,7 @@
         <div class="m-logo">خسرانة</div>
         <h2 id="updTitle">يوجد تحديث جديد 🎉</h2>
         <p class="upd-ver" id="updVer">الإصدار الجديد: —</p>
+        <p class="upd-ver" id="updSize" hidden></p>
         <p style="font-weight:800;margin:6px 0 0">إيه الجديد في التحديث ده؟</p>
         <ul class="upd-list" id="updList"></ul>
         <div class="mp-row">
@@ -2995,6 +3007,7 @@
         <div class="upd-bar"><div class="upd-bar-fill indet" id="updProgFill"></div></div>
         <div class="upd-pct" id="updProgPct"></div>
         <p class="upd-newver" id="updProgVer">الإصدار الجديد: —</p>
+        <p class="upd-newver" id="updProgSize" hidden></p>
         <div class="upd-perm" id="updProgPerm" hidden>
           <p>فعّل السماح بالتثبيت من الصفحة اللي اتفتحت وارجع هنا — التحديث هيكمّل لوحده، أو دوس الزرار اللي تحت</p>
           <button class="btn primary" id="updProgResumeBtn" type="button">فعّلت السماح — كمّل التحديث</button>
@@ -6106,11 +6119,13 @@
        {t:"rtc", from:<seat>, data:{…}}. The audio itself flows
        peer-to-peer: one RTCPeerConnection per other human seat (bot
        seats are skipped), payloads {kind:"offer"|"answer", sdp} and
-       {kind:"ice", candidate}. ICE uses Google STUN plus the Open
-       Relay free TURN server (over UDP, TCP and TLS) — direct peer
-       paths are blocked on many mobile networks (that is why
-       phone↔laptop voice never arrived), and a TURN relay carries the
-       audio through those.
+       {kind:"ice", candidate}. ICE uses Google STUN plus two
+       independent free TURN relays — Open Relay and FreeTURN (each
+       over UDP, TCP and TLS) — direct peer paths are blocked on many
+       mobile networks (that is why phone↔laptop voice never
+       arrived), a TURN relay carries the audio through those, and
+       having two unrelated providers means one relay being down no
+       longer kills the voice.
        Discovery: turning my mic on announces {kind:"voice-on"} AND a
        {kind:"hello"} to every other human seat in the room; a seat whose
        voice is on replies with its own voice-on, so both sides learn the
@@ -6139,12 +6154,16 @@
     var voiceSeats = {};               // absSeat -> "human" | "bot" for seats currently filled
     var voiceIceRestarted = {};        // absSeat -> true once the one ICE restart was spent on this path
     var voiceGaveUp = {};              // absSeat -> true once the «الصوت مش واصل» notice was shown
+    var voiceDiag = {};                // absSeat -> { state, relay } last ICE state per player + whether a relay candidate ever arrived (diagnostics line)
     var myAnalyser = null, voiceTickInt = null;
     var VOICE_ERR = "مش قادر أوصل للمايك — ادّي اللعبة إذن المايك وجرب تاني";
-    /* Google STUN plus the Open Relay free TURN server (UDP, TCP and
-       TLS). Direct peer paths are blocked on many mobile networks
-       (CGNAT — no direct path), so the TURN relay is what carries the
-       audio between two phones on different networks. */
+    /* Google STUN plus TWO independent free TURN relays: Open Relay
+       (UDP, TCP and TLS) and FreeTURN (UDP, TCP and TLS). Direct peer
+       paths are blocked on many mobile networks (CGNAT — no direct
+       path), so a TURN relay is what carries the audio between two
+       phones on different networks — and with two unrelated providers
+       in the list, one relay being down no longer kills the voice:
+       ICE simply connects through whichever one answers. */
     var VOICE_ICE = { iceServers: [
       { urls: "stun:stun.l.google.com:19302" },
       { urls: [
@@ -6152,7 +6171,13 @@
           "turn:openrelay.metered.ca:443?transport=tcp",
           "turns:openrelay.metered.ca:443"
         ],
-        username: "openrelayproject", credential: "openrelayproject" }
+        username: "openrelayproject", credential: "openrelayproject" },
+      { urls: [
+          "turn:freeturn.net:3478",
+          "turn:freeturn.net:3478?transport=tcp",
+          "turns:freeturn.net:5349"
+        ],
+        username: "free", credential: "free" }
     ] };
 
     function voiceSupported(){
@@ -6174,6 +6199,32 @@
       var msg = "الصوت مش واصل لـ" + voiceSeatName(seat);
       if (!$("lobbyView").hidden) setLobbyErr(msg);
       else banner(msg, "forced-b");
+    }
+    /* Diagnostics line: the last ICE connection state per player and
+       whether a relay (TURN) candidate ever arrived for him, rendered
+       into the small dim line beside the voice notice in both the
+       lobby and the game — so the next voice failure can be diagnosed
+       from a single screenshot. The line is selectable (tap-to-copy)
+       and stays up with the last known states even after a peer is
+       dropped. */
+    function voiceDiagRender(){
+      var parts = [];
+      Object.keys(voiceDiag).forEach(function(k){
+        var d = voiceDiag[k]; if (!d) return;
+        parts.push(voiceSeatName(+k) + ": " + d.state + " · relay: " + (d.relay ? "yes" : "no"));
+      });
+      var txt = parts.length ? "ICE — " + parts.join(" | ") : "";
+      ["voiceDiagLobby", "voiceDiagGame"].forEach(function(id){
+        var el = $(id); if (!el) return;
+        el.textContent = txt;
+        el.classList.toggle("show", !!txt);
+      });
+    }
+    function voiceDiagSet(seat, state, relay){
+      var d = voiceDiag[seat] || (voiceDiag[seat] = { state: "new", relay: false });
+      if (state) d.state = state;
+      if (relay) d.relay = true;
+      voiceDiagRender();
     }
     function refreshMicBtns(){
       ["micBtnLobby", "micBtnGame"].forEach(function(id){
@@ -6220,6 +6271,10 @@
       Object.keys(voiceGaveUp).forEach(function(k){
         if (voiceSeats[k] !== "human") delete voiceGaveUp[k];
       });
+      Object.keys(voiceDiag).forEach(function(k){
+        if (voiceSeats[k] !== "human") delete voiceDiag[k];
+      });
+      voiceDiagRender();
       if (voiceOn) voiceSyncMesh();
     }
     function voiceSyncMesh(){
@@ -6270,13 +6325,24 @@
       var pc = new RTCPeerConnection(VOICE_ICE);
       var rec = { pc: pc, audio: null, analyser: null };
       voicePeers[seat] = rec;
+      voiceDiag[seat] = { state: "new", relay: false };   // fresh diagnostics entry for this connection attempt
+      voiceDiagRender();
       if (voiceStream){
         voiceStream.getAudioTracks().forEach(function(tr){
           try { pc.addTrack(tr, voiceStream); } catch(e){}
         });
       }
       pc.onicecandidate = function(e){
-        if (e.candidate) wsSend({ t: "rtc", to: seat, data: { kind: "ice", candidate: e.candidate } });
+        if (e.candidate){
+          // Diagnostics: a candidate whose text says "relay" means a
+          // TURN relay answered for this player — the path voice
+          // depends on when direct routes are blocked.
+          try {
+            var candTxt = (typeof e.candidate.candidate === "string") ? e.candidate.candidate : "";
+            if (candTxt.indexOf("relay") !== -1) voiceDiagSet(seat, null, true);
+          } catch(err){}
+          wsSend({ t: "rtc", to: seat, data: { kind: "ice", candidate: e.candidate } });
+        }
       };
       pc.ontrack = function(e){
         var stream = (e.streams && e.streams[0]) ? e.streams[0] : null;
@@ -6285,6 +6351,7 @@
       };
       pc.onconnectionstatechange = function(){
         var cs = pc.connectionState;
+        voiceDiagSet(seat, cs, false);   // diagnostics line: last ICE state per player
         if (cs === "connected"){
           // A working path resets the failure bookkeeping for this seat.
           delete voiceIceRestarted[seat];
@@ -6524,7 +6591,8 @@
       if (mySeat >= 0) setSpeaking(mySeat, false);
       voiceOn = false; voiceMuted = false;
       voiceNotified = {}; voiceKnownOn = {}; voiceIceQ = {}; voiceSeats = {};
-      voiceIceRestarted = {}; voiceGaveUp = {};
+      voiceIceRestarted = {}; voiceGaveUp = {}; voiceDiag = {};
+      voiceDiagRender();
       myAnalyser = null;
       if (voiceTickInt){ clearInterval(voiceTickInt); voiceTickInt = null; }
       refreshMicBtns();
@@ -8729,7 +8797,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 46;
+    var APP_VERSION = 47;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -8770,13 +8838,31 @@
           resolve({
             version: d.version,
             changelog: lines,
-            apk_url: (typeof d.apk_url === "string" && d.apk_url) ? d.apk_url : ""
+            apk_url: (typeof d.apk_url === "string" && d.apk_url) ? d.apk_url : "",
+            /* Optional extras version.json may carry: the expected APK
+               size (shown on the update screens so a suspiciously
+               small/large file is visible before installing) and its
+               SHA-256 (kept with the info for future verification). */
+            apkBytes: (typeof d.apkBytes === "number" && isFinite(d.apkBytes) && d.apkBytes > 0) ? d.apkBytes : 0,
+            apkSha256: (typeof d.apkSha256 === "string" && d.apkSha256) ? d.apkSha256 : ""
           });
         }).catch(function(){
           if (timer) clearTimeout(timer);
           resolve(null);
         });
       });
+    }
+    /* Expected APK size line («الحجم: 562 KB») — shown on the update
+       notice and the progress screen whenever version.json carried
+       apkBytes, so the player can see the file's expected size before
+       (and while) it downloads. Empty string when no size was given. */
+    function updFmtSize(bytes){
+      if (!bytes || typeof bytes !== "number" || !(bytes > 0)) return "";
+      if (bytes >= 1048576){
+        var mb = Math.round((bytes / 1048576) * 10) / 10;
+        return "الحجم: " + mb + " MB";
+      }
+      return "الحجم: " + Math.max(1, Math.round(bytes / 1024)) + " KB";
     }
     function updShowNotice(info){
       updInfo = info;
@@ -8787,6 +8873,9 @@
         localStorage.setItem("khasrana_last_changelog", JSON.stringify({ version: info.version, lines: info.changelog }));
       } catch(e){}
       $("updVer").textContent = "الإصدار الجديد: " + info.version + " — إصدارك الحالي: " + APP_VERSION;
+      var sizeTxt = updFmtSize(info.apkBytes);
+      $("updSize").textContent = sizeTxt;
+      $("updSize").hidden = !sizeTxt;
       var ul = $("updList");
       ul.innerHTML = "";
       info.changelog.forEach(function(line){
@@ -8990,6 +9079,9 @@
     function updShowProgress(info){
       updPermPending = false;   // a fresh download attempt supersedes any earlier permission interruption
       $("updProgVer").textContent = "الإصدار الجديد: " + info.version;
+      var progSizeTxt = updFmtSize(info.apkBytes);
+      $("updProgSize").textContent = progSizeTxt;
+      $("updProgSize").hidden = !progSizeTxt;
       $("updProgStatus").textContent = "جاري تحميل التحديث…";
       $("updProgPerm").hidden = true;
       $("updInstallBtnWrap").hidden = true;
@@ -9014,7 +9106,19 @@
         $("updProgPerm").hidden = true;
         $("updInstallBtnWrap").hidden = true;
         updSetProgress(-1);
-        $("updProgErrorTxt").textContent = msg || "حصلت مشكلة واحنا بنحمّل التحديث — اتأكد من النت وجرّب تاني";
+        var errTxt = msg || "حصلت مشكلة واحنا بنحمّل التحديث — اتأكد من النت وجرّب تاني";
+        /* If the native app can say WHY the download failed
+           (AndroidBridge.getUpdateError on newer APK builds), show
+           that real reason inside the error text instead of leaving
+           the player with the generic message alone. Older builds
+           without the method keep the generic text untouched. */
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.getUpdateError === "function"){
+            var nativeErr = window.AndroidBridge.getUpdateError();
+            if (typeof nativeErr === "string" && nativeErr.trim()) errTxt += " — السبب: " + nativeErr.trim();
+          }
+        } catch(e){}
+        $("updProgErrorTxt").textContent = errTxt;
         $("updProgError").hidden = false;
       } catch(e){}
     }
