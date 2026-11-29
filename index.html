@@ -488,19 +488,25 @@
 
       /* ---------- Start menu ---------- */
       .start-overlay{
-        position:fixed; inset:0; z-index:70; display:none; overflow:auto;
-        background:rgba(2,4,5,.88); backdrop-filter:blur(4px); padding:18px 14px 30px;
+        position:fixed; inset:0; z-index:70; display:none; overflow:hidden;
+        background:#04070a; padding:0;
       }
       .start-overlay.show{ display:block; }
+      /* The sheet is a full-screen page in every mode (native-app
+         pattern): the home screen fills it with its own design, and
+         each sub-screen (setup / online / rooms / lobby) is a sliding
+         .start-view page stacked inside it — no floating card. */
       .start-sheet{
-        position:relative; max-width:540px; margin:22px auto 0; text-align:center;
-        background:linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
-        border:2px solid var(--gold); border-radius:22px; padding:26px 20px 22px;
-        box-shadow:0 24px 60px rgba(0,0,0,.7), inset 0 0 60px rgba(0,0,0,.35);
-        animation:dealIn .3s ease backwards;
+        position:relative; max-width:560px; width:100%; height:100dvh; margin:0 auto; padding:0;
+        border:none; border-radius:0; box-shadow:none; overflow:hidden;
+        background:
+          radial-gradient(120% 52% at 50% -8%, rgba(30,138,91,.34), rgba(30,138,91,0) 60%),
+          radial-gradient(90% 38% at 50% 112%, rgba(201,162,39,.15), rgba(201,162,39,0) 62%),
+          linear-gradient(180deg, #071510, #04080a 55%, #030507);
+        text-align:center;
       }
       .start-close{
-        position:absolute; top:10px; inset-inline-end:10px; width:38px; height:38px; min-height:38px;
+        position:absolute; top:10px; inset-inline-end:10px; z-index:9; width:38px; height:38px; min-height:38px;
         border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(0,0,0,.4);
         color:#e8ece9; font-size:15px; cursor:pointer; display:none;
       }
@@ -630,8 +636,18 @@
         background:linear-gradient(180deg,var(--pri-a),var(--pri-b)); border:1px solid #fff3c4;
         padding:1px 10px; border-radius:999px;
       }
-      .setup-head{ display:flex; align-items:center; gap:10px; margin-top:2px; }
-      .setup-head .start-sec{ margin:0; flex:1; text-align:center; font-size:15px; }
+      /* A sub-screen's app bar: fixed at the page top, circular back
+         arrow at its start, the screen title centered beside it. */
+      .setup-head{
+        flex:0 0 auto; display:flex; align-items:center; gap:10px;
+        padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+        background:rgba(6,9,8,.96); border-bottom:1px solid var(--panel-line);
+      }
+      .setup-head .start-sec{ margin:0; flex:1; text-align:center; font-size:16.5px; }
+      /* While the start menu can be closed back to the table (the
+         mid-game «تغيير الإعدادات» detour), the floating ✕ overlays the
+         bar's end — keep the bar title clear of it. */
+      .start-overlay.can-close .setup-head{ padding-inline-end:52px; }
       .back-btn{
         font-family:inherit; cursor:pointer; flex:0 0 auto;
         width:40px; height:40px; min-height:40px; border-radius:50%;
@@ -1228,22 +1244,16 @@
 
       /* ---------- New home screen (Jawaker-style, خسرانة emerald/gold) ----------
          The start overlay switches to .home-mode while the home screen is
-         up: the sheet becomes a full-screen, always-dark, no-scroll page.
-         Every other start screen (setup / online / lobby / rooms) keeps
-         the classic sheet look. */
+         up. The sheet is a full-screen, always-dark, no-scroll page in
+         every mode now (see .start-sheet above); .home-mode only relaxes
+         the text alignment for the home content and hides the ✕. The old
+         card chrome (logo card / title / sub above the sub-screens) never
+         shows anymore — each sub-screen carries its own app bar. */
       .start-overlay.home-mode{ padding:0; overflow:hidden; background:#04070a; backdrop-filter:none; }
-      .start-overlay.home-mode .start-sheet{
-        max-width:560px; width:100%; height:100dvh; margin:0 auto; padding:0;
-        border:none; border-radius:0; box-shadow:none; animation:none; overflow:hidden;
-        background:
-          radial-gradient(120% 52% at 50% -8%, rgba(30,138,91,.34), rgba(30,138,91,0) 60%),
-          radial-gradient(90% 38% at 50% 112%, rgba(201,162,39,.15), rgba(201,162,39,0) 62%),
-          linear-gradient(180deg, #071510, #04080a 55%, #030507);
-        text-align:initial;
-      }
-      .start-overlay.home-mode .start-sheet > .start-logo-card,
-      .start-overlay.home-mode .start-sheet > .start-title,
-      .start-overlay.home-mode .start-sheet > .start-sub,
+      .start-overlay.home-mode .start-sheet{ text-align:initial; }
+      .start-sheet > .start-logo-card,
+      .start-sheet > .start-title,
+      .start-sheet > .start-sub{ display:none !important; }
       .start-overlay.home-mode .start-close{ display:none !important; }
 
       .home-wrap{ height:100%; display:flex; flex-direction:column; padding:calc(10px + env(safe-area-inset-top)) 16px 0; max-width:520px; margin:0 auto; width:100%; position:relative; }
@@ -1399,6 +1409,77 @@
 
       /* the ☰ menu opened from the home gear must sit ABOVE the start overlay */
       .mp-overlay.over-start{ z-index:96; }
+
+      /* ---------- Native-app pages ----------
+         Every sub-screen is a full-screen page that slides in and out
+         (~250ms) over whatever is beneath it, with a fixed top app bar:
+         a circular back-arrow button at the bar's start and the screen
+         title beside it. No floating cards, no bottom «إغلاق» buttons —
+         the bar arrow (or the Android back button, through
+         window.__khasranaBack) is the only way back. The page
+         background is the app's own dark background, so the six app
+         themes keep painting these pages exactly like the rest of the
+         app. Small confirmations (هل انت متأكد؟, the update notice,
+         the winner announcement) stay centered .overlay dialogs. */
+      .page{
+        position:fixed; inset:0; z-index:60;
+        display:none; flex-direction:column;
+        background:
+          radial-gradient(60rem 30rem at 50% -6%, var(--bg-tint) 0%, transparent 55%),
+          radial-gradient(80rem 50rem at 50% 115%, rgba(10,16,13,.9) 0%, transparent 60%),
+          linear-gradient(180deg, #0a0c0e, #050607 60%, #030404);
+        transform:translateX(-103%);
+        transition:transform .25s ease, display .25s allow-discrete;
+      }
+      .page.show{ display:flex; transform:translateX(0); }
+      @starting-style{ .page.show{ transform:translateX(-103%); } }
+      #menuPanel.over-start{ z-index:96; }
+      .page-bar{
+        flex:0 0 auto; display:flex; align-items:center; gap:12px;
+        padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+        background:rgba(6,9,8,.96); border-bottom:1px solid var(--panel-line);
+      }
+      .page-title{ margin:0; flex:1; font-size:19px; font-weight:900; color:var(--cream); text-align:start; }
+      .page-body{
+        flex:1; overflow-y:auto; width:100%;
+        padding:16px 14px calc(22px + env(safe-area-inset-bottom));
+      }
+      /* Inside a page, the old floating-card shells lose their chrome:
+         no card background, border, radius or shadow — the content
+         sits directly on the page background. */
+      .page .mp-sheet, .page .modal{
+        max-width:560px; margin:0 auto; width:100%;
+        background:none; border:none; border-radius:0; box-shadow:none;
+        padding:0; animation:none; max-height:none; overflow:visible;
+      }
+      /* Start-menu sub-screens (setup / online / rooms / lobby) are
+         pages inside the start sheet: stacked over the home screen,
+         sliding with the same motion. Their visibility is still driven
+         by the [hidden] attribute the script toggles — [hidden] keeps
+         display:none, and the discrete display transition holds the
+         view on screen while it slides out (and @starting-style
+         slides it in), so the toggle alone drives both directions. */
+      .start-view{
+        position:absolute; inset:0; z-index:2;
+        display:flex; flex-direction:column; text-align:center;
+        background:
+          radial-gradient(60rem 30rem at 50% -6%, var(--bg-tint) 0%, transparent 55%),
+          radial-gradient(80rem 50rem at 50% 115%, rgba(10,16,13,.9) 0%, transparent 60%),
+          linear-gradient(180deg, #0a0c0e, #050607 60%, #030404);
+        transform:translateX(-103%);
+        transition:transform .25s ease, display .25s allow-discrete;
+      }
+      .start-view[hidden]{ display:none; }
+      .start-view:not([hidden]){ transform:translateX(0); }
+      @starting-style{ .start-view:not([hidden]){ transform:translateX(-103%); } }
+      .view-body{
+        flex:1; overflow-y:auto; width:100%;
+        padding:14px 18px calc(24px + env(safe-area-inset-bottom));
+      }
+      /* Account sub-views (friends / matches) swap inside their page
+         with the same short slide as everything else. */
+      #acctOut, #acctSetup, #acctIn, #acctMatches, #acctFriends{ animation:viewIn .22s ease; }
+      @keyframes viewIn{ from{ opacity:0; transform:translateX(-14px); } to{ opacity:1; transform:none; } }
 
       @media (max-height:720px){
         .home-fan{ height:94px; }
@@ -1622,11 +1703,12 @@
           </div>
 
           <!-- Screen 2 (setup): the existing player-count + difficulty choices -->
-          <div id="startSetup" hidden>
+          <div class="start-view" id="startSetup" hidden>
             <div class="setup-head">
               <button class="back-btn" id="backHomeBtn" type="button" aria-label="رجوع لاختيار طريقة اللعب">→</button>
               <div class="start-sec">العب مع الكمبيوتر — ظبّط جيمك</div>
             </div>
+            <div class="view-body">
             <p class="start-sub">اختر هتلعب كام لاعب، والكمبيوتر يلعب بمستوى إيه.</p>
 
           <div class="start-sec">عدد اللاعبين</div>
@@ -1669,14 +1751,16 @@
           </div>
 
           <button class="btn primary start-go" id="startBtn" type="button">ابدأ اللعب</button>
+            </div>
           </div>
 
           <!-- Screen 3 (online setup): name + create a room / join a room -->
-          <div id="onlineSetup" hidden>
+          <div class="start-view" id="onlineSetup" hidden>
             <div class="setup-head">
               <button class="back-btn" id="onlineBackBtn" type="button" aria-label="رجوع لاختيار طريقة اللعب">→</button>
               <div class="start-sec">العب أونلاين — غرف خاصة بكود</div>
             </div>
+            <div class="view-body">
             <p class="start-sub">اعمل غرفة وابعث الكود لصحابك، أو ادخل غرفة بكود وصلك.</p>
 
             <div class="start-sec">اسمك</div>
@@ -1760,23 +1844,31 @@
             </div>
             <p class="online-status" id="onlineStatus"></p>
             <p class="online-err" id="onlineErr"></p>
+            </div>
           </div>
 
           <!-- Screen 5 (open rooms): public rooms anyone can join -->
-          <div id="roomsView" hidden>
+          <div class="start-view" id="roomsView" hidden>
             <div class="setup-head">
               <button class="back-btn" id="roomsBackBtn" type="button" aria-label="رجوع لشاشة الأونلاين">→</button>
               <div class="start-sec">الغرف المفتوحة</div>
               <button class="back-btn rooms-refresh" id="roomsRefreshBtn" type="button" aria-label="تحديث قائمة الغرف">↻</button>
             </div>
+            <div class="view-body">
             <p class="start-sub">دوس «ادخل» على أي غرفة وهتلاقي نفسك في اللوبي على طول. القائمة بتتحدث لوحدها كل شوية.</p>
             <div class="seat-list" id="roomsList"></div>
             <p class="online-status" id="roomsStatus">بنحمّل الغرف…</p>
             <p class="online-err" id="roomsErr"></p>
+            </div>
           </div>
 
           <!-- Screen 4 (lobby): room code + seats, host starts when full -->
-          <div id="lobbyView" hidden>
+          <div class="start-view" id="lobbyView" hidden>
+            <div class="setup-head">
+              <button class="back-btn" id="lobbyBackBtn" type="button" aria-label="خروج من الغرفة">→</button>
+              <div class="start-sec">لوبي الغرفة</div>
+            </div>
+            <div class="view-body">
             <div class="start-sec">غرفتك جاهزة — ابعث الكود لصحابك</div>
             <div class="lobby-code" id="lobbyCode">----</div>
             <button class="btn" id="copyCodeBtn" type="button">📋 نسخ الكود</button>
@@ -1811,6 +1903,7 @@
             <button class="btn start-go" id="lobbyInviteBtn" type="button" style="display:none;margin-top:10px">✉️ ادعُ صديق لغرفتك</button>
             <button class="btn start-go" id="lobbyLeaveBtn" type="button" style="margin-top:10px">خروج من الغرفة</button>
             <p class="online-err" id="lobbyErr"></p>
+            </div>
           </div>
         </div>
       </div>
@@ -1887,9 +1980,13 @@
       </div>
 
     <!-- Menu panel: match score, settings, round stats, log and rules -->
-    <div class="mp-overlay" id="menuPanel">
+    <div class="page" id="menuPanel">
+      <div class="page-bar">
+        <button class="back-btn" id="menuBackBtn" type="button" aria-label="رجوع">→</button>
+        <h2 class="page-title">خسرانة</h2>
+      </div>
+      <div class="page-body">
       <div class="mp-sheet">
-        <h2>خسرانة</h2>
         <div class="mp-row" id="scoreChips" aria-label="نتيجة الماتش"></div>
         <p class="settings-line" id="settingsLine"></p>
         <p style="text-align:center;font-size:12px;color:#9fb0a4;font-weight:600;margin:2px 0 6px">اللي يوصل 100 نقطة خسارة الأول يخسر الماتش — الأقل يكسب.</p>
@@ -1941,7 +2038,7 @@
           <li><b>حساب الجولة:</b> كل بصرة = 10 خسارة (وبالولد = 30)، واللي أكل ورق أكتر من كل اللي على الترابيزة في آخر الجولة ياخد <b>30 خسارة</b> (التعادل على الأكتر: محدش ياخدها). الورق اللي يفضل على الأرض في آخر الجولة يروح لآخر واحد أكل… فوق دماغه — إلا الكومي المحروق، ده بيستنى على الأرض للراوند اللي بعده.</li>
         </ul>
       </details>
-        <button class="btn mp-close" id="menuCloseBtn" type="button">إغلاق</button>
+      </div>
       </div>
     </div>
 
@@ -1949,9 +2046,13 @@
          appearance, game appearance (the same table/card pickers as the
          ☰ menu), sound, play defaults, and a privacy / about / logout
          footer. Everything here drives the existing systems. -->
-    <div class="mp-overlay" id="settingsOverlay">
+    <div class="page" id="settingsOverlay">
+      <div class="page-bar">
+        <button class="back-btn" id="settingsBackBtn" type="button" aria-label="رجوع">→</button>
+        <h2 class="page-title">الإعدادات</h2>
+      </div>
+      <div class="page-body">
       <div class="mp-sheet">
-        <h2>الإعدادات ⚙</h2>
 
         <section class="set-sec" aria-label="الحساب">
           <h3>👤 الحساب</h3>
@@ -2011,9 +2112,9 @@
           <div class="set-links">
             <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
           </div>
-          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 30</b></p>
+          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 31</b></p>
           <div class="set-row">
-            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 30</span></div>
+            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 31</span></div>
             <button class="btn" id="setUpdateBtn" type="button">تحقق</button>
           </div>
           <div class="set-acct-btns">
@@ -2021,7 +2122,7 @@
           </div>
         </section>
 
-        <button class="btn mp-close" id="settingsCloseBtn" type="button">إغلاق</button>
+      </div>
       </div>
     </div>
 
@@ -2070,7 +2171,7 @@
       <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="updOkTitle">
         <div class="m-logo">خسرانة</div>
         <h2 id="updOkTitle">أنت على أحدث إصدار ✓</h2>
-        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 30</p>
+        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 31</p>
         <p style="font-weight:700;line-height:1.8;margin:4px 0 2px">مفيش تحديثات جديدة دلوقتي — اللعبة عندك آخر نسخة.</p>
         <button class="btn primary" id="updOkBtn" type="button">تمام</button>
       </div>
@@ -2080,10 +2181,13 @@
          profile card, «مبارياتي» and photo upload. Pure Supabase REST —
          if the account service is unreachable the game plays exactly as
          before and this panel just shows an error. -->
-    <div class="overlay" id="acctOverlay" style="z-index:84">
+    <div class="page" id="acctOverlay" style="z-index:84">
+      <div class="page-bar">
+        <button class="back-btn" id="acctBackBtn" type="button" aria-label="رجوع">→</button>
+        <h2 class="page-title" id="acctTitle">حسابي</h2>
+      </div>
+      <div class="page-body">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
-        <div class="m-logo">خسرانة</div>
-        <h2 id="acctTitle">حسابي</h2>
 
         <!-- Logged out: guest with one tap, or email sign-in / sign-up -->
         <div id="acctOut">
@@ -2147,10 +2251,6 @@
 
         <!-- My matches: the recorded history for this account -->
         <div id="acctMatches" hidden>
-          <div class="setup-head">
-            <button class="back-btn" id="acctMatchesBack" type="button" aria-label="رجوع للحساب">→</button>
-            <div class="start-sec" style="margin:0;flex:1;text-align:center">مبارياتي</div>
-          </div>
           <div id="acctMatchesStats"></div>
           <div id="acctMatchesList"></div>
           <p class="online-status" id="acctMatchesStatus">بنحمّل مبارياتك…</p>
@@ -2159,10 +2259,6 @@
         <!-- Friends: search + add by friend code / username, incoming
              requests, and my friends with a live presence dot each -->
         <div id="acctFriends" hidden>
-          <div class="setup-head">
-            <button class="back-btn" id="acctFriendsBack" type="button" aria-label="رجوع للحساب">→</button>
-            <div class="start-sec" style="margin:0;flex:1;text-align:center">الأصدقاء</div>
-          </div>
           <p class="acct-note">ابحث عن صاحبك بكود الصديق بتاعه أو اسم المستخدم، وابعتله طلب صداقة.</p>
           <div class="fr-search-row">
             <input class="online-input" id="frSearchInput" type="text" maxlength="30" placeholder="كود الصديق أو اسم المستخدم" autocomplete="off" />
@@ -2179,19 +2275,22 @@
           <p class="online-status" id="frStatus">بنحمّل أصدقاءك…</p>
         </div>
 
-        <button class="btn mp-close" id="acctCloseBtn" type="button">إغلاق</button>
+      </div>
       </div>
     </div>
 
     <!-- Invite picker: my online friends who are not in this room -->
-    <div class="overlay" id="inviteOverlay" style="z-index:88">
+    <div class="page" id="inviteOverlay" style="z-index:88">
+      <div class="page-bar">
+        <button class="back-btn" id="inviteBackBtn" type="button" aria-label="رجوع">→</button>
+        <h2 class="page-title" id="inviteTitle">ادعُ صديق لغرفتك</h2>
+      </div>
+      <div class="page-body">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
-        <div class="m-logo">خسرانة</div>
-        <h2 id="inviteTitle">ادعُ صديق لغرفتك</h2>
         <p class="acct-note">الدعوة بتوصل على طول لصاحبك وهو فاتح اللعبة — يدوس «انضم» يلاقي نفسه في غرفتك، من غير كود.</p>
         <div id="inviteList"></div>
         <p class="online-status" id="inviteStatus">بنحمّل أصدقاءك…</p>
-        <button class="btn mp-close" id="inviteCloseBtn" type="button">إغلاق</button>
+      </div>
       </div>
     </div>
 
@@ -2204,10 +2303,13 @@
 
     <!-- Brief rules summary (opened by «Rules» on the home game card);
          the full rules live in the ☰ menu. -->
-    <div class="overlay" id="rulesOverlay" style="z-index:86">
+    <div class="page" id="rulesOverlay" style="z-index:86">
+      <div class="page-bar">
+        <button class="back-btn" id="rulesBackBtn" type="button" aria-label="رجوع">→</button>
+        <h2 class="page-title">القواعد باختصار</h2>
+      </div>
+      <div class="page-body">
       <div class="modal">
-        <div class="m-logo">خسرانة</div>
-        <h2>القواعد باختصار</h2>
         <ul class="rules-short">
           <li><b>الهدف معكوس:</b> بصرة مقلوبة — كل أكلة خسارة. الفائز صاحب <b>أقل</b> نقاط خسارة، واللي يوصل <b>100</b> يخسر الماتش.</li>
           <li><b>اللعب:</b> دبل كليك على ورقة من إيدك يلعبها. ورقة تقدر تاكل بيها (مطابقة أو مجموع يساويها) هتاكل غصب — اختيارك إنك تلعب ورقة تانية.</li>
@@ -2218,7 +2320,7 @@
           <li><b>الحرق مقيّد:</b> الولد والكومي مايتحرقوش على أرض فاضية إلا كآخر ورقة في إيدك — ولو آخر ورقتين ولد وكومي، الكومي يتحرق الأول.</li>
           <li><b>آخر الجولة:</b> اللي أكل ورق أكتر من الكل ياخد <b>+30 خسارة</b> (التعادل على الأكتر = محدش ياخدها)، والورق اللي يفضل على الأرض يروح لآخر واحد أكل.</li>
         </ul>
-        <button class="btn primary mp-close" id="rulesCloseBtn" type="button">تمام، فهمت</button>
+      </div>
       </div>
     </div>
 
@@ -3341,7 +3443,7 @@
     });
     $("newMatchBtn").addEventListener("click", function(){ hideModal(); hideMenu(); startMatch(); });
     $("menuBtn").addEventListener("click", function(){ $("menuPanel").classList.add("show"); });
-    $("menuCloseBtn").addEventListener("click", function(){ hideMenu(); });
+    $("menuBackBtn").addEventListener("click", function(){ hideMenu(); });
     $("menuPanel").addEventListener("click", function(e){ if (e.target === this) hideMenu(); });
     function hideMenu(){ $("menuPanel").classList.remove("show"); }
     $("settingsBtn").addEventListener("click", function(){
@@ -3823,6 +3925,10 @@
       $("startMenu").classList.add("show");
       showOnlineSetup();
     });
+    /* The lobby page's app-bar arrow IS the leave button — it literally
+       clicks it, so leaving from the arrow is the exact same action
+       (and any confirmation it ever gains) as the button itself. */
+    $("lobbyBackBtn").addEventListener("click", function(){ $("lobbyLeaveBtn").click(); });
 
     /* ---------- Open rooms list (public rooms anyone can join) ---------- */
     function showRoomsView(){
@@ -5544,7 +5650,7 @@
     $("homeLeaderBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); homeToast("قريباً"); });
     $("homeStoreBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); homeToast("قريباً"); });
     $("homeRulesBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); $("rulesOverlay").classList.add("show"); });
-    $("rulesCloseBtn").addEventListener("click", function(){ $("rulesOverlay").classList.remove("show"); });
+    $("rulesBackBtn").addEventListener("click", function(){ $("rulesOverlay").classList.remove("show"); });
     $("rulesOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
     $("homeHomeBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); });
     homeRefresh();
@@ -6506,7 +6612,15 @@
       });
     }
     $("acctChip").addEventListener("click", function(){ ensureAudio(); playCardSound(); acctOpenPanel(); });
-    $("acctCloseBtn").addEventListener("click", function(){ $("acctOverlay").classList.remove("show"); });
+    /* The account page's app-bar arrow: from a sub-view (الأصدقاء /
+       مبارياتي) it returns to the profile view — exactly what the old
+       in-view arrows did — and from the profile view it closes the
+       page, exactly what the old «إغلاق» button did. */
+    function acctPageBack(){
+      if (!$("acctFriends").hidden || !$("acctMatches").hidden) acctRefreshPanel();
+      else $("acctOverlay").classList.remove("show");
+    }
+    $("acctBackBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); acctPageBack(); });
     $("acctOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
     $("acctGoogleBtn").addEventListener("click", acctGoogleLogin);
     $("acctGuestBtn").addEventListener("click", acctGuestLogin);
@@ -6516,7 +6630,6 @@
     $("acctSetupBtn").addEventListener("click", acctSetupSave);
     $("acctUsername").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); acctSetupSave(); } });
     $("acctMatchesBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); acctShowMatches(); });
-    $("acctMatchesBack").addEventListener("click", function(){ ensureAudio(); playCardSound(); acctRefreshPanel(); });
     $("acctPhotoBtn").addEventListener("click", function(){ $("acctPhotoFile").click(); });
     $("acctPhotoFile").addEventListener("change", acctPhotoFileChanged);
     $("acctLinkBtn").addEventListener("click", acctLinkEmail);
@@ -6667,7 +6780,7 @@
       $("settingsOverlay").classList.add("show");
     }
     function closeSettings(){ $("settingsOverlay").classList.remove("show"); }
-    $("settingsCloseBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); closeSettings(); });
+    $("settingsBackBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); closeSettings(); });
     $("settingsOverlay").addEventListener("click", function(e){ if (e.target === this) closeSettings(); });
     $("setAcctBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
@@ -6708,7 +6821,7 @@
 
     /* ================= Update checker (فاحص التحديثات) =================
        APP_VERSION is THIS build's number — bump it on every publish; it
-       matches the «الإصدار 30» shown in «عن خسرانة» on the settings page.
+       matches the «الإصدار 31» shown in «عن خسرانة» on the settings page.
        Once per launch, after the splash, the game fetches version.json
        from the live site (no cache, 8s timeout). ANY failure — offline,
        404, bad JSON — is swallowed silently: the checker never breaks
@@ -6726,7 +6839,7 @@
        the apk_url so the system downloads the APK and offers to
        install it; in a browser it just reloads the page, which serves
        the new build. */
-    var APP_VERSION = 30;
+    var APP_VERSION = 31;
     var UPDATE_INFO_URL = "https://ekaa2010.github.io/khasrana/version.json";
     var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
     var updAutoDone = false;   // the automatic check runs once per launch
@@ -7282,10 +7395,6 @@
       acctShowView("acctFriends");
       frLoad(false);
     });
-    $("acctFriendsBack").addEventListener("click", function(){
-      ensureAudio(); playCardSound();
-      acctRefreshPanel();
-    });
     $("frSearchBtn").addEventListener("click", frSearch);
     $("frSearchInput").addEventListener("keydown", function(e){
       if (e.key === "Enter"){ e.preventDefault(); frSearch(); }
@@ -7378,10 +7487,50 @@
       ensureAudio(); playCardSound();
       frOpenInvitePicker();
     });
-    $("inviteCloseBtn").addEventListener("click", function(){ $("inviteOverlay").classList.remove("show"); });
+    $("inviteBackBtn").addEventListener("click", function(){ $("inviteOverlay").classList.remove("show"); });
     $("inviteOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
     $("inviteJoinBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); frJoinInvite(); });
     $("inviteDismissBtn").addEventListener("click", frHideInviteBanner);
+
+    /* ================= Global back (زر الرجوع في الأندرويد) =================
+       window.__khasranaBack() closes the topmost open page or dialog
+       and returns true; with nothing open it returns false, so the
+       native shell can do its own thing (exit / minimize). The Android
+       app calls this from its hardware back-button handler. The order
+       below is topmost-first, matching the layers' z-order, and every
+       step reuses the layer's own close action — so a page closed from
+       here behaves exactly as if its own back arrow / button was
+       tapped (the lobby arrow even leaves the room, the update notice
+       remembers its dismissal, «هل انت متأكد؟» is answered with «لا»). */
+    window.__khasranaBack = function(){
+      try {
+        if ($("updateOverlay").classList.contains("show")){ $("updLaterBtn").click(); return true; }
+        if ($("updOkOverlay").classList.contains("show")){ $("updOkBtn").click(); return true; }
+        var ib = $("inviteBanner");
+        if (ib && !ib.hidden){ frHideInviteBanner(); return true; }
+        if ($("settingsOverlay").classList.contains("show")){ closeSettings(); return true; }
+        if ($("inviteOverlay").classList.contains("show")){ $("inviteOverlay").classList.remove("show"); return true; }
+        if ($("rulesOverlay").classList.contains("show")){ $("rulesOverlay").classList.remove("show"); return true; }
+        if ($("acctOverlay").classList.contains("show")){ acctPageBack(); return true; }
+        if ($("homeConfirm").classList.contains("show")){ $("homeConfirmNo").click(); return true; }
+        var es = $("emoteStrip");
+        if (es && es.classList.contains("show")){ closeEmoteStrip(); return true; }
+        if ($("chatOverlay").classList.contains("show")){ closeChat(); return true; }
+        if ($("menuPanel").classList.contains("show")){ hideMenu(); return true; }
+        if ($("startMenu").classList.contains("show")){
+          if (!$("lobbyView").hidden){ $("lobbyLeaveBtn").click(); return true; }
+          if (!$("roomsView").hidden){ $("roomsBackBtn").click(); return true; }
+          if (!$("onlineSetup").hidden){ $("onlineBackBtn").click(); return true; }
+          if (!$("startSetup").hidden){ $("backHomeBtn").click(); return true; }
+          /* The home screen itself is the root — except on the mid-game
+             «تغيير الإعدادات» detour (can-close), where back returns to
+             the table, exactly like the ✕ on the setup screens. */
+          if (!$("startHome").hidden && $("startMenu").classList.contains("can-close")){ $("startClose").click(); return true; }
+        }
+        if ($("overlay").classList.contains("show")){ $("modalBtn").click(); return true; }
+      } catch(e){}
+      return false;
+    };
 
     /* ================= Go =================
        A default 2-player / hard game is dealt behind the start menu so the
