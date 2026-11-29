@@ -2149,9 +2149,9 @@
           <div class="set-links">
             <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
           </div>
-          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 35</b></p>
+          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 36</b></p>
           <div class="set-row">
-            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 35</span></div>
+            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 36</span></div>
             <button class="btn" id="setUpdateBtn" type="button">تحقق</button>
           </div>
           <div class="set-acct-btns">
@@ -2208,7 +2208,7 @@
       <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="updOkTitle">
         <div class="m-logo">خسرانة</div>
         <h2 id="updOkTitle">أنت على أحدث إصدار ✓</h2>
-        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 35</p>
+        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 36</p>
         <p style="font-weight:700;line-height:1.8;margin:4px 0 2px">مفيش تحديثات جديدة دلوقتي — اللعبة عندك آخر نسخة.</p>
         <button class="btn primary" id="updOkBtn" type="button">تمام</button>
       </div>
@@ -2243,8 +2243,9 @@
         <div class="upd-pct" id="updProgPct"></div>
         <p class="upd-newver" id="updProgVer">الإصدار الجديد: —</p>
         <div class="upd-perm" id="updProgPerm" hidden>
-          <p>فعّل السماح بالتثبيت من الصفحة اللي اتفتحت وارجع دوس تحديث تاني</p>
-          <button class="btn primary" id="updProgHomeBtn" type="button">الرجوع للرئيسية</button>
+          <p>فعّل السماح بالتثبيت من الصفحة اللي اتفتحت وارجع هنا — التحديث هيكمّل لوحده، أو دوس الزرار اللي تحت</p>
+          <button class="btn primary" id="updProgResumeBtn" type="button">فعّلت السماح — كمّل التحديث</button>
+          <button class="btn" id="updProgHomeBtn" type="button">الرجوع للرئيسية</button>
         </div>
         <div id="updInstallBtnWrap" hidden>
           <button class="btn primary" id="updInstallBtn" type="button">فتح التثبيت</button>
@@ -5964,17 +5965,66 @@
     var acctApplying = false;      // true while profile settings are being applied (no sync-back)
     var acctSyncTimer = null;
 
+    /* ---- Dual session storage ----
+       localStorage stays the primary store (browser + older APKs behave
+       exactly as before). When the Android app exposes its native
+       session bridge, every save is ALSO mirrored there via
+       AndroidBridge.saveSession(json) — native storage survives the
+       WebView/localStorage loss that used to force a fresh Google
+       sign-in after an app update — a clear (sign-out / session kill)
+       also clears the native copy via AndroidBridge.clearSession(),
+       and at boot a missing/broken localStorage session is restored
+       from AndroidBridge.getSession() when it returns a valid one.
+       Every bridge call is feature-checked and wrapped, so a browser
+       or an older APK without these methods just skips them. */
+    function acctBridgeSaveSession(json){
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveSession === "function")
+          window.AndroidBridge.saveSession(json);
+      } catch(e){}
+    }
+    function acctBridgeClearSession(){
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.clearSession === "function")
+          window.AndroidBridge.clearSession();
+      } catch(e){}
+    }
+    function acctBridgeLoadSession(){
+      try {
+        if (!(window.AndroidBridge && typeof window.AndroidBridge.getSession === "function")) return null;
+        var raw = window.AndroidBridge.getSession();
+        if (!raw) return null;
+        var s = (typeof raw === "string") ? JSON.parse(raw) : raw;
+        if (s && s.access_token && s.uid) return s;
+      } catch(e){}
+      return null;
+    }
     function acctSaveSession(){
       try {
-        if (acctSession) lsSet("khasrana_session", JSON.stringify(acctSession));
-        else lsDel("khasrana_session");
+        if (acctSession){
+          var json = JSON.stringify(acctSession);
+          lsSet("khasrana_session", json);
+          acctBridgeSaveSession(json);   // mirror into native storage (no-op without the bridge)
+        } else {
+          lsDel("khasrana_session");
+          acctBridgeClearSession();      // sign-out / kill clears the native copy too
+        }
       } catch(e){}
     }
     function acctLoadSession(){
+      acctSession = null;
       try {
         var s = JSON.parse(lsGet("khasrana_session") || "null");
-        if (s && s.access_token && s.uid) acctSession = s;
-      } catch(e){ acctSession = null; }
+        if (s && s.access_token && s.uid){ acctSession = s; return; }
+      } catch(e){}
+      // localStorage has no usable session (missing or failed to
+      // restore — e.g. wiped by an app update): fall back to the
+      // native bridge copy before considering the player signed out.
+      var b = acctBridgeLoadSession();
+      if (b){
+        acctSession = b;
+        try { lsSet("khasrana_session", JSON.stringify(b)); } catch(e){}   // restore the local copy too
+      }
     }
     function acctKillSession(){
       acctSession = null; acctProfile = null; acctProfileLoaded = false;
@@ -6101,23 +6151,46 @@
        grant and retries — so a long session never just dies. Resolves
        to { ok, status, data } and never rejects on HTTP errors. ---- */
     function acctParseJson(t){ try { return t ? JSON.parse(t) : null; } catch(e){ return null; } }
-    function acctRefresh(){
+    /* Token refresh is single-flight: concurrent callers (sb(),
+       acctStorageFetch) share ONE in-flight refresh instead of racing
+       several — parallel refreshes can rotate the refresh_token out
+       from under each other and kill a healthy session. A failed
+       attempt never clears the session here; acctRefresh() retries
+       once before giving up, so one transient failure does not log
+       the player out. */
+    var acctRefreshPromise = null;
+    function acctRefreshAttempt(){
       if (!acctSession || !acctSession.refresh_token) return Promise.resolve(false);
       return fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
         method: "POST",
         headers: { apikey: SB_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ refresh_token: acctSession.refresh_token })
       }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-        if (d && d.access_token){
+        if (d && d.access_token && acctSession){
           acctSession.access_token = d.access_token;
           if (d.refresh_token) acctSession.refresh_token = d.refresh_token;
           if (d.user && d.user.id) acctSession.uid = d.user.id;
           if (d.user) acctApplyGoogleUser(d.user);   // keep the Google name/photo fresh
-          acctSaveSession();
+          acctSaveSession();   // dual-saves (localStorage + native bridge) via acctSaveSession
           return true;
         }
         return false;
       }).catch(function(){ return false; });
+    }
+    function acctRefresh(){
+      if (!acctSession || !acctSession.refresh_token) return Promise.resolve(false);
+      if (acctRefreshPromise) return acctRefreshPromise;   // single-flight: join the running refresh
+      acctRefreshPromise = acctRefreshAttempt().then(function(ok){
+        if (ok) return true;
+        return acctRefreshAttempt();   // one retry before giving up — a single failure must not end the session
+      }).then(function(ok){
+        acctRefreshPromise = null;
+        return !!ok;
+      }, function(){
+        acctRefreshPromise = null;
+        return false;
+      });
+      return acctRefreshPromise;
     }
     function sb(path, opts){
       opts = opts || {};
@@ -6616,7 +6689,7 @@
         acctSetErr("acctErr", "دخول جوجل بيشتغل من نسخة الموقع — افتح اللعبة من متصفحك وسجّل بجوجل، أو كمّل هنا بالإيميل/كضيف");
         return;
       }
-      location.assign(SB_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + location.pathname));
+      location.assign(SB_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.protocol + "//" + location.host + location.pathname));
     }
     function acctParseHash(){
       var h = (location.hash || "").replace(/^#/, ""), out = {};
@@ -6927,7 +7000,7 @@
 
     /* ================= Update checker (فاحص التحديثات) =================
        APP_VERSION is THIS build's number — bump it on every publish; it
-       matches the «الإصدار 35» shown in «عن خسرانة» on the settings page.
+       matches the «الإصدار 36» shown in «عن خسرانة» on the settings page.
        Once per launch, after the splash, the game fetches version.json
        from the live site (no cache, 8s timeout). ANY failure — offline,
        404, bad JSON — is swallowed silently: the checker never breaks
@@ -6947,7 +7020,7 @@
        the apk_url so the system downloads the APK and offers to
        install it; in a browser it just reloads the page, which serves
        the new build. */
-    var APP_VERSION = 35;
+    var APP_VERSION = 36;
     var UPDATE_INFO_URL = "https://ekaa2010.github.io/khasrana/version.json";
     var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
     var updAutoDone = false;   // the automatic check runs once per launch
@@ -7084,15 +7157,26 @@
        installer (with a manual «فتح التثبيت» button after 5s if the
        screen is still up), and -2 means
        Android still needs the «install unknown apps» permission — the
-       native side has opened its settings page, so the screen tells the
-       player to enable it there and tap update again, with a way back
-       home. On an older APK whose bridge has no getUpdateProgress, the
+       native side has opened its settings page. When the player comes
+       BACK after enabling it (the page becomes visible again, or the
+       native side calls window.__khasranaPermGranted()), the update
+       RESUMES ON ITS OWN: if this screen is still up in the -2 state
+       it retries downloadAndInstall and returns to the progress bar +
+       polling; if the player had left the screen, the update notice
+       is shown again instead. A gold «فعّلت السماح — كمّل التحديث»
+       button on the -2 state retries manually as a fallback. Only ONE
+       resume attempt runs per return, and the pending-interruption
+       flag (updPermPending) is set ONLY by the -2 state — a player
+       who dismissed the notice with «لاحقاً» is never re-nagged. On
+       an older APK whose bridge has no getUpdateProgress, the
        screen simply stays in the indeterminate «جاري التحميل…» state
        while the existing downloadAndInstall flow runs untouched —
        graceful degradation, nothing breaks. */
     var updProgTimer = null;
     var updInstallCalled = false;   // installUpdate() fires exactly once per download, when progress first hits 100
     var updInstallBtnTimer = null;  // reveals the manual «فتح التثبيت» button 5s after 100 if the screen is still up
+    var updPermPending = false;     // an update download was interrupted by the -2 permission state and is waiting to resume
+    var updResumeTried = false;     // one automatic resume attempt per return to the page (reset when the page hides again)
     /* Ask the native app to open the system installer. Returns false on
        APK builds whose bridge has no installUpdate — those keep the old
        behaviour (the app opens the installer on its own). */
@@ -7134,12 +7218,15 @@
       if (typeof p !== "number" || isNaN(p)) p = -1;
       if (p === -2){
         updStopProgress();
+        updPermPending = true;   // interrupted by the permission: resume automatically when the player returns (see updTryResumeAfterPerm)
+        updResumeTried = false;
         updSetProgress(-1);
         $("updProgStatus").textContent = "محتاج إذن التثبيت";
         $("updProgPerm").hidden = false;
         return;
       }
       if (p >= 100){
+        updPermPending = false;   // the download made it through: nothing left pending on the permission
         updSetProgress(100);
         $("updProgStatus").textContent = "اكتمل التحميل — جاري فتح التثبيت…";
         updStopProgress();
@@ -7166,6 +7253,7 @@
       updSetProgress(p >= 0 ? p : -1);
     }
     function updShowProgress(info){
+      updPermPending = false;   // a fresh download attempt supersedes any earlier permission interruption
       $("updProgVer").textContent = "الإصدار الجديد: " + info.version;
       $("updProgStatus").textContent = "جاري تحميل التحديث…";
       $("updProgPerm").hidden = true;
@@ -7180,8 +7268,52 @@
     $("updProgHomeBtn").addEventListener("click", function(){
       updStopProgress();
       $("updProgressScreen").classList.remove("show");
+      /* updPermPending stays set on purpose: if the player left this
+         screen while the update was interrupted by the permission,
+         coming back to the app re-offers the update (below) instead
+         of losing it silently. */
     });
     $("updInstallBtn").addEventListener("click", function(){ updCallInstall(); });
+
+    /* ================= Auto-resume after the install permission =================
+       The player was sent to the system settings to allow installs
+       (progress -2). When they come back — the page becomes visible
+       again, or the native side calls window.__khasranaPermGranted()
+       — resume WITHOUT any tap: if the progress screen is still up in
+       its permission state, retry the download right there (the
+       screen returns to the progress bar and polling); if the player
+       had closed the screen, show the update notice again so one tap
+       restarts it. Guards: updPermPending is set ONLY by the -2
+       state, so a plain «لاحقاً» dismissal never re-triggers
+       anything, and updResumeTried allows exactly one automatic
+       attempt per return (it resets when the page hides again, e.g.
+       for the next trip to the settings page). */
+    function updTryResumeAfterPerm(){
+      if (!updPermPending || updResumeTried) return;
+      var info = updInfo;
+      if (!info || !info.apk_url) return;
+      if (!(window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstall === "function")) return;
+      updResumeTried = true;
+      var screenUp = $("updProgressScreen").classList.contains("show");
+      var permState = screenUp && !$("updProgPerm").hidden;
+      if (permState){
+        try { window.AndroidBridge.downloadAndInstall(info.apk_url); } catch(e){ return; }
+        updShowProgress(info);   // back to the progress bar + polling (also clears updPermPending)
+      } else if (!screenUp){
+        updShowNotice(info);     // re-offer the interrupted update
+      }
+      /* Screen up but not in the permission state (a download is
+         already running): nothing to resume. */
+    }
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden){ updResumeTried = false; return; }   // a fresh return gets its one attempt
+      updTryResumeAfterPerm();
+    });
+    window.__khasranaPermGranted = function(){ updTryResumeAfterPerm(); };
+    $("updProgResumeBtn").addEventListener("click", function(){
+      updResumeTried = false;   // the manual fallback always gets its attempt
+      updTryResumeAfterPerm();
+    });
 
     /* ================= «تم التحديث» welcome =================
        khasrana_last_version remembers the build the player last ran.
