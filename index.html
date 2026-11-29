@@ -2149,9 +2149,9 @@
           <div class="set-links">
             <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
           </div>
-          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 33</b></p>
+          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 34</b></p>
           <div class="set-row">
-            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 33</span></div>
+            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 34</span></div>
             <button class="btn" id="setUpdateBtn" type="button">تحقق</button>
           </div>
           <div class="set-acct-btns">
@@ -2208,7 +2208,7 @@
       <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="updOkTitle">
         <div class="m-logo">خسرانة</div>
         <h2 id="updOkTitle">أنت على أحدث إصدار ✓</h2>
-        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 33</p>
+        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 34</p>
         <p style="font-weight:700;line-height:1.8;margin:4px 0 2px">مفيش تحديثات جديدة دلوقتي — اللعبة عندك آخر نسخة.</p>
         <button class="btn primary" id="updOkBtn" type="button">تمام</button>
       </div>
@@ -2245,6 +2245,9 @@
         <div class="upd-perm" id="updProgPerm" hidden>
           <p>فعّل السماح بالتثبيت من الصفحة اللي اتفتحت وارجع دوس تحديث تاني</p>
           <button class="btn primary" id="updProgHomeBtn" type="button">الرجوع للرئيسية</button>
+        </div>
+        <div id="updInstallBtnWrap" hidden>
+          <button class="btn primary" id="updInstallBtn" type="button">فتح التثبيت</button>
         </div>
       </div>
     </div>
@@ -6924,7 +6927,7 @@
 
     /* ================= Update checker (فاحص التحديثات) =================
        APP_VERSION is THIS build's number — bump it on every publish; it
-       matches the «الإصدار 33» shown in «عن خسرانة» on the settings page.
+       matches the «الإصدار 34» shown in «عن خسرانة» on the settings page.
        Once per launch, after the splash, the game fetches version.json
        from the live site (no cache, 8s timeout). ANY failure — offline,
        404, bad JSON — is swallowed silently: the checker never breaks
@@ -6944,7 +6947,7 @@
        the apk_url so the system downloads the APK and offers to
        install it; in a browser it just reloads the page, which serves
        the new build. */
-    var APP_VERSION = 33;
+    var APP_VERSION = 34;
     var UPDATE_INFO_URL = "https://ekaa2010.github.io/khasrana/version.json";
     var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
     var updAutoDone = false;   // the automatic check runs once per launch
@@ -7076,8 +7079,10 @@
        While the native app downloads the APK (downloadAndInstall above),
        this splash-style screen polls AndroidBridge.getUpdateProgress()
        every ~300ms: 0–100 is the real percentage, -1 means «not started
-       / unavailable» (the bar stays indeterminate), 100 hands over to
-       the native installer (the app opens it itself), and -2 means
+       / unavailable» (the bar stays indeterminate), at 100 the page
+       itself calls AndroidBridge.installUpdate() once to open the
+       installer (with a manual «فتح التثبيت» button after 5s if the
+       screen is still up), and -2 means
        Android still needs the «install unknown apps» permission — the
        native side has opened its settings page, so the screen tells the
        player to enable it there and tap update again, with a way back
@@ -7086,6 +7091,20 @@
        while the existing downloadAndInstall flow runs untouched —
        graceful degradation, nothing breaks. */
     var updProgTimer = null;
+    var updInstallCalled = false;   // installUpdate() fires exactly once per download, when progress first hits 100
+    var updInstallBtnTimer = null;  // reveals the manual «فتح التثبيت» button 5s after 100 if the screen is still up
+    /* Ask the native app to open the system installer. Returns false on
+       APK builds whose bridge has no installUpdate — those keep the old
+       behaviour (the app opens the installer on its own). */
+    function updCallInstall(){
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.installUpdate === "function"){
+          window.AndroidBridge.installUpdate();
+          return true;
+        }
+      } catch(e){}
+      return false;
+    }
     function updSetProgress(p){
       var fill = $("updProgFill"), pct = $("updProgPct");
       if (p < 0){
@@ -7100,6 +7119,7 @@
     }
     function updStopProgress(){
       if (updProgTimer){ clearInterval(updProgTimer); updProgTimer = null; }
+      if (updInstallBtnTimer){ clearTimeout(updInstallBtnTimer); updInstallBtnTimer = null; }
     }
     function updPollProgress(){
       var raw = null, has = false;
@@ -7122,7 +7142,25 @@
       if (p >= 100){
         updSetProgress(100);
         $("updProgStatus").textContent = "اكتمل التحميل — جاري فتح التثبيت…";
-        updStopProgress();   // the native app opens the installer itself
+        updStopProgress();
+        /* Don't rely on the native download-finished notification to
+           open the installer (it can be missed): the page itself asks
+           the app to open it, exactly once. If the installer still
+           hasn't opened 5s later and this screen is still showing,
+           reveal a «فتح التثبيت» button so the player can trigger it
+           manually. On older APKs without installUpdate nothing here
+           changes — the old flow runs as before. */
+        if (!updInstallCalled){
+          updInstallCalled = true;
+          if (updCallInstall()){
+            updInstallBtnTimer = setTimeout(function(){
+              updInstallBtnTimer = null;
+              if ($("updProgressScreen").classList.contains("show")){
+                $("updInstallBtnWrap").hidden = false;
+              }
+            }, 5000);
+          }
+        }
         return;
       }
       updSetProgress(p >= 0 ? p : -1);
@@ -7131,6 +7169,8 @@
       $("updProgVer").textContent = "الإصدار الجديد: " + info.version;
       $("updProgStatus").textContent = "جاري تحميل التحديث…";
       $("updProgPerm").hidden = true;
+      $("updInstallBtnWrap").hidden = true;
+      updInstallCalled = false;
       updSetProgress(-1);
       $("updProgressScreen").classList.add("show");
       updStopProgress();
@@ -7141,6 +7181,7 @@
       updStopProgress();
       $("updProgressScreen").classList.remove("show");
     });
+    $("updInstallBtn").addEventListener("click", function(){ updCallInstall(); });
 
     /* ================= «تم التحديث» welcome =================
        khasrana_last_version remembers the build the player last ran.
