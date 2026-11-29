@@ -954,6 +954,65 @@
         box-shadow:0 0 0 2px #43d17c, 0 0 16px rgba(67,209,124,.45);
       }
 
+      /* ---------- Accounts (Supabase) ----------
+         A chip on the start home opens the account panel: guest /
+         email sign-in, the one-time profile setup (username + friend
+         code), the profile card, «مبارياتي» and the photo upload. All
+         cosmetic additions in the game's own emerald/gold language —
+         nothing here touches the table or the play. A player's uploaded
+         photo fills his avatar circle (the gold ring + gloss come from
+         .avatar itself) instead of the drawn character. */
+      .avatar img{ width:100%; height:100%; object-fit:cover; display:block; border-radius:50%; }
+      .acct-chip{
+        font-family:inherit; cursor:pointer; width:100%; margin-bottom:12px;
+        display:flex; align-items:center; justify-content:center; gap:8px;
+        font-weight:900; font-size:15px; color:var(--gold-3);
+        background:rgba(255,255,255,.05); border:1.5px solid rgba(201,162,39,.5);
+        border-radius:999px; padding:10px 16px;
+        transition:transform .08s ease, background .15s ease;
+      }
+      .acct-chip:hover{ background:rgba(201,162,39,.14); }
+      .acct-chip:active{ transform:scale(.98); }
+      .acct-in{ margin:6px 0; text-align:start; }
+      .acct-note{ font-size:13px; font-weight:600; color:#cfe0d2; line-height:1.85; margin:4px 0 10px; }
+      .acct-sep{
+        display:flex; align-items:center; gap:10px; margin:16px 0 8px;
+        color:var(--gold-2); font-size:12.5px; font-weight:900;
+      }
+      .acct-sep::before, .acct-sep::after{ content:""; flex:1; height:1px; background:rgba(201,162,39,.3); }
+      .acct-card{
+        display:flex; gap:14px; align-items:center; text-align:start;
+        background:rgba(255,255,255,.05); border:1px solid rgba(201,162,39,.4);
+        border-radius:16px; padding:14px; margin-bottom:6px;
+      }
+      .acct-av{ width:72px; height:72px; font-size:22px; }
+      .acct-card-txt{ min-width:0; }
+      .acct-disp{ font-size:19px; font-weight:900; color:var(--gold-3); line-height:1.35; }
+      .acct-user{ font-size:13.5px; font-weight:700; color:#aebbb2; }
+      .acct-code-row{
+        font-size:13px; font-weight:700; color:#cfe0d2; margin-top:5px;
+        display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+      }
+      .acct-code-row b{ color:var(--gold-2); letter-spacing:.18em; font-size:15px; }
+      .acct-copy{ padding:2px 13px; font-size:12px; min-height:2rem; }
+      .match-item{
+        text-align:start; background:rgba(255,255,255,.05);
+        border:1px solid rgba(255,255,255,.13); border-radius:12px;
+        padding:9px 13px; margin:8px 0;
+      }
+      .match-top{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+      .match-res{ font-weight:900; font-size:14.5px; }
+      .match-res.win{ color:#8be0b0; }
+      .match-res.loss{ color:#ff9d8a; }
+      .match-date{ margin-inline-start:auto; font-size:11.5px; color:#9fb0a4; font-weight:700; }
+      .match-mode{
+        font-size:11px; font-weight:900; color:#241a02; line-height:1.5;
+        background:linear-gradient(180deg,#ffe9a8,#f5c542);
+        padding:1px 9px; border-radius:999px;
+      }
+      .match-line{ font-size:13px; font-weight:600; color:#d5ddd2; line-height:1.85; margin-top:3px; }
+      .match-line b{ color:var(--gold-3); }
+
       @media (max-width:560px){
         .felt{ border-radius:34px; min-height:348px; padding:32px 10px 22px; }
         .table3d::before{ border-radius:34px; transform:translateY(11px); }
@@ -1041,6 +1100,7 @@
 
           <!-- Screen 1 (home): HOW do you want to play? -->
           <div id="startHome">
+            <button class="acct-chip" id="acctChip" type="button">👤 تسجيل الدخول</button>
             <div class="home-actions">
               <button class="mode-btn" id="playCpuBtn" type="button">
                 <span class="mode-name">🎮 العب مع الكمبيوتر</span>
@@ -1412,6 +1472,82 @@
       </div>
     </div>
 
+    <!-- Account panel: sign-in (guest / email), one-time profile setup,
+         profile card, «مبارياتي» and photo upload. Pure Supabase REST —
+         if the account service is unreachable the game plays exactly as
+         before and this panel just shows an error. -->
+    <div class="overlay" id="acctOverlay" style="z-index:84">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
+        <div class="m-logo">خسرانة</div>
+        <h2 id="acctTitle">حسابي</h2>
+
+        <!-- Logged out: guest with one tap, or email sign-in / sign-up -->
+        <div id="acctOut">
+          <p class="acct-note">ادخل بحسابك عشان إعداداتك وسجل مبارياتك يفضلوا معاك — أو العب كضيف بضغطة واحدة.</p>
+          <button class="btn primary start-go" id="acctGuestBtn" type="button" style="margin-top:6px">👤 العب كضيف</button>
+          <div class="acct-sep"><span>أو بالإيميل</span></div>
+          <input class="online-input acct-in" id="acctEmail" type="email" placeholder="الإيميل" autocomplete="email" />
+          <input class="online-input acct-in" id="acctPass" type="password" placeholder="الباسورد" autocomplete="current-password" />
+          <div class="mp-row">
+            <button class="btn primary" id="acctLoginBtn" type="button">دخول بالإيميل</button>
+            <button class="btn" id="acctSignupBtn" type="button">حساب جديد بالإيميل</button>
+          </div>
+          <p class="online-err" id="acctErr"></p>
+        </div>
+
+        <!-- First sign-in: the light, one-time profile setup -->
+        <div id="acctSetup" hidden>
+          <p class="acct-note">أهلاً بيك! اختر اسم مستخدم خاص بيك (هو اللي صحابك هيلاقوك بيه)، وكود الصديق بتاعك هيتولّد لوحده. اسم العرض وشخصيتك هيتاخدوا من اختياراتك الحالية في اللعبة.</p>
+          <input class="online-input acct-in" id="acctUsername" type="text" maxlength="20" placeholder="اسم المستخدم (3-20 حرف)" autocomplete="off" />
+          <p class="online-status" id="acctSetupHint"></p>
+          <button class="btn primary start-go" id="acctSetupBtn" type="button" style="margin-top:8px">احفظ وابدأ</button>
+          <p class="online-err" id="acctSetupErr"></p>
+        </div>
+
+        <!-- Logged in: profile card + actions -->
+        <div id="acctIn" hidden>
+          <div class="acct-card">
+            <span class="avatar acct-av" id="acctCardAv">؟</span>
+            <div class="acct-card-txt">
+              <div class="acct-disp" id="acctDispName">لاعب</div>
+              <div class="acct-user" id="acctUserName">@…</div>
+              <div class="acct-code-row">كود الصديق: <b id="acctFriendCode">------</b>
+                <button class="btn acct-copy" id="acctCopyCodeBtn" type="button">نسخ</button>
+              </div>
+              <p class="online-status" id="acctCopyNote" style="margin:2px 0 0"></p>
+            </div>
+          </div>
+          <div class="mp-row">
+            <button class="btn primary" id="acctMatchesBtn" type="button">🏆 مبارياتي</button>
+            <button class="btn" id="acctPhotoBtn" type="button">📷 تغيير صورتي</button>
+          </div>
+          <input type="file" id="acctPhotoFile" accept="image/*" hidden />
+          <div id="acctLinkBox" hidden>
+            <div class="acct-sep"><span>اربط حسابك بإيميل</span></div>
+            <p class="acct-note">انت داخل كضيف — اربط حسابك بإيميل وباسورد عشان يبقى دائم وما يضيعش منك.</p>
+            <input class="online-input acct-in" id="acctLinkEmail" type="email" placeholder="الإيميل" autocomplete="email" />
+            <input class="online-input acct-in" id="acctLinkPass" type="password" placeholder="الباسورد" autocomplete="new-password" />
+            <button class="btn primary" id="acctLinkBtn" type="button">اربط الحساب</button>
+            <p class="online-err" id="acctLinkErr"></p>
+          </div>
+          <p class="online-status" id="acctStatus"></p>
+          <button class="btn" id="acctLogoutBtn" type="button">تسجيل خروج</button>
+        </div>
+
+        <!-- My matches: the recorded history for this account -->
+        <div id="acctMatches" hidden>
+          <div class="setup-head">
+            <button class="back-btn" id="acctMatchesBack" type="button" aria-label="رجوع للحساب">→</button>
+            <div class="start-sec" style="margin:0;flex:1;text-align:center">مبارياتي</div>
+          </div>
+          <div id="acctMatchesList"></div>
+          <p class="online-status" id="acctMatchesStatus">بنحمّل مبارياتك…</p>
+        </div>
+
+        <button class="btn mp-close" id="acctCloseBtn" type="button">إغلاق</button>
+      </div>
+    </div>
+
     <!-- Room chat: slide-up panel (online rooms only) -->
     <div class="chat-overlay" id="chatOverlay">
       <div class="chat-panel" role="dialog" aria-modal="true" aria-label="شات الغرفة">
@@ -1755,7 +1891,7 @@
       S.players.forEach(function(p){
         $("name-" + p.seat).textContent = p.name;
         var seatEl = $("seat-" + p.seat);
-        paintAvatar(seatEl ? seatEl.querySelector(".avatar") : null, p.avatar, p.human ? "أنت" : p.name.charAt(0));
+        paintAvatarEx(seatEl ? seatEl.querySelector(".avatar") : null, p.avatar, p.human ? acctMyPhotoUrl() : null, p.human ? "أنت" : p.name.charAt(0));
       });
       startRound();
     }
@@ -1962,6 +2098,9 @@
       S.players.forEach(function(p, i){ p.total += roundPts[i]; });
       render();
       var matchOver = S.players.some(function(p){ return p.total >= 100; });
+      // Accounts: a finished COMPUTER match is recorded to my history
+      // when I am signed in (online matches are recorded by the server).
+      if (matchOver && !S.acctRecorded){ S.acctRecorded = true; acctRecordComputerMatch(); }
       var title = matchOver ? "نهاية الماتش!" : "نهاية الجولة " + S.round;
       var winnerLine = "";
       if (matchOver){
@@ -2859,7 +2998,7 @@
           row.className = "lobby-seat";
           var avs = document.createElement("span");
           avs.className = "avatar lobby-av";
-          paintAvatar(avs, s.avatar, s.name.charAt(0));
+          paintAvatarEx(avs, s.avatar, s.photoUrl, s.name.charAt(0));
           row.appendChild(avs);
           var nm = document.createElement("span");
           nm.textContent = s.name + (s.connected === false ? " (الاتصال قطع)" : "");
@@ -2912,7 +3051,7 @@
       if (!name){ setOnlineErr("اكتب اسمك الأول"); return; }
       setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
       onlinePhase = "connecting";
-      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, avatar: myAvatar });
+      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
     });
     $("joinRoomBtn").addEventListener("click", function(){
       if (onlinePhase === "connecting") return;
@@ -2922,7 +3061,7 @@
       if (code.length !== 4){ setOnlineErr("الكود 4 حروف — اكتبه زي ما وصلك بالظبط"); return; }
       setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
       onlinePhase = "connecting";
-      onlineConnect({ t: "join", code: code, name: name, avatar: myAvatar });
+      onlineConnect({ t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
     });
     $("joinCode").addEventListener("input", function(){ this.value = this.value.toUpperCase(); });
     $("copyCodeBtn").addEventListener("click", function(){
@@ -3009,8 +3148,8 @@
       var name = getOnlineName();
       if (!name){ setRoomsErr("اكتب اسمك الأول — ارجع لشاشة الأونلاين واكتبه فوق"); return; }
       setRoomsErr("");
-      if (ws && ws.readyState === 1) wsSend({ t: "join", code: code, name: name, avatar: myAvatar });
-      else onlineConnect({ t: "join", code: code, name: name, avatar: myAvatar });
+      if (ws && ws.readyState === 1) wsSend({ t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
+      else onlineConnect({ t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
     }
     $("openRoomsBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
@@ -3045,7 +3184,7 @@
       var seatEl = $("seat-" + seat);
       $("name-" + seat).textContent = p.name + (p.bot ? " 🤖" : "");
       var av = seatEl.querySelector(".avatar");
-      if (av) paintAvatar(av, p.avatar, seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟"));
+      if (av) paintAvatarEx(av, p.avatar, p.photoUrl, seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟"));
       $("pile-" + seat).textContent = p.capCount || 0;
       $("pilebox-" + seat).classList.toggle("zero", !p.capCount);
       seatEl.classList.toggle("active", O.phase === "playing" && O.turn === abs);
@@ -3278,7 +3417,7 @@
     }
     function onlinePlaySelected(){
       if (!selCard || !myTurnOnline() || suggestMode) return;
-      wsSend({ t: "play", cardId: selCard.id });
+      wsSend({ t: "play", cardId: selCard.id, authToken: acctAuthToken() });
     }
     function onlineSuggestStart(){
       if (!selCard || !myTurnOnline()) return;
@@ -3297,7 +3436,7 @@
       }
       var ids = picked.map(function(c){ return c.id; });
       suggestMode = false; selFloor = new Set();
-      wsSend({ t: "play", cardId: selCard.id, picks: ids });
+      wsSend({ t: "play", cardId: selCard.id, picks: ids, authToken: acctAuthToken() });
     }
 
     /* ---------- Server events: sounds + the chicken ---------- */
@@ -3683,6 +3822,25 @@
       var svg = id ? avatarSVG(id) : null;
       if (svg){ el.innerHTML = svg; el.classList.add("has-char"); }
       else { el.innerHTML = ""; el.textContent = fallback || "؟"; el.classList.remove("has-char"); }
+    }
+    /* Photo-first painting: a player who uploaded a profile photo
+       (profiles.photo_url, distributed by the server as photoUrl in the
+       lobby seats and the in-game players) shows the PHOTO — a round
+       <img> inside the same gold-ringed .avatar circle — instead of the
+       drawn character. No photo → the character, exactly as before. */
+    function paintAvatarEx(el, id, photoUrl, fallback){
+      if (!el) return;
+      if (photoUrl){
+        el.innerHTML = "";
+        var img = document.createElement("img");
+        img.src = photoUrl;
+        img.alt = "";
+        img.draggable = false;
+        el.appendChild(img);
+        el.classList.add("has-char");
+        return;
+      }
+      paintAvatar(el, id, fallback);
     }
     /* The online screen's character picker: ten buttons with the art
        and the name; the pick is saved and rides in create/join. */
@@ -4667,6 +4825,596 @@
     buildThemeGrids();
     applyThemes();
     refreshRoomThemePickers();
+
+    /* ================= Accounts (Supabase, plain REST — no library) =================
+       Phase 1 of «الحسابات»: the game talks to Supabase directly with
+       fetch. Sign-in is guest (one tap) or email; the first sign-in asks
+       for a unique username and mints a friend code; the profile then
+       carries the player's settings ({name, avatar, tableTheme,
+       cardTheme}) across devices, an uploaded photo replaces the drawn
+       character everywhere, and finished matches land in «مبارياتي»
+       (online ones are recorded by the game server; computer matches
+       are posted from here). EVERYTHING in this block is best-effort:
+       wrapped in try/catch, and if the network or the account service
+       is down the game plays exactly as it always did. The session
+       lives in localStorage under khasrana_session. */
+    var SB_URL = "https://ooyloaobatemfguiwyew.supabase.co";
+    var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9veWxvYW9iYXRlbWZndWl3eWV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NDUzOTUsImV4cCI6MjExMTUyMTM5NX0.DUjRx-IZKMy2FxA8z6lkFIRvlC7dAGkY2sNJudBrTUQ";
+    var acctSession = null;        // { access_token, refresh_token, uid, guest }
+    var acctProfile = null;        // the profiles row, once loaded/created
+    var acctProfileLoaded = false; // true once a profiles read actually answered
+    var acctApplying = false;      // true while profile settings are being applied (no sync-back)
+    var acctSyncTimer = null;
+
+    function acctSaveSession(){
+      try {
+        if (acctSession) lsSet("khasrana_session", JSON.stringify(acctSession));
+        else lsDel("khasrana_session");
+      } catch(e){}
+    }
+    function acctLoadSession(){
+      try {
+        var s = JSON.parse(lsGet("khasrana_session") || "null");
+        if (s && s.access_token && s.uid) acctSession = s;
+      } catch(e){ acctSession = null; }
+    }
+    function acctKillSession(){
+      acctSession = null; acctProfile = null; acctProfileLoaded = false;
+      acctSaveSession();
+      acctRenderChip();
+    }
+    /* The two values the online messages carry: my current access token
+       (undefined when signed out — JSON.stringify drops the key) and my
+       photo URL when I have one. */
+    function acctAuthToken(){
+      try { return acctSession && acctSession.access_token ? acctSession.access_token : undefined; }
+      catch(e){ return undefined; }
+    }
+    function acctPhotoUrl(){
+      try { return acctSession && acctProfile && acctProfile.photo_url ? acctProfile.photo_url : undefined; }
+      catch(e){ return undefined; }
+    }
+    function acctMyPhotoUrl(){ var u = acctPhotoUrl(); return u || null; }
+
+    /* ---- sb(): one REST helper for the whole accounts block. Sends the
+       apikey + the session's Bearer token (or the anon key when signed
+       out), and on a 401 refreshes the token once via the refresh_token
+       grant and retries — so a long session never just dies. Resolves
+       to { ok, status, data } and never rejects on HTTP errors. ---- */
+    function acctParseJson(t){ try { return t ? JSON.parse(t) : null; } catch(e){ return null; } }
+    function acctRefresh(){
+      if (!acctSession || !acctSession.refresh_token) return Promise.resolve(false);
+      return fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: acctSession.refresh_token })
+      }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+        if (d && d.access_token){
+          acctSession.access_token = d.access_token;
+          if (d.refresh_token) acctSession.refresh_token = d.refresh_token;
+          if (d.user && d.user.id) acctSession.uid = d.user.id;
+          acctSaveSession();
+          return true;
+        }
+        return false;
+      }).catch(function(){ return false; });
+    }
+    function sb(path, opts){
+      opts = opts || {};
+      var headers = { apikey: SB_KEY, "Content-Type": "application/json" };
+      headers.Authorization = "Bearer " + (acctSession && acctSession.access_token ? acctSession.access_token : SB_KEY);
+      if (opts.headers) for (var k in opts.headers) headers[k] = opts.headers[k];
+      var init = { method: opts.method || "GET", headers: headers };
+      if (opts.body != null) init.body = typeof opts.body === "string" ? opts.body : JSON.stringify(opts.body);
+      return fetch(SB_URL + path, init).then(function(r){
+        if (r.status === 401 && acctSession && acctSession.refresh_token && !opts._retried){
+          return acctRefresh().then(function(ok){
+            if (ok){ opts._retried = true; return sb(path, opts); }
+            return r.text().then(function(t){ return { ok: false, status: 401, data: acctParseJson(t) }; });
+          });
+        }
+        return r.text().then(function(t){ return { ok: r.ok, status: r.status, data: acctParseJson(t) }; });
+      });
+    }
+    /* Supabase error bodies → clear Arabic messages. */
+    function acctErrText(data, fallback){
+      var raw = "";
+      if (data) raw = data.msg || data.error_description || data.message || (typeof data.error === "string" ? data.error : "") || "";
+      var m = String(raw).toLowerCase();
+      if (m.indexOf("invalid login credentials") >= 0) return "الإيميل أو الباسورد غلط — راجعهم وجرّب تاني";
+      if (m.indexOf("already registered") >= 0 || m.indexOf("already exists") >= 0 || m.indexOf("already been registered") >= 0) return "الإيميل ده مسجل قبل كده — جرّب «دخول بالإيميل»";
+      if (m.indexOf("password should be at least") >= 0) return "الباسورد قصيرة — لازم 6 حروف على الأقل";
+      if (m.indexOf("validate email") >= 0 || m.indexOf("invalid format") >= 0) return "الإيميل مش مكتوب صح";
+      if (m.indexOf("rate limit") >= 0 || m.indexOf("too many") >= 0 || m.indexOf("over_email_send_rate") >= 0) return "محاولات كتير ورا بعض — استنى شوية وجرّب تاني";
+      if (m.indexOf("anonymous") >= 0) return "الدخول كضيف مش متاح دلوقتي — جرّب بالإيميل";
+      if (m.indexOf("not confirmed") >= 0) return "الإيميل لسه مش متأكد";
+      if (m.indexOf("refresh_token") >= 0 || m.indexOf("invalid jwt") >= 0 || m.indexOf("jwt expired") >= 0) return "جلستك انتهت — سجّل دخولك تاني";
+      return fallback || "حصلت مشكلة — اتأكد من النت وجرّب تاني";
+    }
+
+    /* ---- Session + profile lifecycle ---- */
+    function acctSetSessionFromAuth(d){
+      if (!d || !d.access_token || !d.user || !d.user.id) return false;
+      acctSession = {
+        access_token: d.access_token,
+        refresh_token: d.refresh_token || "",
+        uid: d.user.id,
+        guest: !!d.user.is_anonymous
+      };
+      acctProfileLoaded = false;
+      acctSaveSession();
+      return true;
+    }
+    function acctFetchProfile(){
+      if (!acctSession) return Promise.resolve(null);
+      return sb("/rest/v1/profiles?id=eq." + encodeURIComponent(acctSession.uid) + "&select=*").then(function(res){
+        if (res && res.status === 401){ acctKillSession(); return null; }
+        if (res && res.ok && Array.isArray(res.data)){
+          acctProfileLoaded = true;
+          acctProfile = res.data.length ? res.data[0] : null;
+          return acctProfile;
+        }
+        return null; // transient failure — profile state stays "unknown", retried later
+      }).catch(function(){ return null; });
+    }
+    function acctAfterLogin(){
+      return acctFetchProfile().then(function(){
+        if (acctProfile){ acctApplyProfile(); acctRenderInView(); acctShowView("acctIn"); }
+        else acctShowView("acctSetup");
+        acctRenderChip();
+      }).catch(function(){ acctShowView("acctSetup"); });
+    }
+
+    /* ---- Settings sync: profile.settings = {name, avatar, tableTheme,
+       cardTheme}. On sign-in the profile's settings are applied to the
+       game; afterwards every change to one of the four is pushed back
+       with a short debounce. ---- */
+    function acctMyDisplayName(){
+      var v = (lsGet("khasrana_name") || "").trim();
+      if (!v){ var inp = $("onlineName"); if (inp) v = inp.value.trim(); }
+      if (!v && acctProfile && acctProfile.display_name) v = acctProfile.display_name;
+      return v || "لاعب";
+    }
+    function acctCurrentSettings(){
+      return { name: acctMyDisplayName(), avatar: myAvatar, tableTheme: tableTheme, cardTheme: cardTheme };
+    }
+    function acctProfileAvatar(){
+      if (!acctProfile) return myAvatar;
+      var st = acctProfile.settings || {};
+      return validAvatar(st.avatar || acctProfile.avatar || myAvatar);
+    }
+    function acctRefreshPickerSel(){
+      document.querySelectorAll(".avatar-pick").forEach(function(b){
+        b.classList.toggle("selected", b.getAttribute("data-avatar") === myAvatar);
+      });
+    }
+    function acctApplyProfile(){
+      if (!acctProfile) return;
+      var st = (acctProfile.settings && typeof acctProfile.settings === "object") ? acctProfile.settings : {};
+      acctApplying = true;
+      try {
+        var nm = st.name || acctProfile.display_name || "";
+        if (nm){
+          lsSet("khasrana_name", nm);
+          var inp = $("onlineName"); if (inp) inp.value = nm;
+        }
+        var av = st.avatar || acctProfile.avatar;
+        if (av){
+          myAvatar = validAvatar(av);
+          lsSet("khasrana_avatar", myAvatar);
+          acctRefreshPickerSel();
+        }
+        if (st.tableTheme) setTableTheme(st.tableTheme);
+        if (st.cardTheme) setCardTheme(st.cardTheme);
+      } catch(e){}
+      acctApplying = false;
+      acctRepaintMySeat();
+      acctRenderChip();
+    }
+    function acctScheduleSync(){
+      try {
+        if (!acctSession || !acctProfile || acctApplying) return;
+        if (acctSyncTimer) clearTimeout(acctSyncTimer);
+        acctSyncTimer = setTimeout(acctSyncNow, 900);
+      } catch(e){}
+    }
+    function acctSyncNow(){
+      if (!acctSession || !acctProfile) return;
+      var st = acctCurrentSettings();
+      sb("/rest/v1/profiles?id=eq." + encodeURIComponent(acctSession.uid), {
+        method: "PATCH",
+        body: { settings: st, avatar: st.avatar, display_name: st.name }
+      }).then(function(res){
+        if (res && res.ok && acctProfile){
+          acctProfile.settings = st;
+          acctProfile.avatar = st.avatar;
+          acctProfile.display_name = st.name;
+          acctRenderChip();
+        }
+      }).catch(function(){});
+    }
+    /* Hook the four synced settings at their existing change points:
+       the theme setters (wrapped — every picker/cycler already calls
+       them), the character picker (an extra listener; the original
+       handler runs first and updates myAvatar), and the online name
+       input. */
+    var acctOrigSetTableTheme = setTableTheme;
+    setTableTheme = function(id){ acctOrigSetTableTheme(id); acctScheduleSync(); };
+    var acctOrigSetCardTheme = setCardTheme;
+    setCardTheme = function(id){ acctOrigSetCardTheme(id); acctScheduleSync(); };
+    document.querySelectorAll(".avatar-pick").forEach(function(b){
+      b.addEventListener("click", function(){ acctScheduleSync(); acctRepaintMySeat(); });
+    });
+    var acctNameInput = $("onlineName");
+    if (acctNameInput) acctNameInput.addEventListener("input", function(){
+      var v = acctNameInput.value.trim();
+      if (v) lsSet("khasrana_name", v);
+      acctScheduleSync();
+    });
+
+    /* Repaint my own seat (and the profile card) — photo first, then the
+       character — whenever the account state lands or changes. */
+    function acctRepaintMySeat(){
+      try {
+        var seatEl = $("seat-me");
+        var av = seatEl ? seatEl.querySelector(".avatar") : null;
+        if (av) paintAvatarEx(av, myAvatar, acctMyPhotoUrl(), "أنت");
+        var cav = $("acctCardAv");
+        if (cav && acctProfile) paintAvatarEx(cav, acctProfileAvatar(), acctMyPhotoUrl(), (acctProfile.display_name || "؟").charAt(0));
+      } catch(e){}
+    }
+
+    /* ---- Profile setup: unique username + a minted friend code ---- */
+    function acctGenFriendCode(){
+      var A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+      for (var i = 0; i < 6; i++) s += A.charAt(randBelow(A.length));
+      return s;
+    }
+    function acctFreshFriendCode(tries){
+      var code = acctGenFriendCode();
+      return sb("/rest/v1/profiles?friend_code=eq." + code + "&select=id").then(function(res){
+        if (res && res.ok && Array.isArray(res.data) && res.data.length && tries < 5) return acctFreshFriendCode(tries + 1);
+        return code;
+      }).catch(function(){ return code; });
+    }
+    function acctSetupSave(){
+      var u = $("acctUsername").value.trim();
+      acctSetErr("acctSetupErr", "");
+      if (u.length < 3 || u.length > 20){ acctSetErr("acctSetupErr", "اسم المستخدم لازم من 3 لـ 20 حرف"); return; }
+      if (/\s/.test(u)){ acctSetErr("acctSetupErr", "اسم المستخدم من غير مسافات"); return; }
+      acctBusyAll(true);
+      $("acctSetupHint").textContent = "بنتأكد إن الاسم فاضي…";
+      // A profile may already exist (an earlier load failed) — use it.
+      acctFetchProfile().then(function(){
+        if (acctProfile){
+          acctBusyAll(false);
+          $("acctSetupHint").textContent = "";
+          acctApplyProfile(); acctRenderInView(); acctShowView("acctIn");
+          return;
+        }
+        return sb("/rest/v1/profiles?username=eq." + encodeURIComponent(u) + "&select=id").then(function(res){
+          if (!res || !res.ok){
+            acctBusyAll(false); $("acctSetupHint").textContent = "";
+            acctSetErr("acctSetupErr", "مش قادر أتأكد من الاسم دلوقتي — اتأكد من النت وجرّب تاني");
+            return;
+          }
+          if (Array.isArray(res.data) && res.data.length){
+            acctBusyAll(false); $("acctSetupHint").textContent = "";
+            acctSetErr("acctSetupErr", "اسم المستخدم ده محجوز — اختر اسم تاني");
+            return;
+          }
+          acctCreateProfile(u);
+        });
+      }).catch(function(){
+        acctBusyAll(false); $("acctSetupHint").textContent = "";
+        acctSetErr("acctSetupErr", "حصلت مشكلة — جرّب تاني");
+      });
+    }
+    function acctCreateProfile(username){
+      acctFreshFriendCode(0).then(function(code){
+        var body = {
+          id: acctSession.uid, username: username, friend_code: code,
+          display_name: acctMyDisplayName(), avatar: myAvatar, photo_url: null,
+          settings: acctCurrentSettings()
+        };
+        return sb("/rest/v1/profiles", { method: "POST", body: body, headers: { Prefer: "return=representation" } }).then(function(res){
+          acctBusyAll(false);
+          $("acctSetupHint").textContent = "";
+          if (res && res.ok){
+            acctProfile = (Array.isArray(res.data) ? res.data[0] : res.data) || body;
+            acctProfileLoaded = true;
+            acctApplyProfile();
+            acctRenderInView();
+            acctShowView("acctIn");
+            acctSetStatus("أهلاً بيك يا " + acctProfile.display_name + " ✓ حسابك جاهز");
+            return;
+          }
+          if (res && res.status === 409) acctSetErr("acctSetupErr", "اسم المستخدم ده اتاخد دلوقتي — اختر اسم تاني وجرّب");
+          else acctSetErr("acctSetupErr", "مش قادر أحفظ البروفايل — اتأكد من النت وجرّب تاني");
+        });
+      }).catch(function(){
+        acctBusyAll(false); $("acctSetupHint").textContent = "";
+        acctSetErr("acctSetupErr", "حصلت مشكلة — جرّب تاني");
+      });
+    }
+
+    /* ---- Photo: pick → shrink to a 256×256 JPEG on a canvas → upload
+       to the avatars bucket → save the public URL (+ a ?v= cache-buster)
+       on the profile. From then on the photo IS the avatar everywhere. ---- */
+    function acctSetStatus(t){ var e = $("acctStatus"); if (e) e.textContent = t || ""; }
+    function acctPhotoFileChanged(){
+      var inp = $("acctPhotoFile");
+      var f = inp.files && inp.files[0];
+      inp.value = "";
+      if (!f || !acctSession || !acctProfile) return;
+      acctSetStatus("بنظبط صورتك…");
+      try {
+        var url = URL.createObjectURL(f);
+        var img = new Image();
+        img.onload = function(){
+          try {
+            var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            var s = Math.min(w, h);
+            var c = document.createElement("canvas");
+            c.width = 256; c.height = 256;
+            var ctx = c.getContext("2d");
+            ctx.drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 256, 256);
+            URL.revokeObjectURL(url);
+            if (c.toBlob) c.toBlob(function(blob){
+              if (blob) acctUploadPhoto(blob);
+              else acctSetStatus("مش قادر أظبط الصورة دي — جرّب صورة تانية");
+            }, "image/jpeg", 0.85);
+            else acctSetStatus("المتصفح ده مش بيدعم رفع الصور");
+          } catch(e){ acctSetStatus("حصلت مشكلة في الصورة — جرّب تانية"); }
+        };
+        img.onerror = function(){ URL.revokeObjectURL(url); acctSetStatus("الملف ده مش صورة صالحة"); };
+        img.src = url;
+      } catch(e){ acctSetStatus("حصلت مشكلة في الصورة — جرّب تانية"); }
+    }
+    function acctStorageFetch(url, opts, retried){
+      return fetch(url, opts).then(function(r){
+        if (r.status === 401 && acctSession && acctSession.refresh_token && !retried){
+          return acctRefresh().then(function(ok){
+            if (ok){ opts.headers.Authorization = "Bearer " + acctSession.access_token; return acctStorageFetch(url, opts, true); }
+            return r;
+          });
+        }
+        return r;
+      });
+    }
+    function acctUploadPhoto(blob){
+      if (!acctSession) return;
+      acctSetStatus("بنرفع صورتك…");
+      var url = SB_URL + "/storage/v1/object/avatars/" + acctSession.uid + "/avatar.jpg";
+      var opts = {
+        method: "POST",
+        headers: { apikey: SB_KEY, Authorization: "Bearer " + acctSession.access_token, "Content-Type": "image/jpeg", "x-upsert": "true" },
+        body: blob
+      };
+      acctStorageFetch(url, opts, false).then(function(r){
+        if (!r || !r.ok){ acctSetStatus("الرفع فشل — اتأكد من النت وجرّب تاني"); return; }
+        var pub = SB_URL + "/storage/v1/object/public/avatars/" + acctSession.uid + "/avatar.jpg?v=" + Date.now();
+        sb("/rest/v1/profiles?id=eq." + encodeURIComponent(acctSession.uid), { method: "PATCH", body: { photo_url: pub } }).then(function(res){
+          if (res && res.ok){
+            if (acctProfile) acctProfile.photo_url = pub;
+            acctRepaintMySeat();
+            acctSetStatus("اتحفظت صورتك ✓ هتظهر عند كل اللي يلعبوا معاك");
+          } else acctSetStatus("الصورة اترفعت بس ما اتحفظتش في حسابك — جرّب تاني");
+        }).catch(function(){ acctSetStatus("الصورة اترفعت بس ما اتحفظتش — جرّب تاني"); });
+      }).catch(function(){ acctSetStatus("الرفع فشل — اتأكد من النت وجرّب تاني"); });
+    }
+
+    /* ---- «مبارياتي»: my recorded matches, newest first ---- */
+    function acctShowMatches(){
+      acctShowView("acctMatches");
+      var list = $("acctMatchesList"); list.innerHTML = "";
+      var st = $("acctMatchesStatus");
+      st.textContent = "بنحمّل مبارياتك…";
+      sb("/rest/v1/matches?order=played_at.desc&limit=50").then(function(res){
+        if (!res || !res.ok || !Array.isArray(res.data)){
+          st.textContent = "مش قادر أحمّل مبارياتك دلوقتي — اتأكد من النت وجرّب تاني";
+          return;
+        }
+        if (!res.data.length){
+          st.textContent = "لسه مفيش ماتشات متسجلة بحسابك — أول ماتش تخلّصه هيظهر هنا 🏆";
+          return;
+        }
+        st.textContent = "";
+        res.data.forEach(function(m){ list.appendChild(acctMatchEl(m)); });
+      }).catch(function(){ st.textContent = "مش قادر أحمّل مبارياتك دلوقتي — اتأكد من النت"; });
+    }
+    function acctMatchEl(m){
+      var d = document.createElement("div");
+      d.className = "match-item";
+      var win = m.result === "win";
+      var when = "";
+      try {
+        var dt = new Date(m.played_at);
+        if (!isNaN(dt.getTime())) when = dt.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) + " • " + dt.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+      } catch(e){}
+      var players = Array.isArray(m.players) ? m.players : [];
+      var pline = players.map(function(p){
+        return escHtml(p && p.name != null ? p.name : "لاعب") + ": <b>" + (p && typeof p.score === "number" ? p.score : 0) + "</b>";
+      }).join(" • ");
+      d.innerHTML =
+        "<div class='match-top'><span class='match-res " + (win ? "win" : "loss") + "'>" + (win ? "فوز 🏆" : "خسارة") + "</span>" +
+        "<span class='match-mode'>" + (m.mode === "online" ? "أونلاين" : "ضد الكمبيوتر") + "</span>" +
+        "<span class='match-date'>" + escHtml(when) + "</span></div>" +
+        "<div class='match-line'>نتيجتي: <b>" + (typeof m.my_score === "number" ? m.my_score : 0) + "</b>" +
+        (m.winner_name ? " — الفائز: <b>" + escHtml(m.winner_name) + "</b>" : "") + "</div>" +
+        (pline ? "<div class='match-line'>اللاعبين: " + pline + "</div>" : "");
+      return d;
+    }
+
+    /* ---- Computer matches are recorded from here at match end (the
+       server records online ones). Same row shape the server writes:
+       {user_id, players:[{name, score, avatar}], my_score, winner_name,
+       result, mode}. Lowest total wins a خسرانة match. ---- */
+    function acctRecordComputerMatch(){
+      try {
+        if (!acctSession || !acctSession.uid || !S || !S.players || !S.players.length) return;
+        var totals = S.players.map(function(p){ return p.total; });
+        var minT = Math.min.apply(null, totals);
+        var myName = acctMyDisplayName();
+        var players = S.players.map(function(p, i){
+          return { name: i === 0 ? myName : p.name, score: p.total, avatar: p.avatar || null };
+        });
+        var winnerName = S.players.filter(function(p){ return p.total === minT; }).map(function(p, i, arr){
+          return p === S.players[0] ? myName : p.name;
+        }).join(" و ");
+        sb("/rest/v1/matches", {
+          method: "POST",
+          body: {
+            user_id: acctSession.uid, players: players, my_score: totals[0],
+            winner_name: winnerName, result: totals[0] === minT ? "win" : "loss", mode: "computer"
+          }
+        }).catch(function(){});
+      } catch(e){}
+    }
+
+    /* ---- Account panel UI ---- */
+    function acctSetErr(id, t){ var e = $(id); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
+    function acctBusyAll(on){
+      ["acctGuestBtn", "acctLoginBtn", "acctSignupBtn", "acctSetupBtn", "acctLinkBtn"].forEach(function(id){
+        var b = $(id); if (b) b.disabled = !!on;
+      });
+    }
+    function acctShowView(which){
+      ["acctOut", "acctSetup", "acctIn", "acctMatches"].forEach(function(id){ $(id).hidden = id !== which; });
+      $("acctTitle").textContent = which === "acctMatches" ? "مبارياتي" : "حسابي";
+    }
+    function acctRenderChip(){
+      var c = $("acctChip"); if (!c) return;
+      if (acctProfile) c.textContent = "👤 " + (acctProfile.display_name || ("@" + acctProfile.username));
+      else if (acctSession) c.textContent = "👤 حسابي";
+      else c.textContent = "👤 تسجيل الدخول";
+    }
+    function acctRenderInView(){
+      if (!acctProfile) return;
+      $("acctDispName").textContent = acctProfile.display_name || "لاعب";
+      $("acctUserName").textContent = "@" + (acctProfile.username || "");
+      $("acctFriendCode").textContent = acctProfile.friend_code || "------";
+      $("acctLinkBox").hidden = !(acctSession && acctSession.guest);
+      acctSetErr("acctLinkErr", "");
+      acctRepaintMySeat(); // also paints the profile-card avatar
+    }
+    function acctRefreshPanel(){
+      if (!acctSession) acctShowView("acctOut");
+      else if (acctProfile){ acctRenderInView(); acctShowView("acctIn"); }
+      else if (acctProfileLoaded) acctShowView("acctSetup");
+      else acctShowView("acctIn"); // session restoring — resolves below
+    }
+    function acctOpenPanel(){
+      $("acctOverlay").classList.add("show");
+      acctRefreshPanel();
+      if (acctSession && !acctProfileLoaded){
+        acctFetchProfile().then(function(){
+          if (acctProfile) acctApplyProfile();
+          if ($("acctOverlay").classList.contains("show")) acctRefreshPanel();
+        });
+      }
+    }
+    function acctGuestLogin(){
+      acctSetErr("acctErr", "");
+      acctBusyAll(true);
+      sb("/auth/v1/signup", { method: "POST", body: {} }).then(function(res){
+        acctBusyAll(false);
+        if (res && res.ok && acctSetSessionFromAuth(res.data)){ acctAfterLogin(); return; }
+        acctSetErr("acctErr", acctErrText(res && res.data, "الدخول كضيف مش متاح دلوقتي — جرّب بالإيميل"));
+      }).catch(function(){
+        acctBusyAll(false);
+        acctSetErr("acctErr", "مش قادر أوصل لخدمة الحسابات — اتأكد من النت");
+      });
+    }
+    function acctEmailAuth(signup){
+      var email = $("acctEmail").value.trim(), pass = $("acctPass").value;
+      acctSetErr("acctErr", "");
+      if (!/.+@.+\..+/.test(email)){ acctSetErr("acctErr", "اكتب إيميل صح الأول"); return; }
+      if (!pass || pass.length < 6){ acctSetErr("acctErr", "الباسورد لازم 6 حروف على الأقل"); return; }
+      acctBusyAll(true);
+      var path = signup ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password";
+      sb(path, { method: "POST", body: { email: email, password: pass } }).then(function(res){
+        acctBusyAll(false);
+        if (res && res.ok && acctSetSessionFromAuth(res.data)){ acctAfterLogin(); return; }
+        if (res && res.ok){ acctSetErr("acctErr", "اتعمل الحساب — جرّب «دخول بالإيميل» دلوقتي"); return; }
+        acctSetErr("acctErr", acctErrText(res && res.data, signup ? "مش قادر أعمل الحساب — جرّب تاني" : "مش قادر تدخل — راجع الإيميل والباسورد"));
+      }).catch(function(){
+        acctBusyAll(false);
+        acctSetErr("acctErr", "مش قادر أوصل لخدمة الحسابات — اتأكد من النت");
+      });
+    }
+    function acctLinkEmail(){
+      var email = $("acctLinkEmail").value.trim(), pass = $("acctLinkPass").value;
+      acctSetErr("acctLinkErr", "");
+      if (!/.+@.+\..+/.test(email)){ acctSetErr("acctLinkErr", "اكتب إيميل صح الأول"); return; }
+      if (!pass || pass.length < 6){ acctSetErr("acctLinkErr", "الباسورد لازم 6 حروف على الأقل"); return; }
+      acctBusyAll(true);
+      sb("/auth/v1/user", { method: "PUT", body: { email: email, password: pass } }).then(function(res){
+        acctBusyAll(false);
+        if (res && res.ok){
+          if (acctSession){ acctSession.guest = false; acctSaveSession(); }
+          acctRenderInView();
+          acctSetStatus("اتربط حسابك بالإيميل ✓ بقى حساب دائم");
+          return;
+        }
+        acctSetErr("acctLinkErr", acctErrText(res && res.data, "مش قادر أربط الحساب — جرّب تاني"));
+      }).catch(function(){
+        acctBusyAll(false);
+        acctSetErr("acctLinkErr", "مش قادر أوصل لخدمة الحسابات — اتأكد من النت");
+      });
+    }
+    $("acctChip").addEventListener("click", function(){ ensureAudio(); playCardSound(); acctOpenPanel(); });
+    $("acctCloseBtn").addEventListener("click", function(){ $("acctOverlay").classList.remove("show"); });
+    $("acctOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
+    $("acctGuestBtn").addEventListener("click", acctGuestLogin);
+    $("acctLoginBtn").addEventListener("click", function(){ acctEmailAuth(false); });
+    $("acctSignupBtn").addEventListener("click", function(){ acctEmailAuth(true); });
+    $("acctPass").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); acctEmailAuth(false); } });
+    $("acctSetupBtn").addEventListener("click", acctSetupSave);
+    $("acctUsername").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); acctSetupSave(); } });
+    $("acctMatchesBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); acctShowMatches(); });
+    $("acctMatchesBack").addEventListener("click", function(){ ensureAudio(); playCardSound(); acctRefreshPanel(); });
+    $("acctPhotoBtn").addEventListener("click", function(){ $("acctPhotoFile").click(); });
+    $("acctPhotoFile").addEventListener("change", acctPhotoFileChanged);
+    $("acctLinkBtn").addEventListener("click", acctLinkEmail);
+    $("acctLinkPass").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); acctLinkEmail(); } });
+    $("acctLogoutBtn").addEventListener("click", function(){
+      acctKillSession();   // local session only — the game returns to its normal state
+      acctSetStatus("");
+      acctShowView("acctOut");
+    });
+    $("acctCopyCodeBtn").addEventListener("click", function(){
+      var code = acctProfile ? acctProfile.friend_code : "";
+      if (!code) return;
+      var note = $("acctCopyNote");
+      function done(){ note.textContent = "اتنسخ كود الصديق ✓ ابعته لصحابك"; }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch(e){ note.textContent = "كودك هو: " + code; }
+        ta.remove();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fallback);
+      else fallback();
+    });
+
+    /* ---- Restore the saved session on load (silent; any failure just
+       leaves the game signed out, exactly as before accounts existed) ---- */
+    (function acctInit(){
+      try {
+        acctLoadSession();
+        acctRenderChip();
+        if (acctSession){
+          acctFetchProfile().then(function(){
+            if (acctProfile) acctApplyProfile();
+            acctRenderChip();
+          });
+        }
+      } catch(e){}
+    })();
 
     /* ================= Go =================
        A default 2-player / hard game is dealt behind the start menu so the
