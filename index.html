@@ -2011,9 +2011,9 @@
           <div class="set-links">
             <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
           </div>
-          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 29</b></p>
+          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 30</b></p>
           <div class="set-row">
-            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 29</span></div>
+            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 30</span></div>
             <button class="btn" id="setUpdateBtn" type="button">تحقق</button>
           </div>
           <div class="set-acct-btns">
@@ -2070,7 +2070,7 @@
       <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="updOkTitle">
         <div class="m-logo">خسرانة</div>
         <h2 id="updOkTitle">أنت على أحدث إصدار ✓</h2>
-        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 29</p>
+        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 30</p>
         <p style="font-weight:700;line-height:1.8;margin:4px 0 2px">مفيش تحديثات جديدة دلوقتي — اللعبة عندك آخر نسخة.</p>
         <button class="btn primary" id="updOkBtn" type="button">تمام</button>
       </div>
@@ -6590,6 +6590,37 @@
       } catch(e){}
     })();
 
+    /* ---- Google return arriving WITHOUT a page reload ----
+       Inside the Android app, the browser hands control back through
+       the deep link by pointing the already-loaded page at the same
+       URL with the token hash attached — the page does not reload,
+       so the boot-time acctGoogleReturn() in acctInit never sees
+       those tokens and they would be lost. Running the exact same
+       handler on hashchange completes sign-in the moment the hash
+       lands; once the session exists, the «حسابي» panel (still open
+       from tapping the Google button) closes so the player lands
+       back on the game with their profile showing. A failed return
+       mirrors boot: the panel opens with the error. Non-Google hash
+       changes are ignored — acctGoogleReturn() returns null for
+       them, exactly as at boot. */
+    window.addEventListener("hashchange", function(){
+      var gRet = null;
+      try { gRet = acctGoogleReturn(); } catch(e){}
+      if (gRet === "error"){ acctGoogleFailed(); return; }
+      if (gRet !== "pending") return;
+      var tries = 0;
+      var iv = setInterval(function(){
+        tries++;
+        if (acctSession && acctSession.uid){
+          clearInterval(iv);
+          var ov = $("acctOverlay");
+          if (ov) ov.classList.remove("show");
+        } else if (tries > 60){
+          clearInterval(iv);   // ~18s with no session: give up quietly — a failure leaves the panel as acctGoogleFailed() painted it
+        }
+      }, 300);
+    });
+
     /* ================= Settings page (home ⚙) =================
        One tidy page over the existing systems, painted fresh on every
        open: the account summary reads the accounts block (Google /
@@ -6677,7 +6708,7 @@
 
     /* ================= Update checker (فاحص التحديثات) =================
        APP_VERSION is THIS build's number — bump it on every publish; it
-       matches the «الإصدار 29» shown in «عن خسرانة» on the settings page.
+       matches the «الإصدار 30» shown in «عن خسرانة» on the settings page.
        Once per launch, after the splash, the game fetches version.json
        from the live site (no cache, 8s timeout). ANY failure — offline,
        404, bad JSON — is swallowed silently: the checker never breaks
@@ -6686,12 +6717,16 @@
        the file) with «حمّل التحديث» / «لاحقاً». Dismissing stores the
        version in localStorage (khasrana_update_dismissed) so the auto
        notice never repeats for that version; the manual check in
-       Settings always shows it again. Download: inside the Android app
-       (WebView — the same acctIsWebView() detection that guards Google
-       sign-in) it opens the file's apk_url so the system downloads the
-       APK and offers to install it; in a browser it just reloads the
-       page, which serves the new build. */
-    var APP_VERSION = 29;
+       Settings always shows it again. Download: when the Android app
+       exposes its native bridge (window.AndroidBridge
+       .downloadAndInstall) the button hands it the file's apk_url and
+       the app downloads the APK itself and opens the install screen;
+       on an older APK without the bridge (WebView — the same
+       acctIsWebView() detection that guards Google sign-in) it opens
+       the apk_url so the system downloads the APK and offers to
+       install it; in a browser it just reloads the page, which serves
+       the new build. */
+    var APP_VERSION = 30;
     var UPDATE_INFO_URL = "https://ekaa2010.github.io/khasrana/version.json";
     var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
     var updAutoDone = false;   // the automatic check runs once per launch
@@ -6777,9 +6812,15 @@
       var info = updInfo;
       updHideNotice();
       try {
-        if (info && info.apk_url && acctIsWebView()){
-          location.assign(info.apk_url);   // the system downloads the APK and offers to install it
-          return;
+        if (info && info.apk_url){
+          if (window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstall === "function"){
+            window.AndroidBridge.downloadAndInstall(info.apk_url);   // the app downloads the APK itself and opens the install screen
+            return;
+          }
+          if (acctIsWebView()){
+            location.assign(info.apk_url);   // older APK without the bridge: the system downloads the APK and offers to install it
+            return;
+          }
         }
       } catch(e){}
       location.reload();   // browser build: a reload serves the new version
