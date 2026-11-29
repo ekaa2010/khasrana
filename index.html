@@ -6179,6 +6179,49 @@
         ],
         username: "free", credential: "free" }
     ] };
+    /* Dedicated Metered TURN relay (v48): the client NEVER holds a
+       static TURN username/password. Instead it fetches fresh ICE
+       servers at runtime with this credential-scoped API key — a key
+       Metered explicitly designs for front-end use (it is NOT the
+       account secret key). VOICE_ICE above stays exactly as it was
+       and becomes the fallback: the fetched Metered servers are
+       merged IN FRONT of it, so the dedicated relay is preferred and
+       the free relays remain as backup. The fetch runs once per
+       session, only when voice is enabled, and never blocks joining
+       voice — peers created before it settles use VOICE_ICE exactly
+       as before; on ANY failure (network, timeout, bad shape) the
+       merged config simply never appears and VOICE_ICE is used. */
+    var VOICE_METERED_URL = "https://khasrana.metered.live/api/v1/turn/credentials?apiKey=60cad6b7caad88662ed05501930fced16569";
+    var voiceIceMerged = null;         // { iceServers: [...Metered, ...VOICE_ICE] } once the fetch succeeds
+    var voiceMeteredTried = false;     // the Metered fetch runs at most once per session
+    function voiceIceConfig(){
+      return voiceIceMerged || VOICE_ICE;
+    }
+    function voiceFetchMeteredIce(){
+      if (voiceMeteredTried) return;
+      voiceMeteredTried = true;
+      try {
+        var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timer = null;
+        if (ctrl) timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 4000);
+        fetch(VOICE_METERED_URL, ctrl ? { signal: ctrl.signal } : undefined).then(function(res){
+          if (timer) clearTimeout(timer);
+          if (!res || !res.ok) return null;
+          return res.json();
+        }).then(function(data){
+          if (!Array.isArray(data) || !data.length) return;
+          var hasTurn = data.some(function(entry){
+            if (!entry) return false;
+            var u = entry.urls;
+            if (typeof u === "string") return u.indexOf("turn:") !== -1;
+            if (Array.isArray(u)) return u.some(function(x){ return typeof x === "string" && x.indexOf("turn:") !== -1; });
+            return false;
+          });
+          if (!hasTurn) return;
+          voiceIceMerged = { iceServers: data.concat(VOICE_ICE.iceServers) };
+        }).catch(function(){ if (timer) clearTimeout(timer); });
+      } catch(e){}
+    }
 
     function voiceSupported(){
       return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.RTCPeerConnection);
@@ -6322,7 +6365,7 @@
       voiceSendOffer(seat, false);
     }
     function voiceCreatePeer(seat){
-      var pc = new RTCPeerConnection(VOICE_ICE);
+      var pc = new RTCPeerConnection(voiceIceConfig());
       var rec = { pc: pc, audio: null, analyser: null };
       voicePeers[seat] = rec;
       voiceDiag[seat] = { state: "new", relay: false };   // fresh diagnostics entry for this connection attempt
@@ -6547,6 +6590,7 @@
        stay up. Voice ends only when I leave the room. ---------- */
     function enableVoice(){
       if (!voiceSupported()){ voiceShowErr(); return; }
+      voiceFetchMeteredIce();
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
         voiceStream = stream;
         voiceOn = true; voiceMuted = false;
@@ -8797,7 +8841,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 47;
+    var APP_VERSION = 48;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
