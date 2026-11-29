@@ -2011,9 +2011,9 @@
           <div class="set-links">
             <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
           </div>
-          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 28</b></p>
+          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 29</b></p>
           <div class="set-row">
-            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 28</span></div>
+            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 29</span></div>
             <button class="btn" id="setUpdateBtn" type="button">تحقق</button>
           </div>
           <div class="set-acct-btns">
@@ -2070,7 +2070,7 @@
       <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="updOkTitle">
         <div class="m-logo">خسرانة</div>
         <h2 id="updOkTitle">أنت على أحدث إصدار ✓</h2>
-        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 28</p>
+        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 29</p>
         <p style="font-weight:700;line-height:1.8;margin:4px 0 2px">مفيش تحديثات جديدة دلوقتي — اللعبة عندك آخر نسخة.</p>
         <button class="btn primary" id="updOkBtn" type="button">تمام</button>
       </div>
@@ -6380,14 +6380,26 @@
        Google returns to this same page with the tokens in the URL hash,
        which acctGoogleReturn() picks up at boot (see acctInit below).
        Inside the Android app (a WebView) Google refuses embedded
-       sign-in outright, so there the button explains that instead of
-       opening a page that would only fail. */
+       sign-in outright. When the app exposes its native bridge
+       (window.AndroidBridge.openGoogleLogin), the button hands the
+       same authorize URL to the app instead — with redirect_to set to
+       the app's deep link "khasrana://auth-callback" — so the app
+       opens it in the phone's browser and, after sign-in, loads this
+       page again carrying the same token hash, which
+       acctGoogleReturn() picks up exactly as on the website. On an
+       older APK without the bridge, the button keeps explaining that
+       sign-in works from the website instead of opening a page that
+       would only fail. */
     function acctIsWebView(){
       var ua = navigator.userAgent || "";
       return ua.indexOf("; wv)") >= 0 || typeof window.Android !== "undefined";
     }
     function acctGoogleLogin(){
       acctSetErr("acctErr", "");
+      if (window.AndroidBridge && typeof window.AndroidBridge.openGoogleLogin === "function"){
+        window.AndroidBridge.openGoogleLogin(SB_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent("khasrana://auth-callback"));
+        return;
+      }
       if (acctIsWebView()){
         acctSetErr("acctErr", "دخول جوجل بيشتغل من نسخة الموقع — افتح اللعبة من متصفحك وسجّل بجوجل، أو كمّل هنا بالإيميل/كضيف");
         return;
@@ -6665,7 +6677,7 @@
 
     /* ================= Update checker (فاحص التحديثات) =================
        APP_VERSION is THIS build's number — bump it on every publish; it
-       matches the «الإصدار 28» shown in «عن خسرانة» on the settings page.
+       matches the «الإصدار 29» shown in «عن خسرانة» on the settings page.
        Once per launch, after the splash, the game fetches version.json
        from the live site (no cache, 8s timeout). ANY failure — offline,
        404, bad JSON — is swallowed silently: the checker never breaks
@@ -6679,7 +6691,7 @@
        sign-in) it opens the file's apk_url so the system downloads the
        APK and offers to install it; in a browser it just reloads the
        page, which serves the new build. */
-    var APP_VERSION = 28;
+    var APP_VERSION = 29;
     var UPDATE_INFO_URL = "https://ekaa2010.github.io/khasrana/version.json";
     var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
     var updAutoDone = false;   // the automatic check runs once per launch
