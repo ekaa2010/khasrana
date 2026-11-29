@@ -6106,12 +6106,11 @@
        {t:"rtc", from:<seat>, data:{…}}. The audio itself flows
        peer-to-peer: one RTCPeerConnection per other human seat (bot
        seats are skipped), payloads {kind:"offer"|"answer", sdp} and
-       {kind:"ice", candidate}. ICE uses Google STUN plus TWO independent
-       free TURN providers (Open Relay and FreeTURN, each over UDP, TCP
-       and TLS) — direct peer paths are blocked on many mobile networks
-       (that is why phone↔laptop voice never arrived), a TURN relay
-       carries the audio through those, and with two providers one of
-       them going down no longer kills the voice for everyone.
+       {kind:"ice", candidate}. ICE uses Google STUN plus the Open
+       Relay free TURN server (over UDP, TCP and TLS) — direct peer
+       paths are blocked on many mobile networks (that is why
+       phone↔laptop voice never arrived), and a TURN relay carries the
+       audio through those.
        Discovery: turning my mic on announces {kind:"voice-on"} AND a
        {kind:"hello"} to every other human seat in the room; a seat whose
        voice is on replies with its own voice-on, so both sides learn the
@@ -6122,17 +6121,11 @@
        so the connection forms whatever order the mics were switched on.
        Glare rule: the SMALLER seat number creates the offer; an offer
        arriving from a seat I have no live connection with is answered.
-       Recovery is self-healing, never one-shot: a connection that
-       reaches "failed" gets up to three restartIce rounds (the smaller
-       seat re-offers; the larger seat drops its dead end and answers
-       with a fresh hello so the smaller seat re-offers to it), and a
-       slow heal tick keeps re-driving the handshake for any voice-on
-       seat with no live path until the audio is back. After the
-       restarts are spent the player is told once — «الصوت مش واصل
-       لـ…» — but the heal tick still keeps trying quietly. Remote
-       audio that a browser refused to autoplay is retried on every
-       tap anywhere on the page, so a connected-but-silent seat starts
-       sounding at the player's next touch.
+       Recovery: a connection that reaches "failed" gets ONE ICE
+       restart from the smaller seat (voiceIceRestarted); if it still
+       fails, the player is told once — «الصوت مش واصل لـ…» — and no
+       further attempt is made (voiceGaveUp) until a fresh hello
+       arrives and earns the pair a new try.
        A player who never turns his mic on is never connected and never
        blocks anyone else. Leaving the room tears everything down and
        stops the microphone (see voiceTeardown, called from
@@ -6144,37 +6137,22 @@
     var voiceNotified = {};            // absSeat -> true once I sent them my voice-on this session
     var voiceKnownOn = {};             // absSeat -> true once they told me their voice is on
     var voiceSeats = {};               // absSeat -> "human" | "bot" for seats currently filled
-    var voiceRestarts = {};            // absSeat -> restartIce rounds spent on the current dead path
-    var voiceFailTold = {};            // absSeat -> true once the «الصوت مش واصل» notice was shown
-    var voiceHelloAt = {};             // absSeat -> last heal-hello time (throttles the heal tick)
-    var myAnalyser = null, voiceTickInt = null, voiceHealInt = null;
+    var voiceIceRestarted = {};        // absSeat -> true once the one ICE restart was spent on this path
+    var voiceGaveUp = {};              // absSeat -> true once the «الصوت مش واصل» notice was shown
+    var myAnalyser = null, voiceTickInt = null;
     var VOICE_ERR = "مش قادر أوصل للمايك — ادّي اللعبة إذن المايك وجرب تاني";
-    /* Two independent free TURN providers, each over UDP, TCP and TLS,
-       plus several STUN servers. A single-provider config is what made
-       the voice fragile: when the one free relay stops answering, every
-       mobile-network player (CGNAT — no direct path) goes silent at
-       once, even though the game itself is fine. ICE tries every
-       server below, so either relay alone can carry the call. */
+    /* Google STUN plus the Open Relay free TURN server (UDP, TCP and
+       TLS). Direct peer paths are blocked on many mobile networks
+       (CGNAT — no direct path), so the TURN relay is what carries the
+       audio between two phones on different networks. */
     var VOICE_ICE = { iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
       { urls: [
-          "stun:stun.l.google.com:19302",
-          "stun:stun1.l.google.com:19302",
-          "stun:stun2.l.google.com:19302",
-          "stun:stun.cloudflare.com:3478"
-        ] },
-      { urls: [
-          "turn:openrelay.metered.ca:80",
-          "turn:openrelay.metered.ca:80?transport=tcp",
+          "turn:openrelay.metered.ca:443",
           "turn:openrelay.metered.ca:443?transport=tcp",
           "turns:openrelay.metered.ca:443"
         ],
-        username: "openrelayproject", credential: "openrelayproject" },
-      { urls: [
-          "turn:freeturn.net:3478",
-          "turn:freeturn.net:3478?transport=tcp",
-          "turns:freeturn.net:5349"
-        ],
-        username: "free", credential: "free" }
+        username: "openrelayproject", credential: "openrelayproject" }
     ] };
 
     function voiceSupported(){
@@ -6190,7 +6168,7 @@
       return "لاعب";
     }
     /* Shown once per player when his voice connection has failed even
-       after the restart rounds — so a silent failure is never a
+       after the one ICE restart — so a silent failure is never a
        mystery. */
     function voiceFailNotice(seat){
       var msg = "الصوت مش واصل لـ" + voiceSeatName(seat);
@@ -6236,14 +6214,11 @@
       Object.keys(voiceKnownOn).forEach(function(k){
         if (voiceSeats[k] !== "human") delete voiceKnownOn[k];
       });
-      Object.keys(voiceRestarts).forEach(function(k){
-        if (voiceSeats[k] !== "human") delete voiceRestarts[k];
+      Object.keys(voiceIceRestarted).forEach(function(k){
+        if (voiceSeats[k] !== "human") delete voiceIceRestarted[k];
       });
-      Object.keys(voiceFailTold).forEach(function(k){
-        if (voiceSeats[k] !== "human") delete voiceFailTold[k];
-      });
-      Object.keys(voiceHelloAt).forEach(function(k){
-        if (voiceSeats[k] !== "human") delete voiceHelloAt[k];
+      Object.keys(voiceGaveUp).forEach(function(k){
+        if (voiceSeats[k] !== "human") delete voiceGaveUp[k];
       });
       if (voiceOn) voiceSyncMesh();
     }
@@ -6312,35 +6287,25 @@
         var cs = pc.connectionState;
         if (cs === "connected"){
           // A working path resets the failure bookkeeping for this seat.
-          delete voiceRestarts[seat];
-          delete voiceFailTold[seat];
+          delete voiceIceRestarted[seat];
+          delete voiceGaveUp[seat];
           return;
         }
         if (cs === "failed"){
-          // Up to three restart rounds per dead path. The smaller seat
-          // re-offers with an ICE restart (a TURN relay is the usual way
-          // through); the larger seat drops its dead end and answers
-          // with a fresh hello, which makes the smaller seat re-offer
-          // to it — a one-sided failure can no longer strand the pair.
-          var rounds = (voiceRestarts[seat] || 0) + 1;
-          voiceRestarts[seat] = rounds;
-          if (voiceOn && rounds <= 3){
-            if (mySeat >= 0 && mySeat < seat){
-              try { pc.restartIce(); } catch(e){}
-              voiceSendOffer(seat, true);
-              return;   // keep this peer — the restart plays out on it
-            }
-            if (mySeat > seat){
-              voiceDropPeer(seat);
-              wsSend({ t: "rtc", to: seat, data: { kind: "hello" } });
-              return;
-            }
+          // One ICE restart per dead path, and only from the smaller
+          // seat (a TURN relay is the usual way through): re-offer with
+          // an ICE restart and keep this peer while it plays out.
+          if (voiceOn && !voiceIceRestarted[seat] && mySeat >= 0 && mySeat < seat){
+            voiceIceRestarted[seat] = true;
+            try { pc.restartIce(); } catch(e){}
+            voiceSendOffer(seat, true);
+            return;   // keep this peer — the restart plays out on it
           }
-          // Restarts spent: tell the player once and drop the peer —
-          // the heal tick keeps re-driving the handshake quietly, so
-          // the voice can still come back on its own.
-          if (!voiceFailTold[seat]){
-            voiceFailTold[seat] = true;
+          // Restart spent (or not mine to make): tell the player once
+          // and drop the peer. Nothing more is tried until a fresh
+          // hello arrives and earns the pair a new try.
+          if (!voiceGaveUp[seat]){
+            voiceGaveUp[seat] = true;
             if (voiceOn) voiceFailNotice(seat);
           }
           voiceDropPeer(seat);
@@ -6391,7 +6356,8 @@
       if (typeof from !== "number" || !data || typeof data.kind !== "string") return;
       if (data.kind === "voice-on"){
         voiceKnownOn[from] = true;
-        delete voiceRestarts[from];   // a fresh announcement earns a fresh try
+        delete voiceIceRestarted[from];   // a fresh announcement earns a fresh try
+        delete voiceGaveUp[from];
         if (voiceOn){
           if (!voiceNotified[from]){
             voiceNotified[from] = true;
@@ -6412,7 +6378,8 @@
         // am the smaller seat — (re)build my offer to him right away,
         // whatever state my old connection to him was in.
         voiceKnownOn[from] = true;
-        delete voiceRestarts[from];
+        delete voiceIceRestarted[from];
+        delete voiceGaveUp[from];
         if (voiceOn){
           if (!voiceNotified[from]){
             voiceNotified[from] = true;
@@ -6508,57 +6475,16 @@
         setSpeaking(+k, !!(rec && rec.analyser && voiceLevel(rec.analyser) > 0.055));
       });
     }
-    /* ---------- Self-healing mesh + audio unlock ----------
-       The heal tick runs while my voice is on: any human seat known to
-       have its voice on but with no live connection path gets the
-       handshake driven again — the smaller seat re-offers, the larger
-       seat re-sends a (throttled) hello that makes the smaller seat
-       re-offer. A relay hiccup, a network switch or a server nap in
-       the middle of a match therefore costs seconds of silence, not
-       the whole session. */
-    function voiceHeal(){
-      if (!voiceOn) return;
-      var now = Date.now();
-      voiceHumanSeats().forEach(function(seat){
-        if (!voiceKnownOn[seat]) return;
-        var rec = voicePeers[seat];
-        var cs = rec ? rec.pc.connectionState : "";
-        if (cs === "connected" || cs === "connecting" || cs === "new" || cs === "disconnected") return;
-        if (mySeat >= 0 && mySeat < seat){
-          delete voiceRestarts[seat];
-          maybeOffer(seat, true);
-        } else if (mySeat > seat && (!voiceHelloAt[seat] || now - voiceHelloAt[seat] > 15000)){
-          voiceHelloAt[seat] = now;
-          wsSend({ t: "rtc", to: seat, data: { kind: "hello" } });
-        }
-      });
-    }
-    /* A browser may refuse to autoplay a remote stream that arrived
-       without a fresh tap (the player hears nothing although the
-       connection is up). Every tap anywhere retries play() on each
-       parked stream — during a match the next tap is never far away. */
-    function voiceUnlockAudio(){
-      Object.keys(voicePeers).forEach(function(k){
-        var rec = voicePeers[k];
-        if (rec && rec.audio && rec.audio.paused){
-          var pr = null;
-          try { pr = rec.audio.play(); } catch(e){}
-          if (pr && pr.catch) pr.catch(function(){});
-        }
-      });
-    }
-    document.addEventListener("pointerdown", voiceUnlockAudio);
     /* ---------- The mic button: first tap turns voice on (asks for the
        microphone); later taps only mute/unmute MY mic — the connections
        stay up. Voice ends only when I leave the room. ---------- */
     function enableVoice(){
       if (!voiceSupported()){ voiceShowErr(); return; }
-      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function(stream){
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
         voiceStream = stream;
         voiceOn = true; voiceMuted = false;
         myAnalyser = makeVoiceAnalyser(stream);
         if (!voiceTickInt) voiceTickInt = setInterval(voiceTick, 160);
-        if (!voiceHealInt) voiceHealInt = setInterval(voiceHeal, 12000);
         refreshMicBtns();
         voiceSyncMesh();
         // Say hello to every human seat in the room: whoever already
@@ -6598,10 +6524,9 @@
       if (mySeat >= 0) setSpeaking(mySeat, false);
       voiceOn = false; voiceMuted = false;
       voiceNotified = {}; voiceKnownOn = {}; voiceIceQ = {}; voiceSeats = {};
-      voiceRestarts = {}; voiceFailTold = {}; voiceHelloAt = {};
+      voiceIceRestarted = {}; voiceGaveUp = {};
       myAnalyser = null;
       if (voiceTickInt){ clearInterval(voiceTickInt); voiceTickInt = null; }
-      if (voiceHealInt){ clearInterval(voiceHealInt); voiceHealInt = null; }
       refreshMicBtns();
     }
     ["micBtnLobby", "micBtnGame"].forEach(function(id){
@@ -8804,7 +8729,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 45;
+    var APP_VERSION = 46;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
