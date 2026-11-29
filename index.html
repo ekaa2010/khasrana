@@ -457,6 +457,15 @@
       .modal .winner-line{ font-size:16px; font-weight:900; line-height:1.8; }
       .modal .btn{ margin-top:10px; }
 
+      /* ---------- Update-available notice ---------- */
+      .upd-ver{ font-size:14.5px; font-weight:900; color:var(--gold-2); margin:2px 0 4px; }
+      .upd-list{
+        margin:10px 0 4px; padding:0 20px 0 0; text-align:start;
+        font-size:14px; line-height:1.95; color:#e6ecdf; font-weight:700;
+      }
+      .upd-list li::marker{ color:var(--gold-2); }
+      .upd-note{ font-size:12.5px; color:#9fb0a4; font-weight:600; line-height:1.7; margin:6px 0 0; }
+
       /* ---------- Menu button + panel ---------- */
       .menu-btn{
         position:fixed; top:10px; inset-inline-start:10px; z-index:40;
@@ -2003,6 +2012,10 @@
             <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
           </div>
           <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 28</b></p>
+          <div class="set-row">
+            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 28</span></div>
+            <button class="btn" id="setUpdateBtn" type="button">تحقق</button>
+          </div>
           <div class="set-acct-btns">
             <button class="btn" id="setLogoutBtn" type="button" hidden>تسجيل خروج</button>
           </div>
@@ -2032,6 +2045,34 @@
           <button class="btn primary" id="homeConfirmYes" type="button">أيوه، ارجع للقائمة الرئيسية</button>
           <button class="btn" id="homeConfirmNo" type="button">لا، كمّل اللعب</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Update available: shown by the update checker when version.json
+         reports a newer build than APP_VERSION (see the checker block) -->
+    <div class="overlay" id="updateOverlay" style="z-index:98">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="updTitle">
+        <div class="m-logo">خسرانة</div>
+        <h2 id="updTitle">يوجد تحديث جديد 🎉</h2>
+        <p class="upd-ver" id="updVer">الإصدار الجديد: —</p>
+        <p style="font-weight:800;margin:6px 0 0">إيه الجديد في التحديث ده؟</p>
+        <ul class="upd-list" id="updList"></ul>
+        <div class="mp-row">
+          <button class="btn primary" id="updDownloadBtn" type="button">حمّل التحديث</button>
+          <button class="btn" id="updLaterBtn" type="button">لاحقاً</button>
+        </div>
+        <p class="upd-note">لو اخترت «لاحقاً» مش هنزعجك بنفس التحديث تاني — وتقدر توصله في أي وقت من الإعدادات ← «التحقق من وجود تحديث».</p>
+      </div>
+    </div>
+
+    <!-- Manual check result: already on the newest version -->
+    <div class="overlay" id="updOkOverlay" style="z-index:98">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="updOkTitle">
+        <div class="m-logo">خسرانة</div>
+        <h2 id="updOkTitle">أنت على أحدث إصدار ✓</h2>
+        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 28</p>
+        <p style="font-weight:700;line-height:1.8;margin:4px 0 2px">مفيش تحديثات جديدة دلوقتي — اللعبة عندك آخر نسخة.</p>
+        <button class="btn primary" id="updOkBtn" type="button">تمام</button>
       </div>
     </div>
 
@@ -6351,7 +6392,7 @@
         acctSetErr("acctErr", "دخول جوجل بيشتغل من نسخة الموقع — افتح اللعبة من متصفحك وسجّل بجوجل، أو كمّل هنا بالإيميل/كضيف");
         return;
       }
-      location.href = SB_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + location.pathname);
+      location.assign(SB_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + location.pathname));
     }
     function acctParseHash(){
       var h = (location.hash || "").replace(/^#/, ""), out = {};
@@ -6621,6 +6662,137 @@
       }
     });
     setDifficulty(difficulty);   // sync both difficulty UIs with the saved default
+
+    /* ================= Update checker (فاحص التحديثات) =================
+       APP_VERSION is THIS build's number — bump it on every publish; it
+       matches the «الإصدار 28» shown in «عن خسرانة» on the settings page.
+       Once per launch, after the splash, the game fetches version.json
+       from the live site (no cache, 8s timeout). ANY failure — offline,
+       404, bad JSON — is swallowed silently: the checker never breaks
+       the game and never shows an error. If the file reports a newer
+       version, an Arabic notice lists what changed (the changelog from
+       the file) with «حمّل التحديث» / «لاحقاً». Dismissing stores the
+       version in localStorage (khasrana_update_dismissed) so the auto
+       notice never repeats for that version; the manual check in
+       Settings always shows it again. Download: inside the Android app
+       (WebView — the same acctIsWebView() detection that guards Google
+       sign-in) it opens the file's apk_url so the system downloads the
+       APK and offers to install it; in a browser it just reloads the
+       page, which serves the new build. */
+    var APP_VERSION = 28;
+    var UPDATE_INFO_URL = "https://ekaa2010.github.io/khasrana/version.json";
+    var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
+    var updAutoDone = false;   // the automatic check runs once per launch
+
+    function updFetchInfo(){
+      return new Promise(function(resolve){
+        var ctrl = null, timer = null;
+        try {
+          if (typeof AbortController !== "undefined"){
+            ctrl = new AbortController();
+            timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 8000);
+          }
+        } catch(e){}
+        var opts = { cache: "no-store" };
+        if (ctrl) opts.signal = ctrl.signal;
+        fetch(UPDATE_INFO_URL, opts).then(function(r){
+          if (timer) clearTimeout(timer);
+          return (r && r.ok) ? r.json() : null;
+        }).then(function(d){
+          if (!d || typeof d.version !== "number" || !isFinite(d.version)){ resolve(null); return; }
+          var lines = [];
+          if (Array.isArray(d.changelog)){
+            d.changelog.forEach(function(x){ if (typeof x === "string" && x.trim()) lines.push(x); });
+          }
+          resolve({
+            version: d.version,
+            changelog: lines,
+            apk_url: (typeof d.apk_url === "string" && d.apk_url) ? d.apk_url : ""
+          });
+        }).catch(function(){
+          if (timer) clearTimeout(timer);
+          resolve(null);
+        });
+      });
+    }
+    function updShowNotice(info){
+      updInfo = info;
+      $("updVer").textContent = "الإصدار الجديد: " + info.version + " — إصدارك الحالي: " + APP_VERSION;
+      var ul = $("updList");
+      ul.innerHTML = "";
+      info.changelog.forEach(function(line){
+        var li = document.createElement("li");
+        li.textContent = line;
+        ul.appendChild(li);
+      });
+      ul.style.display = info.changelog.length ? "" : "none";
+      $("updateOverlay").classList.add("show");
+    }
+    function updHideNotice(){ $("updateOverlay").classList.remove("show"); }
+    /* manual = true comes from the Settings row: it reports the outcome
+       (update notice, or «أنت على أحدث إصدار») and ignores the
+       dismissed-version memory. Resolves to "update" / "current" /
+       "dismissed" / "failed": a FAILED fetch (offline, 404, bad JSON,
+       timeout — updFetchInfo resolves null) is NOT «current», so the
+       up-to-date notice only ever follows a successful fetch, and a
+       failure never claims the player is up to date. */
+    function updRunCheck(manual){
+      return updFetchInfo().then(function(info){
+        if (!info) return "failed";
+        if (info.version > APP_VERSION){
+          if (!manual){
+            var dismissed = 0;
+            try { dismissed = parseInt(localStorage.getItem("khasrana_update_dismissed") || "0", 10) || 0; } catch(e){}
+            if (dismissed >= info.version) return "dismissed";
+          }
+          updShowNotice(info);
+          return "update";
+        }
+        if (manual){
+          $("updOkVer").textContent = "إصدارك الحالي: " + APP_VERSION + " — وده أحدث إصدار متاح";
+          $("updOkOverlay").classList.add("show");
+        }
+        return "current";
+      }).catch(function(){ return "failed"; /* the checker never surfaces an error */ });
+    }
+    $("updLaterBtn").addEventListener("click", function(){
+      if (updInfo){
+        try { localStorage.setItem("khasrana_update_dismissed", String(updInfo.version)); } catch(e){}
+      }
+      updHideNotice();
+    });
+    $("updDownloadBtn").addEventListener("click", function(){
+      var info = updInfo;
+      updHideNotice();
+      try {
+        if (info && info.apk_url && acctIsWebView()){
+          location.assign(info.apk_url);   // the system downloads the APK and offers to install it
+          return;
+        }
+      } catch(e){}
+      location.reload();   // browser build: a reload serves the new version
+    });
+    $("updOkBtn").addEventListener("click", function(){ $("updOkOverlay").classList.remove("show"); });
+    $("updOkOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
+    $("setUpdateBtn").addEventListener("click", function(){
+      var btn = $("setUpdateBtn"), hint = $("setUpdateHint");
+      btn.disabled = true;
+      if (hint) hint.textContent = "بنحقق من وجود تحديث…";
+      updRunCheck(true).then(function(result){
+        btn.disabled = false;
+        if (!hint) return;
+        hint.textContent = (result === "failed")
+          ? "تعذّر التحقق دلوقتي — اتأكد من النت وجرّب تاني"
+          : "دوس «تحقق» عشان تشوف لو في إصدار أجدد من " + APP_VERSION;
+      });
+    });
+    /* Automatic check: once per launch, shortly after the splash fades
+       (~2s), so the notice lands on the home screen, never mid-splash. */
+    setTimeout(function(){
+      if (updAutoDone) return;
+      updAutoDone = true;
+      updRunCheck(false);
+    }, 2600);
 
     /* ================= Friends, presence & invites =================
        Phase 2 of «الحسابات», on the SAME sb() helper and session:
