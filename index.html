@@ -38,12 +38,47 @@
         --pri-a:#f0d98c; --pri-b:#c9a227; --pri-c:#a37f16;
         --ui-deep-hi:#2c7a52; --ui-deep-a:#0d3a29; --ui-deep-b:#062418;
         --bg-tint:rgba(38,52,46,.55);
+        /* ===== DESIGN SHAPE (v42) — the shape language a theme may
+           override: button / panel / choice corner radii, the panel
+           border width + style, the card corner factor, the felt
+           corner radius, an extra felt pattern layer and a big faint
+           felt ornament glyph. The defaults below reproduce the look
+           the game has always had EXACTLY; only the three exclusive
+           rank themes (a10–a12 / t15–t17 / c15–c17) override them, so
+           every existing theme keeps rendering identically. ===== */
+        --btn-radius:999px;
+        --panel-radius:20px;
+        --panel-border-w:2px;
+        --choice-radius:14px;
+        --ui-border-style:solid;
+        --card-radius-k:.11;
+        --felt-radius:44px;
+        --felt-pattern:none;
+        --felt-ornament:"";
+        --felt-ornament-size:170px;
+        --ui-pattern:none;
         /* ===== TABLE surface + CARD FACE (defaults = theme 1) — the theme
            blocks further down override these per chosen style ===== */
         --felt-a:#1e8a5b; --felt-b:#146845; --felt-c:#0b4a30; --felt-d:#073a26;
         --edge-a:#0d5a3c; --edge-b:#07402a; --edge-c:#042418;
         --face-bg:linear-gradient(170deg, #ffffff, #fdfcf7 70%, #f4f1e6);
         --face-ink:#23202b; --face-red:#c1272d; --face-line:#ddd6c2; --face-ring:#fffdf6;
+        /* ===== CARD FACE DESIGN (v43) — every card style owns its face,
+           not just its back: --face-dark tints the spade/club print,
+           --face-font styles the corner indices, --face-orn / --face-orn-c
+           print a small identity glyph in the two free face corners,
+           --face-ace / --face-ace-c put the style's big emblem in the
+           middle of every Ace, --face-court is the tinted gradient
+           inside the J/Q/K frame, and --face-komi / --face-komi-soft
+           give the Komi (7♦) its signature glow in the style's color.
+           The per-style blocks in the THEMES section override these;
+           the defaults below are style c1's face. ===== */
+        --face-dark:var(--face-ink);
+        --face-font:"Cairo", sans-serif;
+        --face-orn:"✦"; --face-orn-c:#b08d2a;
+        --face-ace:"♛"; --face-ace-c:#96721c;
+        --face-court:linear-gradient(165deg, rgba(217,182,74,.30), rgba(17,97,73,.10) 55%, rgba(217,182,74,.20));
+        --face-komi:#d9b64a; --face-komi-soft:rgba(217,182,74,.55);
         /* ===== CARD BACK (design #1: Emerald Royal Gold) — swappable: change only this block ===== */
         --card-back-bg:
           radial-gradient(120% 90% at 50% 0%, #116149 0%, #0a4230 45%, #062a1f 100%);
@@ -64,8 +99,8 @@
       .wrap{ max-width:1060px; margin:0 auto; padding:6px 12px 14px; min-height:100dvh; display:flex; flex-direction:column; }
 
       .btn{
-        font-family:inherit; font-weight:800; cursor:pointer; border-radius:999px;
-        border:1.5px solid var(--gold-dim); color:var(--gold-3);
+        font-family:inherit; font-weight:800; cursor:pointer; border-radius:var(--btn-radius);
+        border:1.5px var(--ui-border-style) var(--gold-dim); color:var(--gold-3);
         background:linear-gradient(180deg, rgba(201,162,39,.16), rgba(201,162,39,.05));
         padding:8px 18px; font-size:14px; transition:transform .08s ease, background .15s ease, opacity .15s, box-shadow .15s;
       }
@@ -245,19 +280,30 @@
       .table3d{ position:relative; margin:0 auto; width:100%; }
       .table3d::before{ /* the table's side edge / thickness */
         content:""; position:absolute; inset:0; transform:translateY(15px);
-        border-radius:44px;
+        border-radius:var(--felt-radius);
         background:linear-gradient(180deg, var(--edge-a) 0%, var(--edge-b) 55%, var(--edge-c) 100%);
         box-shadow:0 34px 55px rgba(0,0,0,.75);
       }
       .felt{
-        position:relative; border-radius:44px; overflow:hidden;
+        position:relative; border-radius:var(--felt-radius); overflow:hidden;
         min-height:400px; padding:38px 16px 26px;
         background:
+          var(--felt-pattern),
           radial-gradient(ellipse 95% 72% at 50% 36%, var(--felt-a) 0%, var(--felt-b) 46%, var(--felt-c) 78%, var(--felt-d) 100%);
         box-shadow:
           inset 0 2px 0 rgba(255,255,255,.16),
           inset 0 0 0 2px rgba(0,0,0,.18),
           inset 0 0 90px rgba(0,0,0,.38);
+      }
+      /* The theme's felt ornament (v42): one huge, very faint glyph
+         printed in the middle of the felt — empty for every classic
+         theme, a crown / star / crossed swords for the exclusive
+         rank themes. Sits under the floor cards like the felt logos. */
+      .felt::after{
+        content:var(--felt-ornament); position:absolute; inset:0; z-index:0;
+        display:flex; align-items:center; justify-content:center;
+        font-size:var(--felt-ornament-size); line-height:1; color:var(--gold-2);
+        opacity:.09; pointer-events:none;
       }
       /* Faint pale-gold logos printed on the felt itself (v37): pure
          decoration UNDER everything on the table — crown, suits and a
@@ -299,19 +345,30 @@
       .card{
         --cw: clamp(54px, 13vw, 74px);
         width:var(--cw); height:calc(var(--cw) * 1.42);
-        border-radius:calc(var(--cw) * .11); position:relative; flex:0 0 auto;
+        border-radius:calc(var(--cw) * var(--card-radius-k)); position:relative; flex:0 0 auto;
         font-family:"Cairo", sans-serif; user-select:none;
         animation:dealIn .28s ease backwards;
       }
       @keyframes dealIn{ from{ opacity:0; transform:translateY(-10px) scale(.92);} to{ opacity:1; } }
       .card.face{
         background:var(--face-bg);
-        color:var(--face-ink);
-        box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 0 0 1px var(--face-line);
+        color:var(--face-dark);
+        box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 0 0 1px var(--face-line), inset 0 0 0 4px var(--face-ring), inset 0 0 0 5.5px var(--face-line);
         cursor:default;
       }
       .card.red{ color:var(--face-red); }
-      .card .corner{ position:absolute; display:flex; flex-direction:column; align-items:center; line-height:.92; font-weight:900; z-index:2; }
+      /* The style's identity glyph (v43) printed small in the two face
+         corners that carry no index — top / inline-end and bottom /
+         inline-start, so it never collides with the rank corners in
+         either direction. Pure print: under the corners' z-index and
+         pointer-transparent. */
+      .card.face::before, .card.face::after{
+        content:var(--face-orn); position:absolute; z-index:1; pointer-events:none;
+        font-size:calc(var(--cw) * .17); line-height:1; color:var(--face-orn-c); opacity:.55;
+      }
+      .card.face::before{ top:6px; inset-inline-end:7px; }
+      .card.face::after{ bottom:6px; inset-inline-start:7px; }
+      .card .corner{ position:absolute; display:flex; flex-direction:column; align-items:center; line-height:.92; font-weight:900; z-index:2; font-family:var(--face-font); }
       .card .corner b{ font-size:calc(var(--cw) * .27); }
       .card .corner i{ font-style:normal; font-size:calc(var(--cw) * .22); }
       .card .corner.tl{ top:5px; inset-inline-start:6px; }
@@ -322,22 +379,42 @@
         font-size:calc(var(--cw) * .58); line-height:1;
         text-shadow:0 2px 5px rgba(0,0,0,.1);
       }
+      /* Aces (v43): the style's own emblem, big in the middle in the
+         style's accent color, with the suit kept small beneath it —
+         the corners still carry A + suit as always. */
       .card .ace-pip{
-        position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-        font-size:calc(var(--cw) * .74); line-height:1;
-        text-shadow:0 2px 6px rgba(0,0,0,.12);
+        position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+        line-height:1;
       }
-      /* court cards: simple framed letter */
+      .card .ace-emblem{
+        font-size:calc(var(--cw) * .5); line-height:1; color:var(--face-ace-c);
+        text-shadow:0 2px 6px rgba(0,0,0,.14);
+      }
+      .card .ace-emblem::before{ content:var(--face-ace); }
+      .card .ace-suit{ font-size:calc(var(--cw) * .3); line-height:1.1; text-shadow:0 2px 5px rgba(0,0,0,.1); }
+      /* court cards: framed letter over the style's tinted gradient,
+         with the style's accent as the frame's inner ring (v43) */
       .card .face-art{
         position:absolute; inset:15% 17%; border-radius:5px;
         border:1.5px solid currentColor;
-        box-shadow: inset 0 0 0 2.5px var(--face-ring), inset 0 0 0 4px currentColor;
-        background:linear-gradient(170deg, rgba(0,0,0,.05), rgba(0,0,0,0) 55%);
+        box-shadow: inset 0 0 0 2.5px var(--face-ring), inset 0 0 0 4px var(--face-orn-c);
+        background:var(--face-court);
         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
       }
       .card .face-art .face-letter{ font-size:calc(var(--cw) * .42); font-weight:900; line-height:1; }
       .card .face-art .face-suit{ font-size:calc(var(--cw) * .27); line-height:1.1; }
-      .card.komi{ box-shadow:0 0 0 2px var(--gold), 0 6px 16px rgba(201,162,39,.5); }
+      /* The Komi's signature glow (v43): a soft halo in the ACTIVE card
+         style's own color, gently breathing — recognizable at a glance
+         in every style. A burned Komi keeps its red danger frame
+         instead (the .burned rule below + the animation guard here). */
+      .card.komi{
+        box-shadow:0 0 0 2px var(--face-komi), 0 0 15px var(--face-komi-soft), 0 6px 14px rgba(0,0,0,.45);
+        animation:dealIn .28s ease backwards, komiGlow 1.7s ease-in-out .35s infinite;
+      }
+      @keyframes komiGlow{
+        50%{ box-shadow:0 0 0 2px var(--face-komi), 0 0 27px var(--face-komi-soft), 0 6px 14px rgba(0,0,0,.45); }
+      }
+      .card.komi.burned{ animation:dealIn .28s ease backwards; }
       .card .komi-tag{
         position:absolute; top:-9px; inset-inline-start:50%; transform:translateX(50%);
         background:linear-gradient(180deg,#e8cf7a,#c9a227); color:#241a02; font-size:10px; font-weight:900;
@@ -396,7 +473,7 @@
         cursor:pointer; transform-origin:50% 105%;
         transform:rotate(var(--rot, 0deg)) translateY(calc(var(--arc, 0px) + var(--lift, 0px)));
         transition:transform .15s ease, box-shadow .15s ease;
-        box-shadow:0 10px 22px rgba(0,0,0,.55), inset 0 0 0 1px var(--face-line);
+        box-shadow:0 10px 22px rgba(0,0,0,.55), inset 0 0 0 1px var(--face-line), inset 0 0 0 4px var(--face-ring), inset 0 0 0 5.5px var(--face-line);
       }
       .my-hand .card.face:hover{ --lift:-12px; }
       .my-hand .card.face.selected{ --lift:-24px; box-shadow:0 0 0 3px var(--gold), 0 18px 30px rgba(0,0,0,.6); }
@@ -447,8 +524,8 @@
       }
       .overlay.show{ display:flex; }
       .modal{
-        background:linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b)); border:2px solid var(--gold);
-        border-radius:20px; max-width:520px; width:100%; padding:22px 22px 18px; text-align:center;
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b)); border:var(--panel-border-w) var(--ui-border-style) var(--gold);
+        border-radius:var(--panel-radius); max-width:520px; width:100%; padding:22px 22px 18px; text-align:center;
         box-shadow:0 24px 60px rgba(0,0,0,.65); animation:dealIn .3s ease backwards;
         max-height:88vh; overflow:auto;
       }
@@ -479,7 +556,7 @@
       }
       .mp-overlay{ position:fixed; inset:0; background:rgba(2,4,5,.85); backdrop-filter:blur(3px); display:none; z-index:60; padding:14px; overflow:auto; }
       .mp-overlay.show{ display:block; }
-      .mp-sheet{ max-width:560px; margin:24px auto; background:#0d1114; border:1px solid rgba(201,162,39,.4); border-radius:18px; padding:18px; }
+      .mp-sheet{ max-width:560px; margin:24px auto; background:var(--ui-pattern), #0d1114; border:1px var(--ui-border-style) rgba(201,162,39,.4); border-radius:calc(var(--panel-radius) - 2px); padding:18px; }
       .mp-sheet h2{ margin:0 0 4px; font-family:"Amiri",serif; color:var(--gold-2); font-size:25px; text-align:center; }
       .mp-row{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:10px 0; align-items:center; }
       .mp-stats{ width:100%; border-collapse:collapse; font-size:13.5px; margin:6px 0; }
@@ -536,7 +613,7 @@
       .start-sec{ font-size:13px; font-weight:900; color:var(--gold-2); margin:16px 0 8px; letter-spacing:.02em; }
       .choice{
         font-family:inherit; cursor:pointer; text-align:center; color:var(--cream);
-        background:rgba(255,255,255,.045); border:1.5px solid rgba(255,255,255,.16); border-radius:14px;
+        background:rgba(255,255,255,.045); border:1.5px var(--ui-border-style) rgba(255,255,255,.16); border-radius:var(--choice-radius);
         padding:12px 10px 10px; transition:border-color .15s, background .15s, box-shadow .15s, transform .08s;
       }
       .choice:active{ transform:scale(.98); }
@@ -702,6 +779,44 @@
       html[data-table="t12"], .tt-12{ --felt-a:#e39ec0; --felt-b:#cf7ba4; --felt-c:#b05885; --felt-d:#8c3f66; --edge-a:#a34e76; --edge-b:#7e3a5c; --edge-c:#57253f; --gold:#d99a8c; --gold-2:#f0c0ae; --gold-3:#fbe3d8; --gold-dim:#a06a5c; }
       html[data-table="t13"], .tt-13{ --felt-a:#a491d6; --felt-b:#8671c2; --felt-c:#6650a3; --felt-d:#4a387c; --edge-a:#5a4694; --edge-b:#42326e; --edge-c:#2c2049; --gold:#c9bce8; --gold-2:#e2d8f6; --gold-3:#f2ecfc; --gold-dim:#8d7cb8; }
       html[data-table="t14"], .tt-14{ --felt-a:#f2b183; --felt-b:#e79a67; --felt-c:#d37f4b; --felt-d:#b0622f; --edge-a:#c06f3c; --edge-b:#96552a; --edge-c:#653818; --gold:#dfae6a; --gold-2:#f2d09a; --gold-3:#faecd0; --gold-dim:#a87f42; }
+      /* t15–t17 — the EXCLUSIVE rank themes (v42), earned by holding a
+         leaderboard rank two days running (see the rank-themes block in
+         the script). Each is a full design language, not a recolor: the
+         table blocks carry the felt corner radius, an extra felt
+         pattern layer and the big faint ornament glyph the felt
+         actually renders (var(--felt-*) in .felt / .felt::after).
+         t15 «عرش الملك»: pure black + pure gold, sharp royal corners,
+         a fine gold diamond lattice woven into the felt, crown print.
+         t16 «نخبة الأبطال»: deep emerald + bright gold, extra-round
+         corners, a diagonal champion shine sweeping the felt, star.
+         t17 «المحارب الذهبي»: dark steel + bronze-gold, near-square
+         bevelled corners, a steel crosshatch felt, crossed swords. */
+      html[data-table="t15"], .tt-15{ --felt-a:#2e2e33; --felt-b:#1b1b1f; --felt-c:#101013; --felt-d:#060607; --edge-a:#26221a; --edge-b:#171410; --edge-c:#0a0906; --gold:#e6c200; --gold-2:#ffe14d; --gold-3:#fff3b0; --gold-dim:#8a7200; --felt-radius:16px; --felt-pattern:repeating-linear-gradient(45deg, rgba(255,225,77,.055) 0 2px, transparent 2px 22px), repeating-linear-gradient(-45deg, rgba(255,225,77,.055) 0 2px, transparent 2px 22px); --felt-ornament:"♛"; --felt-ornament-size:190px; }
+      html[data-table="t16"], .tt-16{ --felt-a:#1fae72; --felt-b:#0f7a4c; --felt-c:#095232; --felt-d:#063a24; --edge-a:#0d5f3d; --edge-b:#08452c; --edge-c:#052e1d; --gold:#ffcf3f; --gold-2:#ffe27a; --gold-3:#fff3c4; --gold-dim:#a37f16; --felt-radius:56px; --felt-pattern:repeating-linear-gradient(115deg, rgba(255,255,255,.055) 0 16px, transparent 16px 46px); --felt-ornament:"★"; --felt-ornament-size:180px; }
+      html[data-table="t17"], .tt-17{ --felt-a:#5d564b; --felt-b:#423d34; --felt-c:#2c2822; --felt-d:#1b1915; --edge-a:#3a352c; --edge-b:#27231c; --edge-c:#14110d; --gold:#d9a05a; --gold-2:#eec088; --gold-3:#f7e3c2; --gold-dim:#8a6535; --felt-radius:10px; --felt-pattern:repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 2px, transparent 2px 18px), repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 18px); --felt-ornament:"⚔︎"; --felt-ornament-size:160px; }
+
+      /* ===== APP SHAPE PERSONALITIES (v43) — «نطوّر كله»: the full-design
+         treatment the exclusive sets got in v42 (shape variables, not
+         just colors) now extends to the six classic app styles and the
+         three feminine ones. Each block below only restates the DESIGN
+         SHAPE variables (button / panel / choice radii, panel border,
+         card corner factor) plus a faint woven pattern layer
+         (--ui-pattern, consumed by .modal + .mp-sheet) — every style's
+         COLORS stay exactly as its block further down defines them.
+         These blocks sit BEFORE the card-theme blocks on purpose: the
+         exclusive card sets (c15–c17) set their own --card-radius-k
+         later in the file, so an earned set keeps its sharp / round
+         corners whichever app style is active; with any other card
+         style the app style's corner factor applies. ===== */
+      html[data-app="a1"]{ --btn-radius:999px; --panel-radius:22px; --panel-border-w:2px; --choice-radius:14px; --ui-border-style:solid; --card-radius-k:.11; --ui-pattern:repeating-linear-gradient(45deg, rgba(201,162,39,.045) 0 2px, transparent 2px 24px), repeating-linear-gradient(-45deg, rgba(201,162,39,.045) 0 2px, transparent 2px 24px); }
+      html[data-app="a2"]{ --btn-radius:14px; --panel-radius:16px; --panel-border-w:2px; --choice-radius:12px; --ui-border-style:solid; --card-radius-k:.09; --ui-pattern:repeating-linear-gradient(115deg, rgba(169,200,238,.05) 0 14px, transparent 14px 40px); }
+      html[data-app="a3"]{ --btn-radius:999px; --panel-radius:26px; --panel-border-w:2px; --choice-radius:18px; --ui-border-style:solid; --card-radius-k:.13; --ui-pattern:repeating-linear-gradient(45deg, rgba(237,169,184,.045) 0 2px, transparent 2px 20px), repeating-linear-gradient(-45deg, rgba(237,169,184,.045) 0 2px, transparent 2px 20px); }
+      html[data-app="a4"]{ --btn-radius:18px; --panel-radius:20px; --panel-border-w:2px; --choice-radius:16px; --ui-border-style:solid; --card-radius-k:.12; --ui-pattern:repeating-linear-gradient(60deg, rgba(205,188,242,.05) 0 2px, transparent 2px 22px), repeating-linear-gradient(-60deg, rgba(205,188,242,.05) 0 2px, transparent 2px 22px); }
+      html[data-app="a5"]{ --btn-radius:6px; --panel-radius:10px; --panel-border-w:3px; --choice-radius:6px; --ui-border-style:double; --card-radius-k:.06; --ui-pattern:repeating-linear-gradient(45deg, rgba(217,182,74,.06) 0 2px, transparent 2px 18px), repeating-linear-gradient(-45deg, rgba(217,182,74,.06) 0 2px, transparent 2px 18px); }
+      html[data-app="a6"]{ --btn-radius:10px; --panel-radius:14px; --panel-border-w:2px; --choice-radius:10px; --ui-border-style:solid; --card-radius-k:.08; --ui-pattern:repeating-linear-gradient(0deg, rgba(216,212,136,.05) 0 2px, transparent 2px 16px); }
+      html[data-app="a7"]{ --btn-radius:999px; --panel-radius:28px; --panel-border-w:2px; --choice-radius:20px; --ui-border-style:solid; --card-radius-k:.15; --ui-pattern:repeating-linear-gradient(45deg, rgba(239,191,169,.06) 0 2px, transparent 2px 18px), repeating-linear-gradient(-45deg, rgba(239,191,169,.06) 0 2px, transparent 2px 18px); }
+      html[data-app="a8"]{ --btn-radius:22px; --panel-radius:24px; --panel-border-w:2px; --choice-radius:18px; --ui-border-style:solid; --card-radius-k:.14; --ui-pattern:repeating-linear-gradient(115deg, rgba(207,192,240,.06) 0 12px, transparent 12px 34px); }
+      html[data-app="a9"]{ --btn-radius:999px; --panel-radius:24px; --panel-border-w:2px; --choice-radius:16px; --ui-border-style:solid; --card-radius-k:.13; --ui-pattern:repeating-linear-gradient(0deg, rgba(242,200,148,.055) 0 2px, transparent 2px 15px), repeating-linear-gradient(90deg, rgba(242,200,148,.04) 0 2px, transparent 2px 15px); }
 
       html[data-cards="c1"], .ct-1{ --face-bg:linear-gradient(170deg,#ffffff,#fdfcf7 70%,#f4f1e6); --face-ink:#23202b; --face-red:#c1272d; --face-line:#ddd6c2; --face-ring:#fffdf6; --card-back-bg:radial-gradient(120% 90% at 50% 0%, #116149 0%, #0a4230 45%, #062a1f 100%); --card-back-frame:#d9b64a; --card-back-frame-soft:rgba(217,182,74,.55); --card-back-logo:#ecd284; }
       html[data-cards="c2"], .ct-2{ --face-bg:linear-gradient(170deg,#2c2c33,#17171c 70%,#0b0b0f); --face-ink:#e3c566; --face-red:#e08a3c; --face-line:#45402a; --face-ring:#0b0b0f; --card-back-bg:repeating-linear-gradient(45deg, rgba(217,182,74,.15) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, rgba(217,182,74,.15) 0 2px, transparent 2px 16px), radial-gradient(120% 90% at 50% 0%, #2b2b31 0%, #151519 50%, #060607 100%); --card-back-frame:#d9b64a; --card-back-frame-soft:rgba(217,182,74,.55); --card-back-logo:#ecd284; }
@@ -725,6 +840,46 @@
       html[data-cards="c12"], .ct-12{ --face-bg:linear-gradient(170deg,#ffffff,#fffafb 70%,#fdeef3); --face-ink:#33222b; --face-red:#c1272d; --face-line:#eed3dd; --face-ring:#fffafd; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.12) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #e58bb4 0%, #cf649a 45%, #a83e74 100%); --card-back-frame:#eec0ae; --card-back-frame-soft:rgba(238,192,174,.55); --card-back-logo:#fff3ec; }
       html[data-cards="c13"], .ct-13{ --face-bg:linear-gradient(170deg,#ffffff,#fbf9ff 70%,#efe9fa); --face-ink:#2b2340; --face-red:#b03050; --face-line:#ddd2f0; --face-ring:#fdfbff; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.10) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.10) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #8f78c6 0%, #6a4fae 45%, #452e7d 100%); --card-back-frame:#cfc3ec; --card-back-frame-soft:rgba(207,195,236,.55); --card-back-logo:#f2ecfd; }
       html[data-cards="c14"], .ct-14{ --face-bg:linear-gradient(170deg,#ffffff,#fffaf4 70%,#fdeed9); --face-ink:#33261c; --face-red:#c0392b; --face-line:#f0d9bd; --face-ring:#fffcf7; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #f2a878 0%, #e07f4e 45%, #b85a2a 100%); --card-back-frame:#f4d194; --card-back-frame-soft:rgba(244,209,148,.55); --card-back-logo:#fff8ec; }
+      /* c15–c17 — the exclusive rank-theme cards (v42). Faces stay the
+         classic readable print (white stock, dark ink, classic red) —
+         only the backs carry each set's identity, and every back keeps
+         the framed «خسرانة» / KHASRANA branding in the set's colors
+         (the standing rule). Each block also sets the set's card
+         corner factor (var(--card-radius-k), consumed by .card). */
+      html[data-cards="c15"], .ct-15{ --face-bg:linear-gradient(170deg,#ffffff,#fdfcf6 70%,#f4efdd); --face-ink:#1d1a12; --face-red:#b3202c; --face-line:#e3d194; --face-ring:#fffdf4; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,225,77,.13) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,225,77,.13) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #26262b 0%, #131316 48%, #050506 100%); --card-back-frame:#e6c200; --card-back-frame-soft:rgba(230,194,0,.55); --card-back-logo:#ffe14d; --card-radius-k:.045; }
+      html[data-cards="c16"], .ct-16{ --face-bg:linear-gradient(170deg,#ffffff,#fbfffb 70%,#e9f5ec); --face-ink:#14231a; --face-red:#c1272d; --face-line:#bcd8c4; --face-ring:#fdfffd; --card-back-bg:repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 10px, transparent 10px 26px), radial-gradient(120% 90% at 50% 0%, #12945e 0%, #0a633e 45%, #063d26 100%); --card-back-frame:#ffcf3f; --card-back-frame-soft:rgba(255,207,63,.55); --card-back-logo:#fff3c4; --card-radius-k:.16; }
+      html[data-cards="c17"], .ct-17{ --face-bg:linear-gradient(170deg,#ffffff,#fbf9f5 70%,#efe9dd); --face-ink:#262019; --face-red:#b02a30; --face-line:#d8c8a8; --face-ring:#fffdf8; --card-back-bg:repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 2px, transparent 2px 13px), repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 2px, transparent 2px 13px), radial-gradient(120% 90% at 50% 0%, #575046 0%, #38322a 48%, #1d1a15 100%); --card-back-frame:#d9a05a; --card-back-frame-soft:rgba(217,160,90,.55); --card-back-logo:#f7e3c2; --card-radius-k:.03; }
+      /* ===== FACE DESIGNS (v43) — the face half of every card style,
+         driven by the SAME style id as the back (so it applies in hand,
+         on the floor and in the picker previews, and rides the host's
+         shared room theme exactly like the back does). Each block only
+         restates the v43 face variables declared in :root: the dark
+         suits' tinted shade, the corner font (a serif «Amiri» touch on
+         the classic / luxury / antique / champions styles), the corner
+         ornament glyph + its color, the Ace emblem + its color, the
+         court-frame gradient and the Komi glow. The classic --face-bg /
+         --face-red above stay untouched, and every shade here keeps the
+         rank + suit print large and high-contrast — readability is the
+         red line. Identities: c12 tiny hearts, c13 blossoms, c14 soft
+         circles, c15 crown, c16 star, c17 crossed swords — matching
+         each set's back ornaments. ===== */
+      html[data-cards="c1"], .ct-1{ --face-dark:#1e3329; --face-orn:"✦"; --face-orn-c:#b08d2a; --face-ace:"♛"; --face-ace-c:#96721c; --face-court:linear-gradient(165deg, rgba(217,182,74,.30), rgba(17,97,73,.10) 55%, rgba(217,182,74,.20)); --face-komi:#d9b64a; --face-komi-soft:rgba(217,182,74,.55); }
+      html[data-cards="c2"], .ct-2{ --face-dark:#e3c566; --face-orn:"☾"; --face-orn-c:#d9b64a; --face-ace:"☾"; --face-ace-c:#e3c566; --face-court:linear-gradient(165deg, rgba(227,197,102,.28), rgba(255,255,255,.05) 55%, rgba(227,197,102,.20)); --face-komi:#ffd94d; --face-komi-soft:rgba(255,217,77,.6); }
+      html[data-cards="c3"], .ct-3{ --face-dark:#26191f; --face-font:"Amiri", serif; --face-orn:"❖"; --face-orn-c:#b3202c; --face-ace:"❖"; --face-ace-c:#8c1f28; --face-court:linear-gradient(165deg, rgba(179,32,44,.20), rgba(179,32,44,.04) 55%, rgba(179,32,44,.14)); --face-komi:#e0483a; --face-komi-soft:rgba(224,72,58,.5); }
+      html[data-cards="c4"], .ct-4{ --face-dark:#16324f; --face-orn:"✧"; --face-orn-c:#1d6fb8; --face-ace:"✦"; --face-ace-c:#114e86; --face-court:linear-gradient(165deg, rgba(29,111,184,.22), rgba(29,111,184,.05) 55%, rgba(29,111,184,.16)); --face-komi:#2f9be8; --face-komi-soft:rgba(47,155,232,.55); }
+      html[data-cards="c5"], .ct-5{ --face-dark:#4b2a7a; --face-orn:"✦"; --face-orn-c:#7a4fc0; --face-ace:"♛"; --face-ace-c:#5b3a9e; --face-court:linear-gradient(165deg, rgba(122,79,192,.22), rgba(122,79,192,.05) 55%, rgba(122,79,192,.16)); --face-komi:#a678e8; --face-komi-soft:rgba(166,120,232,.55); }
+      html[data-cards="c6"], .ct-6{ --face-dark:#2f2a16; --face-font:"Amiri", serif; --face-orn:"✦"; --face-orn-c:#96721c; --face-ace:"♛"; --face-ace-c:#96721c; --face-court:linear-gradient(165deg, rgba(217,182,74,.34), rgba(150,114,28,.10) 55%, rgba(217,182,74,.26)); --face-komi:#e8c33c; --face-komi-soft:rgba(232,195,60,.6); }
+      html[data-cards="c7"], .ct-7{ --face-dark:#57424e; --face-orn:"♥"; --face-orn-c:#d6577f; --face-ace:"♥"; --face-ace-c:#c24d78; --face-court:linear-gradient(165deg, rgba(214,87,127,.20), rgba(214,87,127,.04) 55%, rgba(214,87,127,.14)); --face-komi:#ef7ba0; --face-komi-soft:rgba(239,123,160,.55); }
+      html[data-cards="c8"], .ct-8{ --face-dark:#39ff88; --face-orn:"✦"; --face-orn-c:#39ff88; --face-ace:"✦"; --face-ace-c:#39ff88; --face-court:linear-gradient(165deg, rgba(57,255,136,.16), rgba(255,79,216,.08) 55%, rgba(57,255,136,.12)); --face-komi:#39ff88; --face-komi-soft:rgba(57,255,136,.6); }
+      html[data-cards="c9"], .ct-9{ --face-dark:#4a3520; --face-font:"Amiri", serif; --face-orn:"❖"; --face-orn-c:#8a5f36; --face-ace:"❖"; --face-ace-c:#654321; --face-court:linear-gradient(165deg, rgba(138,95,54,.24), rgba(138,95,54,.06) 55%, rgba(138,95,54,.18)); --face-komi:#d9a441; --face-komi-soft:rgba(217,164,65,.55); }
+      html[data-cards="c10"], .ct-10{ --face-dark:#3c4043; --face-orn:"●"; --face-orn-c:#9aa0a6; --face-ace:"✧"; --face-ace-c:#5f6368; --face-court:linear-gradient(165deg, rgba(60,64,67,.08), rgba(60,64,67,.01) 55%, rgba(60,64,67,.06)); --face-komi:#e8a100; --face-komi-soft:rgba(232,161,0,.5); }
+      html[data-cards="c11"], .ct-11{ --face-dark:#2b2110; --face-font:"Amiri", serif; --face-orn:"★"; --face-orn-c:#a37f16; --face-ace:"★"; --face-ace-c:#96721c; --face-court:linear-gradient(165deg, rgba(217,182,74,.36), rgba(163,127,22,.12) 55%, rgba(217,182,74,.28)); --face-komi:#ffcf3f; --face-komi-soft:rgba(255,207,63,.65); }
+      html[data-cards="c12"], .ct-12{ --face-dark:#3a2432; --face-orn:"♥"; --face-orn-c:#e58bb4; --face-ace:"♥"; --face-ace-c:#cf649a; --face-court:linear-gradient(165deg, rgba(229,139,180,.26), rgba(238,192,174,.12) 55%, rgba(229,139,180,.18)); --face-komi:#ff8fc0; --face-komi-soft:rgba(255,143,192,.6); }
+      html[data-cards="c13"], .ct-13{ --face-dark:#2b2340; --face-orn:"✿"; --face-orn-c:#8f78c6; --face-ace:"✿"; --face-ace-c:#6a4fae; --face-court:linear-gradient(165deg, rgba(143,120,198,.24), rgba(143,120,198,.06) 55%, rgba(143,120,198,.17)); --face-komi:#b79ced; --face-komi-soft:rgba(183,156,237,.6); }
+      html[data-cards="c14"], .ct-14{ --face-dark:#38241a; --face-orn:"●"; --face-orn-c:#e07f4e; --face-ace:"❀"; --face-ace-c:#d96f36; --face-court:linear-gradient(165deg, rgba(224,127,78,.24), rgba(224,127,78,.06) 55%, rgba(224,127,78,.17)); --face-komi:#ffb066; --face-komi-soft:rgba(255,176,102,.6); }
+      html[data-cards="c15"], .ct-15{ --face-dark:#211c0d; --face-font:"Amiri", serif; --face-orn:"♛"; --face-orn-c:#a8860a; --face-ace:"♛"; --face-ace-c:#8a7200; --face-court:linear-gradient(165deg, rgba(230,194,0,.26), rgba(0,0,0,.06) 55%, rgba(230,194,0,.20)); --face-komi:#e6c200; --face-komi-soft:rgba(230,194,0,.6); }
+      html[data-cards="c16"], .ct-16{ --face-dark:#14231a; --face-orn:"★"; --face-orn-c:#0f8a52; --face-ace:"★"; --face-ace-c:#0a633e; --face-court:linear-gradient(165deg, rgba(255,207,63,.26), rgba(18,148,94,.10) 55%, rgba(255,207,63,.18)); --face-komi:#ffcf3f; --face-komi-soft:rgba(255,207,63,.6); }
+      html[data-cards="c17"], .ct-17{ --face-dark:#20180f; --face-orn:"⚔︎"; --face-orn-c:#b3813f; --face-ace:"⚔︎"; --face-ace-c:#8a6535; --face-court:linear-gradient(165deg, rgba(217,160,90,.26), rgba(87,80,70,.12) 55%, rgba(217,160,90,.18)); --face-komi:#eec088; --face-komi-soft:rgba(238,192,136,.6); }
       /* Corner ornaments on the feminine backs: a tiny heart / blossom
          tucked into two opposite corners of the frame — the branding in
          the middle is untouched. Applies to the live backs and to the
@@ -750,6 +905,31 @@
         position:absolute; bottom:1px; right:3px; font-size:calc(var(--cw) * .15); line-height:1;
         color:var(--card-back-frame); opacity:.85; pointer-events:none;
       }
+      /* Corner ornaments on the exclusive backs (v42): a crown / star /
+         crossed-swords glyph tucked into two opposite corners of the
+         frame, same construction as the feminine ornaments above —
+         the branding in the middle is untouched. */
+      html[data-cards="c15"] .card.back .back-frame, .ct-15 .back-frame,
+      html[data-cards="c16"] .card.back .back-frame, .ct-16 .back-frame,
+      html[data-cards="c17"] .card.back .back-frame, .ct-17 .back-frame{ position:relative; }
+      html[data-cards="c15"] .card.back .back-frame::before, .ct-15 .back-frame::before,
+      html[data-cards="c15"] .card.back .back-frame::after, .ct-15 .back-frame::after{ content:"♛"; }
+      html[data-cards="c16"] .card.back .back-frame::before, .ct-16 .back-frame::before,
+      html[data-cards="c16"] .card.back .back-frame::after, .ct-16 .back-frame::after{ content:"★"; }
+      html[data-cards="c17"] .card.back .back-frame::before, .ct-17 .back-frame::before,
+      html[data-cards="c17"] .card.back .back-frame::after, .ct-17 .back-frame::after{ content:"⚔︎"; }
+      html[data-cards="c15"] .card.back .back-frame::before, .ct-15 .back-frame::before,
+      html[data-cards="c16"] .card.back .back-frame::before, .ct-16 .back-frame::before,
+      html[data-cards="c17"] .card.back .back-frame::before, .ct-17 .back-frame::before{
+        position:absolute; top:1px; left:3px; font-size:calc(var(--cw) * .15); line-height:1;
+        color:var(--card-back-frame); opacity:.85; pointer-events:none;
+      }
+      html[data-cards="c15"] .card.back .back-frame::after, .ct-15 .back-frame::after,
+      html[data-cards="c16"] .card.back .back-frame::after, .ct-16 .back-frame::after,
+      html[data-cards="c17"] .card.back .back-frame::after, .ct-17 .back-frame::after{
+        position:absolute; bottom:1px; right:3px; font-size:calc(var(--cw) * .15); line-height:1;
+        color:var(--card-back-frame); opacity:.85; pointer-events:none;
+      }
 
       /* ================= APP THEMES (مظهر التطبيق) =================
          The app-wide look, chosen on the settings page: accent family
@@ -770,6 +950,19 @@
       html[data-app="a7"]{ --gold:#cf8a76; --gold-2:#efbfa9; --gold-3:#fbe7db; --gold-dim:#9c6353; --panel-line:rgba(207,138,118,.35); --pri-a:#f6cdb8; --pri-b:#cf8a76; --pri-c:#9c6353; --ui-deep-hi:#8a4a5e; --ui-deep-a:#4a2233; --ui-deep-b:#2e1420; --bg-tint:rgba(92,44,60,.55); }
       html[data-app="a8"]{ --gold:#a58fd6; --gold-2:#cfc0f0; --gold-3:#eee8fc; --gold-dim:#7462a3; --panel-line:rgba(165,143,214,.35); --pri-a:#ddcff7; --pri-b:#a58fd6; --pri-c:#7462a3; --ui-deep-hi:#4c3a78; --ui-deep-a:#2a1e4c; --ui-deep-b:#1a1233; --bg-tint:rgba(64,50,104,.55); }
       html[data-app="a9"]{ --gold:#dfa05e; --gold-2:#f2c894; --gold-3:#fbeed6; --gold-dim:#a5763d; --panel-line:rgba(223,160,94,.35); --pri-a:#f8dcb2; --pri-b:#dfa05e; --pri-c:#a5763d; --ui-deep-hi:#7c4c2a; --ui-deep-a:#452a16; --ui-deep-b:#2b1909; --bg-tint:rgba(96,62,34,.55); }
+      /* a10–a12 — the EXCLUSIVE rank-theme app styles (v42). Beyond the
+         color family, each one restates the DESIGN SHAPE variables the
+         UI actually consumes (--btn-radius on .btn, --panel-radius /
+         --panel-border-w / --ui-border-style on .modal + .mp-sheet,
+         --choice-radius on .choice, --card-radius-k on .card), so the
+         whole interface changes its geometry with the set:
+         a10 «عرش الملك» — black + pure gold, SHARP royal corners and
+         double-ruled panel frames; a11 «نخبة الأبطال» — deep emerald +
+         bright gold, generously rounded corners; a12 «المحارب
+         الذهبي» — dark steel + bronze, near-square bevelled corners. */
+      html[data-app="a10"]{ --gold:#e6c200; --gold-2:#ffe14d; --gold-3:#fff3b0; --gold-dim:#8a7200; --panel-line:rgba(230,194,0,.4); --pri-a:#ffec8a; --pri-b:#e6c200; --pri-c:#8a7200; --ui-deep-hi:#3d3410; --ui-deep-a:#16130a; --ui-deep-b:#080705; --bg-tint:rgba(64,56,18,.55); --btn-radius:5px; --panel-radius:7px; --panel-border-w:4px; --choice-radius:5px; --ui-border-style:double; --card-radius-k:.045; --ui-pattern:repeating-linear-gradient(45deg, rgba(255,225,77,.05) 0 2px, transparent 2px 20px), repeating-linear-gradient(-45deg, rgba(255,225,77,.05) 0 2px, transparent 2px 20px); }
+      html[data-app="a11"]{ --gold:#ffcf3f; --gold-2:#ffe27a; --gold-3:#fff3c4; --gold-dim:#a37f16; --panel-line:rgba(255,207,63,.38); --pri-a:#ffec9e; --pri-b:#ffcf3f; --pri-c:#a37f16; --ui-deep-hi:#127a4e; --ui-deep-a:#0a4630; --ui-deep-b:#052e1f; --bg-tint:rgba(16,84,54,.55); --btn-radius:22px; --panel-radius:24px; --panel-border-w:2px; --choice-radius:18px; --ui-border-style:solid; --card-radius-k:.16; --ui-pattern:repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 16px, transparent 16px 46px); }
+      html[data-app="a12"]{ --gold:#d9a05a; --gold-2:#eec088; --gold-3:#f7e3c2; --gold-dim:#8a6535; --panel-line:rgba(217,160,90,.38); --pri-a:#f2cd9c; --pri-b:#d9a05a; --pri-c:#8a6535; --ui-deep-hi:#4a4234; --ui-deep-a:#241f18; --ui-deep-b:#12100c; --bg-tint:rgba(72,62,44,.55); --btn-radius:2px; --panel-radius:4px; --panel-border-w:2px; --choice-radius:2px; --ui-border-style:solid; --card-radius-k:.03; --ui-pattern:repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 2px, transparent 2px 16px), repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 2px, transparent 2px 16px); }
 
       /* ---------- Appearance picker (☰ menu grids + start-screen cyclers) ---------- */
       .appearance{ margin-top:14px; border-top:1px solid rgba(201,162,39,.3); padding-top:12px; }
@@ -823,6 +1016,11 @@
       .ap-cur .theme-name{ font-size:13px; }
       .ap-cur .sw-table{ width:44px; height:30px; }
       .ap-cur .card.back{ --cw:26px; animation:none; }
+      /* Picker previews (v43): a style's mini back + mini face side by side */
+      .mini-pair{ display:inline-flex; gap:4px; align-items:flex-start; }
+      .theme-opt .mini-pair .card{ --cw:31px; animation:none; }
+      .ap-cur .mini-pair{ gap:3px; }
+      .ap-cur .mini-pair .card{ --cw:26px; animation:none; }
 
       /* ---------- Settings page (from the home ⚙) ----------
          One tidy sheet: account, app appearance, game appearance,
@@ -1472,8 +1670,8 @@
       .seat.pl-openable .av-wrap, .seat.pl-openable .name-pill{ cursor:pointer; }
 
       @media (max-width:560px){
-        .felt{ border-radius:34px; min-height:348px; padding:32px 10px 22px; }
-        .table3d::before{ border-radius:34px; transform:translateY(11px); }
+        .felt{ border-radius:calc(var(--felt-radius) - 10px); min-height:348px; padding:32px 10px 22px; }
+        .table3d::before{ border-radius:calc(var(--felt-radius) - 10px); transform:translateY(11px); }
         .avatar{ width:48px; height:48px; font-size:15px; }
         .seat-top{ margin-bottom:-22px; }
         .seat-me{ margin-top:2px; }
@@ -1794,6 +1992,61 @@
       .aw-bar-txt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:900; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.8); }
       .aw-date{ font-size:12px; font-weight:800; color:var(--gold-2); margin-top:7px; }
 
+      /* ---------- Leaderboard (الليدربورد) ----------
+         A standard .page: five tab pills on top, the ranked rows
+         (top 50), and my own rank pinned in a bar at the bottom of
+         the page even when I am outside the fifty. Points = 1 per
+         match + 3 per win. The top three carry medals; the points
+         champion carries the «ملك الخسرانة 👑» title. */
+      #leaderOverlay{ z-index:85; }
+      .lb-tabs{ display:flex; gap:7px; flex-wrap:wrap; justify-content:center; margin-bottom:8px; }
+      .lb-tab{
+        font-family:inherit; cursor:pointer; min-height:40px; padding:7px 15px;
+        border-radius:var(--btn-radius); font-size:13.5px; font-weight:900; color:var(--cream);
+        background:rgba(255,255,255,.05); border:1.5px var(--ui-border-style) rgba(255,255,255,.18);
+        transition:border-color .15s, background .15s, transform .08s;
+      }
+      .lb-tab:active{ transform:scale(.96); }
+      .lb-tab.selected{
+        border-color:var(--gold); color:#241a02;
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 60%, var(--pri-c));
+        box-shadow:0 4px 14px var(--panel-line), inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      .lb-note{ text-align:center; font-size:12px; font-weight:700; color:#9fb0a4; margin:2px 0 12px; line-height:1.6; }
+      .lb-list{ display:flex; flex-direction:column; gap:8px; max-width:560px; margin:0 auto; }
+      .lb-row{
+        display:flex; align-items:center; gap:11px; text-align:start; cursor:pointer;
+        border-radius:calc(var(--panel-radius) - 4px); padding:9px 12px;
+        background:linear-gradient(165deg, rgba(255,255,255,.055), rgba(0,0,0,.22));
+        border:1px solid rgba(255,255,255,.12);
+        transition:transform .08s, border-color .15s;
+      }
+      .lb-row:active{ transform:scale(.985); }
+      .lb-row.me{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 6px 18px rgba(0,0,0,.35); }
+      .lb-row.top1{ border-color:var(--gold); background:linear-gradient(180deg, rgba(217,182,74,.26), rgba(217,182,74,.07)); box-shadow:0 0 0 1px var(--gold), 0 8px 22px rgba(217,182,74,.20); }
+      .lb-row.top2{ border-color:rgba(215,225,234,.65); }
+      .lb-row.top3{ border-color:rgba(196,123,74,.7); }
+      .lb-rank{ flex:0 0 34px; text-align:center; font-size:16px; font-weight:900; color:var(--gold-2); }
+      .lb-row .avatar{ width:44px; height:44px; flex:0 0 auto; }
+      .lb-txt{ flex:1; min-width:0; }
+      .lb-name{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-weight:900; font-size:15px; color:#fff; line-height:1.35; }
+      .lb-name .nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+      .lb-sub{ font-size:12px; font-weight:700; color:#b9c6bc; margin-top:1px; line-height:1.5; }
+      .lb-king{ font-size:12px; font-weight:900; color:var(--gold-2); margin-top:1px; line-height:1.5; }
+      .lb-metric{ flex:0 0 auto; text-align:center; min-width:52px; }
+      .lb-metric b{ display:block; font-size:18px; font-weight:900; color:var(--gold-2); line-height:1.2; }
+      .lb-metric span{ font-size:10.5px; font-weight:800; color:#9fb0a4; }
+      .lb-me{
+        flex:0 0 auto; display:flex; align-items:center; gap:11px; text-align:start;
+        margin:0; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+        background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.4)), rgba(6,9,8,.97);
+        border-top:1.5px solid var(--gold);
+        box-shadow:0 -8px 24px rgba(0,0,0,.45);
+      }
+      .lb-me[hidden]{ display:none; }
+      .lb-me .avatar{ width:44px; height:44px; flex:0 0 auto; }
+      .lb-me-guide{ flex:1; font-size:13.5px; font-weight:800; color:var(--gold-2); line-height:1.6; text-align:center; }
+
       /* brief rules summary (Rules button on the home card) */
       .rules-short{ text-align:start; font-size:14px; line-height:1.9; font-weight:600; color:#e6ece7; }
       .rules-short li{ margin-bottom:7px; }
@@ -1897,9 +2150,9 @@
         var _tt = localStorage.getItem("khasrana_table_theme");
         var _ct = localStorage.getItem("khasrana_card_theme");
         var _at = localStorage.getItem("khasrana_app_theme");
-        if (!/^t([1-9]|1[0-4])$/.test(_tt || "")) _tt = "t1";
-        if (!/^c([1-9]|1[0-4])$/.test(_ct || "")) _ct = "c1";
-        if (!/^a[1-9]$/.test(_at || "")) _at = "a1";
+        if (!/^t([1-9]|1[0-7])$/.test(_tt || "")) _tt = "t1";
+        if (!/^c([1-9]|1[0-7])$/.test(_ct || "")) _ct = "c1";
+        if (!/^a([1-9]|1[0-2])$/.test(_at || "")) _at = "a1";
         document.documentElement.setAttribute("data-table", _tt);
         document.documentElement.setAttribute("data-cards", _ct);
         document.documentElement.setAttribute("data-app", _at);
@@ -2497,9 +2750,9 @@
           <div class="set-links">
             <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
           </div>
-          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 41</b></p>
+          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b id="setAboutVer">الإصدار 43</b></p>
           <div class="set-row">
-            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 41</span></div>
+            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 43</span></div>
             <button class="btn" id="setUpdateBtn" type="button">تحقق</button>
           </div>
           <div class="set-acct-btns">
@@ -2563,7 +2816,7 @@
       <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="updOkTitle">
         <div class="m-logo">خسرانة</div>
         <h2 id="updOkTitle">أنت على أحدث إصدار ✓</h2>
-        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 41</p>
+        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 43</p>
         <p style="font-weight:700;line-height:1.8;margin:4px 0 2px">مفيش تحديثات جديدة دلوقتي — اللعبة عندك آخر نسخة.</p>
         <button class="btn primary" id="updOkBtn" type="button">تمام</button>
       </div>
@@ -2774,6 +3027,7 @@
           <div class="acct-card-txt">
             <div class="acct-disp" id="plName">لاعب</div>
             <div class="acct-user" id="plUser"></div>
+            <div class="prof-title" id="plKing" hidden>ملك الخسرانة 👑</div>
             <div class="prof-level-row" id="plLevelRow">
               <span class="lvl-badge big">ليفل <b id="plLevel">—</b></span>
             </div>
@@ -2848,6 +3102,32 @@
         <div class="aw-stats" id="awStats"></div>
         <div class="aw-list" id="awList"></div>
       </div>
+    </div>
+
+    <!-- Leaderboard: opened by «Leaderboard» on the home game card.
+         Five tabs (النقاط / الانتصارات / الليفل / نسبة الفوز / أصدقائي)
+         over every profile's published public stats; the top 50 rows,
+         medals for the top three, the «ملك الخسرانة 👑» title on the
+         points champion, and my own rank pinned in the bar at the
+         bottom. Painted by lbRender() in the leaderboard module. -->
+    <div class="page" id="leaderOverlay" style="z-index:85">
+      <div class="page-bar">
+        <button class="back-btn" id="leaderBackBtn" type="button" aria-label="رجوع">→</button>
+        <h2 class="page-title">الليدربورد 🏆</h2>
+      </div>
+      <div class="page-body">
+        <div class="lb-tabs" id="lbTabs" role="tablist" aria-label="ترتيب الليدربورد">
+          <button class="lb-tab selected" type="button" data-lbtab="points">النقاط</button>
+          <button class="lb-tab" type="button" data-lbtab="wins">الانتصارات</button>
+          <button class="lb-tab" type="button" data-lbtab="level">الليفل</button>
+          <button class="lb-tab" type="button" data-lbtab="rate">نسبة الفوز</button>
+          <button class="lb-tab" type="button" data-lbtab="friends">أصدقائي</button>
+        </div>
+        <p class="lb-note" id="lbNote"></p>
+        <div class="lb-list" id="lbList"></div>
+        <p class="online-status" id="lbStatus">بنحمّل الليدربورد…</p>
+      </div>
+      <div class="lb-me" id="lbMe" hidden></div>
     </div>
 
     <!-- Room chat: slide-up panel (online rooms only) -->
@@ -3705,7 +3985,7 @@
       if (c.value === null){
         center = "<span class='face-art'><span class='face-letter'>" + c.rank + "</span><span class='face-suit'>" + sym + "</span></span>";
       } else if (c.value === 1){
-        center = "<span class='ace-pip'>" + sym + "</span>";
+        center = "<span class='ace-pip'><span class='ace-emblem'></span><span class='ace-suit'>" + sym + "</span></span>";
       } else {
         center = "<span class='big-suit'>" + sym + "</span>";
       }
@@ -4275,7 +4555,7 @@
       var ti = themeIndex(TABLE_THEMES, pick.table), ci = themeIndex(CARD_THEMES, pick.cards);
       var ts = $("roomTblSwatch"); if (ts) ts.className = "sw-table tt-" + (ti + 1);
       var tn = $("roomTblName"); if (tn) tn.textContent = TABLE_THEMES[ti].name;
-      var cs = $("roomCrdSwatch"); if (cs) cs.innerHTML = miniBackHTML("ct-" + (ci + 1));
+      var cs = $("roomCrdSwatch"); if (cs) cs.innerHTML = miniPairHTML("ct-" + (ci + 1));
       var cn = $("roomCrdName"); if (cn) cn.textContent = CARD_THEMES[ci].name;
     }
 
@@ -6295,7 +6575,7 @@
       paintPrizes();
       $("prizesOverlay").classList.add("show");
     });
-    $("homeLeaderBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); homeToast("قريباً"); });
+    $("homeLeaderBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); lbOpen(); });
     $("homeStoreBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); homeToast("قريباً"); });
     $("homeRulesBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); $("rulesOverlay").classList.add("show"); });
     $("rulesBackBtn").addEventListener("click", function(){ $("rulesOverlay").classList.remove("show"); });
@@ -6415,9 +6695,54 @@
         if (typeof acctPaintProfileExtras === "function") acctPaintProfileExtras();
       }).catch(function(){});
     }
+    /* ================= Rank themes (الثيمات الحصرية بالترتيب) =================
+       Three FULL design sets (app + table + cards) earned on the
+       leaderboard: hold a rank for TWO consecutive days — today and
+       yesterday, snapshotted by the leaderboard module into
+       localStorage khasrana_rank_days ({ "YYYY-MM-DD": bestRank }) —
+       and the set unlocks FOREVER (khasrana_rank_themes { key: date }):
+       top 10 → «المحارب الذهبي» ⚔️, top 3 → «نخبة الأبطال» 🏆,
+       #1 → «عرش الملك» 👑. A theme entry carrying `rankLock: <key>`
+       stays unselectable until its set is unlocked, exactly like the
+       award-locked styles below. */
+    var RANK_THEMES = {
+      warrior:  { key: "warrior",  icon: "⚔️", name: "المحارب الذهبي", maxRank: 10, cond: "أول ١٠ — يومين ورا بعض", why: "تحافظ على ترتيب أول ١٠ يومين ورا بعض" },
+      champion: { key: "champion", icon: "🏆", name: "نخبة الأبطال",   maxRank: 3,  cond: "أول ٣ — يومين ورا بعض",  why: "تحافظ على ترتيب أول ٣ يومين ورا بعض" },
+      king:     { key: "king",     icon: "👑", name: "عرش الملك",      maxRank: 1,  cond: "المركز الأول — يومين ورا بعض", why: "تحافظ على المركز الأول يومين ورا بعض" }
+    };
+    function rankDaysLoad(){
+      try { var p = JSON.parse(lsGet("khasrana_rank_days") || "null"); if (p && typeof p === "object") return p; } catch(e){}
+      return {};
+    }
+    function rankThemesLoad(){
+      try { var p = JSON.parse(lsGet("khasrana_rank_themes") || "null"); if (p && typeof p === "object") return p; } catch(e){}
+      return {};
+    }
+    function rankThemeUnlocked(key){ return !!rankThemesLoad()[key]; }
     /* A theme entry carrying `lock: <award id>` stays unselectable until
-       that award is unlocked (used by the two exclusive reward styles). */
-    function themeLocked(t){ return !!(t && t.lock && !statsLoad().unlocked[t.lock]); }
+       that award is unlocked (used by the two exclusive reward styles);
+       an entry carrying `rankLock: <rank-theme key>` waits for its
+       leaderboard set instead. */
+    function themeLocked(t){
+      if (!t) return false;
+      if (t.lock) return !statsLoad().unlocked[t.lock];
+      if (t.rankLock) return !rankThemeUnlocked(t.rankLock);
+      return false;
+    }
+    /* The short lock line shown under a locked theme in the pickers,
+       and the fuller «why» phrasing used by the locked-tap toast. */
+    function themeLockText(t){
+      if (!t) return "";
+      if (t.lock) return "🔒 جايزة «" + awardName(t.lock) + "»";
+      if (t.rankLock && RANK_THEMES[t.rankLock]) return "🔒 " + RANK_THEMES[t.rankLock].cond;
+      return "";
+    }
+    function themeLockWhy(t){
+      if (!t) return "";
+      if (t.lock) return "بيفتح بجايزة «" + awardName(t.lock) + "»";
+      if (t.rankLock && RANK_THEMES[t.rankLock]) return "بيفتح لما " + RANK_THEMES[t.rankLock].why;
+      return "";
+    }
     function awardName(id){
       var list = awardsList();
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
@@ -6539,7 +6864,10 @@
       { id: "t9", name: "رمادي حجري" }, { id: "t10", name: "خشب كلاسيك" },
       { id: "t11", name: "قاعة الأبطال", lock: "win50" },   // exclusive: opens with the «٥٠ انتصار» award
       { id: "t12", name: "وردي الأميرة" }, { id: "t13", name: "لافندر ملكي" },
-      { id: "t14", name: "خوخي ناعم" }   // the feminine styles (v41) — free, no lock
+      { id: "t14", name: "خوخي ناعم" },   // the feminine styles (v41) — free, no lock
+      { id: "t15", name: "عرش الملك", rankLock: "king" },
+      { id: "t16", name: "نخبة الأبطال", rankLock: "champion" },
+      { id: "t17", name: "المحارب الذهبي", rankLock: "warrior" }   // the rank sets (v42): held-rank unlocks
     ];
     var CARD_THEMES = [
       { id: "c1", name: "زمردي ملكي ذهبي" }, { id: "c2", name: "ليلي ذهبي" },
@@ -6549,7 +6877,10 @@
       { id: "c9", name: "عتيق" }, { id: "c10", name: "أبيض مينيمال" },
       { id: "c11", name: "ذهبي الأبطال", lock: "win25" },   // exclusive: opens with the «٢٥ انتصار» award
       { id: "c12", name: "وردي الأميرة" }, { id: "c13", name: "لافندر ملكي" },
-      { id: "c14", name: "خوخي ناعم" }   // the feminine styles (v41) — free, no lock
+      { id: "c14", name: "خوخي ناعم" },   // the feminine styles (v41) — free, no lock
+      { id: "c15", name: "عرش الملك", rankLock: "king" },
+      { id: "c16", name: "نخبة الأبطال", rankLock: "champion" },
+      { id: "c17", name: "المحارب الذهبي", rankLock: "warrior" }   // the rank sets (v42): held-rank unlocks
     ];
     function validTheme(list, id){
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return id;
@@ -6565,6 +6896,17 @@
        backCardEl) — the .ct-N class pins this one preview to its theme. */
     function miniBackHTML(cls){
       return "<span class='card back " + cls + "'><span class='back-frame'><span class='back-suits'>♠ ♥ ♣ ♦</span><span class='back-logo'>خسرانة</span><span class='back-div'></span><span class='back-en'>KHASRANA</span></span></span>";
+    }
+    /* A miniature of the REAL card face (v43) — an Ace of hearts built
+       with the exact markup faceCardEl produces, so the preview shows
+       the style's face print, corner ornament and Ace emblem. The .ct-N
+       class pins it to its theme, exactly like the mini back. */
+    function miniFaceHTML(cls){
+      return "<span class='card face red " + cls + "'><span class='corner tl'><b>A</b><i>♥</i></span><span class='ace-pip'><span class='ace-emblem'></span><span class='ace-suit'>♥</span></span><span class='corner br'><b>A</b><i>♥</i></span></span>";
+    }
+    /* What the pickers show for a card style: its back AND its face. */
+    function miniPairHTML(cls){
+      return "<span class='mini-pair'>" + miniBackHTML(cls) + miniFaceHTML(cls) + "</span>";
     }
     /* What the page actually shows: my saved pick — EXCEPT while I am a
        guest in an online room, where the host's theme (roomTheme, kept by
@@ -6590,13 +6932,13 @@
       var ti = themeIndex(TABLE_THEMES, tableTheme), ci = themeIndex(CARD_THEMES, cardTheme);
       var ts = $("tblSwatch"); if (ts) ts.className = "sw-table tt-" + (ti + 1);
       var tn = $("tblName"); if (tn) tn.textContent = TABLE_THEMES[ti].name;
-      var cs = $("crdSwatch"); if (cs) cs.innerHTML = miniBackHTML("ct-" + (ci + 1));
+      var cs = $("crdSwatch"); if (cs) cs.innerHTML = miniPairHTML("ct-" + (ci + 1));
       var cn = $("crdName"); if (cn) cn.textContent = CARD_THEMES[ci].name;
     }
     function setTableTheme(id){
       var entryT = null;
       TABLE_THEMES.forEach(function(t){ if (t.id === id) entryT = t; });
-      if (themeLocked(entryT)){ showAwardToast("🔒 ستايل «" + entryT.name + "» بيفتح بجايزة «" + awardName(entryT.lock) + "»"); return; }
+      if (themeLocked(entryT)){ showAwardToast("🔒 ستايل «" + entryT.name + "» " + themeLockWhy(entryT)); return; }
       tableTheme = validTheme(TABLE_THEMES, id);
       lsSet("khasrana_table_theme", tableTheme);
       applyThemes();
@@ -6605,7 +6947,7 @@
     function setCardTheme(id){
       var entryC = null;
       CARD_THEMES.forEach(function(t){ if (t.id === id) entryC = t; });
-      if (themeLocked(entryC)){ showAwardToast("🔒 ستايل «" + entryC.name + "» بيفتح بجايزة «" + awardName(entryC.lock) + "»"); return; }
+      if (themeLocked(entryC)){ showAwardToast("🔒 ستايل «" + entryC.name + "» " + themeLockWhy(entryC)); return; }
       cardTheme = validTheme(CARD_THEMES, id);
       lsSet("khasrana_card_theme", cardTheme);
       applyThemes();
@@ -6621,7 +6963,7 @@
           b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
           b.setAttribute("aria-label", "ستايل الطاولة: " + t.name);
           b.innerHTML = "<span class='sw-table tt-" + (i + 1) + "'></span><span class='theme-name'>" + t.name + "</span>" +
-            (t.lock ? "<span class='theme-lock'>🔒 جايزة «" + awardName(t.lock) + "»</span>" : "");
+            ((t.lock || t.rankLock) ? "<span class='theme-lock'>" + themeLockText(t) + "</span>" : "");
           b.addEventListener("click", function(){ setTableTheme(t.id); playCardSound(); });
           tg.appendChild(b);
         });
@@ -6632,8 +6974,8 @@
           var b = document.createElement("button");
           b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
           b.setAttribute("aria-label", "ستايل الورق: " + t.name);
-          b.innerHTML = miniBackHTML("ct-" + (i + 1)) + "<span class='theme-name'>" + t.name + "</span>" +
-            (t.lock ? "<span class='theme-lock'>🔒 جايزة «" + awardName(t.lock) + "»</span>" : "");
+          b.innerHTML = miniPairHTML("ct-" + (i + 1)) + "<span class='theme-name'>" + t.name + "</span>" +
+            ((t.lock || t.rankLock) ? "<span class='theme-lock'>" + themeLockText(t) + "</span>" : "");
           b.addEventListener("click", function(){ setCardTheme(t.id); playCardSound(); });
           cg.appendChild(b);
         });
@@ -6655,16 +6997,31 @@
       { id: "a6", name: "زيتي ذهبي", dots: ["#2e2c10", "#9c9a3f", "#d8d488"] },
       { id: "a7", name: "وردي الأميرة", dots: ["#b05885", "#cf8a76", "#efbfa9"] },
       { id: "a8", name: "لافندر ملكي", dots: ["#6650a3", "#a58fd6", "#cfc0f0"] },
-      { id: "a9", name: "خوخي ناعم", dots: ["#d37f4b", "#dfa05e", "#f2c894"] }
+      { id: "a9", name: "خوخي ناعم", dots: ["#d37f4b", "#dfa05e", "#f2c894"] },
+      { id: "a10", name: "عرش الملك", dots: ["#101013", "#e6c200", "#ffe14d"], rankLock: "king" },
+      { id: "a11", name: "نخبة الأبطال", dots: ["#095232", "#ffcf3f", "#ffe27a"], rankLock: "champion" },
+      { id: "a12", name: "المحارب الذهبي", dots: ["#2c2822", "#d9a05a", "#eec088"], rankLock: "warrior" }
     ];
     var appTheme = validTheme(APP_THEMES, lsGet("khasrana_app_theme"));
     function paintAppThemeGrid(){
       var box = $("appThemeGrid"); if (!box) return;
       box.querySelectorAll(".theme-opt").forEach(function(b){
         b.classList.toggle("selected", b.getAttribute("data-theme") === appTheme);
+        var entry = null;
+        APP_THEMES.forEach(function(t){ if (t.id === b.getAttribute("data-theme")) entry = t; });
+        b.classList.toggle("locked", themeLocked(entry));
       });
     }
     function setAppTheme(id){
+      var entryA = null;
+      APP_THEMES.forEach(function(t){ if (t.id === id) entryA = t; });
+      if (themeLocked(entryA)){
+        // A fresh pick of a locked set explains itself; the boot-time
+        // re-apply of the saved pick (id === appTheme) stays silent.
+        if (id !== appTheme) showAwardToast("🔒 ستايل «" + entryA.name + "» " + themeLockWhy(entryA));
+        paintAppThemeGrid();
+        return;
+      }
       appTheme = validTheme(APP_THEMES, id);
       lsSet("khasrana_app_theme", appTheme);
       document.documentElement.setAttribute("data-app", appTheme);
@@ -6676,7 +7033,8 @@
         var b = document.createElement("button");
         b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
         b.setAttribute("aria-label", "مظهر التطبيق: " + t.name);
-        b.innerHTML = "<span class='app-dots'>" + t.dots.map(function(c){ return "<i style='background:" + c + "'></i>"; }).join("") + "</span><span class='theme-name'>" + t.name + "</span>";
+        b.innerHTML = "<span class='app-dots'>" + t.dots.map(function(c){ return "<i style='background:" + c + "'></i>"; }).join("") + "</span><span class='theme-name'>" + t.name + "</span>" +
+          ((t.lock || t.rankLock) ? "<span class='theme-lock'>" + themeLockText(t) + "</span>" : "");
         b.addEventListener("click", function(){ setAppTheme(t.id); playCardSound(); });
         box.appendChild(b);
       });
@@ -6708,6 +7066,287 @@
     buildAppThemeGrid();
     setAppTheme(appTheme);
     refreshRoomThemePickers();
+
+    /* ================= Leaderboard (الليدربورد) =================
+       The board over every profile's PUBLISHED public stats
+       (profiles.settings.stats — written by acctPublishStats at every
+       match end): only players with at least one match appear.
+       Points = 1 per match + 3 per win, so match volume leads and
+       wins break away (50 played / 50 won = 200 pts, but 1000 played
+       / 500 won = 2500 pts). Five tabs: «النقاط» (default; ties break
+       by win rate, then matches), «الانتصارات», «الليفل», «نسبة
+       الفوز» (50+ matches only) and «أصدقائي» (me + my accepted
+       friends, by points). The top 50 rows show rank, photo/character,
+       name, level badge and wins/losses; the top three carry medals
+       and the points champion carries the «ملك الخسرانة 👑» title —
+       in his row and on his public profile sheet. My own rank stays
+       pinned in the bar under the list even outside the fifty, and
+       tapping any row opens that player's profile sheet (plOpen).
+       Every computation also feeds the rank-theme holds: my best
+       points rank of the day is recorded (lbRecordMyRank) — on page
+       open, and once quietly at boot (lbSilentCheck, called from
+       acctInit / acctAfterLogin) so the two-day holds advance even
+       on days the board is never opened. Best-effort like everything
+       account-side: any failure leaves an Arabic message, never a
+       broken page. */
+    var lbTab = "points";
+    var lbEntries = null;      // every board entry, in points order
+    var lbKingUid = null;      // the points champion's uid («ملك الخسرانة»)
+    var lbFetchedAt = 0;
+    var lbBootDone = false;    // the quiet boot check ran already
+    var lbFriendsKicked = false;   // friends pulled for this page opening
+
+    function lbNum(v){ return (typeof v === "number" && isFinite(v) && v > 0) ? Math.floor(v) : 0; }
+    function lbBuildEntries(rows){
+      var out = [];
+      (rows || []).forEach(function(p){
+        if (!p || !p.id) return;
+        var st = (p.settings && typeof p.settings === "object") ? p.settings.stats : null;
+        if (!st || typeof st !== "object") return;
+        var played = lbNum(st.played), wins = lbNum(st.wins);
+        if (played < 1) return;   // the board is for players with at least one match
+        var losses = (typeof st.losses === "number" && st.losses >= 0) ? Math.floor(st.losses) : Math.max(0, played - wins);
+        var level = (typeof st.level === "number" && st.level >= 1) ? Math.floor(st.level) : levelOf(played);
+        out.push({
+          uid: p.id, name: p.display_name || "لاعب", username: p.username || "",
+          avatar: p.avatar || null, photoUrl: p.photo_url || null,
+          played: played, wins: wins, losses: losses, level: level,
+          points: played + 3 * wins, rate: played ? wins / played : 0
+        });
+      });
+      return out;
+    }
+    function lbSortFor(tab, list){
+      var a = list.slice();
+      if (tab === "wins") a.sort(function(x, y){ return (y.wins - x.wins) || (y.rate - x.rate) || (y.played - x.played); });
+      else if (tab === "level") a.sort(function(x, y){ return (y.level - x.level) || (y.points - x.points) || (y.wins - x.wins); });
+      else if (tab === "rate") a.sort(function(x, y){ return (y.rate - x.rate) || (y.wins - x.wins) || (y.played - x.played); });
+      else a.sort(function(x, y){ return (y.points - x.points) || (y.rate - x.rate) || (y.played - x.played); });
+      return a;
+    }
+    function lbMyUid(){
+      try { return (typeof acctSession !== "undefined" && acctSession && acctSession.uid) ? acctSession.uid : null; }
+      catch(e){ return null; }
+    }
+    function lbPointsRank(uid){
+      if (!lbEntries || !uid) return 0;
+      for (var i = 0; i < lbEntries.length; i++) if (lbEntries[i].uid === uid) return i + 1;
+      return 0;
+    }
+    function lbDateKey(d){
+      var m = d.getMonth() + 1, day = d.getDate();
+      return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+    }
+    /* Record today's best rank (smallest number wins) into
+       khasrana_rank_days — keeping only today + yesterday — then run
+       the two-day hold checks: a set whose rank ceiling covers BOTH
+       days unlocks forever, celebrates with the golden toast and
+       repaints the pickers so the lock lifts on the spot. */
+    function lbRecordMyRank(rank){
+      if (!rank || rank < 1) return;
+      var today = lbDateKey(new Date());
+      var yd = new Date(); yd.setDate(yd.getDate() - 1);
+      var yKey = lbDateKey(yd);
+      var days = rankDaysLoad();
+      var keep = {};
+      if (days[yKey]) keep[yKey] = days[yKey];
+      keep[today] = days[today] ? Math.min(days[today], rank) : rank;
+      try { lsSet("khasrana_rank_days", JSON.stringify(keep)); } catch(e){}
+      var un = rankThemesLoad(), fresh = [];
+      ["warrior", "champion", "king"].forEach(function(k){
+        var rt = RANK_THEMES[k];
+        if (!rt || un[k]) return;
+        if (keep[today] <= rt.maxRank && keep[yKey] && keep[yKey] <= rt.maxRank){
+          un[k] = today;
+          fresh.push(rt);
+        }
+      });
+      if (fresh.length){
+        try { lsSet("khasrana_rank_themes", JSON.stringify(un)); } catch(e){}
+        fresh.forEach(function(rt){ showAwardToast("🎨 ثيم حصري اتفتح: «" + rt.name + "» " + rt.icon); });
+        applyThemes();
+        paintAppThemeGrid();
+      }
+    }
+    function lbFetch(){
+      return sb("/rest/v1/profiles?select=id,username,display_name,avatar,photo_url,settings&limit=1000").then(function(res){
+        if (!res || !res.ok || !Array.isArray(res.data)) return null;
+        lbEntries = lbSortFor("points", lbBuildEntries(res.data));
+        lbKingUid = lbEntries.length ? lbEntries[0].uid : null;
+        lbFetchedAt = Date.now();
+        return lbEntries;
+      }).catch(function(){ return null; });
+    }
+    /* The quiet boot check: once per launch, after the account is
+       restored, compute the board so my rank of the day is recorded
+       (and any earned set unlocks) even if I never open the page. */
+    function lbSilentCheck(){
+      if (lbBootDone) return;
+      if (!lbMyUid()) return;
+      lbBootDone = true;
+      lbFetch().then(function(entries){
+        if (entries) lbRecordMyRank(lbPointsRank(lbMyUid()));
+      });
+    }
+    function lbOpen(){
+      lbFriendsKicked = false;
+      $("leaderOverlay").classList.add("show");
+      if (lbEntries && Date.now() - lbFetchedAt < 60000){ lbRender(); return; }
+      var list = $("lbList"); if (list) list.innerHTML = "";
+      var st = $("lbStatus"); if (st) st.textContent = "بنحمّل الليدربورد…";
+      lbFetch().then(function(entries){
+        if (entries) lbRecordMyRank(lbPointsRank(lbMyUid()));
+        lbRender();
+      });
+    }
+    function lbMedal(rank){ return rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : String(rank); }
+    function lbRowEl(e, rank){
+      var row = document.createElement("div");
+      row.className = "lb-row" + (rank === 1 ? " top1" : rank === 2 ? " top2" : rank === 3 ? " top3" : "") + (e.uid === lbMyUid() ? " me" : "");
+      var rk = document.createElement("span");
+      rk.className = "lb-rank";
+      rk.textContent = lbMedal(rank);
+      row.appendChild(rk);
+      var av = document.createElement("span");
+      av.className = "avatar";
+      paintAvatarEx(av, e.avatar, e.photoUrl, (e.name || "؟").charAt(0));
+      row.appendChild(av);
+      var tx = document.createElement("div");
+      tx.className = "lb-txt";
+      var nm = document.createElement("div");
+      nm.className = "lb-name";
+      nm.innerHTML = "<span class='nm'>" + escHtml(e.name) + "</span><span class='lvl-badge'>ليفل <b>" + e.level + "</b></span>";
+      tx.appendChild(nm);
+      if (lbKingUid && e.uid === lbKingUid){
+        var kg = document.createElement("div");
+        kg.className = "lb-king";
+        kg.textContent = "ملك الخسرانة 👑";
+        tx.appendChild(kg);
+      }
+      var sub = document.createElement("div");
+      sub.className = "lb-sub";
+      sub.textContent = "كسب " + e.wins + " · خسر " + e.losses + " · لعب " + e.played;
+      tx.appendChild(sub);
+      row.appendChild(tx);
+      var mt = document.createElement("div");
+      mt.className = "lb-metric";
+      if (lbTab === "wins") mt.innerHTML = "<b>" + e.wins + "</b><span>فوز</span>";
+      else if (lbTab === "level") mt.innerHTML = "<b>" + e.level + "</b><span>ليفل</span>";
+      else if (lbTab === "rate") mt.innerHTML = "<b>" + Math.round(e.rate * 100) + "%</b><span>نسبة فوز</span>";
+      else mt.innerHTML = "<b>" + e.points + "</b><span>نقطة</span>";
+      row.appendChild(mt);
+      row.addEventListener("click", function(){
+        plOpen({ uid: e.uid, name: e.name, avatar: e.avatar, photoUrl: e.photoUrl });
+      });
+      return row;
+    }
+    /* My pinned bar: my points rank + numbers when I am on the board,
+       an Arabic pointer when I am signed out or have not played yet. */
+    function lbPaintMe(){
+      var bar = $("lbMe");
+      if (!bar) return;
+      var myUid = lbMyUid(), me = null;
+      if (myUid && lbEntries) for (var i = 0; i < lbEntries.length; i++) if (lbEntries[i].uid === myUid) me = lbEntries[i];
+      bar.innerHTML = "";
+      bar.hidden = false;
+      if (!me){
+        var g = document.createElement("div");
+        g.className = "lb-me-guide";
+        g.textContent = myUid ? "العب أول ماتش ليك عشان تدخل الليدربورد 🏆" : "سجّل دخولك بحساب والعب ماتش عشان يظهر ترتيبك هنا 🏆";
+        bar.appendChild(g);
+        return;
+      }
+      var rank = lbPointsRank(myUid);
+      var rk = document.createElement("span");
+      rk.className = "lb-rank";
+      rk.textContent = rank <= 3 ? lbMedal(rank) : "#" + rank;
+      bar.appendChild(rk);
+      var av = document.createElement("span");
+      av.className = "avatar";
+      paintAvatarEx(av, me.avatar, me.photoUrl, (me.name || "؟").charAt(0));
+      bar.appendChild(av);
+      var tx = document.createElement("div");
+      tx.className = "lb-txt";
+      var nm = document.createElement("div");
+      nm.className = "lb-name";
+      nm.innerHTML = "<span class='nm'>" + escHtml(me.name) + "</span><span class='lvl-badge'>ليفل <b>" + me.level + "</b></span>";
+      tx.appendChild(nm);
+      if (lbKingUid && me.uid === lbKingUid){
+        var kg = document.createElement("div");
+        kg.className = "lb-king";
+        kg.textContent = "ملك الخسرانة 👑";
+        tx.appendChild(kg);
+      }
+      var sub = document.createElement("div");
+      sub.className = "lb-sub";
+      sub.textContent = "ترتيبك #" + rank + " — كسب " + me.wins + " · خسر " + me.losses;
+      tx.appendChild(sub);
+      bar.appendChild(tx);
+      var mt = document.createElement("div");
+      mt.className = "lb-metric";
+      mt.innerHTML = "<b>" + me.points + "</b><span>نقطة</span>";
+      bar.appendChild(mt);
+      bar.style.cursor = "pointer";
+      bar.onclick = function(){ plOpen({ uid: me.uid, name: me.name, avatar: me.avatar, photoUrl: me.photoUrl }); };
+    }
+    function lbRender(){
+      var st = $("lbStatus"), list = $("lbList"), note = $("lbNote");
+      if (!list) return;
+      document.querySelectorAll("#lbTabs .lb-tab").forEach(function(b){
+        b.classList.toggle("selected", b.getAttribute("data-lbtab") === lbTab);
+      });
+      note.textContent =
+        lbTab === "points" ? "النقط = نقطة على كل ماتش + ٣ نقط على كل فوز" :
+        lbTab === "rate" ? "بيظهر هنا بس اللي لعب ٥٠ ماتش على الأقل" :
+        lbTab === "friends" ? "ترتيبك انت وأصدقاؤك بالنقط" : "";
+      if (!lbEntries){
+        list.innerHTML = "";
+        st.textContent = "مش قادر أحمّل الليدربورد — اتأكد من النت وافتح الصفحة تاني";
+        lbPaintMe();
+        return;
+      }
+      var rows = lbEntries;
+      if (lbTab === "rate") rows = rows.filter(function(e){ return e.played >= 50; });
+      if (lbTab === "friends"){
+        var myUidF = lbMyUid();
+        if (!myUidF){
+          list.innerHTML = "";
+          st.textContent = "سجّل دخولك بحساب عشان تشوف ترتيبك بين أصدقائك 👥";
+          lbPaintMe();
+          return;
+        }
+        var fids = {};
+        fids[myUidF] = 1;
+        try { if (typeof frFriends !== "undefined") frFriends.forEach(function(f){ if (f && f.profile) fids[f.profile.id] = 1; }); } catch(e){}
+        rows = rows.filter(function(e){ return !!fids[e.uid]; });
+        // Friends not loaded yet this session — pull them ONCE per
+        // page opening, then repaint (the flag keeps a failed load
+        // from re-triggering itself through the repaint).
+        try {
+          if (!lbFriendsKicked && typeof frLoadedOnce !== "undefined" && !frLoadedOnce && typeof frLoad === "function" && typeof acctProfile !== "undefined" && acctProfile){
+            lbFriendsKicked = true;
+            frLoad(true).then(function(){ if ($("leaderOverlay").classList.contains("show") && lbTab === "friends") lbRender(); });
+          }
+        } catch(e){}
+      }
+      var sorted = lbSortFor(lbTab, rows);
+      list.innerHTML = "";
+      sorted.slice(0, 50).forEach(function(e, i){ list.appendChild(lbRowEl(e, i + 1)); });
+      st.textContent = sorted.length ? "" :
+        lbTab === "rate" ? "مفيش لاعب كمّل ٥٠ ماتش لحد دلوقتي — لسان نسبة الفوز بيفتح من ٥٠ ماتش" :
+        lbTab === "friends" ? "لسه مفيش ترتيب بينك وبين أصدقائك — العبوا ماتشات عشان تظهروا هنا" :
+        "لسه مفيش لاعبين لعبوا ماتشات — كن أول واحد يتصدّر الليدربورد 👑";
+      lbPaintMe();
+    }
+    $("leaderBackBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); $("leaderOverlay").classList.remove("show"); });
+    $("leaderOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
+    document.querySelectorAll("#lbTabs .lb-tab").forEach(function(b){
+      b.addEventListener("click", function(){
+        ensureAudio(); playCardSound();
+        lbTab = b.getAttribute("data-lbtab") || "points";
+        lbRender();
+      });
+    });
 
     /* ================= Accounts (Supabase, plain REST — no library) =================
        Phase 1 of «الحسابات»: the game talks to Supabase directly with
@@ -7018,6 +7657,7 @@
     function acctAfterLogin(){
       return acctFetchProfile().then(function(){
         if (typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
+        if (typeof lbSilentCheck === "function") lbSilentCheck();   // leaderboard: record today's rank quietly
         if (acctProfile){ acctApplyProfile(); acctRenderInView(); acctShowView("acctIn"); }
         else acctShowView("acctSetup");
         acctConvergeGoogleProfile();
@@ -7703,6 +8343,7 @@
             acctApplyNameLock();
             acctRenderChip();
             if (typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
+            if (typeof lbSilentCheck === "function") lbSilentCheck();   // leaderboard: record today's rank quietly
             if (acctProfile && typeof frStartSocial === "function") frStartSocial();
           });
         }
@@ -7829,7 +8470,7 @@
 
     /* ================= Update checker (فاحص التحديثات) =================
        APP_VERSION is THIS build's number — bump it on every publish; it
-       matches the «الإصدار 41» shown in «عن خسرانة» on the settings page.
+       matches the «الإصدار 43» shown in «عن خسرانة» on the settings page.
        Once per launch, after the splash, the game fetches version.json
        from the live site (no cache, 8s timeout). ANY failure — offline,
        404, bad JSON — is swallowed silently: the checker never breaks
@@ -7849,7 +8490,20 @@
        the apk_url so the system downloads the APK and offers to
        install it; in a browser it just reloads the page, which serves
        the new build. */
-    var APP_VERSION = 41;
+    var APP_VERSION = 43;
+    /* Every user-visible «current version» text is derived from
+       APP_VERSION here (not hard-coded in the markup), so bumping the
+       number above can never leave a stale version behind again: the
+       «عن خسرانة» line, the Settings update-check hint, and the
+       «أنت على أحدث إصدار» dialog all read it from this one constant. */
+    (function(){
+      var about = $("setAboutVer");
+      if (about) about.textContent = "الإصدار " + APP_VERSION;
+      var hint = $("setUpdateHint");
+      if (hint) hint.textContent = "دوس «تحقق» عشان تشوف لو في إصدار أجدد من " + APP_VERSION;
+      var okVer = $("updOkVer");
+      if (okVer) okVer.textContent = "إصدارك الحالي: " + APP_VERSION;
+    })();
     var UPDATE_INFO_URL = "https://ekaa2010.github.io/khasrana/version.json";
     var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
     var updAutoDone = false;   // the automatic check runs once per launch
@@ -8759,6 +9413,9 @@
       paintAvatarEx($("plAvatar"), plTarget.avatar, plTarget.photoUrl, (plTarget.name || "؟").charAt(0));
       $("plName").textContent = plTarget.name;
       $("plUser").textContent = "";
+      // The leaderboard champion's title rides on his public sheet too.
+      var plKingEl = $("plKing");
+      if (plKingEl) plKingEl.hidden = !(typeof lbKingUid !== "undefined" && lbKingUid && plTarget.uid && plTarget.uid === lbKingUid);
       $("plLevel").textContent = "—";
       ["plPlayed", "plWins", "plLosses", "plRate"].forEach(function(id){ $(id).textContent = "—"; });
       $("plFriendBox").innerHTML = "";
@@ -8774,6 +9431,14 @@
       $("plStats").style.display = "";
       st.textContent = "بنحمّل ملفه…";
       $("playerOverlay").classList.add("show");
+      // If the board was never computed this session, fetch it quietly
+      // so the champion's «ملك الخسرانة 👑» title can land on his sheet.
+      if (typeof lbFetch === "function" && typeof lbEntries !== "undefined" && !lbEntries){
+        lbFetch().then(function(){
+          var k = $("plKing");
+          if (k && plTarget && plTarget.uid && typeof lbKingUid !== "undefined" && lbKingUid) k.hidden = plTarget.uid !== lbKingUid;
+        });
+      }
       // Refresh the friendship state in the background, then the button.
       if (acctSession && acctProfile) frLoad(true).then(function(){ plPaintFriendBox(); });
       sb("/rest/v1/profiles?id=eq." + encodeURIComponent(plTarget.uid) + "&select=id,username,display_name,avatar,photo_url,settings").then(function(res){
@@ -8891,6 +9556,7 @@
         if ($("inviteOverlay").classList.contains("show")){ $("inviteOverlay").classList.remove("show"); return true; }
         if ($("rulesOverlay").classList.contains("show")){ $("rulesOverlay").classList.remove("show"); return true; }
         if ($("prizesOverlay").classList.contains("show")){ $("prizesOverlay").classList.remove("show"); return true; }
+        if ($("leaderOverlay").classList.contains("show")){ $("leaderOverlay").classList.remove("show"); return true; }
         if ($("acctOverlay").classList.contains("show")){ acctPageBack(); return true; }
         if ($("homeConfirm").classList.contains("show")){ $("homeConfirmNo").click(); return true; }
         var es = $("emoteStrip");
