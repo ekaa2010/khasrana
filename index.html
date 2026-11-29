@@ -1242,6 +1242,43 @@
       .splash-name{ font-family:"Cairo", sans-serif; font-weight:900; color:#fff; font-size:clamp(58px, 17vw, 86px); line-height:1.15; }
       .splash-en{ color:var(--gold-2); font-weight:800; font-size:15px; letter-spacing:.55em; margin-inline-start:.55em; margin-top:4px; }
 
+      /* ---------- Update progress + «تم التحديث» full screens ----------
+         Both reuse the splash identity (black ground, gold crown,
+         خسرانة / KHASRANA) as fixed full-screen layers. They sit below
+         the splash (z 200) and above every dialog. */
+      .upd-screen{
+        position:fixed; inset:0; z-index:150; background:#000;
+        display:none; align-items:center; justify-content:center;
+      }
+      .upd-screen.show{ display:flex; }
+      .upd-screen-inner{ text-align:center; padding:24px 22px; width:min(440px, 100%); animation:splashIn .8s ease both; }
+      .upd-screen .splash-crown{ width:min(190px, 52vw); }
+      .upd-screen .splash-name{ font-size:clamp(44px, 13vw, 64px); }
+      .upd-status{ color:#fff; font-weight:800; font-size:19px; margin:26px 0 0; line-height:1.7; }
+      .upd-bar{
+        margin:20px auto 0; height:16px; max-width:340px; border-radius:999px;
+        border:1.5px solid rgba(201,162,39,.65); background:#101408; overflow:hidden; position:relative;
+      }
+      .upd-bar-fill{
+        height:100%; width:0%; border-radius:999px;
+        background:linear-gradient(180deg, #f7e7ae, #d9b64a 55%, #9a7a1e);
+        transition:width .3s ease;
+      }
+      .upd-bar-fill.indet{ width:38%; transition:none; animation:updSlide 1.15s ease-in-out infinite alternate; }
+      @keyframes updSlide{ from{ margin-inline-start:0; } to{ margin-inline-start:62%; } }
+      .upd-pct{ color:var(--gold-2); font-weight:900; font-size:30px; margin-top:12px; min-height:38px; direction:ltr; }
+      .upd-newver{ color:#9fb0a4; font-weight:700; font-size:14.5px; margin-top:2px; }
+      .upd-perm{ margin-top:22px; }
+      .upd-perm p{ color:#ffd9a8; font-weight:800; font-size:16.5px; line-height:1.9; margin:0 0 14px; }
+      .upd-done-title{ color:#fff; font-weight:900; font-size:27px; margin:24px 0 0; }
+      .upd-done-ver{ font-size:16px; font-weight:900; color:var(--gold-2); margin:6px 0 0; }
+      .upd-done-list{
+        margin:16px auto 4px; max-width:340px; padding:0 20px 0 0; text-align:start;
+        font-size:14.5px; line-height:1.95; color:#e6ecdf; font-weight:700;
+      }
+      .upd-done-list li::marker{ color:var(--gold-2); }
+      .upd-screen .btn{ margin-top:22px; min-width:170px; }
+
       /* ---------- New home screen (Jawaker-style, خسرانة emerald/gold) ----------
          The start overlay switches to .home-mode while the home screen is
          up. The sheet is a full-screen, always-dark, no-scroll page in
@@ -2112,9 +2149,9 @@
           <div class="set-links">
             <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
           </div>
-          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 31</b></p>
+          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 32</b></p>
           <div class="set-row">
-            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 31</span></div>
+            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 32</span></div>
             <button class="btn" id="setUpdateBtn" type="button">تحقق</button>
           </div>
           <div class="set-acct-btns">
@@ -2171,9 +2208,75 @@
       <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="updOkTitle">
         <div class="m-logo">خسرانة</div>
         <h2 id="updOkTitle">أنت على أحدث إصدار ✓</h2>
-        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 31</p>
+        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 32</p>
         <p style="font-weight:700;line-height:1.8;margin:4px 0 2px">مفيش تحديثات جديدة دلوقتي — اللعبة عندك آخر نسخة.</p>
         <button class="btn primary" id="updOkBtn" type="button">تمام</button>
+      </div>
+    </div>
+
+    <!-- Update download progress: full-screen splash-style layer shown
+         while the native app downloads the APK in-app; it polls
+         AndroidBridge.getUpdateProgress() (see the checker block) -->
+    <div class="upd-screen" id="updProgressScreen" role="alertdialog" aria-modal="true" aria-labelledby="updProgStatus">
+      <div class="upd-screen-inner">
+        <svg class="splash-crown" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="updGoldA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f7e7ae"/><stop offset="55%" stop-color="#d9b64a"/><stop offset="100%" stop-color="#9a7a1e"/>
+            </linearGradient>
+          </defs>
+          <path d="M22,112 L34,48 L60,82 L84,40 L108,80 L130,32 L152,80 L176,40 L200,82 L226,48 L238,112 Q130,127 22,112 Z" fill="url(#updGoldA)" stroke="#6e5716" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="30" y="112" width="200" height="13" rx="6.5" fill="url(#updGoldA)" stroke="#6e5716" stroke-width="2.5"/>
+          <circle cx="84" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <circle cx="130" cy="118.5" r="4" fill="#7a1512"/>
+          <circle cx="176" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <text x="34" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+          <text x="84" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♣</text>
+          <text x="130" y="24" text-anchor="middle" font-size="27" fill="#2fbf71">♠</text>
+          <text x="176" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♦</text>
+          <text x="226" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+        </svg>
+        <div class="splash-name">خسرانة</div>
+        <div class="splash-en">KHASRANA</div>
+        <p class="upd-status" id="updProgStatus">جاري تحميل التحديث…</p>
+        <div class="upd-bar"><div class="upd-bar-fill indet" id="updProgFill"></div></div>
+        <div class="upd-pct" id="updProgPct"></div>
+        <p class="upd-newver" id="updProgVer">الإصدار الجديد: —</p>
+        <div class="upd-perm" id="updProgPerm" hidden>
+          <p>فعّل السماح بالتثبيت من الصفحة اللي اتفتحت وارجع دوس تحديث تاني</p>
+          <button class="btn primary" id="updProgHomeBtn" type="button">الرجوع للرئيسية</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- «تم التحديث»: one-time welcome on the first launch of a newer
+         build (khasrana_last_version < APP_VERSION — see the checker
+         block); sits just under the progress screen's layer -->
+    <div class="upd-screen" id="updatedScreen" style="z-index:149" role="alertdialog" aria-modal="true" aria-labelledby="updatedTitle">
+      <div class="upd-screen-inner">
+        <svg class="splash-crown" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="updGoldB" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f7e7ae"/><stop offset="55%" stop-color="#d9b64a"/><stop offset="100%" stop-color="#9a7a1e"/>
+            </linearGradient>
+          </defs>
+          <path d="M22,112 L34,48 L60,82 L84,40 L108,80 L130,32 L152,80 L176,40 L200,82 L226,48 L238,112 Q130,127 22,112 Z" fill="url(#updGoldB)" stroke="#6e5716" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="30" y="112" width="200" height="13" rx="6.5" fill="url(#updGoldB)" stroke="#6e5716" stroke-width="2.5"/>
+          <circle cx="84" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <circle cx="130" cy="118.5" r="4" fill="#7a1512"/>
+          <circle cx="176" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <text x="34" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+          <text x="84" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♣</text>
+          <text x="130" y="24" text-anchor="middle" font-size="27" fill="#2fbf71">♠</text>
+          <text x="176" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♦</text>
+          <text x="226" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+        </svg>
+        <div class="splash-name">خسرانة</div>
+        <div class="splash-en">KHASRANA</div>
+        <h2 class="upd-done-title" id="updatedTitle">تم التحديث بنجاح 🎉</h2>
+        <p class="upd-done-ver" id="updatedVer">الإصدار الجديد: —</p>
+        <ul class="upd-done-list" id="updatedList"></ul>
+        <button class="btn primary" id="updatedStartBtn" type="button">ابدأ</button>
       </div>
     </div>
 
@@ -6821,7 +6924,7 @@
 
     /* ================= Update checker (فاحص التحديثات) =================
        APP_VERSION is THIS build's number — bump it on every publish; it
-       matches the «الإصدار 31» shown in «عن خسرانة» on the settings page.
+       matches the «الإصدار 32» shown in «عن خسرانة» on the settings page.
        Once per launch, after the splash, the game fetches version.json
        from the live site (no cache, 8s timeout). ANY failure — offline,
        404, bad JSON — is swallowed silently: the checker never breaks
@@ -6833,13 +6936,15 @@
        Settings always shows it again. Download: when the Android app
        exposes its native bridge (window.AndroidBridge
        .downloadAndInstall) the button hands it the file's apk_url and
-       the app downloads the APK itself and opens the install screen;
+       the app downloads the APK itself and opens the install screen,
+       while a full-screen progress layer polls
+       AndroidBridge.getUpdateProgress() (see the progress block below);
        on an older APK without the bridge (WebView — the same
        acctIsWebView() detection that guards Google sign-in) it opens
        the apk_url so the system downloads the APK and offers to
        install it; in a browser it just reloads the page, which serves
        the new build. */
-    var APP_VERSION = 31;
+    var APP_VERSION = 32;
     var UPDATE_INFO_URL = "https://ekaa2010.github.io/khasrana/version.json";
     var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
     var updAutoDone = false;   // the automatic check runs once per launch
@@ -6877,6 +6982,12 @@
     }
     function updShowNotice(info){
       updInfo = info;
+      /* Remember this version's changelog lines: after the player
+         installs the update, the «تم التحديث» welcome (below) reads
+         them back to list what changed in the build they just got. */
+      try {
+        localStorage.setItem("khasrana_last_changelog", JSON.stringify({ version: info.version, lines: info.changelog }));
+      } catch(e){}
       $("updVer").textContent = "الإصدار الجديد: " + info.version + " — إصدارك الحالي: " + APP_VERSION;
       var ul = $("updList");
       ul.innerHTML = "";
@@ -6928,6 +7039,7 @@
         if (info && info.apk_url){
           if (window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstall === "function"){
             window.AndroidBridge.downloadAndInstall(info.apk_url);   // the app downloads the APK itself and opens the install screen
+            updShowProgress(info);   // full-screen in-app progress while it downloads (polled below)
             return;
           }
           if (acctIsWebView()){
@@ -6959,6 +7071,123 @@
       updAutoDone = true;
       updRunCheck(false);
     }, 2600);
+
+    /* ================= In-app update progress screen =================
+       While the native app downloads the APK (downloadAndInstall above),
+       this splash-style screen polls AndroidBridge.getUpdateProgress()
+       every ~300ms: 0–100 is the real percentage, -1 means «not started
+       / unavailable» (the bar stays indeterminate), 100 hands over to
+       the native installer (the app opens it itself), and -2 means
+       Android still needs the «install unknown apps» permission — the
+       native side has opened its settings page, so the screen tells the
+       player to enable it there and tap update again, with a way back
+       home. On an older APK whose bridge has no getUpdateProgress, the
+       screen simply stays in the indeterminate «جاري التحميل…» state
+       while the existing downloadAndInstall flow runs untouched —
+       graceful degradation, nothing breaks. */
+    var updProgTimer = null;
+    function updSetProgress(p){
+      var fill = $("updProgFill"), pct = $("updProgPct");
+      if (p < 0){
+        fill.classList.add("indet");
+        fill.style.width = "";
+        pct.textContent = "";
+      } else {
+        fill.classList.remove("indet");
+        fill.style.width = p + "%";
+        pct.textContent = p + "٪";
+      }
+    }
+    function updStopProgress(){
+      if (updProgTimer){ clearInterval(updProgTimer); updProgTimer = null; }
+    }
+    function updPollProgress(){
+      var raw = null, has = false;
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.getUpdateProgress === "function"){
+          has = true;
+          raw = window.AndroidBridge.getUpdateProgress();
+        }
+      } catch(e){}
+      if (!has){ updSetProgress(-1); return; }   // older APK: no exact percentage available
+      var p = (typeof raw === "number") ? raw : parseInt(raw, 10);
+      if (typeof p !== "number" || isNaN(p)) p = -1;
+      if (p === -2){
+        updStopProgress();
+        updSetProgress(-1);
+        $("updProgStatus").textContent = "محتاج إذن التثبيت";
+        $("updProgPerm").hidden = false;
+        return;
+      }
+      if (p >= 100){
+        updSetProgress(100);
+        $("updProgStatus").textContent = "اكتمل التحميل — جاري فتح التثبيت…";
+        updStopProgress();   // the native app opens the installer itself
+        return;
+      }
+      updSetProgress(p >= 0 ? p : -1);
+    }
+    function updShowProgress(info){
+      $("updProgVer").textContent = "الإصدار الجديد: " + info.version;
+      $("updProgStatus").textContent = "جاري تحميل التحديث…";
+      $("updProgPerm").hidden = true;
+      updSetProgress(-1);
+      $("updProgressScreen").classList.add("show");
+      updStopProgress();
+      updProgTimer = setInterval(updPollProgress, 300);
+      updPollProgress();
+    }
+    $("updProgHomeBtn").addEventListener("click", function(){
+      updStopProgress();
+      $("updProgressScreen").classList.remove("show");
+    });
+
+    /* ================= «تم التحديث» welcome =================
+       khasrana_last_version remembers the build the player last ran.
+       First launch ever: store APP_VERSION silently, show nothing. A
+       stored version OLDER than APP_VERSION means the app was just
+       updated: show the welcome once — logo, «تم التحديث بنجاح 🎉»,
+       the new version number and the changelog lines saved by the
+       update notice that offered this very update (or a generic line
+       when none were saved) — and store the current version when
+       «ابدأ» is tapped. The screen is added under the splash, so it is
+       revealed as the splash fades. */
+    (function(){
+      var last = null;
+      try {
+        var rawV = localStorage.getItem("khasrana_last_version");
+        if (rawV !== null && rawV !== "") last = parseInt(rawV, 10);
+      } catch(e){}
+      if (last === null || typeof last !== "number" || isNaN(last)){
+        try { localStorage.setItem("khasrana_last_version", String(APP_VERSION)); } catch(e){}
+        return;
+      }
+      if (last >= APP_VERSION){
+        try { localStorage.setItem("khasrana_last_version", String(APP_VERSION)); } catch(e){}
+        return;
+      }
+      var lines = [];
+      try {
+        var saved = JSON.parse(localStorage.getItem("khasrana_last_changelog") || "null");
+        if (saved && saved.version === APP_VERSION && Array.isArray(saved.lines)){
+          saved.lines.forEach(function(x){ if (typeof x === "string" && x.trim()) lines.push(x); });
+        }
+      } catch(e){}
+      if (!lines.length) lines = ["تحسينات وإصلاحات جديدة في اللعبة"];
+      $("updatedVer").textContent = "الإصدار الجديد: " + APP_VERSION;
+      var ul = $("updatedList");
+      ul.innerHTML = "";
+      lines.forEach(function(line){
+        var li = document.createElement("li");
+        li.textContent = line;
+        ul.appendChild(li);
+      });
+      $("updatedScreen").classList.add("show");
+    })();
+    $("updatedStartBtn").addEventListener("click", function(){
+      try { localStorage.setItem("khasrana_last_version", String(APP_VERSION)); } catch(e){}
+      $("updatedScreen").classList.remove("show");
+    });
 
     /* ================= Friends, presence & invites =================
        Phase 2 of «الحسابات», on the SAME sb() helper and session:
@@ -7504,6 +7733,11 @@
        remembers its dismissal, «هل انت متأكد؟» is answered with «لا»). */
     window.__khasranaBack = function(){
       try {
+        if ($("updProgressScreen").classList.contains("show")){
+          if (!$("updProgPerm").hidden) $("updProgHomeBtn").click();
+          return true;   // mid-download the progress screen stays up; only its permission state has a way out (home)
+        }
+        if ($("updatedScreen").classList.contains("show")){ $("updatedStartBtn").click(); return true; }
         if ($("updateOverlay").classList.contains("show")){ $("updLaterBtn").click(); return true; }
         if ($("updOkOverlay").classList.contains("show")){ $("updOkBtn").click(); return true; }
         var ib = $("inviteBanner");
