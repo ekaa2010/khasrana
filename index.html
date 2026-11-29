@@ -510,9 +510,11 @@
         text-align:center;
       }
       .start-close{
-        position:absolute; top:10px; inset-inline-end:10px; z-index:9; width:38px; height:38px; min-height:38px;
-        border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(0,0,0,.4);
-        color:#e8ece9; font-size:15px; cursor:pointer; display:none;
+        position:absolute; top:10px; inset-inline-end:10px; z-index:9; width:46px; height:46px; min-height:46px;
+        border-radius:50%; border:1.5px solid var(--gold);
+        background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.14), rgba(0,0,0,.5));
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.15), 0 3px 9px rgba(0,0,0,.42);
+        color:var(--gold-2); font-size:16px; cursor:pointer; display:none;
       }
       .start-overlay.can-close .start-close{ display:block; }
       .start-logo-card{
@@ -652,11 +654,22 @@
          mid-game «تغيير الإعدادات» detour), the floating ✕ overlays the
          bar's end — keep the bar title clear of it. */
       .start-overlay.can-close .setup-head{ padding-inline-end:52px; }
+      /* THE back button — one shape for every page and sheet in the
+         game (settings, account, friends, matches, awards, rules, the
+         setup screens, rooms, lobby, ☰ menu, chat, player profile,
+         invite picker): a 46px gold-rimmed circle with the RTL back
+         arrow, always in the page bar's top corner, always doing the
+         same thing — close this page and return to the one before it.
+         window.__khasranaBack (the Android hardware back) mirrors the
+         on-screen button exactly on every page. No page may restyle
+         or resize it. */
       .back-btn{
         font-family:inherit; cursor:pointer; flex:0 0 auto;
-        width:40px; height:40px; min-height:40px; border-radius:50%;
-        border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.4);
-        color:#e8ece9; font-size:19px; line-height:1;
+        width:46px; height:46px; min-height:46px; border-radius:50%;
+        border:1.5px solid var(--gold); color:var(--gold-2);
+        background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.14), rgba(0,0,0,.5));
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.15), 0 3px 9px rgba(0,0,0,.42);
+        font-size:20px; line-height:1;
         display:flex; align-items:center; justify-content:center;
       }
       .back-btn:active{ transform:scale(.95); }
@@ -682,6 +695,13 @@
       /* t11 «قاعة الأبطال» — the exclusive champions-hall felt (award reward):
          near-black hall lit by rich gold. */
       html[data-table="t11"], .tt-11{ --felt-a:#4a3d1c; --felt-b:#332a13; --felt-c:#201a0c; --felt-d:#120e05; --edge-a:#57491c; --edge-b:#382e10; --edge-c:#1d1706; --gold:#d9b64a; --gold-2:#ecd284; --gold-3:#f7e7ae; --gold-dim:#9a7a1e; }
+      /* t12–t14 — the three feminine styles (v41), free for everyone:
+         soft pink + rose gold, calm lavender + violet silver, light
+         peach + soft gold. Same variable shape as every table theme, so
+         the felt logos (color:var(--gold-2)) tint with them for free. */
+      html[data-table="t12"], .tt-12{ --felt-a:#e39ec0; --felt-b:#cf7ba4; --felt-c:#b05885; --felt-d:#8c3f66; --edge-a:#a34e76; --edge-b:#7e3a5c; --edge-c:#57253f; --gold:#d99a8c; --gold-2:#f0c0ae; --gold-3:#fbe3d8; --gold-dim:#a06a5c; }
+      html[data-table="t13"], .tt-13{ --felt-a:#a491d6; --felt-b:#8671c2; --felt-c:#6650a3; --felt-d:#4a387c; --edge-a:#5a4694; --edge-b:#42326e; --edge-c:#2c2049; --gold:#c9bce8; --gold-2:#e2d8f6; --gold-3:#f2ecfc; --gold-dim:#8d7cb8; }
+      html[data-table="t14"], .tt-14{ --felt-a:#f2b183; --felt-b:#e79a67; --felt-c:#d37f4b; --felt-d:#b0622f; --edge-a:#c06f3c; --edge-b:#96552a; --edge-c:#653818; --gold:#dfae6a; --gold-2:#f2d09a; --gold-3:#faecd0; --gold-dim:#a87f42; }
 
       html[data-cards="c1"], .ct-1{ --face-bg:linear-gradient(170deg,#ffffff,#fdfcf7 70%,#f4f1e6); --face-ink:#23202b; --face-red:#c1272d; --face-line:#ddd6c2; --face-ring:#fffdf6; --card-back-bg:radial-gradient(120% 90% at 50% 0%, #116149 0%, #0a4230 45%, #062a1f 100%); --card-back-frame:#d9b64a; --card-back-frame-soft:rgba(217,182,74,.55); --card-back-logo:#ecd284; }
       html[data-cards="c2"], .ct-2{ --face-bg:linear-gradient(170deg,#2c2c33,#17171c 70%,#0b0b0f); --face-ink:#e3c566; --face-red:#e08a3c; --face-line:#45402a; --face-ring:#0b0b0f; --card-back-bg:repeating-linear-gradient(45deg, rgba(217,182,74,.15) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, rgba(217,182,74,.15) 0 2px, transparent 2px 16px), radial-gradient(120% 90% at 50% 0%, #2b2b31 0%, #151519 50%, #060607 100%); --card-back-frame:#d9b64a; --card-back-frame-soft:rgba(217,182,74,.55); --card-back-logo:#ecd284; }
@@ -696,6 +716,40 @@
       /* c11 «ذهبي الأبطال» — the exclusive champions-gold cards (award reward):
          a deep, jewel-like gold back with a dark engraved frame. */
       html[data-cards="c11"], .ct-11{ --face-bg:linear-gradient(170deg,#fffef8,#fdf9ea 70%,#f6edcb); --face-ink:#2b2110; --face-red:#a01e28; --face-line:#e3d194; --face-ring:#d9b64a; --card-back-bg:repeating-linear-gradient(45deg, rgba(62,44,4,.20) 0 2px, transparent 2px 13px), repeating-linear-gradient(-45deg, rgba(62,44,4,.20) 0 2px, transparent 2px 13px), radial-gradient(120% 90% at 50% 0%, #f7e08a 0%, #dcb84a 42%, #a37f16 78%, #7c5f0e 100%); --card-back-frame:#4a3606; --card-back-frame-soft:rgba(74,54,6,.6); --card-back-logo:#33270a; }
+      /* c12–c14 — the feminine card styles (v41), free for everyone.
+         Faces stay the classic readable print (white stock, dark ink,
+         classic red) with only a whisper of the style's tint; the backs
+         carry the style's colors and keep the full «خسرانة» / KHASRANA
+         branding inside the frame, plus a delicate corner ornament
+         (hearts / tiny blossoms) drawn by the rules right below. */
+      html[data-cards="c12"], .ct-12{ --face-bg:linear-gradient(170deg,#ffffff,#fffafb 70%,#fdeef3); --face-ink:#33222b; --face-red:#c1272d; --face-line:#eed3dd; --face-ring:#fffafd; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.12) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #e58bb4 0%, #cf649a 45%, #a83e74 100%); --card-back-frame:#eec0ae; --card-back-frame-soft:rgba(238,192,174,.55); --card-back-logo:#fff3ec; }
+      html[data-cards="c13"], .ct-13{ --face-bg:linear-gradient(170deg,#ffffff,#fbf9ff 70%,#efe9fa); --face-ink:#2b2340; --face-red:#b03050; --face-line:#ddd2f0; --face-ring:#fdfbff; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.10) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.10) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #8f78c6 0%, #6a4fae 45%, #452e7d 100%); --card-back-frame:#cfc3ec; --card-back-frame-soft:rgba(207,195,236,.55); --card-back-logo:#f2ecfd; }
+      html[data-cards="c14"], .ct-14{ --face-bg:linear-gradient(170deg,#ffffff,#fffaf4 70%,#fdeed9); --face-ink:#33261c; --face-red:#c0392b; --face-line:#f0d9bd; --face-ring:#fffcf7; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #f2a878 0%, #e07f4e 45%, #b85a2a 100%); --card-back-frame:#f4d194; --card-back-frame-soft:rgba(244,209,148,.55); --card-back-logo:#fff8ec; }
+      /* Corner ornaments on the feminine backs: a tiny heart / blossom
+         tucked into two opposite corners of the frame — the branding in
+         the middle is untouched. Applies to the live backs and to the
+         picker previews (.ct-N) alike. */
+      html[data-cards="c12"] .card.back .back-frame, .ct-12 .back-frame,
+      html[data-cards="c13"] .card.back .back-frame, .ct-13 .back-frame,
+      html[data-cards="c14"] .card.back .back-frame, .ct-14 .back-frame{ position:relative; }
+      html[data-cards="c12"] .card.back .back-frame::before, .ct-12 .back-frame::before,
+      html[data-cards="c12"] .card.back .back-frame::after, .ct-12 .back-frame::after{ content:"♥"; }
+      html[data-cards="c13"] .card.back .back-frame::before, .ct-13 .back-frame::before,
+      html[data-cards="c13"] .card.back .back-frame::after, .ct-13 .back-frame::after{ content:"✿"; }
+      html[data-cards="c14"] .card.back .back-frame::before, .ct-14 .back-frame::before,
+      html[data-cards="c14"] .card.back .back-frame::after, .ct-14 .back-frame::after{ content:"❀"; }
+      html[data-cards="c12"] .card.back .back-frame::before, .ct-12 .back-frame::before,
+      html[data-cards="c13"] .card.back .back-frame::before, .ct-13 .back-frame::before,
+      html[data-cards="c14"] .card.back .back-frame::before, .ct-14 .back-frame::before{
+        position:absolute; top:1px; left:3px; font-size:calc(var(--cw) * .15); line-height:1;
+        color:var(--card-back-frame); opacity:.85; pointer-events:none;
+      }
+      html[data-cards="c12"] .card.back .back-frame::after, .ct-12 .back-frame::after,
+      html[data-cards="c13"] .card.back .back-frame::after, .ct-13 .back-frame::after,
+      html[data-cards="c14"] .card.back .back-frame::after, .ct-14 .back-frame::after{
+        position:absolute; bottom:1px; right:3px; font-size:calc(var(--cw) * .15); line-height:1;
+        color:var(--card-back-frame); opacity:.85; pointer-events:none;
+      }
 
       /* ================= APP THEMES (مظهر التطبيق) =================
          The app-wide look, chosen on the settings page: accent family
@@ -710,6 +764,12 @@
       html[data-app="a4"]{ --gold:#9a7bd0; --gold-2:#cdbcf2; --gold-3:#efe8fa; --gold-dim:#6f5ba3; --panel-line:rgba(154,123,208,.35); --pri-a:#e2d4f7; --pri-b:#9a7bd0; --pri-c:#6f5ba3; --ui-deep-hi:#553d85; --ui-deep-a:#2c1c49; --ui-deep-b:#1d1233; --bg-tint:rgba(56,42,92,.55); }
       html[data-app="a5"]{ --gold:#d9b64a; --gold-2:#ecd284; --gold-3:#f7e7ae; --gold-dim:#9a7a1e; --panel-line:rgba(217,182,74,.35); --pri-a:#ffe9a8; --pri-b:#d9b64a; --pri-c:#9a7a1e; --ui-deep-hi:#4a3d14; --ui-deep-a:#1a1608; --ui-deep-b:#0a0803; --bg-tint:rgba(52,46,26,.55); }
       html[data-app="a6"]{ --gold:#9c9a3f; --gold-2:#d8d488; --gold-3:#f2f0cd; --gold-dim:#6f6d2a; --panel-line:rgba(156,154,63,.35); --pri-a:#e8e49a; --pri-b:#9c9a3f; --pri-c:#6f6d2a; --ui-deep-hi:#5c5a26; --ui-deep-a:#2e2c10; --ui-deep-b:#1a1908; --bg-tint:rgba(62,60,30,.55); }
+      /* a7–a9 — the feminine app styles (v41), free for everyone: the
+         same variable shape as a1–a6, so the whole UI (and the felt
+         logos riding on --gold-2) recolors with the style. */
+      html[data-app="a7"]{ --gold:#cf8a76; --gold-2:#efbfa9; --gold-3:#fbe7db; --gold-dim:#9c6353; --panel-line:rgba(207,138,118,.35); --pri-a:#f6cdb8; --pri-b:#cf8a76; --pri-c:#9c6353; --ui-deep-hi:#8a4a5e; --ui-deep-a:#4a2233; --ui-deep-b:#2e1420; --bg-tint:rgba(92,44,60,.55); }
+      html[data-app="a8"]{ --gold:#a58fd6; --gold-2:#cfc0f0; --gold-3:#eee8fc; --gold-dim:#7462a3; --panel-line:rgba(165,143,214,.35); --pri-a:#ddcff7; --pri-b:#a58fd6; --pri-c:#7462a3; --ui-deep-hi:#4c3a78; --ui-deep-a:#2a1e4c; --ui-deep-b:#1a1233; --bg-tint:rgba(64,50,104,.55); }
+      html[data-app="a9"]{ --gold:#dfa05e; --gold-2:#f2c894; --gold-3:#fbeed6; --gold-dim:#a5763d; --panel-line:rgba(223,160,94,.35); --pri-a:#f8dcb2; --pri-b:#dfa05e; --pri-c:#a5763d; --ui-deep-hi:#7c4c2a; --ui-deep-a:#452a16; --ui-deep-b:#2b1909; --bg-tint:rgba(96,62,34,.55); }
 
       /* ---------- Appearance picker (☰ menu grids + start-screen cyclers) ---------- */
       .appearance{ margin-top:14px; border-top:1px solid rgba(201,162,39,.3); padding-top:12px; }
@@ -831,11 +891,8 @@
         box-shadow:0 6px 18px rgba(0,0,0,.45);
       }
       #settingsOverlay .page-title{ color:var(--gold-2); letter-spacing:.01em; }
-      #settingsOverlay .back-btn{
-        border-color:var(--gold-dim); color:var(--gold-3);
-        background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.14), rgba(0,0,0,.45));
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 3px 9px rgba(0,0,0,.45);
-      }
+      /* (The settings page's back button is the unified .back-btn —
+         no per-page override, by design.) */
       #settingsOverlay .page-body{ padding-top:18px; }
       #settingsOverlay .set-sec{
         position:relative;
@@ -999,14 +1056,8 @@
         padding:9px 14px; border-bottom:1px solid rgba(201,162,39,.32);
       }
       .chat-title{ font-weight:900; color:var(--gold-2); font-size:15.5px; }
-      .chat-close{
-        font-family:inherit; cursor:pointer; flex:0 0 auto;
-        width:36px; height:36px; min-height:36px; border-radius:50%;
-        border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.4);
-        color:#e8ece9; font-size:14px; line-height:1;
-        display:flex; align-items:center; justify-content:center;
-      }
-      .chat-close:active{ transform:scale(.94); }
+      /* The chat's close is the unified .back-btn too (see its rule) —
+         it just sits at the panel head's end corner. */
       .chat-msgs{
         flex:1; overflow-y:auto; padding:12px;
         display:flex; flex-direction:column; gap:8px;
@@ -1327,6 +1378,98 @@
       .invite-banner[hidden]{ display:none; }
       .invite-banner .btn{ margin-top:0; }
       .ib-txt{ font-weight:900; font-size:15px; color:var(--gold-3); flex:1 1 150px; line-height:1.6; }
+
+      /* ---------- Profiles & levels (v40) ----------
+         «حسابي» is now a full profile in the settings page's royal
+         finish: a big sheened profile card (photo/character, name,
+         @username, friend code, level badge + progress, top award
+         title), a stats row, then full-width action rows with icons
+         and chevrons instead of the old floating buttons. The same
+         card + stats serve the OTHER player's profile sheet
+         (#playerOverlay), opened from an online opponent's seat, a
+         lobby seat, or a friend row. The level everywhere comes from
+         the local awards stats (level = 1 + a level per 5 matches)
+         and is published into profiles.settings.stats at match end
+         so other players see it. All accents ride the app-theme
+         variables, exactly like the settings luxe. */
+      #acctOverlay{
+        background:
+          radial-gradient(130% 46% at 50% -8%, var(--bg-tint) 0%, transparent 62%),
+          radial-gradient(95% 36% at 50% 112%, var(--panel-line) 0%, transparent 62%),
+          linear-gradient(180deg, var(--ui-deep-a) 0%, var(--ui-deep-b) 52%, #030507 100%);
+      }
+      #acctOverlay .page-bar{
+        background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.35)), rgba(4,6,5,.97);
+        border-bottom:1px solid var(--gold-dim);
+        box-shadow:0 6px 18px rgba(0,0,0,.45);
+      }
+      #acctOverlay .page-title{ color:var(--gold-2); }
+      .prof-card{
+        position:relative; align-items:flex-start;
+        background:linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.015) 48%, rgba(0,0,0,.30));
+        border:1px solid var(--gold); border-radius:18px;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 9px 22px rgba(0,0,0,.42);
+        padding:16px; margin-bottom:12px; overflow:hidden;
+      }
+      .prof-card::before{
+        content:""; position:absolute; top:0; inset-inline:16px; height:1px; pointer-events:none;
+        background:linear-gradient(90deg, transparent, var(--gold-2), transparent); opacity:.6;
+      }
+      .prof-card .acct-av{ width:84px; height:84px; font-size:26px; flex:0 0 auto; }
+      .prof-title{
+        font-size:13px; font-weight:900; color:var(--gold-2); margin-top:2px; line-height:1.5;
+      }
+      .prof-level-row{ display:flex; align-items:center; gap:9px; margin-top:9px; }
+      .prof-level-row .home-progress{ max-width:170px; }
+      .prof-level-note{ font-size:11.5px; font-weight:700; color:#aebbb2; margin-top:5px; line-height:1.6; }
+      .lvl-badge{
+        display:inline-flex; align-items:center; gap:3px; flex:0 0 auto;
+        font-size:11.5px; font-weight:900; line-height:1.5; white-space:nowrap;
+        padding:1px 9px; border-radius:999px;
+        background:linear-gradient(180deg,var(--pri-a),var(--pri-b)); color:#241a02;
+        border:1px solid var(--gold-3); box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      .lvl-badge.big{ font-size:13px; padding:3px 13px; }
+      .lvl-badge b{ font-size:1.12em; }
+      .prof-stats{ margin:0 0 14px; }
+      .prof-stats .mstat{
+        background:linear-gradient(165deg, rgba(255,255,255,.06), rgba(0,0,0,.24));
+        border:1px solid var(--panel-line); border-radius:14px;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 6px 14px rgba(0,0,0,.35);
+      }
+      /* Full-width action rows (مبارياتي / الأصدقاء / الجوائز / …) */
+      .acct-actions{ display:flex; flex-direction:column; gap:9px; margin-top:2px; }
+      .acct-act-row{
+        font-family:inherit; cursor:pointer; position:relative;
+        display:flex; align-items:center; gap:12px; width:100%;
+        padding:13px 15px; min-height:52px; border-radius:15px; text-align:start;
+        background:linear-gradient(165deg, rgba(255,255,255,.06), rgba(255,255,255,.015) 48%, rgba(0,0,0,.26));
+        border:1px solid var(--panel-line); color:var(--cream);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 6px 14px rgba(0,0,0,.35);
+        transition:transform .08s, border-color .15s;
+      }
+      .acct-act-row:active{ transform:scale(.985); }
+      .acct-act-row .aar-ico{ font-size:20px; line-height:1; flex:0 0 auto; }
+      .acct-act-row .aar-txt{ flex:1; font-size:15.5px; font-weight:900; }
+      .acct-act-row .aar-chev{ font-size:21px; font-weight:900; color:var(--gold-2); line-height:1; flex:0 0 auto; }
+      .acct-act-row .fr-badge{ position:static; border-color:rgba(0,0,0,.35); }
+      .acct-act-row.danger .aar-txt{ color:#ff9d8a; }
+      /* Other player's profile sheet */
+      #playerOverlay{
+        background:
+          radial-gradient(130% 46% at 50% -8%, var(--bg-tint) 0%, transparent 62%),
+          linear-gradient(180deg, var(--ui-deep-a) 0%, var(--ui-deep-b) 52%, #030507 100%);
+      }
+      #playerOverlay .page-bar{
+        background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.35)), rgba(4,6,5,.97);
+        border-bottom:1px solid var(--gold-dim);
+      }
+      #playerOverlay .page-title{ color:var(--gold-2); }
+      .pl-friend-box{ margin-top:6px; }
+      .pl-friend-box .btn{ width:100%; margin-top:0; }
+      /* Tappable people: lobby seats, online opponent seats, friend rows */
+      .lobby-seat.pl-openable, .fr-row.pl-openable{ cursor:pointer; }
+      .seat.pl-openable .av-wrap, .seat.pl-openable .name-pill{ cursor:pointer; }
 
       @media (max-width:560px){
         .felt{ border-radius:34px; min-height:348px; padding:32px 10px 22px; }
@@ -1754,9 +1897,9 @@
         var _tt = localStorage.getItem("khasrana_table_theme");
         var _ct = localStorage.getItem("khasrana_card_theme");
         var _at = localStorage.getItem("khasrana_app_theme");
-        if (!/^t([1-9]|1[01])$/.test(_tt || "")) _tt = "t1";
-        if (!/^c([1-9]|1[01])$/.test(_ct || "")) _ct = "c1";
-        if (!/^a[1-6]$/.test(_at || "")) _at = "a1";
+        if (!/^t([1-9]|1[0-4])$/.test(_tt || "")) _tt = "t1";
+        if (!/^c([1-9]|1[0-4])$/.test(_ct || "")) _ct = "c1";
+        if (!/^a[1-9]$/.test(_at || "")) _at = "a1";
         document.documentElement.setAttribute("data-table", _tt);
         document.documentElement.setAttribute("data-cards", _ct);
         document.documentElement.setAttribute("data-app", _at);
@@ -2354,9 +2497,9 @@
           <div class="set-links">
             <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
           </div>
-          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 39</b></p>
+          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 41</b></p>
           <div class="set-row">
-            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 39</span></div>
+            <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 41</span></div>
             <button class="btn" id="setUpdateBtn" type="button">تحقق</button>
           </div>
           <div class="set-acct-btns">
@@ -2420,7 +2563,7 @@
       <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="updOkTitle">
         <div class="m-logo">خسرانة</div>
         <h2 id="updOkTitle">أنت على أحدث إصدار ✓</h2>
-        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 39</p>
+        <p class="upd-ver" id="updOkVer">إصدارك الحالي: 41</p>
         <p style="font-weight:700;line-height:1.8;margin:4px 0 2px">مفيش تحديثات جديدة دلوقتي — اللعبة عندك آخر نسخة.</p>
         <button class="btn primary" id="updOkBtn" type="button">تمام</button>
       </div>
@@ -2535,25 +2678,39 @@
           <p class="online-err" id="acctSetupErr"></p>
         </div>
 
-        <!-- Logged in: profile card + actions -->
+        <!-- Logged in: the full profile — big card (photo/character,
+             name, @username, friend code, level + progress, top award
+             title), a stats row, then full-width action rows. -->
         <div id="acctIn" hidden>
-          <div class="acct-card">
+          <div class="acct-card prof-card">
             <span class="avatar acct-av" id="acctCardAv">؟</span>
             <div class="acct-card-txt">
               <div class="acct-disp" id="acctDispName">لاعب</div>
               <div class="acct-user" id="acctUserName">@…</div>
+              <div class="prof-title" id="acctAwardTitle" hidden></div>
               <div class="acct-code-row">كود الصديق: <b id="acctFriendCode">------</b>
                 <button class="btn acct-copy" id="acctCopyCodeBtn" type="button">نسخ</button>
               </div>
               <p class="online-status" id="acctCopyNote" style="margin:2px 0 0"></p>
+              <div class="prof-level-row">
+                <span class="lvl-badge big">ليفل <b id="acctLevelNum">1</b></span>
+                <span class="home-progress"><span class="home-progress-fill" id="acctLevelFill"></span><span class="home-progress-txt" id="acctLevelTxt">0%</span></span>
+              </div>
+              <div class="prof-level-note" id="acctLevelNote"></div>
             </div>
           </div>
-          <div class="mp-row">
-            <button class="btn primary" id="acctMatchesBtn" type="button">🏆 مبارياتي</button>
-            <button class="btn" id="acctPhotoBtn" type="button">📷 تغيير صورتي</button>
+          <div class="mstats prof-stats">
+            <div class="mstat"><b id="acctStatPlayed">0</b><span>مباريات</span></div>
+            <div class="mstat"><b id="acctStatWins">0</b><span>انتصارات</span></div>
+            <div class="mstat"><b id="acctStatLosses">0</b><span>هزائم</span></div>
+            <div class="mstat"><b id="acctStatRate">0%</b><span>نسبة الفوز</span></div>
           </div>
-          <div class="mp-row">
-            <button class="btn" id="acctFriendsBtn" type="button">👥 الأصدقاء<span class="fr-badge" id="frBadge" hidden>0</span></button>
+          <div class="acct-actions">
+            <button class="acct-act-row" id="acctMatchesBtn" type="button"><span class="aar-ico" aria-hidden="true">🏆</span><span class="aar-txt">مبارياتي</span><span class="aar-chev" aria-hidden="true">‹</span></button>
+            <button class="acct-act-row" id="acctFriendsBtn" type="button"><span class="aar-ico" aria-hidden="true">👥</span><span class="aar-txt">الأصدقاء</span><span class="fr-badge" id="frBadge" hidden>0</span><span class="aar-chev" aria-hidden="true">‹</span></button>
+            <button class="acct-act-row" id="acctPrizesBtn" type="button"><span class="aar-ico" aria-hidden="true">🎖️</span><span class="aar-txt">الجوائز</span><span class="aar-chev" aria-hidden="true">‹</span></button>
+            <button class="acct-act-row" id="acctPhotoBtn" type="button"><span class="aar-ico" aria-hidden="true">📷</span><span class="aar-txt">تغيير صورتي</span><span class="aar-chev" aria-hidden="true">‹</span></button>
+            <button class="acct-act-row danger" id="acctLogoutBtn" type="button"><span class="aar-ico" aria-hidden="true">🚪</span><span class="aar-txt">تسجيل خروج</span><span class="aar-chev" aria-hidden="true">‹</span></button>
           </div>
           <input type="file" id="acctPhotoFile" accept="image/*" hidden />
           <div id="acctLinkBox" hidden>
@@ -2565,7 +2722,6 @@
             <p class="online-err" id="acctLinkErr"></p>
           </div>
           <p class="online-status" id="acctStatus"></p>
-          <button class="btn" id="acctLogoutBtn" type="button">تسجيل خروج</button>
         </div>
 
         <!-- My matches: the recorded history for this account -->
@@ -2594,6 +2750,43 @@
           <p class="online-status" id="frStatus">بنحمّل أصدقاءك…</p>
         </div>
 
+      </div>
+      </div>
+    </div>
+
+    <!-- Another player's profile sheet: opened by tapping an online
+         opponent's avatar/name on the table, a seat in the lobby, or a
+         friend in the friends list. Shows his photo/character, name,
+         @username, level and public stats (from his profiles row, via
+         the uid the server distributes), plus the friendship-state
+         button. A guest with no uid (or a bot) shows name + character
+         only, with no add button. Painted by plOpen() in the profiles
+         module. -->
+    <div class="page" id="playerOverlay" style="z-index:93">
+      <div class="page-bar">
+        <button class="back-btn" id="playerBackBtn" type="button" aria-label="رجوع">→</button>
+        <h2 class="page-title">ملف اللاعب</h2>
+      </div>
+      <div class="page-body">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="ملف اللاعب">
+        <div class="acct-card prof-card">
+          <span class="avatar acct-av" id="plAvatar">؟</span>
+          <div class="acct-card-txt">
+            <div class="acct-disp" id="plName">لاعب</div>
+            <div class="acct-user" id="plUser"></div>
+            <div class="prof-level-row" id="plLevelRow">
+              <span class="lvl-badge big">ليفل <b id="plLevel">—</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="mstats prof-stats" id="plStats">
+          <div class="mstat"><b id="plPlayed">—</b><span>لعب</span></div>
+          <div class="mstat"><b id="plWins">—</b><span>كسب</span></div>
+          <div class="mstat"><b id="plLosses">—</b><span>خسر</span></div>
+          <div class="mstat"><b id="plRate">—</b><span>نسبة الفوز</span></div>
+        </div>
+        <p class="online-status" id="plStatus"></p>
+        <div class="pl-friend-box" id="plFriendBox"></div>
       </div>
       </div>
     </div>
@@ -2662,7 +2855,7 @@
       <div class="chat-panel" role="dialog" aria-modal="true" aria-label="شات الغرفة">
         <div class="chat-head">
           <span class="chat-title">💬 شات الغرفة</span>
-          <button class="chat-close" id="chatCloseBtn" type="button" aria-label="إغلاق الشات">✕</button>
+          <button class="back-btn" id="chatCloseBtn" type="button" aria-label="رجوع">→</button>
         </div>
         <div class="chat-msgs" id="chatMsgs">
           <div class="chat-empty" id="chatEmpty">لسه مفيش رسايل في الغرفة دي — ابدأ انت الكلام 👋</div>
@@ -4268,6 +4461,15 @@
           row.className = "lobby-seat empty";
           row.textContent = "مستني لاعب…";
         }
+        // Tapping another player's lobby seat opens his profile sheet.
+        if (s && s.name && i !== mySeat){
+          row.classList.add("pl-openable");
+          (function(seatInfo){
+            row.addEventListener("click", function(){
+              plOpen({ uid: seatInfo.uid || null, name: seatInfo.name, avatar: seatInfo.avatar, photoUrl: seatInfo.photoUrl, bot: !!seatInfo.bot });
+            });
+          })(s);
+        }
         list.appendChild(row);
       }
       var startBtn = $("lobbyStartBtn");
@@ -4452,6 +4654,10 @@
 
     function setSeatInfo(seat, p, abs){
       var seatEl = $("seat-" + seat);
+      // Remember who sits here (uid included) so tapping his avatar or
+      // name on the table opens his profile sheet.
+      plSeatInfo[seat] = { uid: p.uid || null, name: p.name || "لاعب", avatar: p.avatar || null, photoUrl: p.photoUrl || null, bot: !!p.bot };
+      seatEl.classList.toggle("pl-openable", seat !== "me");
       $("name-" + seat).textContent = p.name + (p.bot ? " 🤖" : "");
       var av = seatEl.querySelector(".avatar");
       if (av) paintAvatarEx(av, p.avatar, p.photoUrl, seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟"));
@@ -5980,10 +6186,11 @@
        home. Pure presentation over existing systems: the account panel
        (acctOpenPanel / acctShowView / acctShowMatches), the friends data
        (frRequests / frPendingCount / frPendingInvite) and the recorded
-       matches table. The LEVEL comes from the recorded-match count:
-       level = 1 + floor(matches / 5), progress = (matches % 5) / 5 —
-       from the account's match history when signed in, otherwise from
-       a per-device counter bumped at every finished computer match. */
+       matches table. The LEVEL comes from the local awards stats
+       (khasrana_stats): level = 1 + floor(matches / 5), progress =
+       (matches % 5) / 5 — seeded once from the account's recorded
+       match history when a signed-in player has no local stats yet
+       (see statsSeedIfNeeded in the awards module). */
     var homeAcctMatchCount = -1;   // signed-in account's match count (-1 = not fetched yet)
     var homeToastTimer = null;
     function homeLocalMatchCount(){
@@ -5995,17 +6202,14 @@
       if (homeAcctMatchCount >= 0) homeAcctMatchCount++;
     }
     function homeSetLevel(total){
-      var lvl = 1 + Math.floor(total / 5);
-      var pct = Math.round(((total % 5) / 5) * 100);
+      var lvl = levelOf(total);
+      var pct = levelPct(total);
       var b = $("homeLevel"); if (b) b.textContent = lvl;
       var f = $("homeProgFill"); if (f) f.style.width = pct + "%";
       var t = $("homeProgTxt"); if (t) t.textContent = pct + "%";
     }
     function homePaintLevel(){
-      if (typeof acctSession !== "undefined" && acctSession && acctSession.uid){
-        if (homeAcctMatchCount >= 0) homeSetLevel(homeAcctMatchCount);
-        else { homeSetLevel(homeLocalMatchCount()); homeFetchMatchCount(); }
-      } else homeSetLevel(homeLocalMatchCount());
+      homeSetLevel(statsLoad().matches);
     }
     function homeFetchMatchCount(){
       if (typeof acctSession === "undefined" || !acctSession || !acctSession.uid) return;
@@ -6166,6 +6370,51 @@
       return d;
     }
     function statsSave(st){ try { lsSet("khasrana_stats", JSON.stringify(st)); } catch(e){} }
+    /* ---- Level & public stats (v40) ----
+       The LEVEL is a pure function of matches played: level =
+       1 + floor(matches / 5), with the progress bar showing the way
+       into the next level ((matches % 5) / 5). The numbers come from
+       the local awards stats above (khasrana_stats). The public
+       shape {played, wins, losses, level} is what gets published
+       into profiles.settings.stats at match end (acctPublishStats),
+       so any other player opening my profile sees the same numbers. */
+    function levelOf(matches){ return 1 + Math.floor(Math.max(0, matches | 0) / 5); }
+    function levelPct(matches){ return Math.round(((Math.max(0, matches | 0) % 5) / 5) * 100); }
+    function myPublicStats(){
+      var st = statsLoad();
+      return { played: st.matches, wins: st.wins, losses: Math.max(0, st.matches - st.wins), level: levelOf(st.matches) };
+    }
+    /* One-time seed: a player with NO local stats yet starts from
+       what he already has — a signed-in player from his account's
+       recorded match history (matches + wins counted off the rows),
+       a guest from the older per-device match counter. Runs once;
+       the moment real stats exist it never touches them again. */
+    var statsSeedDone = false;
+    function statsSeedIfNeeded(){
+      if (statsSeedDone) return;
+      if (lsGet("khasrana_stats")){ statsSeedDone = true; return; }
+      var signedIn = false;
+      try { signedIn = !!(typeof acctSession !== "undefined" && acctSession && acctSession.uid); } catch(e){}
+      statsSeedDone = true;
+      if (!signedIn){
+        var st0 = statsLoad();
+        st0.matches = (typeof homeLocalMatchCount === "function") ? homeLocalMatchCount() : 0;
+        statsSave(st0);
+        if (typeof homePaintLevel === "function") homePaintLevel();
+        return;
+      }
+      sb("/rest/v1/matches?select=result&limit=1000").then(function(res){
+        if (lsGet("khasrana_stats")) return;   // real stats landed meanwhile — never overwrite
+        if (!res || !res.ok || !Array.isArray(res.data)) return;
+        var st = statsLoad();
+        st.matches = res.data.length;
+        st.wins = 0;
+        res.data.forEach(function(m){ if (m.result === "win") st.wins++; });
+        statsSave(st);
+        if (typeof homePaintLevel === "function") homePaintLevel();
+        if (typeof acctPaintProfileExtras === "function") acctPaintProfileExtras();
+      }).catch(function(){});
+    }
     /* A theme entry carrying `lock: <award id>` stays unselectable until
        that award is unlocked (used by the two exclusive reward styles). */
     function themeLocked(t){ return !!(t && t.lock && !statsLoad().unlocked[t.lock]); }
@@ -6229,6 +6478,9 @@
         applyThemes();
       }
       paintHomeTitle();
+      if (typeof homePaintLevel === "function") homePaintLevel();
+      if (typeof acctPaintProfileExtras === "function") acctPaintProfileExtras();
+      if (typeof acctPublishStats === "function") acctPublishStats();
       if ($("prizesOverlay") && $("prizesOverlay").classList.contains("show")) paintPrizes();
     }
     /* The title under the home name: the highest-ranked unlocked award. */
@@ -6285,7 +6537,9 @@
       { id: "t5", name: "أسود فحمي" }, { id: "t6", name: "بني جلدي" },
       { id: "t7", name: "ذهبي رملي" }, { id: "t8", name: "فيروزي" },
       { id: "t9", name: "رمادي حجري" }, { id: "t10", name: "خشب كلاسيك" },
-      { id: "t11", name: "قاعة الأبطال", lock: "win50" }   // exclusive: opens with the «٥٠ انتصار» award
+      { id: "t11", name: "قاعة الأبطال", lock: "win50" },   // exclusive: opens with the «٥٠ انتصار» award
+      { id: "t12", name: "وردي الأميرة" }, { id: "t13", name: "لافندر ملكي" },
+      { id: "t14", name: "خوخي ناعم" }   // the feminine styles (v41) — free, no lock
     ];
     var CARD_THEMES = [
       { id: "c1", name: "زمردي ملكي ذهبي" }, { id: "c2", name: "ليلي ذهبي" },
@@ -6293,7 +6547,9 @@
       { id: "c5", name: "بنفسجي ملكي" }, { id: "c6", name: "ذهبي فاخر" },
       { id: "c7", name: "وردي هادي" }, { id: "c8", name: "نيون أركيد" },
       { id: "c9", name: "عتيق" }, { id: "c10", name: "أبيض مينيمال" },
-      { id: "c11", name: "ذهبي الأبطال", lock: "win25" }   // exclusive: opens with the «٢٥ انتصار» award
+      { id: "c11", name: "ذهبي الأبطال", lock: "win25" },   // exclusive: opens with the «٢٥ انتصار» award
+      { id: "c12", name: "وردي الأميرة" }, { id: "c13", name: "لافندر ملكي" },
+      { id: "c14", name: "خوخي ناعم" }   // the feminine styles (v41) — free, no lock
     ];
     function validTheme(list, id){
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return id;
@@ -6396,7 +6652,10 @@
       { id: "a3", name: "عنابي ملكي", dots: ["#40101e", "#b04a5e", "#eda9b8"] },
       { id: "a4", name: "بنفسجي ملكي", dots: ["#2c1c49", "#9a7bd0", "#cdbcf2"] },
       { id: "a5", name: "أسود وذهبي", dots: ["#1a1608", "#d9b64a", "#ecd284"] },
-      { id: "a6", name: "زيتي ذهبي", dots: ["#2e2c10", "#9c9a3f", "#d8d488"] }
+      { id: "a6", name: "زيتي ذهبي", dots: ["#2e2c10", "#9c9a3f", "#d8d488"] },
+      { id: "a7", name: "وردي الأميرة", dots: ["#b05885", "#cf8a76", "#efbfa9"] },
+      { id: "a8", name: "لافندر ملكي", dots: ["#6650a3", "#a58fd6", "#cfc0f0"] },
+      { id: "a9", name: "خوخي ناعم", dots: ["#d37f4b", "#dfa05e", "#f2c894"] }
     ];
     var appTheme = validTheme(APP_THEMES, lsGet("khasrana_app_theme"));
     function paintAppThemeGrid(){
@@ -6758,6 +7017,7 @@
     }
     function acctAfterLogin(){
       return acctFetchProfile().then(function(){
+        if (typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
         if (acctProfile){ acctApplyProfile(); acctRenderInView(); acctShowView("acctIn"); }
         else acctShowView("acctSetup");
         acctConvergeGoogleProfile();
@@ -6780,7 +7040,11 @@
       return v || "لاعب";
     }
     function acctCurrentSettings(){
-      return { name: acctMyDisplayName(), avatar: myAvatar, tableTheme: tableTheme, cardTheme: cardTheme, appTheme: (typeof appTheme !== "undefined" ? appTheme : "a1") };
+      var s = { name: acctMyDisplayName(), avatar: myAvatar, tableTheme: tableTheme, cardTheme: cardTheme, appTheme: (typeof appTheme !== "undefined" ? appTheme : "a1") };
+      // My public stats ride along in settings.stats, so a routine
+      // settings sync never wipes the numbers other players see.
+      try { if (typeof myPublicStats === "function") s.stats = myPublicStats(); } catch(e){}
+      return s;
     }
     function acctProfileAvatar(){
       if (!acctProfile) return myAvatar;
@@ -7147,6 +7411,59 @@
       $("acctLinkBox").hidden = !(acctSession && acctSession.guest);
       acctSetErr("acctLinkErr", "");
       acctRepaintMySeat(); // also paints the profile-card avatar
+      acctPaintProfileExtras();
+    }
+    /* The profile extras on «حسابي»: level badge + progress bar, the
+       stats row (matches / wins / losses / win rate) and the top
+       award title — all from the local awards stats, the same
+       numbers acctPublishStats shares with other players. */
+    function acctPaintProfileExtras(){
+      var st = statsLoad();
+      var lvl = levelOf(st.matches), pct = levelPct(st.matches);
+      var losses = Math.max(0, st.matches - st.wins);
+      var rate = st.matches ? Math.round((st.wins / st.matches) * 100) : 0;
+      var n = $("acctLevelNum"); if (n) n.textContent = lvl;
+      var f = $("acctLevelFill"); if (f) f.style.width = pct + "%";
+      var t = $("acctLevelTxt"); if (t) t.textContent = pct + "%";
+      var note = $("acctLevelNote");
+      if (note){
+        var left = 5 - (st.matches % 5);
+        note.textContent = "فاضلك " + left + " " + (left === 1 ? "مباراة" : "مباريات") + " وتوصل لليفل " + (lvl + 1);
+      }
+      var sp = $("acctStatPlayed"); if (sp) sp.textContent = st.matches;
+      var sw = $("acctStatWins"); if (sw) sw.textContent = st.wins;
+      var sl = $("acctStatLosses"); if (sl) sl.textContent = losses;
+      var sr = $("acctStatRate"); if (sr) sr.textContent = rate + "%";
+      var tt = $("acctAwardTitle");
+      if (tt){
+        var best = null;
+        awardsList().forEach(function(a){ if (st.unlocked[a.id] && (!best || a.rank > best.rank)) best = a; });
+        if (best){ tt.textContent = best.icon + " " + best.name; tt.hidden = false; }
+        else { tt.textContent = ""; tt.hidden = true; }
+      }
+    }
+    /* Publish my public stats {played, wins, losses, level} into
+       profiles.settings.stats — called at every match end (from
+       recordMatchResult). The settings object is re-read fresh and
+       merged, so every other key (name, avatar, themes…) is left
+       exactly as it was. Best-effort like everything account-side. */
+    function acctPublishStats(){
+      if (!acctSession || !acctProfile) return;
+      var pub = null;
+      try { pub = myPublicStats(); } catch(e){}
+      if (!pub) return;
+      var uid = encodeURIComponent(acctSession.uid);
+      sb("/rest/v1/profiles?id=eq." + uid + "&select=settings").then(function(res){
+        var cur = null;
+        if (res && res.ok && Array.isArray(res.data) && res.data.length && res.data[0].settings && typeof res.data[0].settings === "object") cur = res.data[0].settings;
+        if (!cur) cur = (acctProfile.settings && typeof acctProfile.settings === "object") ? acctProfile.settings : {};
+        var merged = {};
+        for (var k in cur) merged[k] = cur[k];
+        merged.stats = pub;
+        return sb("/rest/v1/profiles?id=eq." + uid, { method: "PATCH", body: { settings: merged } }).then(function(r2){
+          if (r2 && r2.ok && acctProfile) acctProfile.settings = merged;
+        });
+      }).catch(function(){});
     }
     function acctRefreshPanel(){
       if (!acctSession) acctShowView("acctOut");
@@ -7314,6 +7631,11 @@
     $("acctSetupBtn").addEventListener("click", acctSetupSave);
     $("acctUsername").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); acctSetupSave(); } });
     $("acctMatchesBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); acctShowMatches(); });
+    $("acctPrizesBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      paintPrizes();
+      $("prizesOverlay").classList.add("show");
+    });
     $("acctPhotoBtn").addEventListener("click", function(){ $("acctPhotoFile").click(); });
     $("acctPhotoFile").addEventListener("change", acctPhotoFileChanged);
     $("acctLinkBtn").addEventListener("click", acctLinkEmail);
@@ -7380,9 +7702,11 @@
             acctConvergeGoogleProfile();
             acctApplyNameLock();
             acctRenderChip();
+            if (typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
             if (acctProfile && typeof frStartSocial === "function") frStartSocial();
           });
         }
+        if (!acctSession && typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
         if (gRet === "error") acctGoogleFailed();
       } catch(e){}
     })();
@@ -7505,7 +7829,7 @@
 
     /* ================= Update checker (فاحص التحديثات) =================
        APP_VERSION is THIS build's number — bump it on every publish; it
-       matches the «الإصدار 39» shown in «عن خسرانة» on the settings page.
+       matches the «الإصدار 41» shown in «عن خسرانة» on the settings page.
        Once per launch, after the splash, the game fetches version.json
        from the live site (no cache, 8s timeout). ANY failure — offline,
        404, bad JSON — is swallowed silently: the checker never breaks
@@ -7525,7 +7849,7 @@
        the apk_url so the system downloads the APK and offers to
        install it; in a browser it just reloads the page, which serves
        the new build. */
-    var APP_VERSION = 39;
+    var APP_VERSION = 41;
     var UPDATE_INFO_URL = "https://ekaa2010.github.io/khasrana/version.json";
     var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
     var updAutoDone = false;   // the automatic check runs once per launch
@@ -8079,7 +8403,7 @@
     }
     function frProfilesByIds(ids){
       if (!ids.length) return Promise.resolve({});
-      return sb("/rest/v1/profiles?id=in.(" + ids.join(",") + ")&select=id,username,display_name,avatar,photo_url").then(function(res){
+      return sb("/rest/v1/profiles?id=in.(" + ids.join(",") + ")&select=id,username,display_name,avatar,photo_url,settings").then(function(res){
         var map = {};
         if (res && res.ok && Array.isArray(res.data)) res.data.forEach(function(p){ map[p.id] = p; });
         return map;
@@ -8144,7 +8468,7 @@
     }
     function frRowEl(profile, actions){
       var row = document.createElement("div");
-      row.className = "fr-row";
+      row.className = "fr-row pl-openable";
       var av = document.createElement("span");
       av.className = "avatar";
       paintAvatarEx(av, profile.avatar, profile.photo_url, (profile.display_name || "؟").charAt(0));
@@ -8156,12 +8480,19 @@
       nm.textContent = profile.display_name || "لاعب";
       var sub = document.createElement("div");
       sub.className = "fr-sub";
+      var pst = (profile.settings && typeof profile.settings === "object") ? profile.settings.stats : null;
       sub.innerHTML = "<span class='pres-dot' data-pres='" + escHtml(profile.id) + "'></span>" +
         "<span>@" + escHtml(profile.username || "") + "</span>" +
+        (pst && typeof pst.level === "number" ? "<span class='lvl-badge'>ليفل <b>" + pst.level + "</b></span>" : "") +
         "<span data-pres-label='" + escHtml(profile.id) + "'></span>";
       tx.appendChild(nm); tx.appendChild(sub);
       row.appendChild(tx);
       if (actions) row.appendChild(actions);
+      // Tapping the row (not its action buttons) opens his profile sheet.
+      row.addEventListener("click", function(e){
+        if (e.target && e.target.closest && e.target.closest("button")) return;
+        plOpen({ uid: profile.id, name: profile.display_name || "لاعب", avatar: profile.avatar, photoUrl: profile.photo_url });
+      });
       return row;
     }
     function frRender(){
@@ -8399,6 +8730,141 @@
     $("inviteJoinBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); frJoinInvite(); });
     $("inviteDismissBtn").addEventListener("click", frHideInviteBanner);
 
+    /* ================= Player profiles (ملف أي لاعب) =================
+       One sheet for ANY other player, opened from three places:
+       tapping an online opponent's avatar/name on the table (the
+       seat info setSeatInfo keeps in plSeatInfo), tapping a seat in
+       the online lobby, and tapping a friend in the friends list.
+       His data comes from his profiles row, fetched by the uid the
+       game server distributes in the lobby seats and the in-game
+       state; his level + stats are the public numbers he publishes
+       into profiles.settings.stats at every match end. The button at
+       the bottom mirrors the friendship state through the SAME
+       friendships system as the friends screen: «إضافة صديق» sends a
+       request, «طلب مرسل» / «صديق ✓» are inert states, and an
+       incoming request can be accepted right here. A player with no
+       account behind him (a guest with no uid, or a bot) gets the
+       plain sheet — name and character only, no button. */
+    var plTarget = null;      // {uid, name, avatar, photoUrl, bot}
+    var plSeatInfo = {};      // table seat position -> last online player shown there
+
+    function plClose(){ $("playerOverlay").classList.remove("show"); }
+    $("playerBackBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); plClose(); });
+    $("playerOverlay").addEventListener("click", function(e){ if (e.target === this) plClose(); });
+
+    function plOpen(info){
+      if (!info) return;
+      plTarget = { uid: info.uid || null, name: info.name || "لاعب", avatar: info.avatar || null, photoUrl: info.photoUrl || null, bot: !!info.bot };
+      ensureAudio(); playCardSound();
+      paintAvatarEx($("plAvatar"), plTarget.avatar, plTarget.photoUrl, (plTarget.name || "؟").charAt(0));
+      $("plName").textContent = plTarget.name;
+      $("plUser").textContent = "";
+      $("plLevel").textContent = "—";
+      ["plPlayed", "plWins", "plLosses", "plRate"].forEach(function(id){ $(id).textContent = "—"; });
+      $("plFriendBox").innerHTML = "";
+      var st = $("plStatus");
+      if (!plTarget.uid){
+        $("plLevelRow").style.display = "none";
+        $("plStats").style.display = "none";
+        st.textContent = plTarget.bot ? "لاعب كمبيوتر 🤖" : "لاعب ضيف — من غير حساب";
+        $("playerOverlay").classList.add("show");
+        return;
+      }
+      $("plLevelRow").style.display = "";
+      $("plStats").style.display = "";
+      st.textContent = "بنحمّل ملفه…";
+      $("playerOverlay").classList.add("show");
+      // Refresh the friendship state in the background, then the button.
+      if (acctSession && acctProfile) frLoad(true).then(function(){ plPaintFriendBox(); });
+      sb("/rest/v1/profiles?id=eq." + encodeURIComponent(plTarget.uid) + "&select=id,username,display_name,avatar,photo_url,settings").then(function(res){
+        if (!plTarget || !plTarget.uid) return;
+        var rows = res && res.ok && Array.isArray(res.data) ? res.data : null;
+        if (!rows || !rows.length){ st.textContent = "مش قادر أحمّل ملفه دلوقتي"; plPaintFriendBox(); return; }
+        var p = rows[0];
+        if (p.display_name) $("plName").textContent = p.display_name;
+        $("plUser").textContent = p.username ? "@" + p.username : "";
+        paintAvatarEx($("plAvatar"), p.avatar || plTarget.avatar, p.photo_url || plTarget.photoUrl, (p.display_name || plTarget.name || "؟").charAt(0));
+        var ps = (p.settings && typeof p.settings === "object") ? p.settings.stats : null;
+        if (ps && typeof ps === "object"){
+          var played = typeof ps.played === "number" ? ps.played : 0;
+          var wins = typeof ps.wins === "number" ? ps.wins : 0;
+          var losses = typeof ps.losses === "number" ? ps.losses : Math.max(0, played - wins);
+          $("plLevel").textContent = typeof ps.level === "number" ? ps.level : levelOf(played);
+          $("plPlayed").textContent = played;
+          $("plWins").textContent = wins;
+          $("plLosses").textContent = losses;
+          $("plRate").textContent = played ? Math.round((wins / played) * 100) + "%" : "—";
+          st.textContent = "";
+        } else st.textContent = "اللاعب ده لسه معندوش إحصائيات عامة";
+        plPaintFriendBox();
+      }).catch(function(){
+        if ($("plStatus")) $("plStatus").textContent = "مش قادر أحمّل ملفه — اتأكد من النت";
+        plPaintFriendBox();
+      });
+    }
+    function plPaintFriendBox(){
+      var box = $("plFriendBox");
+      if (!box) return;
+      box.innerHTML = "";
+      if (!plTarget || !plTarget.uid) return;
+      if (!acctSession || !acctProfile){
+        var note = document.createElement("p");
+        note.className = "acct-note";
+        note.textContent = "سجّل دخولك بحساب عشان تقدر تضيف اللاعبين أصدقاء 👥";
+        box.appendChild(note);
+        return;
+      }
+      if (plTarget.uid === acctSession.uid) return;   // my own seat — no button
+      var rel = frRelationTo(plTarget.uid);
+      var b = document.createElement("button");
+      b.type = "button";
+      if (rel === "friends"){ b.className = "btn"; b.textContent = "صديق ✓"; b.disabled = true; }
+      else if (rel === "sent"){ b.className = "btn"; b.textContent = "طلب مرسل"; b.disabled = true; }
+      else if (rel === "incoming"){
+        b.className = "btn primary"; b.textContent = "قبول طلب الصداقة";
+        b.addEventListener("click", function(){
+          var rowId = null;
+          frRequests.forEach(function(r){ if (r.profile.id === plTarget.uid) rowId = r.rowId; });
+          if (rowId){ b.disabled = true; b.textContent = "بيتقبل…"; frAccept(rowId, b); setTimeout(plPaintFriendBox, 1200); }
+        });
+      } else {
+        b.className = "btn primary"; b.textContent = "إضافة صديق";
+        b.addEventListener("click", function(){ plSendRequest(b); });
+      }
+      box.appendChild(b);
+    }
+    function plSendRequest(btn){
+      if (!plTarget || !plTarget.uid || !acctSession) return;
+      var uid = plTarget.uid;
+      btn.disabled = true; btn.textContent = "بيتبعت…";
+      sb("/rest/v1/friendships", { method: "POST", body: { requester: acctSession.uid, addressee: uid } }).then(function(res){
+        if (res && res.ok){
+          frOutgoing[uid] = true;
+          plPaintFriendBox();
+          frLoad(true);
+          return;
+        }
+        // Duplicate / already friends — reload the real relation and show it.
+        frLoad(true).then(function(){ plPaintFriendBox(); });
+      }).catch(function(){
+        btn.disabled = false; btn.textContent = "إضافة صديق";
+      });
+    }
+    /* Table seats: tapping an online opponent's avatar or name pill
+       opens his sheet. (My own seat and the computer game do nothing.) */
+    ["top", "left", "right"].forEach(function(pos){
+      var seatEl = $("seat-" + pos);
+      if (!seatEl) return;
+      [seatEl.querySelector(".av-wrap"), seatEl.querySelector(".name-pill")].forEach(function(t){
+        if (!t) return;
+        t.addEventListener("click", function(){
+          if (gameMode !== "online") return;
+          var info = plSeatInfo[pos];
+          if (info) plOpen(info);
+        });
+      });
+    });
+
     /* ================= Global back (زر الرجوع في الأندرويد) =================
        window.__khasranaBack() closes the topmost open page or dialog
        and returns true; with nothing open it returns false, so the
@@ -8421,6 +8887,7 @@
         var ib = $("inviteBanner");
         if (ib && !ib.hidden){ frHideInviteBanner(); return true; }
         if ($("settingsOverlay").classList.contains("show")){ closeSettings(); return true; }
+        if ($("playerOverlay").classList.contains("show")){ plClose(); return true; }
         if ($("inviteOverlay").classList.contains("show")){ $("inviteOverlay").classList.remove("show"); return true; }
         if ($("rulesOverlay").classList.contains("show")){ $("rulesOverlay").classList.remove("show"); return true; }
         if ($("prizesOverlay").classList.contains("show")){ $("prizesOverlay").classList.remove("show"); return true; }
