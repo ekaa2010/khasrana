@@ -1013,6 +1013,53 @@
       .match-line{ font-size:13px; font-weight:600; color:#d5ddd2; line-height:1.85; margin-top:3px; }
       .match-line b{ color:var(--gold-3); }
 
+      /* ---------- Friends, presence & invites ----------
+         Phase 2 of «الحسابات»: the friends screen lives inside the
+         account panel (search by friend code / username, incoming
+         requests, my friends), presence comes from Supabase Realtime
+         (a green / gold / gray dot per friend), and room invites ride
+         a per-user broadcast channel — the banner can appear over ANY
+         screen. All in the same emerald/gold language as the account
+         panel; nothing here touches the table or the play. */
+      #acctFriendsBtn{ position:relative; }
+      .fr-badge{
+        position:absolute; top:-8px; inset-inline-end:-8px; min-width:22px; height:22px;
+        padding:0 6px; border-radius:999px; background:#e5483c; color:#fff;
+        font-size:12px; font-weight:900; line-height:22px; text-align:center;
+        border:2px solid #0d3a29; box-shadow:0 2px 6px rgba(0,0,0,.5);
+      }
+      .fr-badge[hidden]{ display:none; }
+      .fr-search-row{ display:flex; gap:8px; align-items:stretch; }
+      .fr-search-row .online-input{ flex:1; min-width:0; }
+      .fr-search-row .btn{ margin-top:0; flex:0 0 auto; }
+      .fr-row{
+        display:flex; align-items:center; gap:11px; text-align:start;
+        background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.13);
+        border-radius:12px; padding:9px 12px; margin:8px 0;
+      }
+      .fr-row .avatar{ width:46px; height:46px; font-size:15px; flex:0 0 auto; }
+      .fr-txt{ flex:1; min-width:0; }
+      .fr-name{
+        font-weight:900; font-size:15px; color:#eef3ee; line-height:1.4;
+        overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      }
+      .fr-sub{ font-size:12.5px; font-weight:700; color:#aebbb2; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+      .pres-dot{ width:10px; height:10px; border-radius:50%; background:#77817a; flex:0 0 auto; box-shadow:0 0 0 2px rgba(0,0,0,.25); }
+      .pres-dot.on{ background:#43d17c; }
+      .pres-dot.room{ background:#f5c542; }
+      .fr-act{ flex:0 0 auto; display:flex; gap:6px; }
+      .fr-act .btn{ padding:4px 13px; font-size:12.5px; min-height:2.2rem; margin-top:0; }
+      .invite-banner{
+        position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:97;
+        width:min(94vw, 480px); display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:center;
+        background:linear-gradient(180deg, #0d3a29, #07271b); border:2px solid var(--gold);
+        border-radius:16px; padding:12px 14px; box-shadow:0 18px 44px rgba(0,0,0,.65);
+        animation:dealIn .3s ease backwards; text-align:center;
+      }
+      .invite-banner[hidden]{ display:none; }
+      .invite-banner .btn{ margin-top:0; }
+      .ib-txt{ font-weight:900; font-size:15px; color:var(--gold-3); flex:1 1 150px; line-height:1.6; }
+
       @media (max-width:560px){
         .felt{ border-radius:34px; min-height:348px; padding:32px 10px 22px; }
         .table3d::before{ border-radius:34px; transform:translateY(11px); }
@@ -1101,6 +1148,14 @@
           <!-- Screen 1 (home): HOW do you want to play? -->
           <div id="startHome">
             <button class="acct-chip" id="acctChip" type="button">👤 تسجيل الدخول</button>
+            <script>
+              /* The account chip paints IMMEDIATELY at parse time in its
+                 default «تسجيل الدخول» state — it never waits for the main
+                 script at the end of the body. When a saved session is
+                 restored, the accounts module re-renders the chip with the
+                 player's name. */
+              try { document.getElementById("acctChip").textContent = "👤 تسجيل الدخول"; } catch (e) {}
+            </script>
             <div class="home-actions">
               <button class="mode-btn" id="playCpuBtn" type="button">
                 <span class="mode-name">🎮 العب مع الكمبيوتر</span>
@@ -1313,6 +1368,7 @@
               <button class="btn" id="emoteBtnLobby" type="button">😀 إيموجي</button>
               <button class="btn mic-btn" id="micBtnLobby" type="button" aria-label="تشغيل الصوت مع اللاعبين">🎤</button>
             </div>
+            <button class="btn start-go" id="lobbyInviteBtn" type="button" style="display:none;margin-top:10px">✉️ ادعُ صديق لغرفتك</button>
             <button class="btn start-go" id="lobbyLeaveBtn" type="button" style="margin-top:10px">خروج من الغرفة</button>
             <p class="online-err" id="lobbyErr"></p>
           </div>
@@ -1521,6 +1577,9 @@
             <button class="btn primary" id="acctMatchesBtn" type="button">🏆 مبارياتي</button>
             <button class="btn" id="acctPhotoBtn" type="button">📷 تغيير صورتي</button>
           </div>
+          <div class="mp-row">
+            <button class="btn" id="acctFriendsBtn" type="button">👥 الأصدقاء<span class="fr-badge" id="frBadge" hidden>0</span></button>
+          </div>
           <input type="file" id="acctPhotoFile" accept="image/*" hidden />
           <div id="acctLinkBox" hidden>
             <div class="acct-sep"><span>اربط حسابك بإيميل</span></div>
@@ -1544,8 +1603,50 @@
           <p class="online-status" id="acctMatchesStatus">بنحمّل مبارياتك…</p>
         </div>
 
+        <!-- Friends: search + add by friend code / username, incoming
+             requests, and my friends with a live presence dot each -->
+        <div id="acctFriends" hidden>
+          <div class="setup-head">
+            <button class="back-btn" id="acctFriendsBack" type="button" aria-label="رجوع للحساب">→</button>
+            <div class="start-sec" style="margin:0;flex:1;text-align:center">الأصدقاء</div>
+          </div>
+          <p class="acct-note">ابحث عن صاحبك بكود الصديق بتاعه أو اسم المستخدم، وابعتله طلب صداقة.</p>
+          <div class="fr-search-row">
+            <input class="online-input" id="frSearchInput" type="text" maxlength="30" placeholder="كود الصديق أو اسم المستخدم" autocomplete="off" />
+            <button class="btn primary" id="frSearchBtn" type="button">ابحث</button>
+          </div>
+          <div id="frResult"></div>
+          <p class="online-err" id="frErr"></p>
+          <div id="frReqSection" hidden>
+            <div class="acct-sep"><span>طلبات صداقة وصلتك</span></div>
+            <div id="frReqList"></div>
+          </div>
+          <div class="acct-sep"><span>أصدقائي</span></div>
+          <div id="frList"></div>
+          <p class="online-status" id="frStatus">بنحمّل أصدقاءك…</p>
+        </div>
+
         <button class="btn mp-close" id="acctCloseBtn" type="button">إغلاق</button>
       </div>
+    </div>
+
+    <!-- Invite picker: my online friends who are not in this room -->
+    <div class="overlay" id="inviteOverlay" style="z-index:88">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
+        <div class="m-logo">خسرانة</div>
+        <h2 id="inviteTitle">ادعُ صديق لغرفتك</h2>
+        <p class="acct-note">الدعوة بتوصل على طول لصاحبك وهو فاتح اللعبة — يدوس «انضم» يلاقي نفسه في غرفتك، من غير كود.</p>
+        <div id="inviteList"></div>
+        <p class="online-status" id="inviteStatus">بنحمّل أصدقاءك…</p>
+        <button class="btn mp-close" id="inviteCloseBtn" type="button">إغلاق</button>
+      </div>
+    </div>
+
+    <!-- Incoming room invite: can appear over ANY screen -->
+    <div class="invite-banner" id="inviteBanner" hidden role="alert">
+      <span class="ib-txt" id="inviteBannerTxt"></span>
+      <button class="btn primary" id="inviteJoinBtn" type="button">انضم</button>
+      <button class="btn" id="inviteDismissBtn" type="button">تجاهل</button>
     </div>
 
     <!-- Room chat: slide-up panel (online rooms only) -->
@@ -2683,9 +2784,21 @@
       if (midGame) $("homeConfirm").classList.add("show");
       else goHome();
     });
-    $("homeConfirmYes").addEventListener("click", goHome);
-    $("homeConfirmNo").addEventListener("click", function(){ $("homeConfirm").classList.remove("show"); });
-    $("homeConfirm").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
+    /* The «هل انت متأكد؟» dialog normally just goes home — but a room
+       invite accepted mid-match reuses the SAME confirmation: the
+       inviter's join is parked in pendingHomeAction and «أيوه» runs it
+       instead of going home. Declining clears the parked action. */
+    var pendingHomeAction = null;
+    $("homeConfirmYes").addEventListener("click", function(){
+      if (pendingHomeAction){
+        var act = pendingHomeAction;
+        pendingHomeAction = null;
+        $("homeConfirm").classList.remove("show");
+        act();
+      } else goHome();
+    });
+    $("homeConfirmNo").addEventListener("click", function(){ pendingHomeAction = null; $("homeConfirm").classList.remove("show"); });
+    $("homeConfirm").addEventListener("click", function(e){ if (e.target === this){ pendingHomeAction = null; this.classList.remove("show"); } });
     $("soundBtn").addEventListener("click", function(){
       soundOn = !soundOn;
       this.textContent = soundOn ? "الصوت: شغال" : "الصوت: مكتوم";
@@ -2891,6 +3004,7 @@
 
     function leaveOnlineRoom(){
       voiceTeardown();   // voice dies with the room: peers closed, mic stopped
+      if (typeof rtSetPresence === "function") rtSetPresence("online", "");
       stopReconnect();
       stopTurnTimer();
       closeRoomsList();
@@ -2928,6 +3042,7 @@
         if (chatRoomCode !== roomCode){ clearChat(); chatRoomCode = roomCode; }
         lsSet("khasrana_room", JSON.stringify({ code: roomCode, token: roomToken }));
         onlinePhase = "lobby";
+        if (typeof rtSetPresence === "function") rtSetPresence("in-room", roomCode);
         skipNextEvent = true;
         if (reconnecting){ stopReconnect(); hideBanner(); }
         setOnlineStatus("");
@@ -2951,8 +3066,9 @@
         gameMode = "online";
         gameStarted = true;
         if (S){ S.over = true; S.busy = false; }   // park the computer game behind us
-        if (m.phase === "lobby"){ onlinePhase = "lobby"; refreshRoomUI(); renderLobby(m); return; }
+        if (m.phase === "lobby"){ onlinePhase = "lobby"; if (typeof rtSetPresence === "function") rtSetPresence("in-room", roomCode); refreshRoomUI(); renderLobby(m); return; }
         onlinePhase = "playing";
+        if (typeof rtSetPresence === "function") rtSetPresence("in-room", roomCode);
         refreshRoomUI();
         if (reconnecting){ stopReconnect(); }
         $("startMenu").classList.remove("show");
@@ -3053,15 +3169,34 @@
       onlinePhase = "connecting";
       onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
     });
-    $("joinRoomBtn").addEventListener("click", function(){
+    /* Join a room by its 4-char code — the one flow used by the join
+       form, the open-rooms list and a friend invite's «انضم». Falls back
+       to my profile's display name when the online name box is empty
+       (an invite can arrive from any screen). */
+    function joinRoomByCode(code){
       if (onlinePhase === "connecting") return;
       var name = getOnlineName();
-      if (!name){ setOnlineErr("اكتب اسمك الأول"); return; }
-      var code = $("joinCode").value.trim().toUpperCase();
-      if (code.length !== 4){ setOnlineErr("الكود 4 حروف — اكتبه زي ما وصلك بالظبط"); return; }
+      if (!name && typeof acctProfile !== "undefined" && acctProfile && acctProfile.display_name){
+        var inp = $("onlineName");
+        if (inp) inp.value = acctProfile.display_name;
+        name = getOnlineName();
+      }
+      if (!name){
+        $("startMenu").classList.add("show");
+        showOnlineSetup();
+        setOnlineErr("اكتب اسمك الأول عشان تدخل الغرفة");
+        return;
+      }
       setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
       onlinePhase = "connecting";
-      onlineConnect({ t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
+      var msg = { t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() };
+      if (ws && ws.readyState === 1) wsSend(msg);
+      else onlineConnect(msg);
+    }
+    $("joinRoomBtn").addEventListener("click", function(){
+      var code = $("joinCode").value.trim().toUpperCase();
+      if (code.length !== 4){ setOnlineErr("الكود 4 حروف — اكتبه زي ما وصلك بالظبط"); return; }
+      joinRoomByCode(code);
     });
     $("joinCode").addEventListener("input", function(){ this.value = this.value.toUpperCase(); });
     $("copyCodeBtn").addEventListener("click", function(){
@@ -3914,6 +4049,10 @@
         el.style.display = inRoom ? "" : "none";
       });
       if (!inRoom){ closeChat(); closeEmoteStrip(); }
+      // «ادعُ صديق» lives in the lobby only, and only for signed-in
+      // players with a profile (invites ride the account system).
+      var invBtn = $("lobbyInviteBtn");
+      if (invBtn) invBtn.style.display = (inRoom && onlinePhase === "lobby" && typeof acctProfile !== "undefined" && acctProfile) ? "" : "none";
     }
     function setChatUnread(on){
       document.querySelectorAll(".chat-dot").forEach(function(d){
@@ -4862,6 +5001,10 @@
       acctSession = null; acctProfile = null; acctProfileLoaded = false;
       acctSaveSession();
       acctRenderChip();
+      // Presence + friends die with the session (defined in the friends
+      // block below; both are no-ops when nothing is running).
+      if (typeof rtStop === "function") rtStop();
+      if (typeof frResetState === "function") frResetState();
     }
     /* The two values the online messages carry: my current access token
        (undefined when signed out — JSON.stringify drops the key) and my
@@ -4962,6 +5105,7 @@
         if (acctProfile){ acctApplyProfile(); acctRenderInView(); acctShowView("acctIn"); }
         else acctShowView("acctSetup");
         acctRenderChip();
+        if (typeof frStartSocial === "function") frStartSocial();
       }).catch(function(){ acctShowView("acctSetup"); });
     }
 
@@ -5010,6 +5154,7 @@
       acctApplying = false;
       acctRepaintMySeat();
       acctRenderChip();
+      if (typeof rtTrack === "function") rtTrack(); // my presence card carries my name/avatar/photo
     }
     function acctScheduleSync(){
       try {
@@ -5127,6 +5272,7 @@
             acctRenderInView();
             acctShowView("acctIn");
             acctSetStatus("أهلاً بيك يا " + acctProfile.display_name + " ✓ حسابك جاهز");
+            if (typeof frStartSocial === "function") frStartSocial();
             return;
           }
           if (res && res.status === 409) acctSetErr("acctSetupErr", "اسم المستخدم ده اتاخد دلوقتي — اختر اسم تاني وجرّب");
@@ -5280,8 +5426,8 @@
       });
     }
     function acctShowView(which){
-      ["acctOut", "acctSetup", "acctIn", "acctMatches"].forEach(function(id){ $(id).hidden = id !== which; });
-      $("acctTitle").textContent = which === "acctMatches" ? "مبارياتي" : "حسابي";
+      ["acctOut", "acctSetup", "acctIn", "acctMatches", "acctFriends"].forEach(function(id){ $(id).hidden = id !== which; });
+      $("acctTitle").textContent = which === "acctMatches" ? "مبارياتي" : (which === "acctFriends" ? "الأصدقاء" : "حسابي");
     }
     function acctRenderChip(){
       var c = $("acctChip"); if (!c) return;
@@ -5307,6 +5453,7 @@
     function acctOpenPanel(){
       $("acctOverlay").classList.add("show");
       acctRefreshPanel();
+      if (acctSession && typeof frRefreshBadge === "function") frRefreshBadge();
       if (acctSession && !acctProfileLoaded){
         acctFetchProfile().then(function(){
           if (acctProfile) acctApplyProfile();
@@ -5405,16 +5552,555 @@
        leaves the game signed out, exactly as before accounts existed) ---- */
     (function acctInit(){
       try {
+        // The chip already painted at parse time in its default
+        // «تسجيل الدخول» state (inline script by the button); render it
+        // again right now from whatever is known, then update it as the
+        // saved session/profile actually restores.
+        acctRenderChip();
         acctLoadSession();
         acctRenderChip();
         if (acctSession){
           acctFetchProfile().then(function(){
             if (acctProfile) acctApplyProfile();
             acctRenderChip();
+            if (acctProfile && typeof frStartSocial === "function") frStartSocial();
           });
         }
       } catch(e){}
     })();
+
+    /* ================= Friends, presence & invites =================
+       Phase 2 of «الحسابات», on the SAME sb() helper and session:
+       - Friends: search profiles by friend_code / username, send /
+         accept / decline / remove rows in `friendships`.
+       - Presence: Supabase Realtime spoken in the RAW Phoenix protocol
+         (no library) — one websocket, a `lobby` presence channel keyed
+         by my uid, a 25s heartbeat and automatic reconnect. My status
+         is "online" in the menus and "in-room" (+ the room code) while
+         I sit in an online lobby or match.
+       - Invites: from a room lobby I broadcast `room-invite` on a
+         friend's own `user:<uid>` channel; every signed-in client
+         listens on its own channel and shows a banner over any screen.
+       EVERYTHING here is best-effort like the accounts block: any
+       failure leaves the game exactly as it was. */
+
+    var frFriends = [];        // [{rowId, profile}] — accepted, both directions
+    var frRequests = [];       // [{rowId, profile}] — incoming pending
+    var frOutgoing = {};       // addressee uid -> row id (my pending requests)
+    var frSearchHit = null;    // profile found by the last friends search
+    var frLoadedOnce = false;  // frLoad completed at least once this session
+    var frPendingCount = -1;   // badge count when only the light query ran
+
+    /* ---------- Presence: raw Phoenix over one websocket ---------- */
+    var presMap = {};          // uid -> {status, room, name, username, avatar, photo_url}
+    var presStatus = "online", presRoom = "";
+    var rtWs = null, rtRef = 0, rtHbTimer = null, rtRcTimer = null, rtWanted = false;
+    var rtJoined = {};         // topic -> join_ref, once its phx_reply said ok
+    var rtJoinWaiters = {};    // ref -> callback(ok)
+
+    function rtNextRef(){ rtRef += 1; return String(rtRef); }
+    function rtSendRaw(obj){
+      try { if (rtWs && rtWs.readyState === 1) rtWs.send(JSON.stringify(obj)); } catch(e){}
+    }
+    function rtPayloadMine(){
+      return {
+        username: acctProfile ? (acctProfile.username || "") : "",
+        name: acctProfile ? (acctProfile.display_name || "لاعب") : "لاعب",
+        avatar: acctProfile ? acctProfileAvatar() : myAvatar,
+        photo_url: acctProfile ? (acctProfile.photo_url || null) : null,
+        status: presStatus, room: presRoom
+      };
+    }
+    function rtTrack(){
+      if (!rtJoined["realtime:lobby"]) return;
+      rtSendRaw({
+        topic: "realtime:lobby", event: "presence",
+        payload: { type: "presence", event: "track", payload: rtPayloadMine() },
+        ref: rtNextRef(), join_ref: rtJoined["realtime:lobby"]
+      });
+    }
+    function rtSetPresence(status, room){
+      status = status || "online"; room = room || "";
+      var changed = presStatus !== status || presRoom !== room;
+      presStatus = status; presRoom = room;
+      if (changed) rtTrack();
+    }
+    function rtJoin(topic, config, cb){
+      var ref = rtNextRef();
+      if (cb) rtJoinWaiters[ref] = cb;
+      rtSendRaw({ topic: topic, event: "phx_join", payload: { config: config }, ref: ref, join_ref: ref });
+    }
+    function rtScheduleReconnect(){
+      if (!rtWanted || rtRcTimer) return;
+      rtRcTimer = setTimeout(function(){ rtRcTimer = null; rtConnect(); }, 4000);
+    }
+    function rtConnect(){
+      if (!rtWanted || !acctSession || !acctProfile) return;
+      if (rtWs && (rtWs.readyState === 0 || rtWs.readyState === 1)) return;
+      var ws;
+      try {
+        ws = new WebSocket("wss://ooyloaobatemfguiwyew.supabase.co/realtime/v1/websocket?apikey=" + SB_KEY + "&vsn=1.0.0");
+      } catch(e){ rtScheduleReconnect(); return; }
+      rtWs = ws;
+      ws.onopen = function(){
+        try {
+          if (!acctSession) return;
+          rtJoin("realtime:lobby",
+            { presence: { key: acctSession.uid }, broadcast: { ack: false, self: false } },
+            function(ok){ if (ok) rtTrack(); });
+          rtJoin("realtime:user:" + acctSession.uid,
+            { broadcast: { ack: false, self: false } }, null);
+          if (rtHbTimer) clearInterval(rtHbTimer);
+          rtHbTimer = setInterval(function(){
+            rtSendRaw({ topic: "phoenix", event: "heartbeat", payload: {}, ref: rtNextRef() });
+          }, 25000);
+        } catch(e){}
+      };
+      ws.onmessage = function(ev){
+        try { rtOnMessage(JSON.parse(ev.data)); } catch(e){}
+      };
+      ws.onerror = function(){ /* onclose follows and handles it */ };
+      ws.onclose = function(){
+        if (rtWs === ws) rtWs = null;
+        rtJoined = {}; rtJoinWaiters = {};
+        if (rtHbTimer){ clearInterval(rtHbTimer); rtHbTimer = null; }
+        presMap = {};
+        frOnPresenceChange();
+        rtScheduleReconnect();
+      };
+    }
+    function rtStart(){
+      if (!acctSession || !acctProfile) return;
+      rtWanted = true;
+      rtConnect();
+    }
+    function rtStop(){
+      rtWanted = false;
+      if (rtRcTimer){ clearTimeout(rtRcTimer); rtRcTimer = null; }
+      if (rtHbTimer){ clearInterval(rtHbTimer); rtHbTimer = null; }
+      rtJoined = {}; rtJoinWaiters = {};
+      presMap = {}; presStatus = "online"; presRoom = "";
+      if (rtWs){ var w = rtWs; rtWs = null; try { w.onclose = null; w.close(); } catch(e){} }
+      try { frOnPresenceChange(); } catch(e){}
+    }
+    function rtOnMessage(m){
+      if (!m || !m.topic) return;
+      if (m.event === "phx_reply"){
+        var cb = m.ref ? rtJoinWaiters[m.ref] : null;
+        if (m.ref) delete rtJoinWaiters[m.ref];
+        if (m.payload && m.payload.status === "ok") rtJoined[m.topic] = m.join_ref || m.ref;
+        if (cb) cb(!!(m.payload && m.payload.status === "ok"));
+        return;
+      }
+      if (m.topic === "realtime:lobby" && m.event === "presence_state"){
+        presMap = {};
+        rtApplyPresence(m.payload, true);
+        frOnPresenceChange();
+        return;
+      }
+      if (m.topic === "realtime:lobby" && m.event === "presence_diff"){
+        var p = m.payload || {};
+        rtApplyPresence(p.joins, true);
+        rtApplyPresence(p.leaves, false);
+        frOnPresenceChange();
+        return;
+      }
+      // A room invite arrives as a broadcast on MY OWN user channel.
+      var inv = null;
+      if (m.event === "broadcast" && m.payload && m.payload.event === "room-invite") inv = m.payload.payload;
+      else if (m.event === "room-invite") inv = m.payload;
+      if (inv && inv.type === "broadcast" && inv.payload) inv = inv.payload;
+      if (inv && acctSession && m.topic === "realtime:user:" + acctSession.uid) frOnInvite(inv);
+    }
+    function rtApplyPresence(obj, present){
+      if (!obj) return;
+      for (var uid in obj){
+        if (!present){ delete presMap[uid]; continue; }
+        var metas = obj[uid] && obj[uid].metas;
+        if (metas && metas.length){
+          var mt = metas[0] || {};
+          presMap[uid] = {
+            status: mt.status || "online", room: mt.room || "",
+            name: mt.name || "", username: mt.username || "",
+            avatar: mt.avatar || null, photo_url: mt.photo_url || null
+          };
+        }
+      }
+    }
+    /* Send an invite: join the FRIEND's user channel on my socket,
+       broadcast `room-invite` on it, then leave the topic again. */
+    function rtSendInvite(friendUid, btn){
+      function fail(){
+        if (btn){ btn.disabled = false; btn.textContent = "دعوة"; }
+        frInvitedSent[friendUid] = false;
+        frInviteStatus("مش قادر أبعت الدعوة دلوقتي — اتأكد من النت وجرّب تاني");
+      }
+      if (!rtWs || rtWs.readyState !== 1){ fail(); return; }
+      var topic = "realtime:user:" + friendUid;
+      var doSend = function(){
+        rtSendRaw({
+          topic: topic, event: "broadcast",
+          payload: { type: "broadcast", event: "room-invite",
+            payload: { fromUid: acctSession.uid, fromName: acctProfile.display_name || ("@" + (acctProfile.username || "")), code: roomCode } },
+          ref: rtNextRef(), join_ref: rtJoined[topic]
+        });
+        if (btn) btn.textContent = "اتبعتت ✓";
+        setTimeout(function(){
+          rtSendRaw({ topic: topic, event: "phx_leave", payload: {}, ref: rtNextRef(), join_ref: rtJoined[topic] });
+          delete rtJoined[topic];
+        }, 600);
+      };
+      if (rtJoined[topic]) doSend();
+      else rtJoin(topic, { broadcast: { ack: false, self: false } }, function(ok){ if (ok) doSend(); else fail(); });
+    }
+
+    /* ---------- Friends data (REST via sb) ---------- */
+    function frStartSocial(){
+      rtStart();
+      frLoad(true);
+    }
+    function frResetState(){
+      frFriends = []; frRequests = []; frOutgoing = {};
+      frSearchHit = null; frLoadedOnce = false; frPendingCount = -1;
+      frUpdateBadge();
+      frHideInviteBanner();
+      var io = $("inviteOverlay"); if (io) io.classList.remove("show");
+    }
+    function frUpdateBadge(){
+      var b = $("frBadge"); if (!b) return;
+      var n = frLoadedOnce ? frRequests.length : frPendingCount;
+      if (n > 0){ b.textContent = n; b.hidden = false; }
+      else b.hidden = true;
+    }
+    function frRefreshBadge(){
+      if (!acctSession || frLoadedOnce) { frUpdateBadge(); return; }
+      sb("/rest/v1/friendships?addressee=eq." + encodeURIComponent(acctSession.uid) + "&status=eq.pending&select=id").then(function(res){
+        if (res && res.ok && Array.isArray(res.data)){ frPendingCount = res.data.length; frUpdateBadge(); }
+      }).catch(function(){});
+    }
+    function frProfilesByIds(ids){
+      if (!ids.length) return Promise.resolve({});
+      return sb("/rest/v1/profiles?id=in.(" + ids.join(",") + ")&select=id,username,display_name,avatar,photo_url").then(function(res){
+        var map = {};
+        if (res && res.ok && Array.isArray(res.data)) res.data.forEach(function(p){ map[p.id] = p; });
+        return map;
+      }).catch(function(){ return {}; });
+    }
+    function frLoad(silent){
+      if (!acctSession || !acctProfile) return Promise.resolve();
+      var st = $("frStatus");
+      if (!silent && st) st.textContent = "بنحمّل أصدقاءك…";
+      var uid = encodeURIComponent(acctSession.uid);
+      return Promise.all([
+        sb("/rest/v1/friendships?addressee=eq." + uid + "&status=eq.pending&select=id,requester,addressee,status"),
+        sb("/rest/v1/friendships?requester=eq." + uid + "&status=eq.pending&select=id,requester,addressee,status"),
+        sb("/rest/v1/friendships?status=eq.accepted&or=(requester.eq." + uid + ",addressee.eq." + uid + ")&select=id,requester,addressee,status")
+      ]).then(function(rs){
+        var inc = rs[0] && rs[0].ok && Array.isArray(rs[0].data) ? rs[0].data : [];
+        var out = rs[1] && rs[1].ok && Array.isArray(rs[1].data) ? rs[1].data : [];
+        var acc = rs[2] && rs[2].ok && Array.isArray(rs[2].data) ? rs[2].data : [];
+        frOutgoing = {};
+        out.forEach(function(r){ frOutgoing[r.addressee] = r.id; });
+        var ids = {};
+        inc.forEach(function(r){ ids[r.requester] = 1; });
+        acc.forEach(function(r){ ids[r.requester === acctSession.uid ? r.addressee : r.requester] = 1; });
+        return frProfilesByIds(Object.keys(ids)).then(function(map){
+          frRequests = inc.map(function(r){ return { rowId: r.id, profile: map[r.requester] }; })
+            .filter(function(x){ return !!x.profile; });
+          frFriends = acc.map(function(r){
+            var other = r.requester === acctSession.uid ? r.addressee : r.requester;
+            return { rowId: r.id, profile: map[other] };
+          }).filter(function(x){ return !!x.profile; });
+          frLoadedOnce = true;
+          frPendingCount = frRequests.length;
+          frUpdateBadge();
+          if (!$("acctFriends").hidden) frRender();
+          if (frSearchHit) frRenderSearchHit();
+        });
+      }).catch(function(){
+        if (!$("acctFriends").hidden && st) st.textContent = "مش قادر أحمّل الأصدقاء — اتأكد من النت وجرّب تاني";
+      });
+    }
+
+    /* ---------- Friends UI ---------- */
+    function frPresenceOf(uid){
+      var p = presMap[uid];
+      if (!p) return { cls: "", label: "أوفلاين", color: "#8a978d" };
+      if (p.status === "in-room") return { cls: "room", label: "في غرفة", color: "#f5c542" };
+      return { cls: "on", label: "أونلاين", color: "#8be0b0" };
+    }
+    function frPaintDots(){
+      document.querySelectorAll("[data-pres]").forEach(function(d){
+        d.className = "pres-dot " + frPresenceOf(d.getAttribute("data-pres")).cls;
+      });
+      document.querySelectorAll("[data-pres-label]").forEach(function(l){
+        var info = frPresenceOf(l.getAttribute("data-pres-label"));
+        l.textContent = "• " + info.label;
+        l.style.color = info.color;
+      });
+    }
+    function frOnPresenceChange(){
+      frPaintDots();
+      if ($("inviteOverlay").classList.contains("show")) frRenderInviteList();
+    }
+    function frRowEl(profile, actions){
+      var row = document.createElement("div");
+      row.className = "fr-row";
+      var av = document.createElement("span");
+      av.className = "avatar";
+      paintAvatarEx(av, profile.avatar, profile.photo_url, (profile.display_name || "؟").charAt(0));
+      row.appendChild(av);
+      var tx = document.createElement("div");
+      tx.className = "fr-txt";
+      var nm = document.createElement("div");
+      nm.className = "fr-name";
+      nm.textContent = profile.display_name || "لاعب";
+      var sub = document.createElement("div");
+      sub.className = "fr-sub";
+      sub.innerHTML = "<span class='pres-dot' data-pres='" + escHtml(profile.id) + "'></span>" +
+        "<span>@" + escHtml(profile.username || "") + "</span>" +
+        "<span data-pres-label='" + escHtml(profile.id) + "'></span>";
+      tx.appendChild(nm); tx.appendChild(sub);
+      row.appendChild(tx);
+      if (actions) row.appendChild(actions);
+      return row;
+    }
+    function frRender(){
+      var st = $("frStatus");
+      var rq = $("frReqList"); rq.innerHTML = "";
+      $("frReqSection").hidden = !frRequests.length;
+      frRequests.forEach(function(r){
+        var act = document.createElement("div"); act.className = "fr-act";
+        var acc = document.createElement("button");
+        acc.type = "button"; acc.className = "btn primary"; acc.textContent = "قبول";
+        acc.addEventListener("click", function(){ frAccept(r.rowId, acc); });
+        var dec = document.createElement("button");
+        dec.type = "button"; dec.className = "btn"; dec.textContent = "رفض";
+        dec.addEventListener("click", function(){ frDecline(r.rowId, dec); });
+        act.appendChild(acc); act.appendChild(dec);
+        rq.appendChild(frRowEl(r.profile, act));
+      });
+      var fl = $("frList"); fl.innerHTML = "";
+      frFriends.forEach(function(f){
+        var act = document.createElement("div"); act.className = "fr-act";
+        var del = document.createElement("button");
+        del.type = "button"; del.className = "btn"; del.textContent = "حذف";
+        del.addEventListener("click", function(){ frRemove(f.rowId, del); });
+        act.appendChild(del);
+        fl.appendChild(frRowEl(f.profile, act));
+      });
+      st.textContent = frFriends.length ? "" :
+        "لسه مفيش أصدقاء — ابحث بكود صديق أو اسم مستخدم صاحبك وضيفه 👥";
+      frPaintDots();
+    }
+    function frSetErr(t){ acctSetErr("frErr", t); }
+    function frRelationTo(uid){
+      for (var i = 0; i < frFriends.length; i++) if (frFriends[i].profile.id === uid) return "friends";
+      if (frOutgoing[uid]) return "sent";
+      for (var j = 0; j < frRequests.length; j++) if (frRequests[j].profile.id === uid) return "incoming";
+      return "none";
+    }
+    function frSearch(){
+      var q = $("frSearchInput").value.trim();
+      frSetErr("");
+      $("frResult").innerHTML = "";
+      frSearchHit = null;
+      if (!q){ frSetErr("اكتب كود الصديق أو اسم المستخدم الأول"); return; }
+      var btn = $("frSearchBtn");
+      btn.disabled = true;
+      sb("/rest/v1/profiles?friend_code=eq." + encodeURIComponent(q.toUpperCase()) + "&select=id,username,display_name,avatar,photo_url")
+      .then(function(res){
+        var rows = res && res.ok && Array.isArray(res.data) ? res.data : null;
+        if (rows && rows.length) return rows;
+        return sb("/rest/v1/profiles?username=eq." + encodeURIComponent(q) + "&select=id,username,display_name,avatar,photo_url")
+          .then(function(r2){ return r2 && r2.ok && Array.isArray(r2.data) ? r2.data : []; });
+      }).then(function(rows){
+        btn.disabled = false;
+        if (!rows || !rows.length){ frSetErr("مفيش لاعب بالكود أو الاسم ده — اتأكد منه وجرّب تاني"); return; }
+        var p = rows[0];
+        if (acctSession && p.id === acctSession.uid){ frSetErr("ده حسابك انت 😄 ابحث عن صاحبك"); return; }
+        frSearchHit = p;
+        frRenderSearchHit();
+      }).catch(function(){
+        btn.disabled = false;
+        frSetErr("مش قادر أبحث دلوقتي — اتأكد من النت وجرّب تاني");
+      });
+    }
+    function frRenderSearchHit(){
+      var box = $("frResult");
+      box.innerHTML = "";
+      if (!frSearchHit) return;
+      var rel = frRelationTo(frSearchHit.id);
+      var act = document.createElement("div"); act.className = "fr-act";
+      var b = document.createElement("button"); b.type = "button";
+      if (rel === "friends"){ b.className = "btn"; b.textContent = "انتوا أصدقاء خلاص ✓"; b.disabled = true; }
+      else if (rel === "sent"){ b.className = "btn"; b.textContent = "طلبك عند صاحبك من قبل"; b.disabled = true; }
+      else if (rel === "incoming"){
+        b.className = "btn primary"; b.textContent = "قبول الطلب";
+        (function(pid, btn){
+          btn.addEventListener("click", function(){
+            var rowId = null;
+            frRequests.forEach(function(r){ if (r.profile.id === pid) rowId = r.rowId; });
+            if (rowId) frAccept(rowId, btn);
+          });
+        })(frSearchHit.id, b);
+      } else {
+        b.className = "btn primary"; b.textContent = "إضافة صديق";
+        b.addEventListener("click", function(){ frSendRequest(b); });
+      }
+      act.appendChild(b);
+      box.appendChild(frRowEl(frSearchHit, act));
+      frPaintDots();
+    }
+    function frSendRequest(btn){
+      if (!frSearchHit || !acctSession) return;
+      var target = frSearchHit;
+      btn.disabled = true; btn.textContent = "بيتبعت…";
+      sb("/rest/v1/friendships", { method: "POST", body: { requester: acctSession.uid, addressee: target.id } }).then(function(res){
+        if (res && res.ok){
+          frOutgoing[target.id] = true;
+          btn.textContent = "اتبعت الطلب ✓";
+          frLoad(true);
+          return;
+        }
+        // A duplicate (or an existing friendship) — reload the real
+        // relation and say it plainly in Arabic.
+        frLoad(true).then(function(){
+          frRenderSearchHit();
+          var rel = frRelationTo(target.id);
+          if (rel === "friends") frSetErr("انتوا أصدقاء خلاص");
+          else if (rel === "sent" || rel === "incoming") frSetErr("طلبك عند صاحبك من قبل");
+          else frSetErr("مش قادر أبعت الطلب — اتأكد من النت وجرّب تاني");
+        });
+      }).catch(function(){
+        btn.disabled = false; btn.textContent = "إضافة صديق";
+        frSetErr("مش قادر أبعت الطلب — اتأكد من النت وجرّب تاني");
+      });
+    }
+    function frAccept(rowId, btn){
+      if (btn) btn.disabled = true;
+      sb("/rest/v1/friendships?id=eq." + encodeURIComponent(rowId), { method: "PATCH", body: { status: "accepted" } }).then(function(res){
+        if (res && res.ok) frLoad(true);
+        else { if (btn) btn.disabled = false; frSetErr("مش قادر أقبل الطلب — جرّب تاني"); }
+      }).catch(function(){ if (btn) btn.disabled = false; frSetErr("مش قادر أقبل الطلب — اتأكد من النت"); });
+    }
+    function frDecline(rowId, btn){
+      if (btn) btn.disabled = true;
+      sb("/rest/v1/friendships?id=eq." + encodeURIComponent(rowId), { method: "DELETE" }).then(function(res){
+        if (res && res.ok) frLoad(true);
+        else { if (btn) btn.disabled = false; frSetErr("مش قادر أرفض الطلب — جرّب تاني"); }
+      }).catch(function(){ if (btn) btn.disabled = false; });
+    }
+    function frRemove(rowId, btn){
+      if (btn) btn.disabled = true;
+      sb("/rest/v1/friendships?id=eq." + encodeURIComponent(rowId), { method: "DELETE" }).then(function(res){
+        if (res && res.ok) frLoad(true);
+        else { if (btn) btn.disabled = false; frSetErr("مش قادر أحذف الصداقة — جرّب تاني"); }
+      }).catch(function(){ if (btn) btn.disabled = false; });
+    }
+    $("acctFriendsBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      acctShowView("acctFriends");
+      frLoad(false);
+    });
+    $("acctFriendsBack").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      acctRefreshPanel();
+    });
+    $("frSearchBtn").addEventListener("click", frSearch);
+    $("frSearchInput").addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ e.preventDefault(); frSearch(); }
+    });
+
+    /* ---------- Invites ---------- */
+    var frInvitedSent = {};    // uid -> true, for this picker opening
+    var frPendingInvite = null, frInviteTimer = null;
+    function frInviteStatus(t){ var e = $("inviteStatus"); if (e) e.textContent = t || ""; }
+    function frOpenInvitePicker(){
+      if (!acctProfile) return;
+      frInvitedSent = {};
+      $("inviteOverlay").classList.add("show");
+      frInviteStatus("بنحمّل أصدقاءك…");
+      frRenderInviteList();
+      frLoad(true).then(function(){ frRenderInviteList(); });
+    }
+    function frRenderInviteList(){
+      var list = $("inviteList");
+      if (!list) return;
+      list.innerHTML = "";
+      var any = false;
+      frFriends.forEach(function(f){
+        var p = presMap[f.profile.id];
+        if (!p) return;   // offline — an invite can't reach him now
+        if (p.status === "in-room" && p.room && roomCode && p.room === roomCode) return;   // already in my room
+        any = true;
+        var act = document.createElement("div"); act.className = "fr-act";
+        var b = document.createElement("button"); b.type = "button"; b.className = "btn primary";
+        if (frInvitedSent[f.profile.id]){ b.textContent = "اتبعتت ✓"; b.disabled = true; }
+        else {
+          b.textContent = "دعوة";
+          (function(uid, btn){
+            btn.addEventListener("click", function(){
+              btn.disabled = true; btn.textContent = "بيتبعت…";
+              frInvitedSent[uid] = true;
+              rtSendInvite(uid, btn);
+            });
+          })(f.profile.id, b);
+        }
+        act.appendChild(b);
+        list.appendChild(frRowEl(f.profile, act));
+      });
+      frInviteStatus(any ? "" : "مفيش أصدقاء أونلاين دلوقتي — الدعوة بتوصل بس للي فاتح اللعبة ومسجل دخوله");
+      frPaintDots();
+    }
+    function frOnInvite(inv){
+      try {
+        if (!inv || typeof inv !== "object") return;
+        var code = String(inv.code || "").toUpperCase();
+        if (!/^[A-Z0-9]{4}$/.test(code)) return;   // shape-check before showing anything
+        if (inv.fromUid && acctSession && inv.fromUid === acctSession.uid) return;
+        if (roomCode && roomCode === code) return;   // already in that room
+        var fromName = String(inv.fromName || "صاحبك").slice(0, 40);
+        frPendingInvite = { code: code, fromName: fromName };
+        $("inviteBannerTxt").textContent = fromName + " بيدعوك لغرفته " + code;
+        $("inviteBanner").hidden = false;
+        ensureAudio(); playCardSound();
+        if (frInviteTimer) clearTimeout(frInviteTimer);
+        frInviteTimer = setTimeout(frHideInviteBanner, 30000);
+      } catch(e){}
+    }
+    function frHideInviteBanner(){
+      var b = $("inviteBanner"); if (b) b.hidden = true;
+      frPendingInvite = null;
+      if (frInviteTimer){ clearTimeout(frInviteTimer); frInviteTimer = null; }
+    }
+    function frJoinInvite(){
+      var inv = frPendingInvite;
+      frHideInviteBanner();
+      if (!inv) return;
+      var code = inv.code;
+      var proceed = function(){
+        if (roomCode || onlinePhase === "lobby" || onlinePhase === "playing") leaveOnlineRoom();
+        $("startMenu").classList.add("show");
+        showOnlineSetup();
+        joinRoomByCode(code);
+      };
+      var midOnline = onlinePhase === "playing" && O && O.phase === "playing";
+      var midCpu = gameMode === "cpu" && gameStarted && S && S.players && S.players.length && !S.over;
+      if (midOnline || midCpu){
+        // Reuse the existing «هل انت متأكد؟» leave confirmation.
+        pendingHomeAction = proceed;
+        $("homeConfirm").classList.add("show");
+      } else proceed();
+    }
+    $("lobbyInviteBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      frOpenInvitePicker();
+    });
+    $("inviteCloseBtn").addEventListener("click", function(){ $("inviteOverlay").classList.remove("show"); });
+    $("inviteOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
+    $("inviteJoinBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); frJoinInvite(); });
+    $("inviteDismissBtn").addEventListener("click", frHideInviteBanner);
 
     /* ================= Go =================
        A default 2-player / hard game is dealt behind the start menu so the
