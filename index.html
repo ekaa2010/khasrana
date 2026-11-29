@@ -31,6 +31,13 @@
         --danger:#e4573d;
         --panel:#10151a;
         --panel-line:rgba(201,162,39,.35);
+        /* ===== APP appearance (مظهر التطبيق) — UI chrome only: primary
+           gradient stops, deep sheet backgrounds and the page tint. The
+           html[data-app] blocks in the THEMES section override these per
+           chosen app style; the table felt / card themes are separate. */
+        --pri-a:#f0d98c; --pri-b:#c9a227; --pri-c:#a37f16;
+        --ui-deep-hi:#2c7a52; --ui-deep-a:#0d3a29; --ui-deep-b:#062418;
+        --bg-tint:rgba(38,52,46,.55);
         /* ===== TABLE surface + CARD FACE (defaults = theme 1) — the theme
            blocks further down override these per chosen style ===== */
         --felt-a:#1e8a5b; --felt-b:#146845; --felt-c:#0b4a30; --felt-d:#073a26;
@@ -49,7 +56,7 @@
         font-family:"Cairo", system-ui, sans-serif;
         color:var(--cream);
         background:
-          radial-gradient(60rem 30rem at 50% -6%, rgba(38,52,46,.55) 0%, transparent 55%),
+          radial-gradient(60rem 30rem at 50% -6%, var(--bg-tint) 0%, transparent 55%),
           radial-gradient(80rem 50rem at 50% 115%, rgba(10,16,13,.9) 0%, transparent 60%),
           linear-gradient(180deg, #0a0c0e, #050607 60%, #030404);
         min-height:100vh;
@@ -66,8 +73,8 @@
       .btn:active{ transform:scale(.97); }
       .btn:disabled{ opacity:.35; cursor:not-allowed; }
       .btn.primary{
-        background:linear-gradient(180deg, #f0d98c, #c9a227 60%, #a37f16);
-        color:#241a02; border-color:#f5e3ac; box-shadow:0 5px 18px rgba(201,162,39,.35), inset 0 1px 0 rgba(255,255,255,.5);
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 60%, var(--pri-c));
+        color:#241a02; border-color:var(--gold-3); box-shadow:0 5px 18px var(--panel-line), inset 0 1px 0 rgba(255,255,255,.5);
         font-size:15.5px; padding:11px 26px;
       }
       .score-chip{
@@ -144,8 +151,8 @@
         display:flex; align-items:center; gap:7px;
       }
       .name-pill.gold{
-        background:linear-gradient(180deg, #f0d98c, #c9a227 65%, #a37f16);
-        color:#241a02; border-color:#f5e3ac;
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 65%, var(--pri-c));
+        color:#241a02; border-color:var(--gold-3);
       }
       .name-pill .turn-dot{ display:none; width:8px; height:8px; border-radius:50%; background:#ffd94d; box-shadow:0 0 9px #ffd94d; }
       .name-pill.gold .turn-dot{ background:#7a2d12; box-shadow:none; }
@@ -186,7 +193,7 @@
       .turn-badge .tb-ico{ font-size:10.5px; }
       .stage.tt-on .seat.active .turn-badge{ display:flex; }
       .turn-badge.mine{
-        background:linear-gradient(180deg, #f0d98c, #c9a227 65%, #a37f16);
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 65%, var(--pri-c));
         color:#241a02; border-color:#fff3cf; animation:pulse 1s infinite;
       }
       .turn-badge.low{
@@ -221,7 +228,7 @@
       }
       .chicken-pop span{
         font-family:"Cairo", sans-serif; font-size:13px; font-weight:900; color:#241a02; white-space:nowrap;
-        background:linear-gradient(180deg,#ffe9a8,#f5c542); border:1.5px solid #fff;
+        background:linear-gradient(180deg,var(--pri-a),var(--pri-b)); border:1.5px solid #fff;
         padding:2px 9px; border-radius:999px; box-shadow:0 3px 8px rgba(0,0,0,.4);
       }
       @keyframes chickenPop{
@@ -436,7 +443,7 @@
       }
       .overlay.show{ display:flex; }
       .modal{
-        background:linear-gradient(180deg, #0d3a29, #07271b); border:2px solid var(--gold);
+        background:linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b)); border:2px solid var(--gold);
         border-radius:20px; max-width:520px; width:100%; padding:22px 22px 18px; text-align:center;
         box-shadow:0 24px 60px rgba(0,0,0,.65); animation:dealIn .3s ease backwards;
         max-height:88vh; overflow:auto;
@@ -478,7 +485,7 @@
       .start-overlay.show{ display:block; }
       .start-sheet{
         position:relative; max-width:540px; margin:22px auto 0; text-align:center;
-        background:linear-gradient(180deg, #0d3a29, #062418);
+        background:linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
         border:2px solid var(--gold); border-radius:22px; padding:26px 20px 22px;
         box-shadow:0 24px 60px rgba(0,0,0,.7), inset 0 0 60px rgba(0,0,0,.35);
         animation:dealIn .3s ease backwards;
@@ -566,6 +573,12 @@
       }
       .online-input:focus{ border-color:var(--gold); }
       .online-input::placeholder{ color:#7e8f83; font-weight:600; }
+      /* Signed in: the online name IS the account name — the box shows it
+         locked (read-only), it is not a free-text field anymore. */
+      .online-input.locked{
+        background:rgba(201,162,39,.07); border-color:rgba(201,162,39,.5);
+        color:var(--gold-3); cursor:not-allowed;
+      }
       .code-input{ letter-spacing:.35em; text-transform:uppercase; font-size:21px; }
       .join-row{ display:flex; gap:9px; align-items:stretch; }
       .join-row .online-input{ flex:1; min-width:0; }
@@ -586,7 +599,7 @@
       .lobby-seat.empty{ color:#9fb0a4; border-style:dashed; font-weight:700; }
       .lobby-seat .host-badge{
         margin-inline-start:auto; font-size:11px; font-weight:900; color:#241a02; line-height:1.5;
-        background:linear-gradient(180deg,#ffe9a8,#f5c542); padding:1px 9px; border-radius:999px;
+        background:linear-gradient(180deg,var(--pri-a),var(--pri-b)); padding:1px 9px; border-radius:999px;
       }
       .lobby-seat .me-badge{
         font-size:11px; font-weight:900; color:#06301c; line-height:1.5;
@@ -605,7 +618,7 @@
       .soon-badge{
         display:inline-block; vertical-align:middle; margin-inline-start:8px;
         font-size:11px; font-weight:900; color:#241a02; line-height:1.4;
-        background:linear-gradient(180deg,#ffe9a8,#f5c542); border:1px solid #fff3c4;
+        background:linear-gradient(180deg,var(--pri-a),var(--pri-b)); border:1px solid #fff3c4;
         padding:1px 10px; border-radius:999px;
       }
       .setup-head{ display:flex; align-items:center; gap:10px; margin-top:2px; }
@@ -657,6 +670,20 @@
       html[data-cards="c9"], .ct-9{ --face-bg:linear-gradient(170deg,#f6ead0,#efe0b4 70%,#e2cb90); --face-ink:#4a3520; --face-red:#8a4b2a; --face-line:#c6ad72; --face-ring:#f8efd2; --card-back-bg:repeating-linear-gradient(45deg, rgba(247,241,222,.13) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(247,241,222,.13) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #8a5f36 0%, #654321 45%, #3c2510 100%); --card-back-frame:#d9c491; --card-back-frame-soft:rgba(217,196,145,.5); --card-back-logo:#f7f1de; }
       html[data-cards="c10"], .ct-10{ --face-bg:linear-gradient(170deg,#ffffff,#ffffff 70%,#f0f1f2); --face-ink:#3c4043; --face-red:#8f959b; --face-line:#dde0e3; --face-ring:#ffffff; --card-back-bg:radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #e8ebed 55%, #d3d8db 100%); --card-back-frame:#9aa0a6; --card-back-frame-soft:rgba(154,160,166,.55); --card-back-logo:#3c4043; }
 
+      /* ================= APP THEMES (مظهر التطبيق) =================
+         The app-wide look, chosen on the settings page: accent family
+         (--gold…), the primary-button gradient (--pri…), the deep sheet
+         backgrounds (--ui-deep…) and the page tint. These blocks come
+         AFTER the table/card theme blocks on purpose: the app style owns
+         the UI chrome, while --felt/--edge (table) and --face/--card-back
+         (cards) stay with their own pickers, untouched. */
+      html[data-app="a1"]{ --gold:#c9a227; --gold-2:#e8cf7a; --gold-3:#f5e3ac; --gold-dim:#8a7225; --panel-line:rgba(201,162,39,.35); --pri-a:#f0d98c; --pri-b:#c9a227; --pri-c:#a37f16; --ui-deep-hi:#2c7a52; --ui-deep-a:#0d3a29; --ui-deep-b:#062418; --bg-tint:rgba(38,52,46,.55); }
+      html[data-app="a2"]{ --gold:#5b8fd6; --gold-2:#a9c8ee; --gold-3:#dcebfb; --gold-dim:#3d639c; --panel-line:rgba(91,143,214,.35); --pri-a:#c4dcf7; --pri-b:#5b8fd6; --pri-c:#3d639c; --ui-deep-hi:#2c5a8a; --ui-deep-a:#122c50; --ui-deep-b:#0a1e38; --bg-tint:rgba(30,48,74,.55); }
+      html[data-app="a3"]{ --gold:#b04a5e; --gold-2:#eda9b8; --gold-3:#f8dde3; --gold-dim:#7e3547; --panel-line:rgba(176,74,94,.35); --pri-a:#f3c1cd; --pri-b:#b04a5e; --pri-c:#7e3547; --ui-deep-hi:#7c2f42; --ui-deep-a:#40101e; --ui-deep-b:#26060f; --bg-tint:rgba(74,30,44,.55); }
+      html[data-app="a4"]{ --gold:#9a7bd0; --gold-2:#cdbcf2; --gold-3:#efe8fa; --gold-dim:#6f5ba3; --panel-line:rgba(154,123,208,.35); --pri-a:#e2d4f7; --pri-b:#9a7bd0; --pri-c:#6f5ba3; --ui-deep-hi:#553d85; --ui-deep-a:#2c1c49; --ui-deep-b:#1d1233; --bg-tint:rgba(56,42,92,.55); }
+      html[data-app="a5"]{ --gold:#d9b64a; --gold-2:#ecd284; --gold-3:#f7e7ae; --gold-dim:#9a7a1e; --panel-line:rgba(217,182,74,.35); --pri-a:#ffe9a8; --pri-b:#d9b64a; --pri-c:#9a7a1e; --ui-deep-hi:#4a3d14; --ui-deep-a:#1a1608; --ui-deep-b:#0a0803; --bg-tint:rgba(52,46,26,.55); }
+      html[data-app="a6"]{ --gold:#9c9a3f; --gold-2:#d8d488; --gold-3:#f2f0cd; --gold-dim:#6f6d2a; --panel-line:rgba(156,154,63,.35); --pri-a:#e8e49a; --pri-b:#9c9a3f; --pri-c:#6f6d2a; --ui-deep-hi:#5c5a26; --ui-deep-a:#2e2c10; --ui-deep-b:#1a1908; --bg-tint:rgba(62,60,30,.55); }
+
       /* ---------- Appearance picker (☰ menu grids + start-screen cyclers) ---------- */
       .appearance{ margin-top:14px; border-top:1px solid rgba(201,162,39,.3); padding-top:12px; }
       .appearance h3{ margin:0 0 2px; font-size:14px; color:var(--gold-2); font-weight:900; text-align:center; }
@@ -678,7 +705,7 @@
       .theme-opt.selected::after{
         content:"✓"; position:absolute; top:-7px; inset-inline-end:-5px; z-index:2;
         width:19px; height:19px; border-radius:50%; font-size:11px; font-weight:900; line-height:19px; text-align:center;
-        background:linear-gradient(180deg,#f0d98c,#c9a227); color:#241a02; border:1.5px solid #fff3c4;
+        background:linear-gradient(180deg,var(--pri-a),var(--pri-b)); color:#241a02; border:1.5px solid #fff3c4;
       }
       .sw-table{
         display:block; width:100%; height:38px; border-radius:7px; flex:0 0 auto;
@@ -701,6 +728,66 @@
       .ap-cur .theme-name{ font-size:13px; }
       .ap-cur .sw-table{ width:44px; height:30px; }
       .ap-cur .card.back{ --cw:26px; animation:none; }
+
+      /* ---------- Settings page (from the home ⚙) ----------
+         One tidy sheet: account, app appearance, game appearance,
+         sound, play, and the page footer (privacy / about / logout).
+         It reuses the mp-sheet shell, the .acct-card, the theme grids
+         and the .choice buttons — only the section scaffolding, the
+         app-theme swatches and the toggle switches are new. */
+      #settingsOverlay{ z-index:96; }
+      .set-sec{ margin-top:14px; border-top:1px solid var(--panel-line); padding-top:12px; text-align:start; }
+      .set-sec:first-of-type{ margin-top:6px; border-top:none; padding-top:2px; }
+      .set-sec > h3{ margin:0 0 9px; font-size:14.5px; color:var(--gold-2); font-weight:900; }
+      .set-acct-btns{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
+      .set-status-chip{
+        display:inline-block; font-size:11.5px; font-weight:900; line-height:1.5;
+        padding:1px 10px; border-radius:999px; margin-top:4px;
+        background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.22); color:#eef2ee;
+      }
+      .set-status-chip.google{ background:rgba(255,255,255,.92); color:#2b2b2b; border-color:#fff; }
+      .set-status-chip.gold{ background:linear-gradient(180deg,var(--pri-a),var(--pri-b)); color:#241a02; border-color:var(--gold-3); }
+      .app-theme-grid{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+      .app-dots{ display:flex; gap:5px; justify-content:center; }
+      .app-dots i{ width:17px; height:17px; border-radius:50%; border:1.5px solid rgba(255,255,255,.4); box-shadow:inset 0 -2px 4px rgba(0,0,0,.3); }
+      .set-row{
+        display:flex; align-items:center; justify-content:space-between; gap:12px;
+        padding:9px 2px; border-bottom:1px solid rgba(255,255,255,.07);
+      }
+      .set-row:last-child{ border-bottom:none; }
+      .set-row-txt b{ display:block; font-size:14.5px; font-weight:800; }
+      .set-row-txt span{ font-size:11.5px; color:#9fb0a4; font-weight:600; line-height:1.5; }
+      .switch{
+        width:52px; height:30px; min-height:30px; border-radius:999px; padding:0; cursor:pointer; flex:0 0 auto;
+        border:1.5px solid rgba(255,255,255,.3); background:rgba(255,255,255,.08); position:relative;
+        transition:background .18s ease, border-color .18s ease;
+      }
+      .switch .knob{
+        position:absolute; top:2.5px; inset-inline-start:3px; width:22px; height:22px; border-radius:50%;
+        background:#aebbb2; transition:transform .18s ease, background .18s ease;
+      }
+      .switch[aria-checked="true"]{ background:linear-gradient(180deg, var(--pri-a), var(--pri-b)); border-color:var(--gold-3); }
+      .switch[aria-checked="true"] .knob{ transform:translateX(-21px); background:#fff; }
+      .set-foot{ text-align:center; }
+      .set-foot .set-links{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; }
+      .set-foot a{ color:var(--gold-2); font-weight:800; font-size:13.5px; }
+      .set-about{ font-size:12.5px; color:#9fb0a4; font-weight:700; line-height:1.8; margin:10px 0 2px; }
+      .set-about b{ color:var(--gold-3); }
+
+      /* ---------- «مبارياتي» quick-stats summary ---------- */
+      .mstats{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:4px 0 10px; }
+      .mstat{
+        background:rgba(255,255,255,.05); border:1px solid var(--panel-line); border-radius:12px;
+        padding:8px 4px 6px; text-align:center;
+      }
+      .mstat b{ display:block; font-size:19px; font-weight:900; color:var(--gold-2); line-height:1.25; }
+      .mstat span{ font-size:11px; font-weight:700; color:#aebbb2; }
+      .mlevel{
+        background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.13); border-radius:12px;
+        padding:9px 13px; margin:0 0 6px; font-size:13px; font-weight:700; color:#d5ddd2; line-height:1.7;
+      }
+      .mlevel b{ color:var(--gold-3); }
+      .mlevel .home-progress{ display:block; max-width:none; margin-top:6px; }
 
       /* ---------- Online chat + avatar emotes ----------
          Room-only UI: the 💬 / 😀 buttons live in the lobby and in the
@@ -728,7 +815,7 @@
       .chat-panel{
         width:100%; max-width:540px; height:min(74dvh, 580px);
         display:flex; flex-direction:column;
-        background:linear-gradient(180deg, #0d3a29, #062418);
+        background:linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
         border:2px solid var(--gold); border-bottom:none;
         border-radius:20px 20px 0 0;
         box-shadow:0 -14px 44px rgba(0,0,0,.6);
@@ -974,6 +1061,15 @@
       .acct-chip:hover{ background:rgba(201,162,39,.14); }
       .acct-chip:active{ transform:scale(.98); }
       .acct-in{ margin:6px 0; text-align:start; }
+      /* «الدخول بجوجل»: Google's own white button language, sitting above
+         the guest/email buttons in the signed-out account view. */
+      .google-btn{
+        width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+        background:#ffffff; color:#3c4043; border:1.5px solid #dadce0;
+        font-size:15.5px; padding:11px 26px;
+      }
+      .google-btn:hover{ background:#f4f7fb; }
+      .google-btn .g-ico{ flex:0 0 auto; display:block; }
       .acct-note{ font-size:13px; font-weight:600; color:#cfe0d2; line-height:1.85; margin:4px 0 10px; }
       .acct-sep{
         display:flex; align-items:center; gap:10px; margin:16px 0 8px;
@@ -1007,7 +1103,7 @@
       .match-date{ margin-inline-start:auto; font-size:11.5px; color:#9fb0a4; font-weight:700; }
       .match-mode{
         font-size:11px; font-weight:900; color:#241a02; line-height:1.5;
-        background:linear-gradient(180deg,#ffe9a8,#f5c542);
+        background:linear-gradient(180deg,var(--pri-a),var(--pri-b));
         padding:1px 9px; border-radius:999px;
       }
       .match-line{ font-size:13px; font-weight:600; color:#d5ddd2; line-height:1.85; margin-top:3px; }
@@ -1026,7 +1122,7 @@
         position:absolute; top:-8px; inset-inline-end:-8px; min-width:22px; height:22px;
         padding:0 6px; border-radius:999px; background:#e5483c; color:#fff;
         font-size:12px; font-weight:900; line-height:22px; text-align:center;
-        border:2px solid #0d3a29; box-shadow:0 2px 6px rgba(0,0,0,.5);
+        border:2px solid var(--ui-deep-a); box-shadow:0 2px 6px rgba(0,0,0,.5);
       }
       .fr-badge[hidden]{ display:none; }
       .fr-search-row{ display:flex; gap:8px; align-items:stretch; }
@@ -1052,7 +1148,7 @@
       .invite-banner{
         position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:97;
         width:min(94vw, 480px); display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:center;
-        background:linear-gradient(180deg, #0d3a29, #07271b); border:2px solid var(--gold);
+        background:linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b)); border:2px solid var(--gold);
         border-radius:16px; padding:12px 14px; box-shadow:0 18px 44px rgba(0,0,0,.65);
         animation:dealIn .3s ease backwards; text-align:center;
       }
@@ -1108,6 +1204,205 @@
         .player-zone{ gap:3px; }
         .name-pill{ font-size:12.5px; padding:1px 16px; }
       }
+      /* ---------- Splash (once per page load) ---------- */
+      .splash{
+        position:fixed; inset:0; z-index:200; background:#000;
+        display:flex; align-items:center; justify-content:center;
+        transition:opacity .55s ease;
+      }
+      .splash.gone{ opacity:0; pointer-events:none; }
+      .splash-inner{ text-align:center; padding:20px; animation:splashIn .8s ease both; }
+      @keyframes splashIn{ from{ opacity:0; transform:scale(.93) translateY(12px); } to{ opacity:1; transform:none; } }
+      .splash-crown{ width:min(250px, 64vw); height:auto; display:block; margin:0 auto 4px; filter:drop-shadow(0 8px 24px rgba(201,162,39,.35)); }
+      .splash-name{ font-family:"Cairo", sans-serif; font-weight:900; color:#fff; font-size:clamp(58px, 17vw, 86px); line-height:1.15; }
+      .splash-en{ color:var(--gold-2); font-weight:800; font-size:15px; letter-spacing:.55em; margin-inline-start:.55em; margin-top:4px; }
+
+      /* ---------- New home screen (Jawaker-style, خسرانة emerald/gold) ----------
+         The start overlay switches to .home-mode while the home screen is
+         up: the sheet becomes a full-screen, always-dark, no-scroll page.
+         Every other start screen (setup / online / lobby / rooms) keeps
+         the classic sheet look. */
+      .start-overlay.home-mode{ padding:0; overflow:hidden; background:#04070a; backdrop-filter:none; }
+      .start-overlay.home-mode .start-sheet{
+        max-width:560px; width:100%; height:100dvh; margin:0 auto; padding:0;
+        border:none; border-radius:0; box-shadow:none; animation:none; overflow:hidden;
+        background:
+          radial-gradient(120% 52% at 50% -8%, rgba(30,138,91,.34), rgba(30,138,91,0) 60%),
+          radial-gradient(90% 38% at 50% 112%, rgba(201,162,39,.15), rgba(201,162,39,0) 62%),
+          linear-gradient(180deg, #071510, #04080a 55%, #030507);
+        text-align:initial;
+      }
+      .start-overlay.home-mode .start-sheet > .start-logo-card,
+      .start-overlay.home-mode .start-sheet > .start-title,
+      .start-overlay.home-mode .start-sheet > .start-sub,
+      .start-overlay.home-mode .start-close{ display:none !important; }
+
+      .home-wrap{ height:100%; display:flex; flex-direction:column; padding:calc(10px + env(safe-area-inset-top)) 16px 0; max-width:520px; margin:0 auto; width:100%; position:relative; }
+      .home-top{ display:flex; align-items:center; justify-content:space-between; }
+      .home-icon-btn{
+        position:relative; width:44px; height:44px; min-height:44px; border-radius:50%; cursor:pointer; font-family:inherit;
+        border:1.5px solid rgba(201,162,39,.55); color:var(--gold-2);
+        background:radial-gradient(circle at 32% 26%, #26313a, #0b1116 78%);
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:0 4px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
+      }
+      .home-icon-btn svg{ width:22px; height:22px; }
+      .home-icon-btn .gear-glyph{ font-size:22px; line-height:1; }
+      .home-icon-btn:active{ transform:scale(.93); }
+      .home-notifs{ display:flex; gap:10px; }
+      .home-badge{
+        position:absolute; top:-5px; inset-inline-end:-5px; min-width:20px; height:20px; padding:0 5px;
+        border-radius:999px; background:#d92c2c; color:#fff; font-size:11.5px; font-weight:900; line-height:1;
+        display:flex; align-items:center; justify-content:center; border:2px solid #0a0f13;
+      }
+      .home-badge[hidden]{ display:none; }
+
+      .home-profile{
+        margin-top:13px; width:100%; display:flex; align-items:center; gap:12px; text-align:start;
+        font-family:inherit; cursor:pointer; color:var(--cream);
+        background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+        border:1.5px solid rgba(201,162,39,.45); border-radius:999px; padding:7px 10px;
+        box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+      }
+      .home-profile:active{ transform:scale(.99); }
+      .home-av{ width:56px; height:56px; font-size:19px; }
+      .home-pinfo{ flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+      .home-pname{ font-weight:900; font-size:17px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .home-level-row{ display:flex; align-items:center; gap:8px; }
+      .home-level-badge{
+        min-width:27px; height:22px; padding:0 6px; border-radius:7px; flex:0 0 auto;
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 70%, var(--pri-c)); color:#241a02;
+        font-weight:900; font-size:13.5px; display:flex; align-items:center; justify-content:center;
+        box-shadow:0 2px 6px rgba(0,0,0,.4);
+      }
+      .home-progress{ position:relative; flex:1; max-width:180px; height:16px; border-radius:999px; background:rgba(0,0,0,.55); border:1px solid rgba(201,162,39,.4); overflow:hidden; }
+      .home-progress-fill{ position:absolute; top:0; bottom:0; inset-inline-start:0; width:0%; background:linear-gradient(90deg, var(--pri-c), var(--pri-a)); transition:width .4s ease; }
+      .home-progress-txt{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:900; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.75); }
+      .home-plus{
+        width:38px; height:38px; flex:0 0 auto; border-radius:50%;
+        background:rgba(0,0,0,.45); border:1.5px solid rgba(201,162,39,.5); color:var(--gold-2);
+        font-size:24px; font-weight:800; display:flex; align-items:center; justify-content:center; line-height:1;
+      }
+
+      .home-circles{ margin-top:15px; display:flex; justify-content:space-around; }
+      .home-circle-btn{
+        position:relative; background:none; border:none; cursor:pointer; font-family:inherit; padding:0;
+        display:flex; flex-direction:column; align-items:center; gap:7px;
+        color:var(--gold-3); font-weight:800; font-size:13.5px;
+      }
+      .home-circle-ico{
+        width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#f5e3ac;
+        background:radial-gradient(circle at 32% 24%, var(--ui-deep-hi), var(--ui-deep-a) 62%, var(--ui-deep-b));
+        border:2.5px solid var(--gold);
+        box-shadow:0 8px 20px rgba(0,0,0,.55), inset 0 2px 5px rgba(255,255,255,.25), inset 0 -6px 12px rgba(0,0,0,.45);
+        transition:transform .1s ease;
+      }
+      .home-circle-btn:active .home-circle-ico{ transform:scale(.92); }
+      .home-circle-ico svg{ width:32px; height:32px; }
+      .home-circle-btn .home-badge{ top:-3px; inset-inline-end:0; }
+
+      .home-game-card{
+        margin-top:16px; flex:1; min-height:0; display:flex; flex-direction:column; align-items:center;
+        background:linear-gradient(180deg, #10161b, #090e12);
+        border:1.5px solid rgba(201,162,39,.35); border-radius:20px; padding:0 16px 15px;
+        box-shadow:0 16px 34px rgba(0,0,0,.5); position:relative;
+      }
+      .home-fan{ position:relative; width:100%; height:112px; margin-top:12px; flex:0 0 auto; }
+      .fan-frame{
+        position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+        width:min(260px, 74vw); height:82px;
+        border:2px solid var(--gold); border-bottom:none;
+        border-radius:140px 140px 0 0 / 82px 82px 0 0;
+        background:radial-gradient(ellipse 90% 105% at 50% 100%, rgba(30,138,91,.55), rgba(11,74,48,.22) 72%);
+        box-shadow:inset 0 0 0 4px rgba(0,0,0,.25), inset 0 0 24px rgba(0,0,0,.4);
+      }
+      .fan-frame::after{
+        content:"♠ ♥ ♣ ♦"; position:absolute; left:50%; bottom:7px; transform:translateX(-50%);
+        color:var(--gold-2); font-size:11px; letter-spacing:.3em; opacity:.85; white-space:nowrap;
+      }
+      .fan-card{ --cw:74px; position:absolute; bottom:5px; left:50%; animation:none; }
+      .fan-l{ transform:translateX(-122%) rotate(-15deg); transform-origin:50% 100%; z-index:1; }
+      .fan-c{ transform:translateX(-50%); z-index:2; }
+      .fan-r{ transform:translateX(22%) rotate(15deg); transform-origin:50% 100%; z-index:1; }
+      .home-game-title{ font-family:"Amiri", serif; font-size:39px; color:var(--gold-2); margin:auto 0 4px; line-height:1.25; text-shadow:0 3px 14px rgba(0,0,0,.6); }
+      .home-play-row{ display:flex; gap:10px; width:100%; margin-top:8px; }
+      .home-play{
+        flex:1; font-family:inherit; cursor:pointer; border-radius:13px; padding:11px 6px; min-height:52px;
+        font-weight:900; font-size:16.5px; display:flex; align-items:center; justify-content:center; gap:8px;
+      }
+      .home-play svg{ width:21px; height:21px; flex:0 0 auto; }
+      .home-play.cpu{
+        color:#eafff2; background:linear-gradient(180deg, #43c677, #1e9e57 55%, #14713d);
+        border:1.5px solid #7fe0a8; text-shadow:0 1px 3px rgba(0,0,0,.35);
+        box-shadow:0 8px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .home-play.online{
+        color:#f2f2f2; background:linear-gradient(180deg, #5a646e, #333c44 60%, #232a31);
+        border:1.5px solid rgba(201,162,39,.55);
+        box-shadow:0 8px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18);
+      }
+      .home-play.online svg{ color:var(--gold-2); }
+      .home-play:active{ transform:scale(.97); }
+      .home-sub-row{ display:flex; gap:10px; width:100%; margin-top:10px; }
+      .home-sub-btn{
+        flex:1; font-family:inherit; cursor:pointer; border-radius:11px; padding:8px; min-height:44px;
+        background:rgba(255,255,255,.04); border:1.5px solid rgba(255,255,255,.16); color:#e8ece9;
+        font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; gap:7px;
+      }
+      .home-sub-btn svg{ width:16px; height:16px; color:var(--gold-2); }
+      .home-sub-btn:active{ transform:scale(.97); }
+
+      .home-nav{
+        margin-top:13px; margin-inline:-16px; display:flex;
+        border-top:1px solid rgba(201,162,39,.25); background:rgba(0,0,0,.35);
+        padding:7px 10px calc(7px + env(safe-area-inset-bottom));
+      }
+      .home-nav-item{
+        position:relative; flex:1; background:none; border:none; cursor:pointer; font-family:inherit;
+        color:#9fb0a4; display:flex; flex-direction:column; align-items:center; gap:3px;
+        font-size:12.5px; font-weight:800; padding:2px 0 0;
+      }
+      .home-nav-item svg{ width:27px; height:27px; }
+      .home-nav-item.active{ color:var(--gold-2); }
+      .home-nav-item.active svg{ filter:drop-shadow(0 0 7px rgba(232,207,122,.85)); }
+      .home-nav-item:active{ transform:scale(.95); }
+      .soon-ribbon{
+        position:absolute; top:-4px; left:50%; transform:translateX(-50%) rotate(-13deg);
+        background:linear-gradient(180deg, #e8cf7a, #c9a227); color:#241a02;
+        font-size:9.5px; font-weight:900; padding:1px 7px; border-radius:4px;
+        box-shadow:0 2px 6px rgba(0,0,0,.5); white-space:nowrap;
+      }
+
+      .home-toast{
+        position:absolute; left:50%; bottom:104px; transform:translateX(-50%) translateY(8px); z-index:6;
+        background:rgba(10,14,17,.96); border:1.5px solid var(--gold); color:var(--gold-3);
+        font-weight:900; font-size:15px; padding:9px 24px; border-radius:999px; white-space:nowrap;
+        box-shadow:0 10px 26px rgba(0,0,0,.6); opacity:0; pointer-events:none;
+        transition:opacity .25s ease, transform .25s ease;
+      }
+      .home-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      .home-toast[hidden]{ display:none; }
+
+      /* brief rules summary (Rules button on the home card) */
+      .rules-short{ text-align:start; font-size:14px; line-height:1.9; font-weight:600; color:#e6ece7; }
+      .rules-short li{ margin-bottom:7px; }
+      .rules-short b{ color:var(--gold-2); }
+
+      /* the ☰ menu opened from the home gear must sit ABOVE the start overlay */
+      .mp-overlay.over-start{ z-index:96; }
+
+      @media (max-height:720px){
+        .home-fan{ height:94px; }
+        .fan-card{ --cw:62px; }
+        .fan-frame{ height:70px; }
+        .home-game-title{ font-size:32px; }
+        .home-circle-ico{ width:55px; height:55px; }
+        .home-circle-ico svg{ width:27px; height:27px; }
+        .home-av{ width:48px; height:48px; }
+        .home-circles{ margin-top:11px; }
+        .home-game-card{ margin-top:12px; }
+      }
+
       @media (prefers-reduced-motion: reduce){
         *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
       }
@@ -1119,19 +1414,62 @@
       try {
         var _tt = localStorage.getItem("khasrana_table_theme");
         var _ct = localStorage.getItem("khasrana_card_theme");
+        var _at = localStorage.getItem("khasrana_app_theme");
         if (!/^t([1-9]|10)$/.test(_tt || "")) _tt = "t1";
         if (!/^c([1-9]|10)$/.test(_ct || "")) _ct = "c1";
+        if (!/^a[1-6]$/.test(_at || "")) _at = "a1";
         document.documentElement.setAttribute("data-table", _tt);
         document.documentElement.setAttribute("data-cards", _ct);
+        document.documentElement.setAttribute("data-app", _at);
       } catch (e) {}
     </script>
   </head>
   <body>
+    <!-- ============ Splash: shown once per page load, ~2s, then fades ============ -->
+    <div class="splash" id="splash" aria-hidden="true">
+      <div class="splash-inner">
+        <svg class="splash-crown" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="splashGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f7e7ae"/><stop offset="55%" stop-color="#d9b64a"/><stop offset="100%" stop-color="#9a7a1e"/>
+            </linearGradient>
+          </defs>
+          <path d="M22,112 L34,48 L60,82 L84,40 L108,80 L130,32 L152,80 L176,40 L200,82 L226,48 L238,112 Q130,127 22,112 Z" fill="url(#splashGold)" stroke="#6e5716" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="30" y="112" width="200" height="13" rx="6.5" fill="url(#splashGold)" stroke="#6e5716" stroke-width="2.5"/>
+          <circle cx="84" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <circle cx="130" cy="118.5" r="4" fill="#7a1512"/>
+          <circle cx="176" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <text x="34" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+          <text x="84" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♣</text>
+          <text x="130" y="24" text-anchor="middle" font-size="27" fill="#2fbf71">♠</text>
+          <text x="176" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♦</text>
+          <text x="226" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+        </svg>
+        <div class="splash-name">خسرانة</div>
+        <div class="splash-en">KHASRANA</div>
+      </div>
+    </div>
+    <script>
+      /* Splash lifecycle: fade in is pure CSS; after ~2s it fades out and
+         is removed from the DOM. A tap skips it. Runs once per page load. */
+      (function(){
+        var s = document.getElementById("splash");
+        if (!s) return;
+        var gone = false;
+        function dismiss(){
+          if (gone) return; gone = true;
+          s.classList.add("gone");
+          setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, 600);
+        }
+        setTimeout(dismiss, 2000);
+        s.addEventListener("click", dismiss);
+      })();
+    </script>
     <div class="wrap">
       <button class="menu-btn" id="menuBtn" type="button" aria-label="القائمة: النتيجة والقواعد وسجل اللعب">☰</button>
 
       <!-- ============ Start menu: player count + computer difficulty ============ -->
-      <div class="start-overlay show" id="startMenu">
+      <div class="start-overlay show home-mode" id="startMenu">
         <div class="start-sheet">
           <button class="start-close" id="startClose" type="button" aria-label="إغلاق القائمة">✕</button>
           <div class="start-logo-card" aria-hidden="true">
@@ -1145,8 +1483,109 @@
           <h2 class="start-title">خسرانة</h2>
           <p class="start-sub">بصرة مقلوبة: كل أكلة خسارة… والبصرة إجباري!</p>
 
-          <!-- Screen 1 (home): HOW do you want to play? -->
+          <!-- Screen 1 (home): the new Jawaker-style main screen.
+               The play buttons keep their original ids (playCpuBtn /
+               onlineBtn), so all existing wiring is untouched; the
+               account chip + theme cyclers live on, hidden, in the
+               legacy block at the bottom for the same reason. -->
           <div id="startHome">
+            <div class="home-wrap">
+              <div class="home-top">
+                <button class="home-icon-btn" id="homeGearBtn" type="button" aria-label="الإعدادات"><span class="gear-glyph" aria-hidden="true">⚙</span></button>
+                <div class="home-notifs">
+                  <button class="home-icon-btn" id="homeNotifFriends" type="button" aria-label="طلبات الصداقة الواردة">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.2 19.2c.7-3.4 3-5.2 5.8-5.2s5.1 1.8 5.8 5.2"/><circle cx="17.2" cy="9.2" r="2.7"/><path d="M16 14.3c2.2.4 3.9 2 4.4 4.9"/></svg>
+                    <span class="home-badge" id="homeReqBadge" hidden>0</span>
+                  </button>
+                  <button class="home-icon-btn" id="homeNotifInvites" type="button" aria-label="دعوات الغرف الواردة">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M4 7.5l8 6 8-6"/></svg>
+                    <span class="home-badge" id="homeInvBadge" hidden>0</span>
+                  </button>
+                </div>
+              </div>
+
+              <button class="home-profile" id="homeProfileBtn" type="button" aria-label="حسابي">
+                <span class="avatar home-av" id="homeAvatar">؟</span>
+                <span class="home-pinfo">
+                  <span class="home-pname" id="homeName">لاعب</span>
+                  <span class="home-level-row">
+                    <span class="home-level-badge" id="homeLevel">1</span>
+                    <span class="home-progress"><span class="home-progress-fill" id="homeProgFill"></span><span class="home-progress-txt" id="homeProgTxt">0%</span></span>
+                  </span>
+                </span>
+                <span class="home-plus" aria-hidden="true">+</span>
+              </button>
+
+              <div class="home-circles">
+                <button class="home-circle-btn" id="homeFriendsBtn" type="button">
+                  <span class="home-circle-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.2 19.2c.7-3.4 3-5.2 5.8-5.2s5.1 1.8 5.8 5.2"/><circle cx="17.2" cy="9.2" r="2.7"/><path d="M16 14.3c2.2.4 3.9 2 4.4 4.9"/></svg></span>
+                  <span>الأصدقاء</span>
+                  <span class="home-badge" id="homeReqBadge2" hidden>0</span>
+                </button>
+                <button class="home-circle-btn" id="homeMatchesBtn" type="button">
+                  <span class="home-circle-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3.5L14 13"/><path d="M11.4 12.6l2.2-2.2"/><path d="M14 13l2.6 2.6"/><circle cx="17.4" cy="16.4" r="1.1"/><path d="M19.5 3.5L10 13"/><path d="M12.6 12.6l-2.2-2.2"/><path d="M10 13l-2.6 2.6"/><circle cx="6.6" cy="16.4" r="1.1"/></svg></span>
+                  <span>المباريات</span>
+                </button>
+                <button class="home-circle-btn" id="homePrizesBtn" type="button">
+                  <span class="home-circle-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V9a5 5 0 0 1-10 0V3.5z"/><path d="M7 4.8H3.8a3.2 3.2 0 0 0 3.4 4.4M17 4.8h3.2a3.2 3.2 0 0 1-3.4 4.4"/><path d="M12 14v2.6"/><path d="M9.8 20.5l.8-3.9h2.8l.8 3.9z"/></svg></span>
+                  <span>الجوائز</span>
+                </button>
+              </div>
+
+              <div class="home-game-card">
+                <div class="home-fan" aria-hidden="true">
+                  <div class="fan-frame"></div>
+                  <div class="card face red fan-card fan-l"><span class="corner tl"><b>J</b><i>♥</i></span><span class="face-art"><span class="face-letter">J</span><span class="face-suit">♥</span></span><span class="corner br"><b>J</b><i>♥</i></span></div>
+                  <div class="card face fan-card fan-c"><span class="corner tl"><b>2</b><i>♣</i></span><span class="big-suit">♣</span><span class="corner br"><b>2</b><i>♣</i></span></div>
+                  <div class="card face red fan-card fan-r"><span class="corner tl"><b>10</b><i>♦</i></span><span class="big-suit">♦</span><span class="corner br"><b>10</b><i>♦</i></span></div>
+                </div>
+                <h2 class="home-game-title">خسرانة</h2>
+                <div class="home-play-row">
+                  <button class="home-play cpu" id="playCpuBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V9a5 5 0 0 1-10 0V3.5z"/><path d="M7 4.8H3.8a3.2 3.2 0 0 0 3.4 4.4M17 4.8h3.2a3.2 3.2 0 0 1-3.4 4.4"/><path d="M12 14v2.6"/><path d="M9.8 20.5l.8-3.9h2.8l.8 3.9z"/></svg>
+                    <span>العب مع الكمبيوتر</span>
+                  </button>
+                  <button class="home-play online" id="onlineBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10-6.8c.6-.4.6-1.3 0-1.7l-10-6.9c-.7-.5-1.6 0-1.6.9z"/></svg>
+                    <span>العب أونلاين</span>
+                  </button>
+                </div>
+                <div class="home-sub-row">
+                  <button class="home-sub-btn" id="homeLeaderBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 20v-5.5M9.8 20V9M15 20v-8.5M20.2 20V4.8"/></svg>
+                    <span>Leaderboard</span>
+                  </button>
+                  <button class="home-sub-btn" id="homeRulesBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9L19 7.5v13H6z"/><path d="M14.5 3.5v4.5H19"/><path d="M9 12h6M9 15.5h6"/></svg>
+                    <span>Rules</span>
+                  </button>
+                </div>
+              </div>
+
+              <nav class="home-nav" aria-label="التنقل الرئيسي">
+                <button class="home-nav-item" id="homeStoreBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.1 12.2a1.5 1.5 0 0 1-1.5 1.3H7.6a1.5 1.5 0 0 1-1.5-1.3L5 8z"/><path d="M9 10.5V6.5a3 3 0 0 1 6 0v4"/></svg>
+                  <span>Store</span>
+                  <span class="soon-ribbon">قريباً</span>
+                </button>
+                <button class="home-nav-item active" id="homeHomeBtn" type="button" aria-current="page">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 18.5L1.2 7.8l5.6 3.7L12 4.6l5.2 6.9 5.6-3.7-1.3 10.7h-19z"/><rect x="3" y="20" width="18" height="1.8" rx=".9"/></svg>
+                  <span>Home</span>
+                </button>
+                <button class="home-nav-item" id="homeFriendsNavBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.2 19.2c.7-3.4 3-5.2 5.8-5.2s5.1 1.8 5.8 5.2"/><circle cx="17.2" cy="9.2" r="2.7"/><path d="M16 14.3c2.2.4 3.9 2 4.4 4.9"/></svg>
+                  <span>Friends</span>
+                </button>
+              </nav>
+
+              <div class="home-toast" id="homeToast" hidden></div>
+            </div>
+
+            <!-- Legacy controls, kept (hidden) because existing wiring and
+                 the accounts module still reference them: the account chip
+                 and the compact table/card theme cyclers (the full theme
+                 pickers live in the ☰ menu, opened by the gear above). -->
+            <div class="home-legacy" hidden>
             <button class="acct-chip" id="acctChip" type="button">👤 تسجيل الدخول</button>
             <script>
               /* The account chip paints IMMEDIATELY at parse time in its
@@ -1156,16 +1595,6 @@
                  player's name. */
               try { document.getElementById("acctChip").textContent = "👤 تسجيل الدخول"; } catch (e) {}
             </script>
-            <div class="home-actions">
-              <button class="mode-btn" id="playCpuBtn" type="button">
-                <span class="mode-name">🎮 العب مع الكمبيوتر</span>
-                <span class="mode-desc">زوجي أو ٣ أو ٤ لاعبين — واختار مستوى صعوبة الكمبيوتر</span>
-              </button>
-              <button class="mode-btn online" id="onlineBtn" type="button">
-                <span class="mode-name">🌐 العب أونلاين</span>
-                <span class="mode-desc">غرف خاصة بكود — اعمل غرفة وابعث الكود لصحابك، أو ادخل غرفة بكود وصلك</span>
-              </button>
-            </div>
             <div class="ap-compact" aria-label="المظهر">
               <div class="ap-row">
                 <span class="ap-label">الطاولة</span>
@@ -1179,6 +1608,7 @@
                 <span class="ap-cur"><span id="crdSwatch"></span><span class="theme-name" id="crdName">زمردي ملكي ذهبي</span></span>
                 <button class="ap-arrow" id="crdNext" type="button" aria-label="ستايل الورق التالي">›</button>
               </div>
+            </div>
             </div>
           </div>
 
@@ -1242,6 +1672,7 @@
 
             <div class="start-sec">اسمك</div>
             <input class="online-input" id="onlineName" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" />
+            <p class="online-status" id="onlineNameLock" hidden style="margin-top:6px"></p>
 
             <div class="start-sec">شخصيتك</div>
             <p class="start-sub">اختار الشخصية اللي هتظهر بيها عند كل اللي في الغرفة.</p>
@@ -1505,6 +1936,82 @@
       </div>
     </div>
 
+    <!-- Settings page: opened from the home ⚙ — account summary, app
+         appearance, game appearance (the same table/card pickers as the
+         ☰ menu), sound, play defaults, and a privacy / about / logout
+         footer. Everything here drives the existing systems. -->
+    <div class="mp-overlay" id="settingsOverlay">
+      <div class="mp-sheet">
+        <h2>الإعدادات ⚙</h2>
+
+        <section class="set-sec" aria-label="الحساب">
+          <h3>👤 الحساب</h3>
+          <div class="acct-card">
+            <span class="avatar acct-av" id="setAcctAv">؟</span>
+            <div class="acct-card-txt">
+              <div class="acct-disp" id="setAcctName">مش مسجل دخول</div>
+              <div class="acct-user" id="setAcctEmail"></div>
+              <span class="set-status-chip" id="setAcctStatus">من غير حساب</span>
+            </div>
+          </div>
+          <div class="set-acct-btns">
+            <button class="btn primary" id="setAcctBtn" type="button">تسجيل الدخول</button>
+          </div>
+        </section>
+
+        <section class="set-sec" aria-label="مظهر التطبيق">
+          <h3>🎨 مظهر التطبيق</h3>
+          <div class="app-theme-grid" id="appThemeGrid" role="group" aria-label="شكل التطبيق"></div>
+        </section>
+
+        <section class="set-sec" aria-label="مظهر اللعب">
+          <h3>🃏 مظهر اللعب</h3>
+          <div class="ap-sub">ستايل الطاولة</div>
+          <div class="theme-grid" id="setTableThemeGrid" role="group" aria-label="ستايل الطاولة"></div>
+          <div class="ap-sub">ستايل الورق</div>
+          <div class="theme-grid" id="setCardThemeGrid" role="group" aria-label="ستايل الورق"></div>
+        </section>
+
+        <section class="set-sec" aria-label="الصوت">
+          <h3>🔊 الصوت</h3>
+          <div class="set-row">
+            <div class="set-row-txt"><b>المؤثرات الصوتية</b><span>أصوات الورق والأكلات والتنبيهات</span></div>
+            <button class="switch" id="setSoundFx" type="button" role="switch" aria-checked="true" aria-label="المؤثرات الصوتية"><span class="knob"></span></button>
+          </div>
+          <div class="set-row">
+            <div class="set-row-txt"><b>صوت البصرة (الفرخة)</b><span>«قاك قاك» على اللي يلبس بصرة</span></div>
+            <button class="switch" id="setBasraSound" type="button" role="switch" aria-checked="true" aria-label="صوت البصرة (الفرخة)"><span class="knob"></span></button>
+          </div>
+        </section>
+
+        <section class="set-sec" aria-label="اللعب">
+          <h3>🎮 اللعب</h3>
+          <div class="ap-sub">مستوى الكمبيوتر الافتراضي</div>
+          <div class="choice-grid" id="setDiffChoices" role="group" aria-label="مستوى الكمبيوتر الافتراضي">
+            <button type="button" class="choice" data-diff="easy"><span class="choice-name">سهل</span></button>
+            <button type="button" class="choice" data-diff="medium"><span class="choice-name">متوسط</span></button>
+            <button type="button" class="choice" data-diff="hard"><span class="choice-name">صعب</span></button>
+            <button type="button" class="choice" data-diff="pro"><span class="choice-name">محترف</span></button>
+          </div>
+          <div class="set-acct-btns">
+            <button class="btn" id="setRulesBtn" type="button">📖 شرح القواعد</button>
+          </div>
+        </section>
+
+        <section class="set-sec set-foot" aria-label="عن اللعبة">
+          <div class="set-links">
+            <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
+          </div>
+          <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b>الإصدار 28</b></p>
+          <div class="set-acct-btns">
+            <button class="btn" id="setLogoutBtn" type="button" hidden>تسجيل خروج</button>
+          </div>
+        </section>
+
+        <button class="btn mp-close" id="settingsCloseBtn" type="button">إغلاق</button>
+      </div>
+    </div>
+
     <!-- Round / match end modal -->
     <div class="overlay" id="overlay">
       <div class="modal" role="dialog" aria-modal="true">
@@ -1540,6 +2047,10 @@
         <!-- Logged out: guest with one tap, or email sign-in / sign-up -->
         <div id="acctOut">
           <p class="acct-note">ادخل بحسابك عشان إعداداتك وسجل مبارياتك يفضلوا معاك — أو العب كضيف بضغطة واحدة.</p>
+          <button class="btn google-btn" id="acctGoogleBtn" type="button" style="margin-top:6px">
+            <svg class="g-ico" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+            <span>الدخول بجوجل</span>
+          </button>
           <button class="btn primary start-go" id="acctGuestBtn" type="button" style="margin-top:6px">👤 العب كضيف</button>
           <div class="acct-sep"><span>أو بالإيميل</span></div>
           <input class="online-input acct-in" id="acctEmail" type="email" placeholder="الإيميل" autocomplete="email" />
@@ -1553,7 +2064,7 @@
 
         <!-- First sign-in: the light, one-time profile setup -->
         <div id="acctSetup" hidden>
-          <p class="acct-note">أهلاً بيك! اختر اسم مستخدم خاص بيك (هو اللي صحابك هيلاقوك بيه)، وكود الصديق بتاعك هيتولّد لوحده. اسم العرض وشخصيتك هيتاخدوا من اختياراتك الحالية في اللعبة.</p>
+          <p class="acct-note" id="acctSetupNote">أهلاً بيك! اختر اسم مستخدم خاص بيك (هو اللي صحابك هيلاقوك بيه)، وكود الصديق بتاعك هيتولّد لوحده. اسم العرض وشخصيتك هيتاخدوا من اختياراتك الحالية في اللعبة.</p>
           <input class="online-input acct-in" id="acctUsername" type="text" maxlength="20" placeholder="اسم المستخدم (3-20 حرف)" autocomplete="off" />
           <p class="online-status" id="acctSetupHint"></p>
           <button class="btn primary start-go" id="acctSetupBtn" type="button" style="margin-top:8px">احفظ وابدأ</button>
@@ -1599,6 +2110,7 @@
             <button class="back-btn" id="acctMatchesBack" type="button" aria-label="رجوع للحساب">→</button>
             <div class="start-sec" style="margin:0;flex:1;text-align:center">مبارياتي</div>
           </div>
+          <div id="acctMatchesStats"></div>
           <div id="acctMatchesList"></div>
           <p class="online-status" id="acctMatchesStatus">بنحمّل مبارياتك…</p>
         </div>
@@ -1649,6 +2161,26 @@
       <button class="btn" id="inviteDismissBtn" type="button">تجاهل</button>
     </div>
 
+    <!-- Brief rules summary (opened by «Rules» on the home game card);
+         the full rules live in the ☰ menu. -->
+    <div class="overlay" id="rulesOverlay" style="z-index:86">
+      <div class="modal">
+        <div class="m-logo">خسرانة</div>
+        <h2>القواعد باختصار</h2>
+        <ul class="rules-short">
+          <li><b>الهدف معكوس:</b> بصرة مقلوبة — كل أكلة خسارة. الفائز صاحب <b>أقل</b> نقاط خسارة، واللي يوصل <b>100</b> يخسر الماتش.</li>
+          <li><b>اللعب:</b> دبل كليك على ورقة من إيدك يلعبها. ورقة تقدر تاكل بيها (مطابقة أو مجموع يساويها) هتاكل غصب — اختيارك إنك تلعب ورقة تانية.</li>
+          <li><b>البصرة إجباري:</b> لو معاك ورقة تلمّ بيها <b>كل</b> اللي على الأرض وتفضّيها، ورقك التاني بيتقفل ولازم تلعبها — وتتحسب <b>10 نقاط خسارة</b> عليك. الشطارة إنك تكمّل مجموع الأرض لرقم مع اللي بعدك فيلبسها هو.</li>
+          <li><b>الولد:</b> مش إجباري أبداً ولعبه اختيارك دايماً، ولما يتلعب بيكنس الأرض كلها. لو كنس أرض متظبطة بصرة أصلاً تبقى <b>بصرة بالولد = 30 خسارة</b>.</li>
+          <li><b>الكومي (7♦):</b> بيقف مكان أي قيمة مطلوبة وبياخد البصرة الإجباري زي الورقة الرقمية بالظبط. ولو اتحرق (آخر ورقة على أرض فاضية) فاللي يلعب بعده — بأي ورقة يختار يضحي بيها — بياخده بصرة غصب.</li>
+          <li><b>الوشوش (Q/K/J):</b> ملهاش قيمة رقمية ومابتتاكلش بمجموع — بتتاخد بورقة من نفس الرتبة أو بكنس ولد/كومي، وكل وش بيتحسب ورقة واحدة.</li>
+          <li><b>الحرق مقيّد:</b> الولد والكومي مايتحرقوش على أرض فاضية إلا كآخر ورقة في إيدك — ولو آخر ورقتين ولد وكومي، الكومي يتحرق الأول.</li>
+          <li><b>آخر الجولة:</b> اللي أكل ورق أكتر من الكل ياخد <b>+30 خسارة</b> (التعادل على الأكتر = محدش ياخدها)، والورق اللي يفضل على الأرض يروح لآخر واحد أكل.</li>
+        </ul>
+        <button class="btn primary mp-close" id="rulesCloseBtn" type="button">تمام، فهمت</button>
+      </div>
+    </div>
+
     <!-- Room chat: slide-up panel (online rooms only) -->
     <div class="chat-overlay" id="chatOverlay">
       <div class="chat-panel" role="dialog" aria-modal="true" aria-label="شات الغرفة">
@@ -1680,7 +2212,11 @@
     <script>
     "use strict";
     /* ================= Sound effects (WebAudio synthesis — no audio files) ================= */
-    var audioCtx = null, soundOn = true;
+    var audioCtx = null, soundOn = true, basraSoundOn = true;
+    try {
+      if (localStorage.getItem("khasrana_sound") === "0") soundOn = false;
+      if (localStorage.getItem("khasrana_basra_sound") === "0") basraSoundOn = false;
+    } catch(e){}
     function ensureAudio(){
       if (!audioCtx){
         try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ audioCtx = null; }
@@ -1704,7 +2240,7 @@
     }
     /* «قاك قاك» — three throaty clucks mocking whoever just لبس بصرة */
     function playCluck(){
-      if (!soundOn) return;
+      if (!soundOn || !basraSoundOn) return;
       ensureAudio(); if (!audioCtx) return;
       var t0 = audioCtx.currentTime + 0.01;
       for (var i = 0; i < 3; i++) tone(1080 - i * 110, 400, t0 + i * 0.17, 0.1, "sawtooth", 0.16);
@@ -1943,6 +2479,21 @@
     var playerCount = 2;                 // 2 | 3 | 4 — player 0 is always the human, at the bottom
     var difficulty = "hard";             // easy | medium | hard | pro — applies to every CPU
     var DIFF_AR = { easy: "سهل", medium: "متوسط", hard: "صعب", pro: "محترف" };
+    try { var _savedDiff = lsGet("khasrana_difficulty"); if (_savedDiff && DIFF_AR[_savedDiff]) difficulty = _savedDiff; } catch(e){}
+    /* One setter for the default difficulty: the start screen's choices
+       and the settings page's choices both drive it, both stay in sync,
+       and the pick is remembered as the default for next time. */
+    function setDifficulty(v){
+      if (!DIFF_AR[v]) v = "hard";
+      difficulty = v;
+      try { lsSet("khasrana_difficulty", v); } catch(e){}
+      ["diffChoices", "setDiffChoices"].forEach(function(cid){
+        var box = $(cid); if (!box) return;
+        box.querySelectorAll(".choice").forEach(function(b){
+          b.classList.toggle("selected", b.getAttribute("data-diff") === v);
+        });
+      });
+    }
     var gameStarted = false;
 
     /* ================= State ================= */
@@ -2201,7 +2752,7 @@
       var matchOver = S.players.some(function(p){ return p.total >= 100; });
       // Accounts: a finished COMPUTER match is recorded to my history
       // when I am signed in (online matches are recorded by the server).
-      if (matchOver && !S.acctRecorded){ S.acctRecorded = true; acctRecordComputerMatch(); }
+      if (matchOver && !S.acctRecorded){ S.acctRecorded = true; acctRecordComputerMatch(); homeBumpLocalMatch(); }
       var title = matchOver ? "نهاية الماتش!" : "نهاية الجولة " + S.round;
       var winnerLine = "";
       if (matchOver){
@@ -2801,7 +3352,9 @@
     $("homeConfirm").addEventListener("click", function(e){ if (e.target === this){ pendingHomeAction = null; this.classList.remove("show"); } });
     $("soundBtn").addEventListener("click", function(){
       soundOn = !soundOn;
+      try { localStorage.setItem("khasrana_sound", soundOn ? "1" : "0"); } catch(e){}
       this.textContent = soundOn ? "الصوت: شغال" : "الصوت: مكتوم";
+      if (typeof paintSoundToggles === "function") paintSoundToggles();
       if (soundOn) playCluck(); // a little taste of the chicken when you turn it back on
     });
 
@@ -3235,6 +3788,7 @@
       hideStartScreens();
       $("roomsView").hidden = false;
       $("startMenu").classList.add("show");
+      $("startMenu").classList.remove("home-mode");
       $("startMenu").classList.remove("can-close");
     }
     function requestRoomList(){
@@ -4733,14 +5287,18 @@
     function showStartHome(){
       hideStartScreens();
       $("startHome").hidden = false;
+      $("startMenu").classList.add("home-mode");
+      if (typeof homeRefresh === "function") homeRefresh();
     }
     function showStartSetup(){
       hideStartScreens();
       $("startSetup").hidden = false;
+      $("startMenu").classList.remove("home-mode");
     }
     function showOnlineSetup(){
       hideStartScreens();
       $("onlineSetup").hidden = false;
+      $("startMenu").classList.remove("home-mode");
       $("startMenu").classList.remove("can-close");
       var saved = lsGet("khasrana_name");
       if (saved && !$("onlineName").value) $("onlineName").value = saved;
@@ -4754,6 +5312,7 @@
       hideStartScreens();
       $("lobbyView").hidden = false;
       $("startMenu").classList.add("show");
+      $("startMenu").classList.remove("home-mode");
       $("startMenu").classList.remove("can-close");
       $("lobbyCode").textContent = roomCode || "----";
     }
@@ -4793,7 +5352,8 @@
       });
     }
     wireChoices("countChoices", "data-count", function(v){ playerCount = parseInt(v, 10); });
-    wireChoices("diffChoices", "data-diff", function(v){ difficulty = v; });
+    wireChoices("diffChoices", "data-diff", function(v){ setDifficulty(v); });
+    wireChoices("setDiffChoices", "data-diff", function(v){ setDifficulty(v); });
     wireChoices("onlineCountChoices", "data-count", function(v){ onlineSize = parseInt(v, 10); });
     wireChoices("listedChoices", "data-listed", function(v){ onlineListed = v === "1"; });
     /* Explicit handler for the room-visibility buttons (.listed-choice):
@@ -4828,6 +5388,125 @@
     $("startClose").addEventListener("click", function(){
       $("startMenu").classList.remove("show");
     });
+
+    /* ================= New home screen =================
+       Profile bar, level, badges and shortcuts for the Jawaker-style
+       home. Pure presentation over existing systems: the account panel
+       (acctOpenPanel / acctShowView / acctShowMatches), the friends data
+       (frRequests / frPendingCount / frPendingInvite) and the recorded
+       matches table. The LEVEL comes from the recorded-match count:
+       level = 1 + floor(matches / 5), progress = (matches % 5) / 5 —
+       from the account's match history when signed in, otherwise from
+       a per-device counter bumped at every finished computer match. */
+    var homeAcctMatchCount = -1;   // signed-in account's match count (-1 = not fetched yet)
+    var homeToastTimer = null;
+    function homeLocalMatchCount(){
+      var n = parseInt(lsGet("khasrana_local_matches") || "0", 10);
+      return isNaN(n) || n < 0 ? 0 : n;
+    }
+    function homeBumpLocalMatch(){
+      try { lsSet("khasrana_local_matches", String(homeLocalMatchCount() + 1)); } catch(e){}
+      if (homeAcctMatchCount >= 0) homeAcctMatchCount++;
+    }
+    function homeSetLevel(total){
+      var lvl = 1 + Math.floor(total / 5);
+      var pct = Math.round(((total % 5) / 5) * 100);
+      var b = $("homeLevel"); if (b) b.textContent = lvl;
+      var f = $("homeProgFill"); if (f) f.style.width = pct + "%";
+      var t = $("homeProgTxt"); if (t) t.textContent = pct + "%";
+    }
+    function homePaintLevel(){
+      if (typeof acctSession !== "undefined" && acctSession && acctSession.uid){
+        if (homeAcctMatchCount >= 0) homeSetLevel(homeAcctMatchCount);
+        else { homeSetLevel(homeLocalMatchCount()); homeFetchMatchCount(); }
+      } else homeSetLevel(homeLocalMatchCount());
+    }
+    function homeFetchMatchCount(){
+      if (typeof acctSession === "undefined" || !acctSession || !acctSession.uid) return;
+      sb("/rest/v1/matches?select=id&limit=1000").then(function(res){
+        if (res && res.ok && Array.isArray(res.data)){
+          homeAcctMatchCount = res.data.length;
+          homeSetLevel(homeAcctMatchCount);
+        }
+      }).catch(function(){});
+    }
+    function homePaintProfile(){
+      var nameEl = $("homeName"), avEl = $("homeAvatar");
+      if (!nameEl || !avEl) return;
+      var name = "لاعب";
+      try {
+        if (typeof acctProfile !== "undefined" && acctProfile) name = acctProfile.display_name || ("@" + (acctProfile.username || "لاعب"));
+        else { var ln = (lsGet("khasrana_name") || "").trim(); if (ln) name = ln; }
+      } catch(e){}
+      try { var hgn = (typeof acctGoogleName === "function") ? acctGoogleName() : null; if (hgn) name = hgn; } catch(e){}
+      nameEl.textContent = name;
+      try {
+        var avId = (typeof acctProfile !== "undefined" && acctProfile) ? acctProfileAvatar() : myAvatar;
+        var photo = (typeof acctMyPhotoUrl === "function") ? acctMyPhotoUrl() : null;
+        paintAvatarEx(avEl, avId, photo, name.charAt(0) || "؟");
+      } catch(e){}
+      if (typeof acctSession === "undefined" || !acctSession) homeAcctMatchCount = -1;
+      homePaintLevel();
+    }
+    function homeSyncBadges(){
+      var req = 0, inv = 0;
+      try {
+        if (typeof frLoadedOnce !== "undefined" && frLoadedOnce) req = frRequests.length;
+        else if (typeof frPendingCount === "number" && frPendingCount > 0) req = frPendingCount;
+      } catch(e){}
+      try { if (typeof frPendingInvite !== "undefined" && frPendingInvite) inv = 1; } catch(e){}
+      [["homeReqBadge", req], ["homeReqBadge2", req], ["homeInvBadge", inv]].forEach(function(pair){
+        var b = $(pair[0]); if (!b) return;
+        if (pair[1] > 0){ b.textContent = pair[1]; b.hidden = false; }
+        else b.hidden = true;
+      });
+    }
+    function homeRefresh(){
+      homePaintProfile();
+      homeSyncBadges();
+      try { if (typeof acctSession !== "undefined" && acctSession && typeof frRefreshBadge === "function") frRefreshBadge(); } catch(e){}
+    }
+    function homeToast(msg){
+      var t = $("homeToast"); if (!t) return;
+      t.textContent = msg;
+      t.hidden = false;
+      void t.offsetWidth;   // restart the transition when re-shown quickly
+      t.classList.add("show");
+      if (homeToastTimer) clearTimeout(homeToastTimer);
+      homeToastTimer = setTimeout(function(){ t.classList.remove("show"); t.hidden = true; }, 1900);
+    }
+    function homeOpenFriends(){
+      ensureAudio(); playCardSound();
+      acctOpenPanel();
+      try { if (acctSession && acctProfile){ acctShowView("acctFriends"); frLoad(false); } } catch(e){}
+    }
+    function homeOpenMatches(){
+      ensureAudio(); playCardSound();
+      acctOpenPanel();
+      try { if (acctSession && acctProfile) acctShowMatches(); } catch(e){}
+    }
+    $("homeGearBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      openSettings();
+    });
+    $("homeProfileBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); acctOpenPanel(); });
+    $("homeFriendsBtn").addEventListener("click", homeOpenFriends);
+    $("homeNotifFriends").addEventListener("click", homeOpenFriends);
+    $("homeFriendsNavBtn").addEventListener("click", homeOpenFriends);
+    $("homeMatchesBtn").addEventListener("click", homeOpenMatches);
+    $("homeNotifInvites").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      try { if (typeof frPendingInvite !== "undefined" && frPendingInvite){ frJoinInvite(); return; } } catch(e){}
+      homeToast("مفيش دعوات غرف دلوقتي");
+    });
+    $("homePrizesBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); homeToast("قريباً"); });
+    $("homeLeaderBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); homeToast("قريباً"); });
+    $("homeStoreBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); homeToast("قريباً"); });
+    $("homeRulesBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); $("rulesOverlay").classList.add("show"); });
+    $("rulesCloseBtn").addEventListener("click", function(){ $("rulesOverlay").classList.remove("show"); });
+    $("rulesOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
+    $("homeHomeBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); });
+    homeRefresh();
 
     /* ================= Modal ================= */
     var modalMatchOver = false;
@@ -4902,7 +5581,7 @@
       var shown = shownTheme();
       document.documentElement.setAttribute("data-table", shown.table);
       document.documentElement.setAttribute("data-cards", shown.cards);
-      [["tableThemeGrid", tableTheme], ["cardThemeGrid", cardTheme]].forEach(function(pair){
+      [["tableThemeGrid", tableTheme], ["setTableThemeGrid", tableTheme], ["cardThemeGrid", cardTheme], ["setCardThemeGrid", cardTheme]].forEach(function(pair){
         var box = $(pair[0]); if (!box) return;
         box.querySelectorAll(".theme-opt").forEach(function(b){
           b.classList.toggle("selected", b.getAttribute("data-theme") === pair[1]);
@@ -4927,23 +5606,68 @@
       pushThemeToRoom();   // no-op unless I am the host inside an online room
     }
     function buildThemeGrids(){
-      var tg = $("tableThemeGrid");
-      TABLE_THEMES.forEach(function(t, i){
-        var b = document.createElement("button");
-        b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
-        b.setAttribute("aria-label", "ستايل الطاولة: " + t.name);
-        b.innerHTML = "<span class='sw-table tt-" + (i + 1) + "'></span><span class='theme-name'>" + t.name + "</span>";
-        b.addEventListener("click", function(){ setTableTheme(t.id); playCardSound(); });
-        tg.appendChild(b);
+      // The same two grids live in the ☰ menu AND on the settings page —
+      // both are built here and both are kept selected by applyThemes().
+      ["tableThemeGrid", "setTableThemeGrid"].forEach(function(gid){
+        var tg = $(gid); if (!tg) return;
+        TABLE_THEMES.forEach(function(t, i){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
+          b.setAttribute("aria-label", "ستايل الطاولة: " + t.name);
+          b.innerHTML = "<span class='sw-table tt-" + (i + 1) + "'></span><span class='theme-name'>" + t.name + "</span>";
+          b.addEventListener("click", function(){ setTableTheme(t.id); playCardSound(); });
+          tg.appendChild(b);
+        });
       });
-      var cg = $("cardThemeGrid");
-      CARD_THEMES.forEach(function(t, i){
+      ["cardThemeGrid", "setCardThemeGrid"].forEach(function(gid){
+        var cg = $(gid); if (!cg) return;
+        CARD_THEMES.forEach(function(t, i){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
+          b.setAttribute("aria-label", "ستايل الورق: " + t.name);
+          b.innerHTML = miniBackHTML("ct-" + (i + 1)) + "<span class='theme-name'>" + t.name + "</span>";
+          b.addEventListener("click", function(){ setCardTheme(t.id); playCardSound(); });
+          cg.appendChild(b);
+        });
+      });
+    }
+    /* ================= App appearance (مظهر التطبيق) =================
+       The app-wide style: six ready looks that recolor the whole UI
+       (home screen, buttons, panels, menus) through the data-app
+       attribute — completely separate from the table/card themes above,
+       which keep governing the felt and the cards in play. Saved per
+       device, applied before first paint by the <head> script, and
+       synced into the account settings like the other picks. */
+    var APP_THEMES = [
+      { id: "a1", name: "زمردي ملكي", dots: ["#0d3a29", "#c9a227", "#e8cf7a"] },
+      { id: "a2", name: "أزرق ملكي", dots: ["#122c50", "#5b8fd6", "#a9c8ee"] },
+      { id: "a3", name: "عنابي ملكي", dots: ["#40101e", "#b04a5e", "#eda9b8"] },
+      { id: "a4", name: "بنفسجي ملكي", dots: ["#2c1c49", "#9a7bd0", "#cdbcf2"] },
+      { id: "a5", name: "أسود وذهبي", dots: ["#1a1608", "#d9b64a", "#ecd284"] },
+      { id: "a6", name: "زيتي ذهبي", dots: ["#2e2c10", "#9c9a3f", "#d8d488"] }
+    ];
+    var appTheme = validTheme(APP_THEMES, lsGet("khasrana_app_theme"));
+    function paintAppThemeGrid(){
+      var box = $("appThemeGrid"); if (!box) return;
+      box.querySelectorAll(".theme-opt").forEach(function(b){
+        b.classList.toggle("selected", b.getAttribute("data-theme") === appTheme);
+      });
+    }
+    function setAppTheme(id){
+      appTheme = validTheme(APP_THEMES, id);
+      lsSet("khasrana_app_theme", appTheme);
+      document.documentElement.setAttribute("data-app", appTheme);
+      paintAppThemeGrid();
+    }
+    function buildAppThemeGrid(){
+      var box = $("appThemeGrid"); if (!box) return;
+      APP_THEMES.forEach(function(t){
         var b = document.createElement("button");
         b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
-        b.setAttribute("aria-label", "ستايل الورق: " + t.name);
-        b.innerHTML = miniBackHTML("ct-" + (i + 1)) + "<span class='theme-name'>" + t.name + "</span>";
-        b.addEventListener("click", function(){ setCardTheme(t.id); playCardSound(); });
-        cg.appendChild(b);
+        b.setAttribute("aria-label", "مظهر التطبيق: " + t.name);
+        b.innerHTML = "<span class='app-dots'>" + t.dots.map(function(c){ return "<i style='background:" + c + "'></i>"; }).join("") + "</span><span class='theme-name'>" + t.name + "</span>";
+        b.addEventListener("click", function(){ setAppTheme(t.id); playCardSound(); });
+        box.appendChild(b);
       });
     }
     function cycleTheme(list, cur, dir){
@@ -4963,6 +5687,8 @@
     $("roomCrdNext").addEventListener("click", function(){ roomPickCards = cycleTheme(CARD_THEMES, roomThemePick().cards, 1); refreshRoomThemePickers(); playCardSound(); });
     buildThemeGrids();
     applyThemes();
+    buildAppThemeGrid();
+    setAppTheme(appTheme);
     refreshRoomThemePickers();
 
     /* ================= Accounts (Supabase, plain REST — no library) =================
@@ -5000,6 +5726,7 @@
     function acctKillSession(){
       acctSession = null; acctProfile = null; acctProfileLoaded = false;
       acctSaveSession();
+      acctApplyNameLock();   // signed out — the name box is free text again
       acctRenderChip();
       // Presence + friends die with the session (defined in the friends
       // block below; both are no-ops when nothing is running).
@@ -5014,10 +5741,106 @@
       catch(e){ return undefined; }
     }
     function acctPhotoUrl(){
-      try { return acctSession && acctProfile && acctProfile.photo_url ? acctProfile.photo_url : undefined; }
+      try {
+        var gp = acctGooglePhoto();
+        if (gp) return gp;   // a Google photo IS the avatar — it wins over an uploaded one
+        return acctSession && acctProfile && acctProfile.photo_url ? acctProfile.photo_url : undefined;
+      }
       catch(e){ return undefined; }
     }
     function acctMyPhotoUrl(){ var u = acctPhotoUrl(); return u || null; }
+
+    /* ---- Google identity ----
+       A Google sign-in carries the player's Google name + photo in the
+       auth user's metadata. They are captured onto the session at every
+       sign-in / refresh (and backfilled once for sessions saved before
+       this existed), and from then on they ARE the player's identity in
+       the game: the Google name is the display + online name, the Google
+       photo is the avatar — neither can be changed from inside the game. */
+    function acctUserIsGoogle(u){
+      if (!u) return false;
+      var am = u.app_metadata || {};
+      if (am.provider === "google") return true;
+      if (Array.isArray(am.providers) && am.providers.indexOf("google") >= 0) return true;
+      if (Array.isArray(u.identities)){
+        for (var i = 0; i < u.identities.length; i++) if (u.identities[i] && u.identities[i].provider === "google") return true;
+      }
+      var md = u.user_metadata || {};
+      return !!(md.avatar_url || md.picture);   // only an OAuth profile carries a photo
+    }
+    function acctApplyGoogleUser(u){
+      if (!acctSession || !u) return;
+      if (u.email) acctSession.email = u.email;   // shown on the settings page's account section
+      var md = u.user_metadata || {};
+      var isG = acctUserIsGoogle(u);
+      acctSession.google = !!isG;
+      acctSession.gname = isG ? (md.full_name || md.name || "") : "";
+      acctSession.gphoto = isG ? (md.avatar_url || md.picture || "") : "";
+    }
+    function acctIsGoogle(){ try { return !!(acctSession && acctSession.google); } catch(e){ return false; } }
+    function acctGoogleName(){ try { return acctIsGoogle() && acctSession.gname ? acctSession.gname : null; } catch(e){ return null; } }
+    function acctGooglePhoto(){ try { return acctIsGoogle() && acctSession.gphoto ? acctSession.gphoto : null; } catch(e){ return null; } }
+
+    /* The name the online screens must use for a signed-in player: the
+       Google name for a Google player, otherwise the account's display
+       name. Null when signed out (or no account name exists yet) — only
+       then may the player type a name of their own. */
+    function acctLockedName(){
+      var g = acctGoogleName();
+      if (g) return g;
+      try { if (acctSession && acctProfile && acctProfile.display_name) return acctProfile.display_name; } catch(e){}
+      return null;
+    }
+    /* Lock / unlock the online name box to match the account state:
+       signed in → the box shows the account name, read-only, with a
+       note saying so; signed out → a normal free-text box again. */
+    function acctApplyNameLock(){
+      try {
+        var inp = $("onlineName"); if (!inp) return;
+        var note = $("onlineNameLock");
+        var ln = acctLockedName();
+        if (ln){
+          inp.value = ln;
+          lsSet("khasrana_name", ln);
+          inp.readOnly = true;
+          inp.classList.add("locked");
+          if (note){
+            note.textContent = acctIsGoogle()
+              ? "🔒 انت داخل بجوجل — اسمك وصورتك من حساب جوجل، وهما اللي بيظهروا في الأونلاين"
+              : "🔒 ده اسم حسابك — هو اللي بيظهر بيه في الأونلاين";
+            note.hidden = false;
+          }
+        } else {
+          inp.readOnly = false;
+          inp.classList.remove("locked");
+          if (note) note.hidden = true;
+        }
+      } catch(e){}
+    }
+    /* A Google player's profile row converges to their Google identity:
+       display_name + photo_url are patched to the Google values whenever
+       they differ (first Google sign-in on an older profile, a changed
+       Google name/photo). Best-effort like everything in this block. */
+    function acctConvergeGoogleProfile(){
+      try {
+        if (!acctIsGoogle() || !acctSession || !acctProfile) return;
+        var patch = {};
+        var gn = acctGoogleName(), gp = acctGooglePhoto();
+        if (gn && acctProfile.display_name !== gn) patch.display_name = gn;
+        if (gp && acctProfile.photo_url !== gp) patch.photo_url = gp;
+        if (!patch.display_name && !patch.photo_url) return;
+        sb("/rest/v1/profiles?id=eq." + encodeURIComponent(acctSession.uid), { method: "PATCH", body: patch }).then(function(res){
+          if (res && res.ok && acctProfile){
+            if (patch.display_name) acctProfile.display_name = patch.display_name;
+            if (patch.photo_url) acctProfile.photo_url = patch.photo_url;
+            acctRenderInView();
+            acctRenderChip();
+            acctRepaintMySeat();
+            if (typeof rtTrack === "function") rtTrack();
+          }
+        }).catch(function(){});
+      } catch(e){}
+    }
 
     /* ---- sb(): one REST helper for the whole accounts block. Sends the
        apikey + the session's Bearer token (or the anon key when signed
@@ -5036,6 +5859,7 @@
           acctSession.access_token = d.access_token;
           if (d.refresh_token) acctSession.refresh_token = d.refresh_token;
           if (d.user && d.user.id) acctSession.uid = d.user.id;
+          if (d.user) acctApplyGoogleUser(d.user);   // keep the Google name/photo fresh
           acctSaveSession();
           return true;
         }
@@ -5084,6 +5908,7 @@
         uid: d.user.id,
         guest: !!d.user.is_anonymous
       };
+      acctApplyGoogleUser(d.user);
       acctProfileLoaded = false;
       acctSaveSession();
       return true;
@@ -5104,9 +5929,11 @@
       return acctFetchProfile().then(function(){
         if (acctProfile){ acctApplyProfile(); acctRenderInView(); acctShowView("acctIn"); }
         else acctShowView("acctSetup");
+        acctConvergeGoogleProfile();
+        acctApplyNameLock();
         acctRenderChip();
         if (typeof frStartSocial === "function") frStartSocial();
-      }).catch(function(){ acctShowView("acctSetup"); });
+      }).catch(function(){ acctShowView("acctSetup"); acctApplyNameLock(); });
     }
 
     /* ---- Settings sync: profile.settings = {name, avatar, tableTheme,
@@ -5114,13 +5941,15 @@
        game; afterwards every change to one of the four is pushed back
        with a short debounce. ---- */
     function acctMyDisplayName(){
+      var g = acctGoogleName();
+      if (g) return g;   // a Google player's name is their Google name — always
       var v = (lsGet("khasrana_name") || "").trim();
       if (!v){ var inp = $("onlineName"); if (inp) v = inp.value.trim(); }
       if (!v && acctProfile && acctProfile.display_name) v = acctProfile.display_name;
       return v || "لاعب";
     }
     function acctCurrentSettings(){
-      return { name: acctMyDisplayName(), avatar: myAvatar, tableTheme: tableTheme, cardTheme: cardTheme };
+      return { name: acctMyDisplayName(), avatar: myAvatar, tableTheme: tableTheme, cardTheme: cardTheme, appTheme: (typeof appTheme !== "undefined" ? appTheme : "a1") };
     }
     function acctProfileAvatar(){
       if (!acctProfile) return myAvatar;
@@ -5138,6 +5967,8 @@
       acctApplying = true;
       try {
         var nm = st.name || acctProfile.display_name || "";
+        var gnm = acctGoogleName();
+        if (gnm) nm = gnm;   // Google identity overrides any older saved name
         if (nm){
           lsSet("khasrana_name", nm);
           var inp = $("onlineName"); if (inp) inp.value = nm;
@@ -5150,10 +5981,12 @@
         }
         if (st.tableTheme) setTableTheme(st.tableTheme);
         if (st.cardTheme) setCardTheme(st.cardTheme);
+        if (st.appTheme && typeof setAppTheme === "function") setAppTheme(st.appTheme);
       } catch(e){}
       acctApplying = false;
       acctRepaintMySeat();
       acctRenderChip();
+      acctApplyNameLock();
       if (typeof rtTrack === "function") rtTrack(); // my presence card carries my name/avatar/photo
     }
     function acctScheduleSync(){
@@ -5187,6 +6020,8 @@
     setTableTheme = function(id){ acctOrigSetTableTheme(id); acctScheduleSync(); };
     var acctOrigSetCardTheme = setCardTheme;
     setCardTheme = function(id){ acctOrigSetCardTheme(id); acctScheduleSync(); };
+    var acctOrigSetAppTheme = setAppTheme;
+    setAppTheme = function(id){ acctOrigSetAppTheme(id); acctScheduleSync(); };
     document.querySelectorAll(".avatar-pick").forEach(function(b){
       b.addEventListener("click", function(){ acctScheduleSync(); acctRepaintMySeat(); });
     });
@@ -5259,7 +6094,7 @@
       acctFreshFriendCode(0).then(function(code){
         var body = {
           id: acctSession.uid, username: username, friend_code: code,
-          display_name: acctMyDisplayName(), avatar: myAvatar, photo_url: null,
+          display_name: acctMyDisplayName(), avatar: myAvatar, photo_url: acctGooglePhoto() || null,
           settings: acctCurrentSettings()
         };
         return sb("/rest/v1/profiles", { method: "POST", body: body, headers: { Prefer: "return=representation" } }).then(function(res){
@@ -5354,9 +6189,10 @@
     function acctShowMatches(){
       acctShowView("acctMatches");
       var list = $("acctMatchesList"); list.innerHTML = "";
+      var statsBox = $("acctMatchesStats"); if (statsBox) statsBox.innerHTML = "";
       var st = $("acctMatchesStatus");
       st.textContent = "بنحمّل مبارياتك…";
-      sb("/rest/v1/matches?order=played_at.desc&limit=50").then(function(res){
+      sb("/rest/v1/matches?order=played_at.desc&limit=1000").then(function(res){
         if (!res || !res.ok || !Array.isArray(res.data)){
           st.textContent = "مش قادر أحمّل مبارياتك دلوقتي — اتأكد من النت وجرّب تاني";
           return;
@@ -5366,8 +6202,32 @@
           return;
         }
         st.textContent = "";
-        res.data.forEach(function(m){ list.appendChild(acctMatchEl(m)); });
+        acctPaintMatchStats(res.data, statsBox);
+        res.data.slice(0, 50).forEach(function(m){ list.appendChild(acctMatchEl(m)); });
       }).catch(function(){ st.textContent = "مش قادر أحمّل مبارياتك دلوقتي — اتأكد من النت"; });
+    }
+    /* Quick-stats summary over the same history rows — totals, win
+       rate, and the level with its progress bar (same formula as the
+       home screen: a new level every 5 recorded matches). The list
+       below it keeps its exact current shape. */
+    function acctPaintMatchStats(rows, box){
+      if (!box) return;
+      var total = rows.length, wins = 0;
+      rows.forEach(function(m){ if (m.result === "win") wins++; });
+      var losses = total - wins;
+      var rate = total ? Math.round((wins / total) * 100) : 0;
+      var lvl = 1 + Math.floor(total / 5);
+      var pct = Math.round(((total % 5) / 5) * 100);
+      var left = 5 - (total % 5);
+      box.innerHTML =
+        "<div class='mstats'>" +
+        "<div class='mstat'><b>" + total + "</b><span>مباراة</span></div>" +
+        "<div class='mstat'><b>" + wins + "</b><span>فوز 🏆</span></div>" +
+        "<div class='mstat'><b>" + losses + "</b><span>خسارة</span></div>" +
+        "<div class='mstat'><b>" + rate + "%</b><span>نسبة الفوز</span></div>" +
+        "</div>" +
+        "<div class='mlevel'>مستواك الحالي: <b>" + lvl + "</b> — فاضلك <b>" + left + "</b> " + (left === 1 ? "مباراة" : "مباريات") + " وتوصل للمستوى " + (lvl + 1) +
+        "<span class='home-progress'><span class='home-progress-fill' style='width:" + pct + "%'></span><span class='home-progress-txt'>" + pct + "%</span></span></div>";
     }
     function acctMatchEl(m){
       var d = document.createElement("div");
@@ -5421,22 +6281,35 @@
     /* ---- Account panel UI ---- */
     function acctSetErr(id, t){ var e = $(id); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
     function acctBusyAll(on){
-      ["acctGuestBtn", "acctLoginBtn", "acctSignupBtn", "acctSetupBtn", "acctLinkBtn"].forEach(function(id){
+      ["acctGoogleBtn", "acctGuestBtn", "acctLoginBtn", "acctSignupBtn", "acctSetupBtn", "acctLinkBtn"].forEach(function(id){
         var b = $(id); if (b) b.disabled = !!on;
       });
     }
     function acctShowView(which){
       ["acctOut", "acctSetup", "acctIn", "acctMatches", "acctFriends"].forEach(function(id){ $(id).hidden = id !== which; });
       $("acctTitle").textContent = which === "acctMatches" ? "مبارياتي" : (which === "acctFriends" ? "الأصدقاء" : "حسابي");
+      if (which === "acctSetup"){
+        // A Google player keeps their Google name + photo in the game —
+        // the setup only asks them for a username.
+        var sn = $("acctSetupNote"), gn = acctGoogleName();
+        if (sn) sn.textContent = gn
+          ? "أهلاً بيك يا " + gn + " 👋 انت داخل بحساب جوجل — اسمك وصورتك من جوجل هيظهروا في اللعبة زي ما هما ومش هيتغيروا من هنا. اختر بس اسم مستخدم خاص بيك (هو اللي صحابك هيلاقوك بيه)، وكود الصديق بتاعك هيتولّد لوحده."
+          : "أهلاً بيك! اختر اسم مستخدم خاص بيك (هو اللي صحابك هيلاقوك بيه)، وكود الصديق بتاعك هيتولّد لوحده. اسم العرض وشخصيتك هيتاخدوا من اختياراتك الحالية في اللعبة.";
+      }
     }
     function acctRenderChip(){
       var c = $("acctChip"); if (!c) return;
       if (acctProfile) c.textContent = "👤 " + (acctProfile.display_name || ("@" + acctProfile.username));
       else if (acctSession) c.textContent = "👤 حسابي";
       else c.textContent = "👤 تسجيل الدخول";
+      // The home screen's profile bar mirrors the same account state.
+      if (typeof homePaintProfile === "function") homePaintProfile();
     }
     function acctRenderInView(){
       if (!acctProfile) return;
+      // A Google player's photo comes from Google and cannot be replaced
+      // from inside the game — the change-photo button goes away for them.
+      var pb = $("acctPhotoBtn"); if (pb) pb.style.display = acctIsGoogle() ? "none" : "";
       $("acctDispName").textContent = acctProfile.display_name || "لاعب";
       $("acctUserName").textContent = "@" + (acctProfile.username || "");
       $("acctFriendCode").textContent = acctProfile.friend_code || "------";
@@ -5460,6 +6333,75 @@
           if ($("acctOverlay").classList.contains("show")) acctRefreshPanel();
         });
       }
+    }
+    /* ---- Google sign-in ----
+       The button sends the browser to Supabase's Google authorize URL;
+       Google returns to this same page with the tokens in the URL hash,
+       which acctGoogleReturn() picks up at boot (see acctInit below).
+       Inside the Android app (a WebView) Google refuses embedded
+       sign-in outright, so there the button explains that instead of
+       opening a page that would only fail. */
+    function acctIsWebView(){
+      var ua = navigator.userAgent || "";
+      return ua.indexOf("; wv)") >= 0 || typeof window.Android !== "undefined";
+    }
+    function acctGoogleLogin(){
+      acctSetErr("acctErr", "");
+      if (acctIsWebView()){
+        acctSetErr("acctErr", "دخول جوجل بيشتغل من نسخة الموقع — افتح اللعبة من متصفحك وسجّل بجوجل، أو كمّل هنا بالإيميل/كضيف");
+        return;
+      }
+      location.href = SB_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + location.pathname);
+    }
+    function acctParseHash(){
+      var h = (location.hash || "").replace(/^#/, ""), out = {};
+      if (!h) return out;
+      h.split("&").forEach(function(pair){
+        var i = pair.indexOf("=");
+        if (i < 1) return;
+        try { out[decodeURIComponent(pair.substring(0, i))] = decodeURIComponent(pair.substring(i + 1)); } catch(e){}
+      });
+      return out;
+    }
+    function acctCleanHash(){
+      try { history.replaceState(null, "", location.pathname + location.search); }
+      catch(e){ try { location.hash = ""; } catch(e2){} }
+    }
+    function acctGoogleFailed(){
+      acctOpenPanel();
+      if (!acctSession){
+        acctShowView("acctOut");
+        acctSetErr("acctErr", "دخول جوجل مكملش — جرّب تاني");
+      }
+    }
+    /* Runs before anything else at boot. Returns "error" when the hash
+       carries a failed Google return, "pending" while the returned
+       tokens are being turned into a session, null when the hash is
+       not a Google return at all. */
+    function acctGoogleReturn(){
+      var p = acctParseHash();
+      if (p.error || p.error_description){
+        acctCleanHash();
+        return "error";
+      }
+      if (p.access_token && p.refresh_token){
+        acctCleanHash();
+        acctBusyAll(true);
+        fetch(SB_URL + "/auth/v1/user", {
+          headers: { apikey: SB_KEY, Authorization: "Bearer " + p.access_token }
+        }).then(function(r){ return r.ok ? r.json() : null; }).then(function(u){
+          acctBusyAll(false);
+          if (u && u.id){
+            acctSession = { access_token: p.access_token, refresh_token: p.refresh_token, uid: u.id, guest: false };
+            acctApplyGoogleUser(u);   // the Google name + photo ride along from here on
+            acctProfileLoaded = false;
+            acctSaveSession();
+            acctAfterLogin();
+          } else acctGoogleFailed();
+        }).catch(function(){ acctBusyAll(false); acctGoogleFailed(); });
+        return "pending";
+      }
+      return null;
     }
     function acctGuestLogin(){
       acctSetErr("acctErr", "");
@@ -5513,6 +6455,7 @@
     $("acctChip").addEventListener("click", function(){ ensureAudio(); playCardSound(); acctOpenPanel(); });
     $("acctCloseBtn").addEventListener("click", function(){ $("acctOverlay").classList.remove("show"); });
     $("acctOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
+    $("acctGoogleBtn").addEventListener("click", acctGoogleLogin);
     $("acctGuestBtn").addEventListener("click", acctGuestLogin);
     $("acctLoginBtn").addEventListener("click", function(){ acctEmailAuth(false); });
     $("acctSignupBtn").addEventListener("click", function(){ acctEmailAuth(true); });
@@ -5557,17 +6500,127 @@
         // again right now from whatever is known, then update it as the
         // saved session/profile actually restores.
         acctRenderChip();
+        // A return from Google sign-in comes FIRST, before the saved
+        // session: its tokens are in the URL hash. "pending" means the
+        // session is being built from them and acctAfterLogin() takes
+        // over from there; "error" means Google sent back a failure.
+        var gRet = acctGoogleReturn();
+        if (gRet === "pending"){ acctRenderChip(); return; }
         acctLoadSession();
         acctRenderChip();
         if (acctSession){
+          // Sessions saved before Google identity was captured carry no
+          // google flag — fetch the auth user once to backfill it.
+          if (acctSession.google === undefined && acctSession.access_token){
+            fetch(SB_URL + "/auth/v1/user", {
+              headers: { apikey: SB_KEY, Authorization: "Bearer " + acctSession.access_token }
+            }).then(function(r){ return r.ok ? r.json() : null; }).then(function(u){
+              if (u && u.id && acctSession){
+                acctApplyGoogleUser(u);
+                acctSaveSession();
+                acctConvergeGoogleProfile();
+                acctApplyNameLock();
+                acctRepaintMySeat();
+                acctRenderChip();
+              }
+            }).catch(function(){});
+          }
           acctFetchProfile().then(function(){
             if (acctProfile) acctApplyProfile();
+            acctConvergeGoogleProfile();
+            acctApplyNameLock();
             acctRenderChip();
             if (acctProfile && typeof frStartSocial === "function") frStartSocial();
           });
         }
+        if (gRet === "error") acctGoogleFailed();
       } catch(e){}
     })();
+
+    /* ================= Settings page (home ⚙) =================
+       One tidy page over the existing systems, painted fresh on every
+       open: the account summary reads the accounts block (Google /
+       email / guest / signed out, with the Google name + photo), مظهر
+       التطبيق drives setAppTheme, مظهر اللعب is the same table/card
+       grids as the ☰ menu, the sound switches drive soundOn /
+       basraSoundOn (persisted), and the difficulty choices drive
+       setDifficulty. */
+    function paintSoundToggles(){
+      var fx = $("setSoundFx"); if (fx) fx.setAttribute("aria-checked", soundOn ? "true" : "false");
+      var bs = $("setBasraSound"); if (bs) bs.setAttribute("aria-checked", basraSoundOn ? "true" : "false");
+      var sb2 = $("soundBtn"); if (sb2) sb2.textContent = soundOn ? "الصوت: شغال" : "الصوت: مكتوم";
+    }
+    function setPaintAccount(){
+      var av = $("setAcctAv"), nm = $("setAcctName"), em = $("setAcctEmail"),
+          st = $("setAcctStatus"), btn = $("setAcctBtn"), lo = $("setLogoutBtn");
+      if (!nm) return;
+      var signed = !!acctSession;
+      if (lo) lo.hidden = !signed;
+      if (!signed){
+        if (av) paintAvatarEx(av, myAvatar, null, "؟");
+        nm.textContent = "مش مسجل دخول";
+        if (em) em.textContent = "";
+        if (st){ st.textContent = "من غير حساب — إعداداتك على الجهاز ده بس"; st.className = "set-status-chip"; }
+        if (btn) btn.textContent = "تسجيل الدخول";
+        return;
+      }
+      var name = acctMyDisplayName();
+      if (av) paintAvatarEx(av, acctProfile ? acctProfileAvatar() : myAvatar, acctMyPhotoUrl(), (name || "؟").charAt(0));
+      nm.textContent = name;
+      if (em) em.textContent = acctSession.email ? acctSession.email : (acctProfile ? "@" + (acctProfile.username || "") : "");
+      if (st){
+        if (acctIsGoogle()){ st.textContent = "الحساب مربوط بجوجل ✓"; st.className = "set-status-chip google"; }
+        else if (acctSession.guest){ st.textContent = "حساب ضيف"; st.className = "set-status-chip gold"; }
+        else { st.textContent = "حساب إيميل"; st.className = "set-status-chip"; }
+      }
+      if (btn) btn.textContent = acctSession.guest ? "ربط / إدارة الحساب" : "إدارة الحساب";
+    }
+    function openSettings(){
+      setPaintAccount();
+      paintSoundToggles();
+      paintAppThemeGrid();
+      setDifficulty(difficulty);
+      $("settingsOverlay").classList.add("show");
+    }
+    function closeSettings(){ $("settingsOverlay").classList.remove("show"); }
+    $("settingsCloseBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); closeSettings(); });
+    $("settingsOverlay").addEventListener("click", function(e){ if (e.target === this) closeSettings(); });
+    $("setAcctBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      closeSettings();
+      acctOpenPanel();
+    });
+    $("setLogoutBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      acctKillSession();
+      setPaintAccount();
+      if (typeof homePaintProfile === "function") homePaintProfile();
+    });
+    $("setSoundFx").addEventListener("click", function(){
+      soundOn = !soundOn;
+      try { localStorage.setItem("khasrana_sound", soundOn ? "1" : "0"); } catch(e){}
+      paintSoundToggles();
+      if (soundOn){ ensureAudio(); playCardSound(); }
+    });
+    $("setBasraSound").addEventListener("click", function(){
+      basraSoundOn = !basraSoundOn;
+      try { localStorage.setItem("khasrana_basra_sound", basraSoundOn ? "1" : "0"); } catch(e){}
+      paintSoundToggles();
+      if (basraSoundOn && soundOn){ ensureAudio(); playCluck(); }
+    });
+    $("setRulesBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      closeSettings();
+      var mp = $("menuPanel");
+      mp.classList.add("show", "over-start");
+      renderMenu();
+      var det = mp.querySelector("details.rules");
+      if (det){
+        det.open = true;
+        setTimeout(function(){ try { det.scrollIntoView({ block: "start" }); } catch(e){} }, 60);
+      }
+    });
+    setDifficulty(difficulty);   // sync both difficulty UIs with the saved default
 
     /* ================= Friends, presence & invites =================
        Phase 2 of «الحسابات», on the SAME sb() helper and session:
@@ -5605,9 +6658,9 @@
     function rtPayloadMine(){
       return {
         username: acctProfile ? (acctProfile.username || "") : "",
-        name: acctProfile ? (acctProfile.display_name || "لاعب") : "لاعب",
+        name: (typeof acctMyDisplayName === "function") ? acctMyDisplayName() : (acctProfile ? (acctProfile.display_name || "لاعب") : "لاعب"),
         avatar: acctProfile ? acctProfileAvatar() : myAvatar,
-        photo_url: acctProfile ? (acctProfile.photo_url || null) : null,
+        photo_url: (typeof acctMyPhotoUrl === "function") ? acctMyPhotoUrl() : (acctProfile ? (acctProfile.photo_url || null) : null),
         status: presStatus, room: presRoom
       };
     }
@@ -5771,6 +6824,7 @@
       var n = frLoadedOnce ? frRequests.length : frPendingCount;
       if (n > 0){ b.textContent = n; b.hidden = false; }
       else b.hidden = true;
+      if (typeof homeSyncBadges === "function") homeSyncBadges();
     }
     function frRefreshBadge(){
       if (!acctSession || frLoadedOnce) { frUpdateBadge(); return; }
@@ -6064,6 +7118,7 @@
         frPendingInvite = { code: code, fromName: fromName };
         $("inviteBannerTxt").textContent = fromName + " بيدعوك لغرفته " + code;
         $("inviteBanner").hidden = false;
+        if (typeof homeSyncBadges === "function") homeSyncBadges();
         ensureAudio(); playCardSound();
         if (frInviteTimer) clearTimeout(frInviteTimer);
         frInviteTimer = setTimeout(frHideInviteBanner, 30000);
@@ -6073,6 +7128,7 @@
       var b = $("inviteBanner"); if (b) b.hidden = true;
       frPendingInvite = null;
       if (frInviteTimer){ clearTimeout(frInviteTimer); frInviteTimer = null; }
+      if (typeof homeSyncBadges === "function") homeSyncBadges();
     }
     function frJoinInvite(){
       var inv = frPendingInvite;
