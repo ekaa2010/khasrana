@@ -1692,6 +1692,50 @@
          photo fills his avatar circle (the gold ring + gloss come from
          .avatar itself) instead of the drawn character. */
       .avatar img{ width:100%; height:100%; object-fit:cover; display:block; border-radius:50%; }
+
+      /* ---------- King frame (إطار «ملك الخسرانة», v54) ----------
+         Purely presentational: the player currently #1 on the points
+         leaderboard wears an animated golden laurel frame around his
+         avatar — leaderboard rows, the home pill, «حسابي», the player
+         sheet and table seats. kingMark() (in the script) wraps the
+         .avatar in a .king-wrap holding the pieces below; the photo /
+         character itself is never touched and stays fully visible.
+         The halo is a conic gold shimmer rotating slowly BEHIND the
+         avatar (only its rim shows past the circle), the laurel is an
+         SVG wreath ring drawn around the edge, and a small crown sits
+         on top. At table-seat sizes the wreath steps aside: a glowing
+         gold ring + the tiny crown only, so nothing clips or covers
+         the face. Reduced motion gets the same frame, static. */
+      .king-wrap{ position:relative; display:inline-flex; flex:0 0 auto; border-radius:50%; }
+      .king-wrap > .avatar{ position:relative; z-index:1; }
+      .king-halo{
+        position:absolute; inset:-7px; border-radius:50%; z-index:0; pointer-events:none;
+        background:conic-gradient(from 0deg,
+          rgba(255,206,84,0) 0deg, rgba(255,216,106,.9) 42deg, rgba(255,206,84,0) 96deg,
+          rgba(255,206,84,0) 178deg, rgba(255,230,150,.65) 232deg, rgba(255,206,84,0) 292deg);
+        animation:kingSpin 7s linear infinite;
+      }
+      .king-ring{
+        position:absolute; inset:-4px; border-radius:50%; z-index:2; pointer-events:none;
+        border:2px solid #f0cd6a;
+        box-shadow:0 0 12px rgba(255,205,80,.55), inset 0 0 7px rgba(255,205,80,.35);
+      }
+      .king-laurel{ position:absolute; inset:-13px; z-index:2; pointer-events:none; overflow:visible; }
+      .king-crown{
+        position:absolute; top:-16px; left:50%; transform:translateX(-50%); z-index:3;
+        width:25px; line-height:0; pointer-events:none;
+        filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));
+      }
+      .king-crown svg{ width:100%; height:auto; display:block; }
+      /* table seats are small: glowing ring + tiny crown, no wreath */
+      .seat .king-laurel{ display:none; }
+      .seat .king-halo{ inset:-5px; }
+      .seat .king-ring{ inset:-3px; }
+      .seat .king-crown{ width:17px; top:-11px; }
+      @keyframes kingSpin{ to{ transform:rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce){
+        .king-halo{ animation:none; }
+      }
       .acct-chip{
         font-family:inherit; cursor:pointer; width:100%; margin-bottom:12px;
         display:flex; align-items:center; justify-content:center; gap:8px;
@@ -3914,7 +3958,16 @@
         $("name-" + p.seat).textContent = p.name;
         var seatEl = $("seat-" + p.seat);
         if (seatEl) seatEl.classList.toggle("pl-openable", !p.human);   // computer seats open the profile sheet too (crazy reactions live there)
-        paintAvatarEx(seatEl ? seatEl.querySelector(".avatar") : null, p.avatar, p.human ? acctMyPhotoUrl() : null, p.human ? "أنت" : p.name.charAt(0));
+        var seatAv = seatEl ? seatEl.querySelector(".avatar") : null;
+        paintAvatarEx(seatAv, p.avatar, p.human ? acctMyPhotoUrl() : null, p.human ? "أنت" : p.name.charAt(0));
+        // King frame identity at the seat: the human by his account
+        // uid/username; computer seats carry neither (and clear any
+        // stale mark left on the shared seat element).
+        try {
+          kingMark(seatAv,
+            p.human ? lbMyUid() : null,
+            (p.human && typeof acctProfile !== "undefined" && acctProfile) ? (acctProfile.username || null) : null);
+        } catch(e){}
       });
       startRound();
     }
@@ -5338,7 +5391,10 @@
       seatEl.classList.toggle("pl-openable", seat !== "me");
       $("name-" + seat).textContent = p.name + (p.bot ? " 🤖" : "");
       var av = seatEl.querySelector(".avatar");
-      if (av) paintAvatarEx(av, p.avatar, p.photoUrl, seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟"));
+      if (av){
+        paintAvatarEx(av, p.avatar, p.photoUrl, seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟"));
+        kingMark(av, p.uid || null, p.username || null);
+      }
       $("pile-" + seat).textContent = p.capCount || 0;
       $("pilebox-" + seat).classList.toggle("zero", !p.capCount);
       seatEl.classList.toggle("active", O.phase === "playing" && O.turn === abs);
@@ -7121,6 +7177,7 @@
         var photo = (typeof acctMyPhotoUrl === "function") ? acctMyPhotoUrl() : null;
         paintAvatarEx(avEl, avId, photo, name.charAt(0) || "؟");
       } catch(e){}
+      try { kingMark(avEl, lbMyUid(), (typeof acctProfile !== "undefined" && acctProfile) ? (acctProfile.username || null) : null); } catch(e){}
       if (typeof acctSession === "undefined" || !acctSession) homeAcctMatchCount = -1;
       homePaintLevel();
       paintHomeTitle();
@@ -7778,6 +7835,106 @@
     setAppTheme(appTheme);
     refreshRoomThemePickers();
 
+    /* ================= King frame (إطار «ملك الخسرانة», v54) =================
+       Purely presentational — no board data, ordering, points or
+       logic is touched. Whoever currently tops the POINTS board
+       (lbEntries[0], mirrored by the leaderboard module into
+       lbKingUid / lbKingUser) wears an animated golden laurel frame
+       around his avatar: leaderboard rows, the home profile pill,
+       «حسابي», the player profile sheet and table seats (local and
+       online). Paint sites opt in via kingMark(el, uid, username) —
+       the same identity the board uses: uid where available,
+       otherwise the unique username. kingRefreshAll() re-applies the
+       frame after every board fetch (lbFetch calls it), so a frame
+       lands even on avatars painted before the board arrived; with
+       no board loaded (or an empty board) nobody is framed. The
+       frame is a .king-wrap span AROUND the .avatar (halo shimmer
+       behind, gold ring + laurel wreath + crown above), so repaints
+       of the avatar itself never disturb it, and removing the frame
+       unwraps the avatar back to exactly where it was. */
+    var KING_CROWN_SVG =
+      "<svg viewBox='0 0 24 16' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>" +
+      "<circle cx='1.6' cy='4.2' r='1.5' fill='#f7e08a' stroke='#8a6410' stroke-width='.7'/>" +
+      "<circle cx='12' cy='2.2' r='1.6' fill='#f7e08a' stroke='#8a6410' stroke-width='.7'/>" +
+      "<circle cx='22.4' cy='4.2' r='1.5' fill='#f7e08a' stroke='#8a6410' stroke-width='.7'/>" +
+      "<path d='M2.2 12.6 L1.2 5 L6.8 8.8 L12 3.4 L17.2 8.8 L22.8 5 L21.8 12.6 Z' fill='#f2cd60' stroke='#8a6410' stroke-width='.9' stroke-linejoin='round'/>" +
+      "<rect x='2' y='12.4' width='20' height='2.8' rx='1.4' fill='#d9ab2e' stroke='#8a6410' stroke-width='.7'/>" +
+      "<circle cx='12' cy='10.2' r='1.25' fill='#0d5c3f'/></svg>";
+    function kingIsKing(uid, username){
+      if (uid && typeof lbKingUid !== "undefined" && lbKingUid && uid === lbKingUid) return true;
+      if (username && typeof lbKingUser !== "undefined" && lbKingUser && username === lbKingUser) return true;
+      return false;
+    }
+    /* The laurel wreath: two gold branches of pointed leaves swept
+       up both sides of a ring (r=53 in a 120 box that overhangs the
+       avatar via CSS), a gap at the top for the crown and a small
+       gap at the bottom where the branches tie. Built leaf by leaf
+       so each leaf sits tangentially on the stem, tilted outward. */
+    function kingLaurelEl(){
+      var NS = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 120 120");
+      svg.setAttribute("class", "king-laurel");
+      svg.setAttribute("aria-hidden", "true");
+      [-1, 1].forEach(function(side){
+        var a0 = (90 + side * 22) * Math.PI / 180, a1 = (90 + side * 138) * Math.PI / 180;
+        var stem = document.createElementNS(NS, "path");
+        stem.setAttribute("d",
+          "M" + (60 + 53 * Math.cos(a0)).toFixed(1) + " " + (60 + 53 * Math.sin(a0)).toFixed(1) +
+          " A53 53 0 0 " + (side > 0 ? 0 : 1) + " " +
+          (60 + 53 * Math.cos(a1)).toFixed(1) + " " + (60 + 53 * Math.sin(a1)).toFixed(1));
+        stem.setAttribute("fill", "none");
+        stem.setAttribute("stroke", "#c9a227");
+        stem.setAttribute("stroke-width", "2");
+        stem.setAttribute("stroke-linecap", "round");
+        svg.appendChild(stem);
+        for (var i = 0; i < 7; i++){
+          var th = (90 + side * (26 + i * 17.5)) * Math.PI / 180;
+          var cx = 60 + 53 * Math.cos(th), cy = 60 + 53 * Math.sin(th);
+          var rx = Math.cos(th), ry = Math.sin(th);                       // radial (outward)
+          var tx = side > 0 ? -Math.sin(th) : Math.sin(th);               // tangent, up the branch
+          var ty = side > 0 ? Math.cos(th) : -Math.cos(th);
+          var dx = tx * 0.72 + rx * 0.69, dy = ty * 0.72 + ry * 0.69;     // leaf axis: tangent tilted ~44° outward
+          var rot = Math.atan2(dx, -dy) * 180 / Math.PI;
+          var leaf = document.createElementNS(NS, "path");
+          leaf.setAttribute("d", "M0 -8.5 C3.6 -3.2 3.6 3.4 0 8.5 C-3.6 3.4 -3.6 -3.2 0 -8.5 Z");
+          leaf.setAttribute("transform", "translate(" + cx.toFixed(1) + " " + cy.toFixed(1) + ") rotate(" + rot.toFixed(1) + ")");
+          leaf.setAttribute("fill", i % 2 ? "#e8c355" : "#f4d97b");
+          leaf.setAttribute("stroke", "#9a7414");
+          leaf.setAttribute("stroke-width", ".8");
+          svg.appendChild(leaf);
+        }
+      });
+      return svg;
+    }
+    function kingApply(el){
+      if (!el || !el.parentNode) return;
+      var on = kingIsKing(el.getAttribute("data-kuid"), el.getAttribute("data-kuser"));
+      var wrap = (el.parentNode.classList && el.parentNode.classList.contains("king-wrap")) ? el.parentNode : null;
+      if (on && !wrap){
+        wrap = document.createElement("span");
+        wrap.className = "king-wrap";
+        el.parentNode.insertBefore(wrap, el);
+        var halo = document.createElement("span"); halo.className = "king-halo"; wrap.appendChild(halo);
+        var ring = document.createElement("span"); ring.className = "king-ring"; wrap.appendChild(ring);
+        wrap.appendChild(el);
+        wrap.appendChild(kingLaurelEl());
+        var crown = document.createElement("span"); crown.className = "king-crown"; crown.innerHTML = KING_CROWN_SVG; wrap.appendChild(crown);
+      } else if (!on && wrap){
+        wrap.parentNode.insertBefore(el, wrap);
+        wrap.remove();
+      }
+    }
+    function kingMark(el, uid, username){
+      if (!el) return;
+      if (uid) el.setAttribute("data-kuid", uid); else el.removeAttribute("data-kuid");
+      if (username) el.setAttribute("data-kuser", username); else el.removeAttribute("data-kuser");
+      kingApply(el);
+    }
+    function kingRefreshAll(){
+      document.querySelectorAll("[data-kuid], [data-kuser]").forEach(function(el){ kingApply(el); });
+    }
+
     /* ================= Leaderboard (الليدربورد) =================
        The board over every profile's PUBLISHED public stats
        (profiles.settings.stats — written by acctPublishStats at every
@@ -7803,6 +7960,7 @@
     var lbTab = "points";
     var lbEntries = null;      // every board entry, in points order
     var lbKingUid = null;      // the points champion's uid («ملك الخسرانة»)
+    var lbKingUser = null;     // …and his unique username (the frame's fallback identity)
     var lbFetchedAt = 0;
     var lbBootDone = false;    // the quiet boot check ran already
     var lbFriendsKicked = false;   // friends pulled for this page opening
@@ -7884,7 +8042,9 @@
         if (!res || !res.ok || !Array.isArray(res.data)) return null;
         lbEntries = lbSortFor("points", lbBuildEntries(res.data));
         lbKingUid = lbEntries.length ? lbEntries[0].uid : null;
+        lbKingUser = lbEntries.length ? (lbEntries[0].username || null) : null;
         lbFetchedAt = Date.now();
+        try { kingRefreshAll(); } catch(e){}   // land the #1 frame on avatars painted before the board arrived
         return lbEntries;
       }).catch(function(){ return null; });
     }
@@ -7922,6 +8082,7 @@
       av.className = "avatar";
       paintAvatarEx(av, e.avatar, e.photoUrl, (e.name || "؟").charAt(0));
       row.appendChild(av);
+      kingMark(av, e.uid, e.username || null);
       var tx = document.createElement("div");
       tx.className = "lb-txt";
       var nm = document.createElement("div");
@@ -7976,6 +8137,7 @@
       av.className = "avatar";
       paintAvatarEx(av, me.avatar, me.photoUrl, (me.name || "؟").charAt(0));
       bar.appendChild(av);
+      kingMark(av, me.uid, me.username || null);
       var tx = document.createElement("div");
       tx.className = "lb-txt";
       var nm = document.createElement("div");
@@ -8486,7 +8648,10 @@
         var av = seatEl ? seatEl.querySelector(".avatar") : null;
         if (av) paintAvatarEx(av, myAvatar, acctMyPhotoUrl(), "أنت");
         var cav = $("acctCardAv");
-        if (cav && acctProfile) paintAvatarEx(cav, acctProfileAvatar(), acctMyPhotoUrl(), (acctProfile.display_name || "؟").charAt(0));
+        if (cav && acctProfile){
+          paintAvatarEx(cav, acctProfileAvatar(), acctMyPhotoUrl(), (acctProfile.display_name || "؟").charAt(0));
+          kingMark(cav, lbMyUid(), acctProfile.username || null);
+        }
       } catch(e){}
     }
 
@@ -9114,7 +9279,7 @@
       var signed = !!acctSession;
       if (lo) lo.hidden = !signed;
       if (!signed){
-        if (av) paintAvatarEx(av, myAvatar, null, "؟");
+        if (av){ paintAvatarEx(av, myAvatar, null, "؟"); kingMark(av, null, null); }
         nm.textContent = "مش مسجل دخول";
         if (em) em.textContent = "";
         if (st){ st.textContent = "من غير حساب — إعداداتك على الجهاز ده بس"; st.className = "set-status-chip"; }
@@ -9122,7 +9287,10 @@
         return;
       }
       var name = acctMyDisplayName();
-      if (av) paintAvatarEx(av, acctProfile ? acctProfileAvatar() : myAvatar, acctMyPhotoUrl(), (name || "؟").charAt(0));
+      if (av){
+        paintAvatarEx(av, acctProfile ? acctProfileAvatar() : myAvatar, acctMyPhotoUrl(), (name || "؟").charAt(0));
+        kingMark(av, lbMyUid(), acctProfile ? (acctProfile.username || null) : null);
+      }
       nm.textContent = name;
       if (em) em.textContent = acctSession.email ? acctSession.email : (acctProfile ? "@" + (acctProfile.username || "") : "");
       if (st){
@@ -9201,7 +9369,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 53;
+    var APP_VERSION = 54;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -10323,6 +10491,7 @@
                    fxCpuIdx: (typeof info.fxCpuIdx === "number") ? info.fxCpuIdx : null, fxOnTable: !!info.fxOnTable };
       ensureAudio(); playCardSound();
       paintAvatarEx($("plAvatar"), plTarget.avatar, plTarget.photoUrl, (plTarget.name || "؟").charAt(0));
+      kingMark($("plAvatar"), plTarget.uid, null);
       $("plName").textContent = plTarget.name;
       $("plUser").textContent = "";
       // The leaderboard champion's title rides on his public sheet too.
@@ -10373,6 +10542,7 @@
         if (p.display_name) $("plName").textContent = p.display_name;
         $("plUser").textContent = p.username ? "@" + p.username : "";
         paintAvatarEx($("plAvatar"), p.avatar || plTarget.avatar, p.photo_url || plTarget.photoUrl, (p.display_name || plTarget.name || "؟").charAt(0));
+        kingMark($("plAvatar"), plTarget.uid, p.username || null);
         var ps = (p.settings && typeof p.settings === "object") ? p.settings.stats : null;
         if (ps && typeof ps === "object"){
           var played = typeof ps.played === "number" ? ps.played : 0;
