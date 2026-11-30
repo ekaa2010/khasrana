@@ -536,10 +536,15 @@
       .modal th{ color:var(--gold-2); font-size:12.5px; }
       .modal td.num{ font-weight:900; font-size:16px; }
       .modal .winner-line{ font-size:16px; font-weight:900; line-height:1.8; }
-      /* v52 — golden winner celebration (presentation only): a crown drops
-         with a soft bounce onto the winner's name line, light gold confetti
-         falls inside the modal frame, and the winner's name gets a gold
-         shimmer sweep. The layer never intercepts taps. */
+      /* v53 — golden winner celebration (presentation only): when a match
+         ends, a crown drops with a soft bounce onto the WINNING PLAYER's
+         avatar at his table seat, with light gold confetti around that
+         seat, the table fully visible; then the result opens as a panel
+         in the centre of the table (.match-panel below) — never a
+         full-screen modal. The winner's name keeps its gold shimmer
+         sweep on the panel's winner line. The layer never intercepts
+         taps. (v52 put the crown + confetti on the old full-screen
+         modal's name line; v53 moves the moment onto the seat.) */
       #winFx{ position:fixed; inset:0; z-index:70; pointer-events:none; overflow:hidden; }
       .win-crown{
         position:fixed; z-index:3; font-size:46px; line-height:1; pointer-events:none;
@@ -573,6 +578,24 @@
       }
       @keyframes winNameShimmer{ from{ background-position:130% 0; } to{ background-position:-130% 0; } }
       .modal .btn{ margin-top:10px; }
+
+      /* v53 — the match-result panel: centred in the table arena and
+         sized to its content, so the felt and the players' seats stay
+         visible around it (it never covers the whole screen). The body
+         scrolls inside the panel; the two buttons stay pinned under it,
+         always reachable. Entrance is a plain fade so it never fights
+         the centring. */
+      .match-panel{
+        position:absolute; top:0; bottom:9%; left:0; right:0; margin:auto; z-index:30;
+        width:min(92%, 440px); max-width:440px; height:max-content; max-height:91%;
+        display:none; flex-direction:column; overflow:hidden;
+        animation:matchPanelIn .3s ease backwards;
+      }
+      .match-panel.show{ display:flex; }
+      @keyframes matchPanelIn{ from{ opacity:0; } to{ opacity:1; } }
+      .match-panel .mp-body{ overflow:auto; min-height:0; }
+      .match-panel .mp-btns{ flex:none; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding-top:12px; }
+      .match-panel .mp-btns .btn{ flex:1 1 120px; margin-top:0; }
 
       /* ---------- Update-available notice ---------- */
       .upd-ver{ font-size:14.5px; font-weight:900; color:var(--gold-2); margin:2px 0 4px; }
@@ -2566,7 +2589,7 @@
               <div class="start-sec">العب مع الكمبيوتر — ظبّط جيمك</div>
             </div>
             <div class="view-body">
-            <p class="start-sub">اختر هتلعب كام لاعب، والكمبيوتر يلعب بمستوى إيه.</p>
+            <p class="start-sub">اختر هتلعب كام لاعب، والكمبيوتر يلعب بمستوى إيه، والماتش يخلص عند هدف كام.</p>
 
           <div class="start-sec">عدد اللاعبين</div>
           <div class="choice-row" id="countChoices" role="group" aria-label="عدد اللاعبين">
@@ -2604,6 +2627,27 @@
             <button type="button" class="choice diff-choice" data-diff="pro">
               <span class="choice-name">محترف</span>
               <span class="choice-desc">الأقوى — بيعدّ الورق اللي اتلعب، يقرأ اللي ممكن يكون في إيدك، ويظبط فخاخه وآخر الجولة بالمللي</span>
+            </button>
+          </div>
+
+          <div class="start-sec">هدف الماتش</div>
+          <p class="start-sub">اللي يوصل لهدف الخسارة الأول يخسر الماتش — وصاحب أقل خسارة هو الكسبان.</p>
+          <div class="choice-row tt-row" id="targetChoices" role="group" aria-label="هدف الماتش">
+            <button type="button" class="choice target-choice" data-target="50">
+              <span class="choice-name">50</span>
+              <span class="choice-desc">ماتش سريع</span>
+            </button>
+            <button type="button" class="choice target-choice selected" data-target="100">
+              <span class="choice-name">100</span>
+              <span class="choice-desc">الافتراضي</span>
+            </button>
+            <button type="button" class="choice target-choice" data-target="150">
+              <span class="choice-name">150</span>
+              <span class="choice-desc">ماتش طويل</span>
+            </button>
+            <button type="button" class="choice target-choice" data-target="200">
+              <span class="choice-name">200</span>
+              <span class="choice-desc">ماتش ماراثون</span>
             </button>
           </div>
 
@@ -2692,6 +2736,26 @@
               </button>
             </div>
             <p class="start-sub">لو اللاعب ما لعبش قبل ما الوقت يخلص، الكمبيوتر هيلعب مكانه تلقائياً.</p>
+            <div class="start-sec">هدف الماتش</div>
+            <p class="start-sub">اللي يوصل لهدف الخسارة الأول يخسر ماتش الغرفة — وصاحب أقل خسارة هو الكسبان. الهدف بيبان لكل اللي يدخلوا الغرفة في اللوبي.</p>
+            <div class="choice-row tt-row" id="onlineTargetChoices" role="group" aria-label="هدف الماتش في الغرفة">
+              <button type="button" class="choice online-target-choice" data-target="50">
+                <span class="choice-name">50</span>
+                <span class="choice-desc">ماتش سريع</span>
+              </button>
+              <button type="button" class="choice online-target-choice selected" data-target="100">
+                <span class="choice-name">100</span>
+                <span class="choice-desc">الافتراضي</span>
+              </button>
+              <button type="button" class="choice online-target-choice" data-target="150">
+                <span class="choice-name">150</span>
+                <span class="choice-desc">ماتش طويل</span>
+              </button>
+              <button type="button" class="choice online-target-choice" data-target="200">
+                <span class="choice-name">200</span>
+                <span class="choice-desc">ماتش ماراثون</span>
+              </button>
+            </div>
             <button class="btn primary start-go" id="createRoomBtn" type="button">اعمل غرفة</button>
 
             <div class="start-sec">ادخل غرفة بكود</div>
@@ -2732,6 +2796,7 @@
             <p class="online-status" id="copyNote"></p>
             <p class="online-status" id="lobbyListed"></p>
             <p class="online-status" id="lobbyTurnTime"></p>
+            <p class="online-status" id="lobbyTarget"></p>
             <div class="seat-list" id="lobbySeats"></div>
             <div id="botControls" style="display:none">
               <div class="start-sec">مستوى الكمبيوتر — للكراسي اللي هتتكمل</div>
@@ -2823,6 +2888,22 @@
             <div class="name-pill gold"><span id="name-me">أنت</span><span class="turn-dot"></span></div>
             <div class="seat-pile zero" id="pilebox-me"><span class="pile-ico"></span><span id="pile-me">0</span></div>
           </div>
+
+          <!-- v53: match-end result panel — sits in the CENTRE OF THE
+               TABLE (inside the arena), never a full-screen modal: the
+               table and the seats stay visible around it. It opens only
+               after the crown celebration lands on the winner's seat,
+               carries the same result content as the old winner screen,
+               and has exactly two buttons. -->
+          <div class="modal match-panel" id="matchPanel" role="dialog" aria-label="نتيجة الماتش">
+            <div class="m-logo">خسرانة</div>
+            <h2 id="matchPanelTitle">نهاية الماتش!</h2>
+            <div class="mp-body" id="matchPanelBody"></div>
+            <div class="mp-btns">
+              <button class="btn primary" id="matchAgainBtn" type="button">العب جولة جديدة</button>
+              <button class="btn" id="matchExitBtn" type="button">الخروج للرئيسية</button>
+            </div>
+          </div>
         </div>
 
         <div class="banner" id="banner" role="status"></div>
@@ -2855,7 +2936,7 @@
       <div class="mp-sheet">
         <div class="mp-row" id="scoreChips" aria-label="نتيجة الماتش"></div>
         <p class="settings-line" id="settingsLine"></p>
-        <p style="text-align:center;font-size:12px;color:#9fb0a4;font-weight:600;margin:2px 0 6px">اللي يوصل 100 نقطة خسارة الأول يخسر الماتش — الأقل يكسب.</p>
+        <p id="targetNote" style="text-align:center;font-size:12px;color:#9fb0a4;font-weight:600;margin:2px 0 6px">اللي يوصل 100 نقطة خسارة الأول يخسر الماتش — الأقل يكسب.</p>
         <table class="mp-stats" id="statsTable" aria-label="إحصائيات الجولة"></table>
         <div class="mp-row">
           <button class="btn" id="newMatchBtn" type="button">ماتش جديد</button>
@@ -2877,7 +2958,7 @@
       <details class="rules">
         <summary>إزاي تلعب «خسرانة» — القواعد كاملة</summary>
         <ul>
-          <li><b>الهدف معكوس:</b> في البصرة العادية الأكل مكسب… هنا كل أكلة خسارة. الفائز هو صاحب <b>أقل</b> نقاط خسارة، واللي يوصل 100 نقطة خسارة يخسر الماتش.</li>
+          <li><b>الهدف معكوس:</b> في البصرة العادية الأكل مكسب… هنا كل أكلة خسارة. الفائز هو صاحب <b>أقل</b> نقاط خسارة، واللي يوصل لهدف الماتش يخسر الماتش — والهدف بتختاره قبل ما تبدأ: <b>50 أو 100 أو 150 أو 200</b> نقطة خسارة (الافتراضي 100).</li>
           <li><b>عدد اللاعبين والمستوى:</b> من القائمة الأولى بتختار تلعب <b>زوجي</b> (ضد كمبيوتر واحد فوق)، أو <b>٣ لاعبين</b> (واحد فوق وواحد على الشمال)، أو <b>٤ لاعبين</b> (فوق وشمال ويمين) — وانت دايماً تحت. وبتختار مستوى الكمبيوتر: <b>سهل</b> بيلعب عادي من غير فخاخ، <b>متوسط</b> بيتجنب الغلطات الواضحة، <b>صعب</b> بيعمل فخاخ ويراقب الأرض، و<b>محترف</b> بيعدّ الورق ويقرأ إيدك. المستوى بيتنفذ على كل لاعبين الكمبيوتر في أي عدد.</li>
           <li><b>صوت الفرخة:</b> أي لاعب يلبس بصرة — انت أو أي كمبيوتر — الفرخة هتقاكي عليه «قاك قاك» عند مكانه على الترابيزة. تقدر تكتم الصوت من القائمة (زرار ☰).</li>
           <li><b>التوزيع ذكي:</b> الكوتشينة بتتفرّط بعناية بخلط متكرر قبل كل جولة، والأرض الافتتاحية مش أي أربع ورقات وخلاص: بينزل عليها <b>وش واحد بالكتير</b> (بنت أو شايب)، ومفيش ولد ولا كومي في التوزيعة الأولى، والأرض ما بتنزلش متظبطة بصرة جاهزة من أول لعبة.</li>
@@ -3717,6 +3798,7 @@
     var difficulty = "hard";             // easy | medium | hard | pro — applies to every CPU
     var DIFF_AR = { easy: "سهل", medium: "متوسط", hard: "صعب", pro: "محترف" };
     try { var _savedDiff = lsGet("khasrana_difficulty"); if (_savedDiff && DIFF_AR[_savedDiff]) difficulty = _savedDiff; } catch(e){}
+    var matchTarget = 100;               // 50 | 100 | 150 | 200 — start-menu pick: the match ends when a player reaches it (v53)
     /* One setter for the default difficulty: the start screen's choices
        and the settings page's choices both drive it, both stay in sync,
        and the pick is remembered as the default for next time. */
@@ -3739,7 +3821,7 @@
       return {
         deck: [], floor: [], players: [],
         round: 0, turn: 0, lastCapturer: -1, lastPlayedId: -1, komiTrap: false,
-        busy: false, over: false, seen: {}, oppBasras: 0
+        busy: false, over: false, seen: {}, oppBasras: 0, target: matchTarget
       };
     }
     function buildPlayers(){
@@ -4048,7 +4130,7 @@
       });
       S.players.forEach(function(p, i){ p.total += roundPts[i]; });
       render();
-      var matchOver = S.players.some(function(p){ return p.total >= 100; });
+      var matchOver = S.players.some(function(p){ return p.total >= (S.target || 100); });
       // Accounts: a finished COMPUTER match is recorded to my history
       // when I am signed in (online matches are recorded by the server).
       if (matchOver && !S.acctRecorded){ S.acctRecorded = true; acctRecordComputerMatch(); homeBumpLocalMatch(); }
@@ -4085,8 +4167,9 @@
           : "<p style='font-weight:700'>الأقل خسارة لحد دلوقتي: <b>" + (function(){
               var m = Math.min.apply(null, S.players.map(function(p){ return p.total; }));
               return S.players.filter(function(p){ return p.total === m; }).map(function(p){ return p.name; }).join(" و ");
-            })() + "</b> — واللي يوصل 100 يخسر.</p>");
-      showModal(title, html, matchOver ? "ماتش جديد" : "الجولة اللي بعدها", matchOver);
+            })() + "</b> — واللي يوصل " + (S.target || 100) + " يخسر.</p>");
+      showModal(title, html, matchOver ? "ماتش جديد" : "الجولة اللي بعدها", matchOver,
+        (matchOver && winners && winners.length === 1) ? winners[0].seat : null);
     }
 
     /* ================= Computer AI (difficulty-driven) =================
@@ -4422,7 +4505,8 @@
         d.appendChild(who); d.appendChild(pts);
         chips.appendChild(d);
       });
-      $("settingsLine").innerHTML = "اللاعبين: <b>" + playerCount + "</b> — مستوى الكمبيوتر: <b>" + DIFF_AR[difficulty] + "</b>";
+      $("settingsLine").innerHTML = "اللاعبين: <b>" + playerCount + "</b> — مستوى الكمبيوتر: <b>" + DIFF_AR[difficulty] + "</b> — الهدف: <b>" + (S.target || 100) + "</b>";
+      $("targetNote").textContent = "اللي يوصل " + (S.target || 100) + " نقطة خسارة الأول يخسر الماتش — الأقل يكسب.";
       var head = "<tr><th></th>" + S.players.map(function(p){ return "<th>" + p.name + "</th>"; }).join("") + "</tr>";
       function srow(label, fn){
         return "<tr><td>" + label + "</td>" + S.players.map(function(p){ return "<td>" + fn(p) + "</td>"; }).join("") + "</tr>";
@@ -4716,6 +4800,8 @@
     var roomTheme = null;              // host's {table, cards} override while in a room (non-hosts only); null = use my own saved theme
     var roomPickTable = null, roomPickCards = null;   // create-screen «ثيم الغرفة» pick; null = follow my current theme
     var onlineTurnTime = 20;           // create-screen «وقت الدور» pick, in seconds (10/20/30/60)
+    var onlineTarget = 100;            // create-screen «هدف الماتش» pick (50/100/150/200) — sent as `target` in the create message (v53)
+    var roomTarget = 100;              // the current room's target, from the lobby/state payloads — a server that sends none (older build) means 100
     var turnTimerInt = null, turnDeadline = 0, turnTotalMs = 0;   // turn-countdown state (online)
     var reconnectTimer = null, reconnecting = false, reconnectTries = 0;
     var lastEventKey = "", lastTurnBannerKey = "", shownSummaryKey = "";
@@ -4964,6 +5050,7 @@
         O = m;
         voiceNoteMembership(m.players);
         if (typeof m.host === "number") roomHost = m.host;
+        if (typeof m.target === "number" && m.target > 0) roomTarget = m.target;   // state payloads carry the room's target too (v53)
         syncRoomTheme(m.theme);
         updateTurnTimer(m);
         gameMode = "online";
@@ -5012,6 +5099,12 @@
       if (typeof m.turnTime === "number" && m.turnTime > 0){
         $("lobbyTurnTime").textContent = "وقت الدور: " + (m.turnTime === 60 ? "دقيقة" : m.turnTime + " ثانية");
       } else $("lobbyTurnTime").textContent = "";
+      // The room's match target (v53): the host picked it at creation and
+      // the server echoes it in the lobby payload, so joiners see it
+      // before the match starts. No target in the payload (older server)
+      // means the classic 100.
+      roomTarget = (typeof m.target === "number" && (m.target === 50 || m.target === 150 || m.target === 200)) ? m.target : 100;
+      $("lobbyTarget").textContent = "الهدف: " + roomTarget;
       var joinedCount = 0;
       var list = $("lobbySeats"); list.innerHTML = "";
       for (var i = 0; i < roomSize; i++){
@@ -5084,7 +5177,7 @@
       if (!name){ setOnlineErr("اكتب اسمك الأول"); return; }
       setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
       onlinePhase = "connecting";
-      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
+      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, target: onlineTarget, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
     });
     /* Join a room by its 4-char code — the one flow used by the join
        form, the open-rooms list and a friend invite's «انضم». Falls back
@@ -6856,9 +6949,10 @@
       } else if (rs.totals && rs.totals.length){
         var minT = Math.min.apply(null, rs.totals);
         var leaders = O.players.filter(function(p, i){ return rs.totals[i] === minT; }).map(function(p){ return escHtml(p.name); }).join(" و ");
-        html += "<p style='font-weight:700'>الأقل خسارة لحد دلوقتي: <b>" + leaders + "</b> — واللي يوصل 100 يخسر.</p>";
+        html += "<p style='font-weight:700'>الأقل خسارة لحد دلوقتي: <b>" + leaders + "</b> — واللي يوصل " + roomTarget + " يخسر.</p>";
       }
-      showModal(matchOver ? "نهاية الماتش!" : "نهاية الجولة " + (rs.round || m.round), html, matchOver ? "ماتش جديد" : "الجولة اللي بعدها", matchOver);
+      showModal(matchOver ? "نهاية الماتش!" : "نهاية الجولة " + (rs.round || m.round), html, matchOver ? "ماتش جديد" : "الجولة اللي بعدها", matchOver,
+        (matchOver && typeof rs.winner === "number") ? relSeat(rs.winner) : null);
     }
 
     /* ================= Start menu wiring ================= */
@@ -6934,9 +7028,11 @@
       });
     }
     wireChoices("countChoices", "data-count", function(v){ playerCount = parseInt(v, 10); });
+    wireChoices("targetChoices", "data-target", function(v){ var t = parseInt(v, 10); matchTarget = (t === 50 || t === 150 || t === 200) ? t : 100; });
     wireChoices("diffChoices", "data-diff", function(v){ setDifficulty(v); });
     wireChoices("setDiffChoices", "data-diff", function(v){ setDifficulty(v); });
     wireChoices("onlineCountChoices", "data-count", function(v){ onlineSize = parseInt(v, 10); });
+    wireChoices("onlineTargetChoices", "data-target", function(v){ var t = parseInt(v, 10); onlineTarget = (t === 50 || t === 150 || t === 200) ? t : 100; });
     wireChoices("listedChoices", "data-listed", function(v){ onlineListed = v === "1"; });
     /* Explicit handler for the room-visibility buttons (.listed-choice):
        moves .selected to the clicked button and sets onlineListed from
@@ -7095,75 +7191,104 @@
 
     /* ================= Modal ================= */
     var modalMatchOver = false;
-    /* v52 — golden winner celebration (presentation only): when a match
+    /* v53 — match-end presentation (presentation only): when a match
        ends with a single declared winner (the winner line carries
-       .win-celebrate, in BOTH the computer and online summaries), a crown
-       drops with a soft bounce onto the winner's name line, light gold
-       confetti falls inside the modal frame for ~2s, and the name gets a
-       gold shimmer sweep (CSS .win-name). The layer is pointer-events:
-       none, the whole moment lasts under ~3s, it is torn down on
-       hideModal, and it changes nothing about scoring, texts, buttons
-       or flow. Skipped entirely under prefers-reduced-motion. */
+       .win-celebrate, in BOTH the computer and online summaries), FIRST
+       a golden crown drops with a soft bounce onto the WINNING PLAYER's
+       avatar at his seat on the table — online, each viewer gets the
+       winner's seat from his own relative view (relSeat) — with light
+       gold confetti around that seat and the table fully visible; THEN
+       (~2s) the result opens as a panel in the CENTRE OF THE TABLE
+       (.match-panel, inside the arena) with the same result content and
+       exactly two buttons: «العب جولة جديدة» (the same action the
+       match-end «ماتش جديد» button performs in this mode) and «الخروج
+       للرئيسية» (the same leave path as the ☰ menu's home button). The
+       winner's name keeps its gold shimmer sweep on the panel's winner
+       line (CSS .win-name). Round ends keep the classic full modal.
+       The FX layer is pointer-events:none, the whole moment is torn
+       down on hideModal, and it changes nothing about scoring, texts
+       or flow. The crown is skipped entirely under
+       prefers-reduced-motion (the panel then opens at once). (v52 put
+       this celebration on the old full-screen result modal, which
+       covered the whole screen; rashed corrected the design in v53.) */
     var winFxTimer = null;
     function clearWinFx(){
       if (winFxTimer){ clearTimeout(winFxTimer); winFxTimer = null; }
       var fx = $("winFx");
       if (fx && fx.parentNode) fx.parentNode.removeChild(fx);
     }
-    function winCelebrate(wl){
+    /* The crown + confetti moment ON a seat («me» / «top» / «left» /
+       «right», already viewer-relative at the call site). Returns true
+       when the celebration actually started, so the caller can hold
+       the result panel back for ~2s while the table stays visible. */
+    function seatCelebrate(seatPos){
       clearWinFx();
-      try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch(e){}
-      // Wait out the modal's own dealIn entrance (.3s) so the measured
-      // winner-line position is the settled one, not a mid-animation one.
-      winFxTimer = setTimeout(function(){
-        winFxTimer = null;
-        if (!$("overlay").classList.contains("show") || !wl || !wl.isConnected) return;
-        var overlay = $("overlay");
-        var modal = overlay.querySelector(".modal");
-        if (!modal) return;
-        var mRect = modal.getBoundingClientRect();
-        var wRect = wl.getBoundingClientRect();
-        var fx = document.createElement("div");
-        fx.id = "winFx";
-        var crown = document.createElement("div");
-        crown.className = "win-crown";
-        crown.textContent = "👑";
-        crown.style.left = (wRect.left + wRect.width / 2) + "px";
-        crown.style.top = Math.max(mRect.top + 2, wRect.top - 54) + "px";
-        fx.appendChild(crown);
-        var colors = ["#f6d47c", "#d9b64a", "#ffe9a8", "#caa64b", "#fff3c4"];
-        for (var i = 0; i < 26; i++){
-          var p = document.createElement("span");
-          p.className = "win-confetti";
-          var sz = 5 + Math.random() * 4;
-          p.style.left = (mRect.left + 8 + Math.random() * Math.max(10, mRect.width - 16)) + "px";
-          p.style.top = (mRect.top - 16) + "px";
-          p.style.width = sz + "px";
-          p.style.height = (sz + 3 + Math.random() * 4) + "px";
-          p.style.background = colors[i % colors.length];
-          p.style.setProperty("--fall", (mRect.height + 40) + "px");
-          p.style.setProperty("--rot", (240 + Math.random() * 420) + "deg");
-          p.style.animationDuration = (1.5 + Math.random() * 0.6) + "s";
-          p.style.animationDelay = (Math.random() * 0.35) + "s";
-          if (i % 3 === 0) p.style.borderRadius = "50%";
-          fx.appendChild(p);
-        }
-        overlay.appendChild(fx);
-        winFxTimer = setTimeout(clearWinFx, 2600);
-      }, 330);
+      try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false; } catch(e){}
+      var seatEl = seatPos ? $("seat-" + seatPos) : null;
+      if (!seatEl) return false;
+      var av = seatEl.querySelector(".avatar") || seatEl;
+      var aRect = av.getBoundingClientRect();
+      var sRect = seatEl.getBoundingClientRect();
+      if (!aRect.width && !aRect.height) return false; // seat not on screen (not in this game)
+      var fx = document.createElement("div");
+      fx.id = "winFx";
+      var crown = document.createElement("div");
+      crown.className = "win-crown";
+      crown.textContent = "👑";
+      crown.style.left = (aRect.left + aRect.width / 2) + "px";
+      crown.style.top = Math.max(2, aRect.top - 44) + "px";
+      fx.appendChild(crown);
+      var colors = ["#f6d47c", "#d9b64a", "#ffe9a8", "#caa64b", "#fff3c4"];
+      for (var i = 0; i < 22; i++){
+        var p = document.createElement("span");
+        p.className = "win-confetti";
+        var sz = 5 + Math.random() * 4;
+        p.style.left = (sRect.left - 24 + Math.random() * Math.max(10, sRect.width + 48)) + "px";
+        p.style.top = (sRect.top - 14) + "px";
+        p.style.width = sz + "px";
+        p.style.height = (sz + 3 + Math.random() * 4) + "px";
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty("--fall", (sRect.height + 140) + "px");
+        p.style.setProperty("--rot", (240 + Math.random() * 420) + "deg");
+        p.style.animationDuration = (1.4 + Math.random() * 0.6) + "s";
+        p.style.animationDelay = (Math.random() * 0.3) + "s";
+        if (i % 3 === 0) p.style.borderRadius = "50%";
+        fx.appendChild(p);
+      }
+      document.body.appendChild(fx);
+      winFxTimer = setTimeout(clearWinFx, 2600);
+      return true;
     }
-    function showModal(title, html, btnText, matchOver){
+    var matchPanelTimer = null;
+    function hideMatchPanel(){
+      if (matchPanelTimer){ clearTimeout(matchPanelTimer); matchPanelTimer = null; }
+      var mp = $("matchPanel");
+      if (mp) mp.classList.remove("show");
+    }
+    function showMatchEnd(title, html, winnerSeatPos){
+      hideMatchPanel();
+      $("matchPanelTitle").textContent = title;
+      $("matchPanelBody").innerHTML = html;
+      var open = function(){ matchPanelTimer = null; $("matchPanel").classList.add("show"); };
+      // The crown moment comes FIRST, on the winner's seat, with the
+      // table fully visible; the panel follows ~2s later. A tie (no
+      // single winner) or reduced motion opens the panel at once.
+      if (winnerSeatPos && seatCelebrate(winnerSeatPos)) matchPanelTimer = setTimeout(open, 2000);
+      else open();
+    }
+    function showModal(title, html, btnText, matchOver, winnerSeatPos){
+      modalMatchOver = !!matchOver;
+      // v53: a finished match no longer opens the full-screen modal —
+      // the crown lands on the winner's seat first, then the result
+      // panel opens in the centre of the table. Round ends (and every
+      // other caller) keep the classic modal below.
+      if (matchOver){ showMatchEnd(title, html, winnerSeatPos); return; }
       $("modalTitle").textContent = title;
       $("modalBody").innerHTML = html;
       $("modalBtn").textContent = btnText;
-      modalMatchOver = !!matchOver;
       $("overlay").classList.add("show");
-      if (matchOver){
-        var wl = $("modalBody").querySelector(".winner-line.win-celebrate");
-        if (wl) winCelebrate(wl);
-      }
     }
-    function hideModal(){ clearWinFx(); $("overlay").classList.remove("show"); }
+    function hideModal(){ clearWinFx(); hideMatchPanel(); $("overlay").classList.remove("show"); }
     $("modalBtn").addEventListener("click", function(){
       if (gameMode === "online"){
         hideModal();
@@ -7175,6 +7300,21 @@
       if (modalMatchOver) startMatch();
       else startRound(); // startRound rotates who opens by round number
     });
+    /* v53 panel buttons. «العب جولة جديدة» performs exactly what the
+       match-end «ماتش جديد» button performed in this mode (a fresh
+       rematch with the same settings / opponents); «الخروج للرئيسية»
+       goes through the very same leave path as the ☰ menu's home
+       button — which goes straight home once no match is live. */
+    $("matchAgainBtn").addEventListener("click", function(){
+      if (gameMode === "online"){
+        hideModal();
+        if (O && O.phase === "matchOver") wsSend({ t: "newMatch" });
+        return;
+      }
+      hideModal();
+      startMatch();
+    });
+    $("matchExitBtn").addEventListener("click", function(){ $("homeBtn").click(); });
 
     /* ================= Awards (الجوائز) =================
        Lifetime LOCAL stats in localStorage (khasrana_stats), fed at the
@@ -9061,7 +9201,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 52;
+    var APP_VERSION = 53;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -10861,6 +11001,7 @@
              the table, exactly like the ✕ on the setup screens. */
           if (!$("startHome").hidden && $("startMenu").classList.contains("can-close")){ $("startClose").click(); return true; }
         }
+        if ($("matchPanel").classList.contains("show")){ $("matchAgainBtn").click(); return true; }
         if ($("overlay").classList.contains("show")){ $("modalBtn").click(); return true; }
       } catch(e){}
       return false;

@@ -1,10 +1,11 @@
 {
-  "version": 52,
+  "version": 53,
   "changelog": [
-    "جديد: احتفال الفوز بالتاج الذهبي — تاج وقصاصات دهبية ولمعة على اسم الفايز في شاشة نهاية الماتش"
+    "نهاية الماتش بقت على الترابيزة: التاج بينزل على اللاعب الكسبان في مكانه، والنتيجة في لوحة في نص الترابيزة",
+    "جديد: اختار هدف الماتش 50 أو 100 أو 150 أو 200 — ماتشات سريعة على مزاجك"
   ],
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkBytes": 570680,
-  "apkSha256": "f40da6dc53d87607791db77ea7edf7b2c2aac40008d76bfc9a4e29bddb72fc96"
+  "apkSha256": "9e043502f8034d8bf2d44cff017b6208194ee9db1d74ece16b109ed44000b0a0"
 }
