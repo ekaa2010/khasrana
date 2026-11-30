@@ -96,7 +96,13 @@
           linear-gradient(180deg, #0a0c0e, #050607 60%, #030404);
         min-height:100vh;
       }
-      .wrap{ max-width:1060px; margin:0 auto; padding:6px 12px 14px; min-height:100dvh; display:flex; flex-direction:column; }
+      /* v55: the wrap is exactly one screen tall — the game stage flexes
+         inside it (the felt absorbs the slack), so a match never scrolls
+         the page up/down and the sticky action bar can never cover a
+         seat's captured-cards chip. Every other screen is a fixed
+         overlay with its own internal scroll, so nothing else needs
+         the page itself to scroll. */
+      .wrap{ max-width:1060px; margin:0 auto; padding:6px 12px 14px; min-height:100dvh; height:100dvh; display:flex; flex-direction:column; }
 
       .btn{
         font-family:inherit; font-weight:800; cursor:pointer; border-radius:var(--btn-radius);
@@ -123,14 +129,14 @@
       .score-chip.cpu .pts{ color:#ff9d8a; }
 
       /* ---------- Stage ---------- */
-      .stage{ position:relative; max-width:680px; margin:0 auto; padding-top:10px; width:100%; flex:1; display:flex; flex-direction:column; }
+      .stage{ position:relative; max-width:680px; margin:0 auto; padding-top:10px; width:100%; flex:1; min-height:0; display:flex; flex-direction:column; }
       .stage.p3, .stage.p4{ max-width:800px; }
-      .arena{ position:relative; display:flex; flex-direction:column; }
+      .arena{ position:relative; display:flex; flex-direction:column; flex:1; min-height:0; }
       /* 3/4-player games: the table row is a GRID — side seats are real
          columns at the table's left/right, the felt takes the middle column.
          No absolute positioning, no table margins: a seat cannot drift over
          the floor cards or off the screen, whatever the phone width. */
-      .table-row{ position:relative; }
+      .table-row{ position:relative; flex:1; min-height:0; }
       .stage.p3 .table-row{ display:grid; grid-template-columns:100px minmax(0,1fr); grid-template-areas:"left table"; align-items:center; }
       .stage.p4 .table-row{ display:grid; grid-template-columns:100px minmax(0,1fr) 100px; grid-template-areas:"left table right"; align-items:center; }
       /* grid areas follow the inline direction: in RTL the "left" area would
@@ -138,7 +144,7 @@
          really on the left, and restore RTL inside each child. */
       .stage.p3 .table-row, .stage.p4 .table-row{ direction:ltr; }
       .stage.p3 .table-row > *, .stage.p4 .table-row > *{ direction:rtl; }
-      .stage.p3 .table3d, .stage.p4 .table3d{ grid-area:table; margin:0; width:auto; }
+      .stage.p3 .table3d, .stage.p4 .table3d{ grid-area:table; margin:0; width:auto; align-self:stretch; }
 
       /* deck HUD: top-left, Jawaker-style */
       .deck-hud{
@@ -196,15 +202,23 @@
       /* captured-cards counter chip inside every seat */
       .seat-pile{
         min-width:38px; height:26px; padding:0 8px;
-        background:rgba(8,10,11,.72); border:1px solid rgba(255,255,255,.18); border-radius:8px;
+        background:rgba(8,10,11,.92); border:1px solid rgba(255,255,255,.4); border-radius:8px;
         display:flex; align-items:center; justify-content:center; gap:6px;
         font-size:13px; font-weight:900; color:#fff; box-shadow:0 3px 8px rgba(0,0,0,.45);
       }
+      /* v55: on the top and bottom seats the name pill and the pile chip
+         share one row. Stacked, the chip was the seat's lowest element —
+         the top seat's chip sat exactly under the opponent's fanned card
+         backs at the felt's edge and read as vanished, and the player's
+         own chip slid under the sticky action bar whenever the page
+         overflowed. In the row the chip sits beside the pill, clear of
+         the fan (which is centred) and clear of the bar. */
+      .seat-row{ display:flex; align-items:center; justify-content:center; gap:6px; }
       .seat-pile .pile-ico{
         width:11px; height:16px; border-radius:2px; flex:0 0 auto;
         background:var(--card-back-bg); border:1.2px solid var(--card-back-frame);
       }
-      .seat-pile.zero{ opacity:.45; }
+      .seat-pile.zero{ opacity:.85; }
 
       /* online turn countdown: a small circular clock badge stuck on the
          edge of the avatar of whoever's turn it is — ⏱ + seconds left.
@@ -277,7 +291,7 @@
       }
 
       /* ---------- The 3D table ---------- */
-      .table3d{ position:relative; margin:0 auto; width:100%; }
+      .table3d{ position:relative; margin:0 auto; width:100%; height:100%; }
       .table3d::before{ /* the table's side edge / thickness */
         content:""; position:absolute; inset:0; transform:translateY(15px);
         border-radius:var(--felt-radius);
@@ -286,7 +300,8 @@
       }
       .felt{
         position:relative; border-radius:var(--felt-radius); overflow:hidden;
-        min-height:400px; padding:38px 16px 26px;
+        height:100%; min-height:0; display:flex; flex-direction:column;
+        padding:38px 16px 26px;
         background:
           var(--felt-pattern),
           radial-gradient(ellipse 95% 72% at 50% 36%, var(--felt-a) 0%, var(--felt-b) 46%, var(--felt-c) 78%, var(--felt-d) 100%);
@@ -327,7 +342,7 @@
       .cpu-backs .card + .card{ margin-inline-start:calc(var(--cw) * -0.42); }
 
       /* ---------- Floor ---------- */
-      .floor-zone{ margin-top:32px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+      .floor-zone{ margin-top:32px; display:flex; flex-direction:column; align-items:center; gap:8px; flex:1; min-height:0; justify-content:center; }
       .trap-chip{
         display:none; font-size:12.5px; font-weight:800; color:#ffe1d6;
         background:linear-gradient(180deg, rgba(160,50,28,.85), rgba(120,34,18,.85));
@@ -337,7 +352,7 @@
       .trap-chip.show{ display:inline-block; animation:pulse 1.2s infinite; }
       .floor-cards{
         display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center;
-        min-height:118px; align-content:center; max-width:560px; width:100%;
+        min-height:0; align-content:center; max-width:560px; width:100%;
       }
       .floor-empty{ width:100%; text-align:center; color:rgba(255,255,255,.65); font-weight:700; font-size:14px; padding:30px 10px; }
 
@@ -1935,13 +1950,13 @@
       .seat.pl-openable .av-wrap, .seat.pl-openable .name-pill{ cursor:pointer; }
 
       @media (max-width:560px){
-        .felt{ border-radius:calc(var(--felt-radius) - 10px); min-height:348px; padding:32px 10px 22px; }
+        .felt{ border-radius:calc(var(--felt-radius) - 10px); min-height:0; padding:32px 10px 22px; }
         .table3d::before{ border-radius:calc(var(--felt-radius) - 10px); transform:translateY(11px); }
         .avatar{ width:48px; height:48px; font-size:15px; }
         .seat-top{ margin-bottom:-22px; }
         .seat-me{ margin-top:2px; }
         .floor-zone{ margin-top:28px; }
-        .floor-cards{ min-height:104px; gap:8px; }
+        .floor-cards{ min-height:0; gap:8px; }
         .floor-cards .card{ --cw: clamp(56px, 16.5vw, 80px); }
         /* narrower felt in 3/4-player games: floor cards shrink a touch so
            the row wraps inside the felt instead of spilling into the seats */
@@ -1972,9 +1987,9 @@
       /* Short screens (small phones / landscape): squeeze the table further
          so the whole game — floor, hand and action bar — fits one screen. */
       @media (max-height:740px){
-        .felt{ min-height:308px; padding-top:28px; padding-bottom:18px; }
+        .felt{ min-height:0; padding-top:28px; padding-bottom:18px; }
         .floor-zone{ margin-top:22px; }
-        .floor-cards{ min-height:92px; }
+        .floor-cards{ min-height:0; }
         .floor-cards .card{ --cw: clamp(52px, 15.5vw, 72px); }
         .my-hand{ min-height:110px; }
         .my-hand .card{ --cw: clamp(60px, 18.5vw, 82px); }
@@ -2887,8 +2902,8 @@
           <!-- Top opponent -->
           <div class="seat player-zone seat-top" id="seat-top">
             <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-top"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
-            <div class="name-pill"><span id="name-top">الكمبيوتر</span><span class="turn-dot"></span></div>
-            <div class="seat-pile zero" id="pilebox-top"><span class="pile-ico"></span><span id="pile-top">0</span></div>
+            <div class="seat-row"><div class="name-pill"><span id="name-top">الكمبيوتر</span><span class="turn-dot"></span></div>
+            <div class="seat-pile zero" id="pilebox-top"><span class="pile-ico"></span><span id="pile-top">0</span></div></div>
           </div>
 
           <div class="table-row">
@@ -2929,8 +2944,8 @@
           <!-- Player -->
           <div class="seat player-zone seat-me" id="seat-me">
             <div class="av-wrap"><div class="avatar you-av">أنت</div><span class="turn-badge" id="badge-me"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
-            <div class="name-pill gold"><span id="name-me">أنت</span><span class="turn-dot"></span></div>
-            <div class="seat-pile zero" id="pilebox-me"><span class="pile-ico"></span><span id="pile-me">0</span></div>
+            <div class="seat-row"><div class="name-pill gold"><span id="name-me">أنت</span><span class="turn-dot"></span></div>
+            <div class="seat-pile zero" id="pilebox-me"><span class="pile-ico"></span><span id="pile-me">0</span></div></div>
           </div>
 
           <!-- v53: match-end result panel — sits in the CENTRE OF THE
@@ -9369,7 +9384,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 54;
+    var APP_VERSION = 55;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the

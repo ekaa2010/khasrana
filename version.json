@@ -1,10 +1,11 @@
 {
-  "version": 54,
+  "version": 55,
   "changelog": [
-    "جديد: إطار ملك الخسرانة — صاحب المركز الأول في الترتيب بقى حوالين صورته إطار غار ذهبي متحرك بتاج، في الترتيب والبروفايل وعلى الترابيزة"
+    "إصلاح التنسيق: شاشة اللعب بقت على قد الشاشة بالظبط من غير ما تنزل وتطلع",
+    "عدّاد الكروت اللي خدها كل لاعب بقى باين بوضوح جنب اسمه طول الوقت"
   ],
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkBytes": 574776,
-  "apkSha256": "22ce8bf354e5203acc13a83ca7c889ed800b6bc4e5bf6e3f289fc41a9ddd1b8b"
+  "apkSha256": "7caac246f14e3e9b2ebdfa856a90c9296cc66bcf622115b7e957ce7894b0a033"
 }
