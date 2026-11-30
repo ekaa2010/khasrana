@@ -1210,6 +1210,25 @@
         background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.25));
       }
 
+      /* ---------- Settings style-picker fit (v51) ----------
+         The game-appearance grids were 5-across, but a tile cannot
+         shrink below its preview's min-content (a 31px face + 44px
+         back mini-pair for card styles), so on a phone-width screen
+         the grid burst out of its section card and the last column —
+         gold selection frame and all — slid off the screen edge. The
+         mini back's letterspaced «KHASRANA» line is likewise wider
+         than the 44px back's inner frame, whose overflow clipped it
+         down to «IASRAN». Settings-only repair: three roomier columns
+         on shrinkable tracks, tiles allowed to shrink with them, and
+         the preview back's wordmark/suit rows tightened until the
+         full «خسرانة / KHASRANA» branding sits inside the frame.
+         Same styles, order, locks and selection behaviour; the ☰-menu
+         grids and the cards in play keep the exact v50 geometry. */
+      #settingsOverlay .theme-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+      #settingsOverlay .theme-opt{ min-width:0; }
+      #settingsOverlay .theme-opt .card.back .back-en{ font-size:calc(var(--cw) * .078); letter-spacing:.13em; margin-inline-start:.13em; }
+      #settingsOverlay .theme-opt .card.back .back-suits{ letter-spacing:.08em; }
+
       /* ---------- «مبارياتي» quick-stats summary ---------- */
       .mstats{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:4px 0 10px; }
       .mstat{
@@ -8945,7 +8964,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 50;
+    var APP_VERSION = 51;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the

@@ -1,10 +1,10 @@
 {
-  "version": 50,
+  "version": 51,
   "changelog": [
-    "تقوية نظام التحديث من جذوره: محمّل مدمج جديد جوه اللعبة، وسبب أي مشكلة بيظهر مكتوب بدل ما التحديث يقف ساكت"
+    "تظبيط شبكة الستايلات في الإعدادات: كل الخانات بقت جوه الإطار وكلمة KHASRANA ظاهرة كاملة"
   ],
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkBytes": 566584,
-  "apkSha256": "af23fc4f56eeaf5cf651c62b1fc8eb3c74c7f1ae774e72a6f1912514e8548bff"
+  "apkSha256": "b2f2c3f4d93dcec2961d06b8e8242a6dba2f0cb64160d8e2643c04d8a3afeb8a"
 }
