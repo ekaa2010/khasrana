@@ -536,6 +536,42 @@
       .modal th{ color:var(--gold-2); font-size:12.5px; }
       .modal td.num{ font-weight:900; font-size:16px; }
       .modal .winner-line{ font-size:16px; font-weight:900; line-height:1.8; }
+      /* v52 — golden winner celebration (presentation only): a crown drops
+         with a soft bounce onto the winner's name line, light gold confetti
+         falls inside the modal frame, and the winner's name gets a gold
+         shimmer sweep. The layer never intercepts taps. */
+      #winFx{ position:fixed; inset:0; z-index:70; pointer-events:none; overflow:hidden; }
+      .win-crown{
+        position:fixed; z-index:3; font-size:46px; line-height:1; pointer-events:none;
+        filter:drop-shadow(0 4px 10px rgba(217,182,74,.55));
+        animation:crownDrop .95s cubic-bezier(.34,1.3,.5,1) both;
+      }
+      @keyframes crownDrop{
+        0%{ transform:translate(-50%,-72px) scale(.65) rotate(-8deg); opacity:0; }
+        45%{ transform:translate(-50%,0) scale(1) rotate(0deg); opacity:1; }
+        62%{ transform:translate(-50%,-13px) scale(1.02); }
+        78%{ transform:translate(-50%,0); }
+        89%{ transform:translate(-50%,-5px); }
+        100%{ transform:translate(-50%,0); opacity:1; }
+      }
+      .win-confetti{
+        position:fixed; display:block; border-radius:2px; opacity:0; pointer-events:none;
+        animation-name:confettiFall; animation-timing-function:linear; animation-fill-mode:both;
+      }
+      @keyframes confettiFall{
+        0%{ transform:translateY(0) rotate(0deg); opacity:0; }
+        8%{ opacity:1; }
+        88%{ opacity:1; }
+        100%{ transform:translateY(var(--fall,300px)) rotate(var(--rot,360deg)); opacity:0; }
+      }
+      .modal .winner-line .win-name{
+        background:linear-gradient(100deg,#b98a2e 0%,#f6d47c 35%,#fff6cf 50%,#f6d47c 65%,#b98a2e 100%);
+        background-size:220% 100%;
+        -webkit-background-clip:text; background-clip:text;
+        -webkit-text-fill-color:transparent; color:transparent;
+        animation:winNameShimmer 1.9s ease .35s 1 both;
+      }
+      @keyframes winNameShimmer{ from{ background-position:130% 0; } to{ background-position:-130% 0; } }
       .modal .btn{ margin-top:10px; }
 
       /* ---------- Update-available notice ---------- */
@@ -4028,8 +4064,8 @@
       if (matchOver){
         var minT = Math.min.apply(null, S.players.map(function(p){ return p.total; }));
         var winners = S.players.filter(function(p){ return p.total === minT; });
-        if (winners.length === 1 && winners[0].human) winnerLine = "🏆 كسبت الماتش! انت الأقل خسارة (" + minT + ") — الباقيين لبسوا الخسارة الكبيرة.";
-        else if (winners.length === 1) winnerLine = winners[0].name + " كسب الماتش بأقل خسارة (" + minT + "). المرة الجاية اعمل الفخ صح!";
+        if (winners.length === 1 && winners[0].human) winnerLine = "🏆 <span class='win-name'>كسبت الماتش!</span> انت الأقل خسارة (" + minT + ") — الباقيين لبسوا الخسارة الكبيرة.";
+        else if (winners.length === 1) winnerLine = "<span class='win-name'>" + winners[0].name + "</span> كسب الماتش بأقل خسارة (" + minT + "). المرة الجاية اعمل الفخ صح!";
         else winnerLine = "تعادل في الخسارة على " + minT + " نقطة!";
       }
       var head = "<tr><th></th>" + S.players.map(function(p){ return "<th>" + p.name + "</th>"; }).join("") + "</tr>";
@@ -4045,7 +4081,7 @@
         mrow("خسارة الجولة", function(p, i){ return roundPts[i]; }) +
         mrow("إجمالي الماتش", function(p){ return p.total; }) +
         "</table>" +
-        (winnerLine ? "<p class='winner-line'>" + winnerLine + "</p>"
+        (winnerLine ? "<p class='winner-line" + ((matchOver && winners && winners.length === 1) ? " win-celebrate" : "") + "'>" + winnerLine + "</p>"
           : "<p style='font-weight:700'>الأقل خسارة لحد دلوقتي: <b>" + (function(){
               var m = Math.min.apply(null, S.players.map(function(p){ return p.total; }));
               return S.players.filter(function(p){ return p.total === m; }).map(function(p){ return p.name; }).join(" و ");
@@ -6810,12 +6846,12 @@
         "</table>";
       if (matchOver){
         if (typeof rs.winner === "number" && rs.winner === mySeat){
-          html += "<p class='winner-line'>🏆 كسبت الماتش! انت الأقل خسارة — الباقيين لبسوا الخسارة الكبيرة.</p>";
+          html += "<p class='winner-line win-celebrate'>🏆 <span class='win-name'>كسبت الماتش!</span> انت الأقل خسارة — الباقيين لبسوا الخسارة الكبيرة.</p>";
         } else {
           var wName = typeof rs.winner === "number"
             ? (O.players[rs.winner] ? O.players[rs.winner].name : "")
             : (rs.winner || "");
-          if (wName) html += "<p class='winner-line'>" + escHtml(wName) + " كسب الماتش بأقل خسارة. المرة الجاية اعمل الفخ صح!</p>";
+          if (wName) html += "<p class='winner-line win-celebrate'><span class='win-name'>" + escHtml(wName) + "</span> كسب الماتش بأقل خسارة. المرة الجاية اعمل الفخ صح!</p>";
         }
       } else if (rs.totals && rs.totals.length){
         var minT = Math.min.apply(null, rs.totals);
@@ -7059,14 +7095,75 @@
 
     /* ================= Modal ================= */
     var modalMatchOver = false;
+    /* v52 — golden winner celebration (presentation only): when a match
+       ends with a single declared winner (the winner line carries
+       .win-celebrate, in BOTH the computer and online summaries), a crown
+       drops with a soft bounce onto the winner's name line, light gold
+       confetti falls inside the modal frame for ~2s, and the name gets a
+       gold shimmer sweep (CSS .win-name). The layer is pointer-events:
+       none, the whole moment lasts under ~3s, it is torn down on
+       hideModal, and it changes nothing about scoring, texts, buttons
+       or flow. Skipped entirely under prefers-reduced-motion. */
+    var winFxTimer = null;
+    function clearWinFx(){
+      if (winFxTimer){ clearTimeout(winFxTimer); winFxTimer = null; }
+      var fx = $("winFx");
+      if (fx && fx.parentNode) fx.parentNode.removeChild(fx);
+    }
+    function winCelebrate(wl){
+      clearWinFx();
+      try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch(e){}
+      // Wait out the modal's own dealIn entrance (.3s) so the measured
+      // winner-line position is the settled one, not a mid-animation one.
+      winFxTimer = setTimeout(function(){
+        winFxTimer = null;
+        if (!$("overlay").classList.contains("show") || !wl || !wl.isConnected) return;
+        var overlay = $("overlay");
+        var modal = overlay.querySelector(".modal");
+        if (!modal) return;
+        var mRect = modal.getBoundingClientRect();
+        var wRect = wl.getBoundingClientRect();
+        var fx = document.createElement("div");
+        fx.id = "winFx";
+        var crown = document.createElement("div");
+        crown.className = "win-crown";
+        crown.textContent = "👑";
+        crown.style.left = (wRect.left + wRect.width / 2) + "px";
+        crown.style.top = Math.max(mRect.top + 2, wRect.top - 54) + "px";
+        fx.appendChild(crown);
+        var colors = ["#f6d47c", "#d9b64a", "#ffe9a8", "#caa64b", "#fff3c4"];
+        for (var i = 0; i < 26; i++){
+          var p = document.createElement("span");
+          p.className = "win-confetti";
+          var sz = 5 + Math.random() * 4;
+          p.style.left = (mRect.left + 8 + Math.random() * Math.max(10, mRect.width - 16)) + "px";
+          p.style.top = (mRect.top - 16) + "px";
+          p.style.width = sz + "px";
+          p.style.height = (sz + 3 + Math.random() * 4) + "px";
+          p.style.background = colors[i % colors.length];
+          p.style.setProperty("--fall", (mRect.height + 40) + "px");
+          p.style.setProperty("--rot", (240 + Math.random() * 420) + "deg");
+          p.style.animationDuration = (1.5 + Math.random() * 0.6) + "s";
+          p.style.animationDelay = (Math.random() * 0.35) + "s";
+          if (i % 3 === 0) p.style.borderRadius = "50%";
+          fx.appendChild(p);
+        }
+        overlay.appendChild(fx);
+        winFxTimer = setTimeout(clearWinFx, 2600);
+      }, 330);
+    }
     function showModal(title, html, btnText, matchOver){
       $("modalTitle").textContent = title;
       $("modalBody").innerHTML = html;
       $("modalBtn").textContent = btnText;
       modalMatchOver = !!matchOver;
       $("overlay").classList.add("show");
+      if (matchOver){
+        var wl = $("modalBody").querySelector(".winner-line.win-celebrate");
+        if (wl) winCelebrate(wl);
+      }
     }
-    function hideModal(){ $("overlay").classList.remove("show"); }
+    function hideModal(){ clearWinFx(); $("overlay").classList.remove("show"); }
     $("modalBtn").addEventListener("click", function(){
       if (gameMode === "online"){
         hideModal();
@@ -8964,7 +9061,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 51;
+    var APP_VERSION = 52;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the

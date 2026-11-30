@@ -1,10 +1,10 @@
 {
-  "version": 51,
+  "version": 52,
   "changelog": [
-    "تظبيط شبكة الستايلات في الإعدادات: كل الخانات بقت جوه الإطار وكلمة KHASRANA ظاهرة كاملة"
+    "جديد: احتفال الفوز بالتاج الذهبي — تاج وقصاصات دهبية ولمعة على اسم الفايز في شاشة نهاية الماتش"
   ],
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 566584,
-  "apkSha256": "b2f2c3f4d93dcec2961d06b8e8242a6dba2f0cb64160d8e2643c04d8a3afeb8a"
+  "apkBytes": 570680,
+  "apkSha256": "f40da6dc53d87607791db77ea7edf7b2c2aac40008d76bfc9a4e29bddb72fc96"
 }
