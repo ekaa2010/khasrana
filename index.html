@@ -6187,19 +6187,49 @@
        and becomes the fallback: the fetched Metered servers are
        merged IN FRONT of it, so the dedicated relay is preferred and
        the free relays remain as backup. The fetch runs once per
-       session, only when voice is enabled, and never blocks joining
-       voice — peers created before it settles use VOICE_ICE exactly
-       as before; on ANY failure (network, timeout, bad shape) the
-       merged config simply never appears and VOICE_ICE is used. */
+       session, only when voice is enabled; on ANY failure (network,
+       timeout, bad shape) the merged config simply never appears and
+       VOICE_ICE is used. (v49: the first peer now waits for this
+       fetch to settle before choosing its config — see the
+       voiceMeteredPromise block below.) */
     var VOICE_METERED_URL = "https://khasrana.metered.live/api/v1/turn/credentials?apiKey=60cad6b7caad88662ed05501930fced16569";
     var voiceIceMerged = null;         // { iceServers: [...Metered, ...VOICE_ICE] } once the fetch succeeds
     var voiceMeteredTried = false;     // the Metered fetch runs at most once per session
+    /* v49 — closing the ICE race: while the Metered fetch is in
+       flight, voiceMeteredPromise stays pending and the FIRST peer
+       created after voice is enabled waits for it to settle (success
+       or failure) before picking its ICE config — still bounded by
+       the same ~4s budget: the AbortController below aborts the
+       fetch at 4s and a hard 4s timer settles the wait regardless,
+       so voice setup never waits longer. Peers that were somehow
+       built on the fallback-only config before the fetch succeeded
+       are rebuilt ONCE on the merged config (see
+       voiceUpgradeFallbackPeers); each peer record carries
+       iceMerged so the rebuild can never loop. */
+    var voiceMeteredPromise = null;    // resolves the moment the fetch settles (or the 4s bound hits)
+    var voiceMeteredResolve = null;
+    var voiceMeteredPending = false;   // true while the fetch is in flight
+    var voiceCreatePending = {};       // absSeat -> true while that seat's first offer waits for the fetch
+    var voiceIceUpgraded = {};         // absSeat -> true once a fallback peer was rebuilt on the merged config
+    function voiceMeteredSettle(){
+      voiceMeteredPending = false;
+      if (voiceMeteredResolve){
+        var r = voiceMeteredResolve;
+        voiceMeteredResolve = null;
+        r();
+      }
+    }
     function voiceIceConfig(){
       return voiceIceMerged || VOICE_ICE;
     }
     function voiceFetchMeteredIce(){
       if (voiceMeteredTried) return;
       voiceMeteredTried = true;
+      voiceMeteredPending = true;
+      voiceMeteredPromise = new Promise(function(res){ voiceMeteredResolve = res; });
+      // Hard bound: waiters are released after 4s even if the fetch
+      // itself hangs somewhere the abort cannot reach.
+      setTimeout(voiceMeteredSettle, 4000);
       try {
         var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
         var timer = null;
@@ -6209,7 +6239,7 @@
           if (!res || !res.ok) return null;
           return res.json();
         }).then(function(data){
-          if (!Array.isArray(data) || !data.length) return;
+          if (!Array.isArray(data) || !data.length){ voiceMeteredSettle(); return; }
           var hasTurn = data.some(function(entry){
             if (!entry) return false;
             var u = entry.urls;
@@ -6217,10 +6247,41 @@
             if (Array.isArray(u)) return u.some(function(x){ return typeof x === "string" && x.indexOf("turn:") !== -1; });
             return false;
           });
-          if (!hasTurn) return;
+          if (!hasTurn){ voiceMeteredSettle(); return; }
           voiceIceMerged = { iceServers: data.concat(VOICE_ICE.iceServers) };
-        }).catch(function(){ if (timer) clearTimeout(timer); });
-      } catch(e){}
+          voiceMeteredSettle();
+          // Any peer already up on the fallback-only config is
+          // rebuilt once on the merged config (v49).
+          voiceUpgradeFallbackPeers();
+        }).catch(function(){ if (timer) clearTimeout(timer); voiceMeteredSettle(); });
+      } catch(e){ voiceMeteredSettle(); }
+    }
+    /* Rebuild, at most once per seat, every live peer that was built
+       on the fallback-only config now that the merged Metered config
+       exists. The old RTCPeerConnection is closed and the EXISTING
+       flow re-runs for that seat — no new glare path: if I am the
+       smaller seat, maybeOffer(force) rebuilds my offer exactly as a
+       hello does; if the other seat is smaller, I send the ordinary
+       {kind:"hello"} and his existing hello handling rebuilds his
+       offer to me, which I then answer with a fresh merged peer.
+       voiceCreatePeer re-attaches the same local mic stream, so the
+       microphone is never re-asked. Peers already on the merged
+       config (rec.iceMerged) and seats already upgraded
+       (voiceIceUpgraded) are left alone, so this cannot loop. */
+    function voiceUpgradeFallbackPeers(){
+      if (!voiceIceMerged || !voiceOn) return;
+      Object.keys(voicePeers).forEach(function(k){
+        var seat = +k;
+        var rec = voicePeers[seat];
+        if (!rec || rec.iceMerged || voiceIceUpgraded[seat]) return;
+        voiceIceUpgraded[seat] = true;
+        voiceDropPeer(seat);
+        if (mySeat >= 0 && mySeat < seat){
+          maybeOffer(seat, true);
+        } else if (mySeat >= 0 && mySeat > seat){
+          wsSend({ t: "rtc", to: seat, data: { kind: "hello" } });
+        }
+      });
     }
 
     function voiceSupported(){
@@ -6314,6 +6375,9 @@
       Object.keys(voiceGaveUp).forEach(function(k){
         if (voiceSeats[k] !== "human") delete voiceGaveUp[k];
       });
+      Object.keys(voiceIceUpgraded).forEach(function(k){
+        if (voiceSeats[k] !== "human") delete voiceIceUpgraded[k];
+      });
       Object.keys(voiceDiag).forEach(function(k){
         if (voiceSeats[k] !== "human") delete voiceDiag[k];
       });
@@ -6354,6 +6418,21 @@
     function maybeOffer(seat, force){
       if (!voiceOn || !voiceKnownOn[seat]) return;
       if (mySeat < 0 || mySeat >= seat) return;
+      // v49: while the Metered fetch is still in flight, the first
+      // peer for this seat waits for it to settle (bounded by the
+      // fetch's own ~4s budget) instead of being built on the
+      // fallback-only config. The deferred call re-enters here once
+      // settled and runs the unchanged flow below.
+      if (voiceMeteredPending && voiceMeteredPromise && !voicePeers[seat]){
+        if (!voiceCreatePending[seat]){
+          voiceCreatePending[seat] = true;
+          voiceMeteredPromise.then(function(){
+            delete voiceCreatePending[seat];
+            maybeOffer(seat, force);
+          });
+        }
+        return;
+      }
       var rec = voicePeers[seat];
       if (rec){
         var cs = rec.pc.connectionState;
@@ -6366,7 +6445,11 @@
     }
     function voiceCreatePeer(seat){
       var pc = new RTCPeerConnection(voiceIceConfig());
-      var rec = { pc: pc, audio: null, analyser: null };
+      // iceMerged records which config this peer was built with —
+      // a fallback-built peer is rebuilt once when the merged
+      // config lands (voiceUpgradeFallbackPeers); a merged one
+      // never is.
+      var rec = { pc: pc, audio: null, analyser: null, iceMerged: !!voiceIceMerged };
       voicePeers[seat] = rec;
       voiceDiag[seat] = { state: "new", relay: false };   // fresh diagnostics entry for this connection attempt
       voiceDiagRender();
@@ -6502,6 +6585,17 @@
       if (!voiceOn) return;   // offers/answers/ice only matter while my voice is on
       if (data.kind === "offer"){
         voiceKnownOn[from] = true;
+        // v49: same wait as the offer path — if answering this offer
+        // would create my first peer for this seat while the Metered
+        // fetch is still in flight, hold the offer until the fetch
+        // settles (same ~4s bound) so the peer is built on the
+        // merged config, then process it unchanged. An offer for a
+        // seat that already has a peer is never delayed.
+        if (voiceMeteredPending && voiceMeteredPromise && !voicePeers[from]){
+          var heldOffer = data;
+          voiceMeteredPromise.then(function(){ onRtcMessage(from, heldOffer); });
+          return;
+        }
         var rec = voicePeers[from];
         // Glare: I already offered to this seat. The smaller seat's offer
         // wins — if that is me, ignore theirs; if it is them, roll mine
@@ -6636,6 +6730,7 @@
       voiceOn = false; voiceMuted = false;
       voiceNotified = {}; voiceKnownOn = {}; voiceIceQ = {}; voiceSeats = {};
       voiceIceRestarted = {}; voiceGaveUp = {}; voiceDiag = {};
+      voiceIceUpgraded = {}; voiceCreatePending = {};
       voiceDiagRender();
       myAnalyser = null;
       if (voiceTickInt){ clearInterval(voiceTickInt); voiceTickInt = null; }
@@ -8841,7 +8936,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 48;
+    var APP_VERSION = 49;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
