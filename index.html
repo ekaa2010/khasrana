@@ -1906,6 +1906,14 @@
       .upd-err{ margin-top:22px; }
       .upd-err p{ color:#ff9d8a; font-weight:800; font-size:16.5px; line-height:1.9; margin:0 0 14px; }
       .upd-err .btn{ margin-top:10px; }
+      /* Small copyable diagnostics line under the error message: the
+         specific reason this attempt failed, small enough to fit in a
+         screenshot and selectable so it can be copied out. */
+      .upd-err .upd-diag{
+        color:#8fa294; font-weight:600; font-size:12.5px; line-height:1.7;
+        margin:-6px 0 14px; word-break:break-word;
+        user-select:text; -webkit-user-select:text;
+      }
       .upd-done-title{ color:#fff; font-weight:900; font-size:27px; margin:24px 0 0; }
       .upd-done-ver{ font-size:16px; font-weight:900; color:var(--gold-2); margin:6px 0 0; }
       .upd-done-list{
@@ -3018,6 +3026,7 @@
         </div>
         <div class="upd-err" id="updProgError" hidden>
           <p id="updProgErrorTxt">حصلت مشكلة واحنا بنبدأ تحميل التحديث.</p>
+          <p class="upd-diag" id="updProgDiag" dir="ltr" hidden></p>
           <button class="btn primary" id="updProgRetryBtn" type="button">حاول تاني</button>
           <button class="btn" id="updProgErrHomeBtn" type="button">الرجوع للرئيسية</button>
         </div>
@@ -8936,7 +8945,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 49;
+    var APP_VERSION = 50;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -8954,6 +8963,28 @@
     var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
     var updAutoDone = false;   // the automatic check runs once per launch
 
+    /* An update is only ever OFFERED with a usable download link:
+       apk_url must be an absolute https URL. Anything else (missing,
+       empty, http, relative, malformed) is normalized to "" in
+       updFetchInfo, and updRunCheck then treats the fetch as «no
+       update» — a broken version.json can never again produce an
+       update notice whose download dead-ends at «مش قادرين نبدأ»
+       with no working link behind it. */
+    function updValidApkUrl(u){
+      if (typeof u !== "string" || !u) return false;
+      try {
+        var parsed = new URL(u);
+        return parsed.protocol === "https:" && !!parsed.hostname;
+      } catch(e){ return false; }
+    }
+    /* Best-effort exception text for the diagnostics line. */
+    function updErrMsg(e){
+      try {
+        if (e && typeof e.message === "string" && e.message) return e.message;
+        var s = String(e);
+        return s || "unknown error";
+      } catch(e2){ return "unknown error"; }
+    }
     function updFetchInfo(){
       return new Promise(function(resolve){
         var ctrl = null, timer = null;
@@ -8977,7 +9008,7 @@
           resolve({
             version: d.version,
             changelog: lines,
-            apk_url: (typeof d.apk_url === "string" && d.apk_url) ? d.apk_url : "",
+            apk_url: updValidApkUrl(d.apk_url) ? d.apk_url : "",
             /* Optional extras version.json may carry: the expected APK
                size (shown on the update screens so a suspiciously
                small/large file is visible before installing) and its
@@ -9036,7 +9067,7 @@
     function updRunCheck(manual){
       return updFetchInfo().then(function(info){
         if (!info) return "failed";
-        if (info.version > APP_VERSION){
+        if (info.version > APP_VERSION && info.apk_url){
           if (!manual){
             var dismissed = 0;
             try { dismissed = parseInt(localStorage.getItem("khasrana_update_dismissed") || "0", 10) || 0; } catch(e){}
@@ -9069,22 +9100,39 @@
        NO page reload anywhere in the update path now: a build without
        the native bridge hands the apk_url itself to the system /
        browser to download, and a route-less failure lands on the
-       progress screen's error state instead of a restart. */
+       progress screen's error state instead of a restart. v50: nothing
+       is swallowed here anymore — every start-failure branch names its
+       own specific reason on the error screen's small copyable
+       diagnostics line (see updShowProgressError), so a screenshot of
+       the failure is enough to diagnose it. */
     $("updDownloadBtn").addEventListener("click", function(){
       var info = updInfo;
       updHideNotice();
-      try {
-        if (info && info.apk_url && window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstall === "function"){
-          updStartDownload(info);
-          return;
-        }
-        if (info && info.apk_url){
+      if (info && info.apk_url && window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstall === "function"){
+        updStartDownload(info);   // surfaces its own failures on the progress screen
+        return;
+      }
+      if (info && info.apk_url){
+        try {
           location.assign(info.apk_url);   // older APK without the bridge (or a plain browser): the system/browser downloads the APK file itself
           return;
+        } catch(e){
+          try { updShowProgress({ version: info.version, changelog: [] }); } catch(e2){}
+          updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني",
+            "diag: location.assign threw — " + updErrMsg(e));
+          return;
         }
-      } catch(e){}
+      }
+      /* No usable route at all: land on the error state with the
+         SPECIFIC reason — never a silent swallow, never a reload. */
       try { updShowProgress(info && info.version ? info : { version: "—", changelog: [] }); } catch(e){}
-      updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني");
+      if (!info || !info.apk_url){
+        updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني",
+          "diag: apk_url missing/empty in the fetched update info" + (info ? " (version " + info.version + ")" : " (no update info fetched)"));
+      } else {
+        updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني",
+          "diag: AndroidBridge/downloadAndInstall missing on this build");
+      }
     });
     $("updOkBtn").addEventListener("click", function(){ $("updOkOverlay").classList.remove("show"); });
     $("updOkOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
@@ -9138,6 +9186,7 @@
     var updInstallBtnTimer = null;  // reveals the manual «فتح التثبيت» button 5s after 100 if the screen is still up
     var updPermPending = false;     // an update download was interrupted by the -2 permission state and is waiting to resume
     var updResumeTried = false;     // one automatic resume attempt per return to the page (reset when the page hides again)
+    var updNegSince = 0;            // when the current unbroken run of -1 («not started») progress polls began — the watchdog in updPollProgress errors out after ~15s of it
     /* Ask the native app to open the system installer. Returns false on
        APK builds whose bridge has no installUpdate — those keep the old
        behaviour (the app opens the installer on its own). */
@@ -9165,6 +9214,7 @@
     function updStopProgress(){
       if (updProgTimer){ clearInterval(updProgTimer); updProgTimer = null; }
       if (updInstallBtnTimer){ clearTimeout(updInstallBtnTimer); updInstallBtnTimer = null; }
+      updNegSince = 0;   // polling stopped: any -1 streak is over
     }
     function updPollProgress(){
       var raw = null, has = false;
@@ -9177,6 +9227,32 @@
       if (!has){ updSetProgress(-1); return; }   // older APK: no exact percentage available
       var p = (typeof raw === "number") ? raw : parseInt(raw, 10);
       if (typeof p !== "number" || isNaN(p)) p = -1;
+      /* Watchdog: -1 means «not started». A download that never
+         starts would otherwise sit on the indeterminate bar forever
+         (the v49 dead-end): after ~15s of unbroken -1, stop polling
+         and land on the error state — updShowProgressError appends
+         the native reason (getUpdateError) when there is one, and
+         the diagnostics line carries this watchdog note plus
+         AndroidBridge.getUpdateState()'s returned string when the
+         bridge offers it (fully defensive: a missing or throwing
+         getUpdateState adds nothing). Any real value (0+, -2, 100)
+         resets the streak, as does stopping the polling. */
+      if (p === -1){
+        if (!updNegSince) updNegSince = Date.now();
+        else if (Date.now() - updNegSince >= 15000){
+          var wDiag = "diag: watchdog — getUpdateProgress() stuck at -1 (not started) for 15s";
+          try {
+            if (window.AndroidBridge && typeof window.AndroidBridge.getUpdateState === "function"){
+              var wState = window.AndroidBridge.getUpdateState();
+              if (typeof wState === "string" && wState.trim()) wDiag += " · state: " + wState.trim();
+            }
+          } catch(e){}
+          updShowProgressError("مكملش تحميل التحديث — التحميل مبدأش أصلاً. اتأكد من النت وجرّب تاني", wDiag);
+          return;
+        }
+      } else {
+        updNegSince = 0;
+      }
       if (p === -2){
         updStopProgress();
         updDlBusy = false;   // the attempt ended at the permission gate: a later resume may call the bridge again
@@ -9236,7 +9312,7 @@
        freezes, and a clear message + «حاول تاني» / «الرجوع للرئيسية»
        replace the download UI. This is where EVERY failed download
        attempt lands — never a page reload, never a silent restart. */
-    function updShowProgressError(msg){
+    function updShowProgressError(msg, diag){
       updDlBusy = false;
       updStopProgress();
       try {
@@ -9258,6 +9334,22 @@
           }
         } catch(e){}
         $("updProgErrorTxt").textContent = errTxt;
+        /* Small copyable diagnostics line under the message: the
+           SPECIFIC reason this attempt failed (which start branch,
+           the exception text, the watchdog note…) — a screenshot of
+           this screen is enough to diagnose the failure. An empty
+           diag hides the line, so no stale reason from an earlier
+           attempt ever lingers. */
+        var diagEl = $("updProgDiag");
+        if (diagEl){
+          if (typeof diag === "string" && diag.trim()){
+            diagEl.textContent = diag.trim();
+            diagEl.hidden = false;
+          } else {
+            diagEl.textContent = "";
+            diagEl.hidden = true;
+          }
+        }
         $("updProgError").hidden = false;
       } catch(e){}
     }
@@ -9271,11 +9363,15 @@
       if (updDlBusy) return;
       if (!info || !info.apk_url){
         try { updShowProgress(info && info.version ? info : { version: "—", changelog: [] }); } catch(e){}
-        updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني");
+        updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني",
+          "diag: apk_url missing/empty in the fetched update info" + (info ? " (version " + info.version + ")" : " (no update info fetched)"));
         return;
       }
       if (!(window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstall === "function")){
-        try { location.assign(info.apk_url); } catch(e){ updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني"); }
+        try { location.assign(info.apk_url); } catch(e){
+          updShowProgressError("مش قادرين نبدأ تحميل التحديث دلوقتي — اتأكد من النت وجرّب تاني",
+            "diag: no native bridge; location.assign threw — " + updErrMsg(e));
+        }
         return;
       }
       updDlBusy = true;
@@ -9283,7 +9379,8 @@
       try {
         window.AndroidBridge.downloadAndInstall(info.apk_url);   // the app downloads the APK itself; progress is polled on the screen already up
       } catch(e){
-        updShowProgressError("حصلت مشكلة واحنا بنبدأ تحميل التحديث — اتأكد من النت وجرّب تاني");
+        updShowProgressError("حصلت مشكلة واحنا بنبدأ تحميل التحديث — اتأكد من النت وجرّب تاني",
+          "diag: downloadAndInstall threw — " + updErrMsg(e));
       }
     }
     /* «حاول تاني» on the error state: refetch version.json (the saved
