@@ -1,10 +1,10 @@
 {
-  "version": 56,
+  "version": 57,
   "changelog": [
-    "الموجة بقت أقوى: بتطلع من مقعد اللي بعتها وتغرّق أفاتار الخصم، وهو يطلع من الإطار وينشّف نفسه بالفوطة"
+    "جديد: الضفدع الأمير بقى نجم البصرة بدل الفرخة — بيطلع عند اللي لبس البصرة ويقول «ابلع!» بصوت صاحب اللعبة نفسه"
   ],
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 578872,
-  "apkSha256": "5481f93b3b19fbf7456c8f2f5f4b1390e3caefa761e156cf3797e1c350192536"
+  "apkBytes": 587064,
+  "apkSha256": "48c38ddb2d7c1336ce2352e67a035552fc7f35ab8a23de3c8310245be3ecdf85"
 }

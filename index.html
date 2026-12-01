@@ -267,27 +267,49 @@
       }
       .mini-back + .mini-back{ margin-inline-start:-8px; }
 
-      /* the chicken that mocks whoever just لبس بصرة */
-      .chicken-pop{
-        position:absolute; top:-18px; left:50%; transform:translateX(-50%);
-        z-index:30; display:flex; align-items:center; gap:5px;
-        font-size:32px; line-height:1; pointer-events:none;
-        filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));
-        animation:chickenPop 1.9s ease forwards;
+      /* v57: the Frog Prince mocks whoever just لبس بصرة — he pops at the
+         victim's seat, points at him, and shouts «ابلع!» in a comic bubble */
+      /* v57 fix: the pop lives in #fxLayer (fixed, above every card and
+         avatar) and showFrog positions it beside the victim's avatar,
+         nudged toward the table — a seat-relative anchor hid it behind
+         the top seat's avatar and the bottom seat's hand fan. */
+      .frog-pop{
+        position:absolute; left:0; top:0; z-index:5;
+        display:flex; align-items:flex-end; gap:3px; direction:ltr;
+        line-height:1; pointer-events:none;
+        filter:drop-shadow(0 5px 9px rgba(0,0,0,.55));
+        animation:frogPop 2s ease forwards;
       }
-      .chicken-pop span{
-        font-family:"Cairo", sans-serif; font-size:13px; font-weight:900; color:#241a02; white-space:nowrap;
-        background:linear-gradient(180deg,var(--pri-a),var(--pri-b)); border:1.5px solid #fff;
-        padding:2px 9px; border-radius:999px; box-shadow:0 3px 8px rgba(0,0,0,.4);
+      .frog-pop svg{ width:74px; height:74px; flex:0 0 auto; display:block; }
+      /* #fxLayer's blanket `svg{width:100%}` rule outranks the class rule
+         above — restate the frog's size with the layer's ID in scope. */
+      #fxLayer .frog-pop svg{ width:74px; height:74px; }
+      .frog-bubble{
+        position:relative; margin-bottom:40px; direction:rtl;
+        font-family:"Cairo", sans-serif; font-size:16px; font-weight:900; color:#5c4300; white-space:nowrap;
+        background:linear-gradient(180deg,#fffdf4,#ffe9a8); border:2px solid #b8860b;
+        padding:3px 11px 5px; border-radius:14px; box-shadow:0 3px 8px rgba(0,0,0,.45);
+        animation:frogBubble .45s .1s ease backwards;
       }
-      @keyframes chickenPop{
-        0%{ opacity:0; transform:translateX(-50%) translateY(10px) scale(.4); }
-        12%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1.18) rotate(-5deg); }
-        22%{ transform:translateX(-50%) scale(1) rotate(5deg); }
-        32%{ transform:translateX(-50%) rotate(-4deg); }
-        42%{ transform:translateX(-50%) rotate(0deg); }
-        82%{ opacity:1; }
-        100%{ opacity:0; transform:translateX(-50%) translateY(-12px) scale(.9); }
+      .frog-bubble::after{
+        content:""; position:absolute; bottom:-7px; left:10px;
+        width:12px; height:12px; background:#ffe9a8;
+        border-inline-end:2px solid #b8860b; border-bottom:2px solid #b8860b;
+        transform:rotate(45deg) skew(8deg,8deg); border-bottom-right-radius:3px;
+      }
+      @keyframes frogBubble{
+        0%{ opacity:0; transform:scale(.3) rotate(-8deg); }
+        60%{ opacity:1; transform:scale(1.15) rotate(3deg); }
+        100%{ opacity:1; transform:scale(1) rotate(0deg); }
+      }
+      @keyframes frogPop{
+        0%{ opacity:0; transform:translate(-50%,-50%) translateY(16px) scale(.35); }
+        10%{ opacity:1; transform:translate(-50%,-50%) translateY(-4px) scale(1.14) rotate(-3deg); }
+        16%{ transform:translate(-50%,-50%) translateY(0) scale(1) rotate(2deg); }
+        24%{ transform:translate(-50%,-50%) translateY(-5px) scale(1.03) rotate(-2deg); }
+        32%{ transform:translate(-50%,-50%) translateY(0) rotate(0deg); }
+        84%{ opacity:1; }
+        100%{ opacity:0; transform:translate(-50%,-50%) translateY(-14px) scale(.88); }
       }
 
       /* ---------- The 3D table ---------- */
@@ -2021,7 +2043,9 @@
         .sw-table{ height:31px; }
         .choice-row{ gap:7px; }
         .choice-name{ font-size:14.5px; }
-        .chicken-pop{ font-size:26px; }
+        .frog-pop svg{ width:62px; height:62px; }
+        #fxLayer .frog-pop svg{ width:62px; height:62px; }
+        .frog-bubble{ font-size:14px; margin-bottom:33px; }
       }
       /* Short screens (small phones / landscape): squeeze the table further
          so the whole game — floor, hand and action bar — fits one screen. */
@@ -3058,7 +3082,7 @@
         <ul>
           <li><b>الهدف معكوس:</b> في البصرة العادية الأكل مكسب… هنا كل أكلة خسارة. الفائز هو صاحب <b>أقل</b> نقاط خسارة، واللي يوصل لهدف الماتش يخسر الماتش — والهدف بتختاره قبل ما تبدأ: <b>50 أو 100 أو 150 أو 200</b> نقطة خسارة (الافتراضي 100).</li>
           <li><b>عدد اللاعبين والمستوى:</b> من القائمة الأولى بتختار تلعب <b>زوجي</b> (ضد كمبيوتر واحد فوق)، أو <b>٣ لاعبين</b> (واحد فوق وواحد على الشمال)، أو <b>٤ لاعبين</b> (فوق وشمال ويمين) — وانت دايماً تحت. وبتختار مستوى الكمبيوتر: <b>سهل</b> بيلعب عادي من غير فخاخ، <b>متوسط</b> بيتجنب الغلطات الواضحة، <b>صعب</b> بيعمل فخاخ ويراقب الأرض، و<b>محترف</b> بيعدّ الورق ويقرأ إيدك. المستوى بيتنفذ على كل لاعبين الكمبيوتر في أي عدد.</li>
-          <li><b>صوت الفرخة:</b> أي لاعب يلبس بصرة — انت أو أي كمبيوتر — الفرخة هتقاكي عليه «قاك قاك» عند مكانه على الترابيزة. تقدر تكتم الصوت من القائمة (زرار ☰).</li>
+          <li><b>الضفدع الأمير:</b> أي لاعب يلبس بصرة — انت أو أي كمبيوتر — الضفدع الأمير هيطلع عند مكانه على الترابيزة، يشاور عليه ويزعّق «ابلع!». تقدر تكتم الصوت من الإعدادات.</li>
           <li><b>التوزيع ذكي:</b> الكوتشينة بتتفرّط بعناية بخلط متكرر قبل كل جولة، والأرض الافتتاحية مش أي أربع ورقات وخلاص: بينزل عليها <b>وش واحد بالكتير</b> (بنت أو شايب)، ومفيش ولد ولا كومي في التوزيعة الأولى، والأرض ما بتنزلش متظبطة بصرة جاهزة من أول لعبة.</li>
           <li><b>الأكل العادي اختياري — بس الورقة اللي بتاكل ماينفعش تترمي:</b> زي البصرة الأصلية بالظبط، لو لعبت ورقة تقدر تاكل بيها (تطابق ورقة على الأرض — بنت على بنت مثلاً — أو مجموع يساويها) فهي <b>هتاكل غصب</b>، ماينفعش تنزل على الأرض كده وخلاص. اختيارك الحقيقي هو إنك تلعب ورقة تانية خالص بدلها.</li>
           <li><b>اللعب بدبل كليك — و«اقترح أكلة» بذكاء:</b> مفيش زرار رمي ولا أكلات جاهزة: <b>دبل كليك</b> على أي ورقة من إيدك يلعبها على طول، والنظام ينفّذ اللي يطلع منها (أكلة كاملة بكل مجموعاتها، أو بصرة، أو رمية على الأرض). ولو عايز تختار أكلك بنفسك: اختر الورقة، دوس <b>«اقترح أكلة»</b>، علّم على الورق اللي عايز تاكله من الأرض، وبعدين <b>«تأكيد الأكلة»</b> — النظام هيراجع: الورق اللي اخترته لازم يساوي قيمة ورقتك بالظبط، ولو لقى مجموعة تانية على الأرض بتساوي نفس القيمة وانت ما اخترتهاش، طلبك هيترفض برسالة <b>«غير مسموح»</b> — الأكلة لازم تاخد كل المجموعات، مفيش انتقاء أكلة صغيرة وسيبان كبيرة.</li>
@@ -3125,8 +3149,8 @@
             <button class="switch" id="setSoundFx" type="button" role="switch" aria-checked="true" aria-label="المؤثرات الصوتية"><span class="knob"></span></button>
           </div>
           <div class="set-row">
-            <div class="set-row-txt"><b>صوت البصرة (الفرخة)</b><span>«قاك قاك» على اللي يلبس بصرة</span></div>
-            <button class="switch" id="setBasraSound" type="button" role="switch" aria-checked="true" aria-label="صوت البصرة (الفرخة)"><span class="knob"></span></button>
+            <div class="set-row-txt"><b>صوت البصرة (الضفدع الأمير)</b><span>«ابلع!» على اللي يلبس بصرة</span></div>
+            <button class="switch" id="setBasraSound" type="button" role="switch" aria-checked="true" aria-label="صوت البصرة (الضفدع الأمير)"><span class="knob"></span></button>
           </div>
         </section>
 
@@ -3602,7 +3626,24 @@
       o.connect(f); f.connect(g); g.connect(audioCtx.destination);
       o.start(t); o.stop(t + dur + 0.03);
     }
-    /* «قاك قاك» — three throaty clucks mocking whoever just لبس بصرة */
+    /* v57: the Basra shout — the game owner's OWN recorded voice saying
+       «ابلع», cleaned and normalized, embedded as base64 so it ships inside
+       the single file. It plays through an <audio> element (not WebAudio)
+       and rides the SAME Basra-sound switch as before (basraSoundOn /
+       khashrana_basra_sound) plus the master sound switch. */
+    var IBLA3_SRC = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMgAAAAAAAAAAAAAA//tUwAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAAZAAAcIAAbGxsoKCgoOjo6OkdHR0dTU1NTXFxcXGRkZGRtbW1tdHR0dIGBgYGKioqKlJSUlJ6enp6oqKiosbGxsbu7u7vCwsLCzMzMzNPT09Pc3Nzc5OTk5O3t7e309PT0/Pz8/P////8AAAAATGF2YzYyLjI4AAAAAAAAAAAAAAAAJAWuAAAAAAAAHCDbJU+6AAAAAAAAAAAAAAAAAAAA//u0xAAAA/QDLaCAACE9GaR2sDABCbuGww3DKAA1AgCBgvrBzw/yjqgxLhc//5R31v8MfKXSWW2y2xAkBYiogx7Lr9BcsVZnDVm7lSzNOMCEUUQGYqzFwScBi4FCBJHzuTmRoazetQgxTy/kRdP59hA8wBFJ3c6ADIXLTAI9IIdPg7/0p0llhldVdjdj1mQYFAQAAN2EUuBr44jAO+GMKtmgtWA/VQw3M1kOXws1x40Q4wgAiFSilCwQwxJoAVEXIfzNcYAU40CwzpR22uWZXQmiBGnFrGWHkquf5vPsMLnLltCdNrNWlgurykw1duPuxNqKYc0AQfxF9p6GaW/n3WUji6K6931SHbcxBgzBSIsNWCMSiN7gMIXMcJtS6XWb1m7LwUcMyPMSDTXR8dyWRgwwtdUDPq7S7lho7/8////9/Jx+5f3D//4dpd/tu1cklske9/yAAB20RhxAGlt+ZQxCwRHGxYkHNISIBp1QaB0OQvrJo7DMUpKsPwGMRoUtoHHpYxtAqXuHA8M1Ivby7Jq9/uu4fz/5WvXf3rCxYt0G8p6vef7tqz2RxO1Tw0WC0WZI06jpH2lC0XOg3Hs5BEXv2qKbv0ud+9vPLmsP/5gsAWkRj+K9F9WFSIeYh4SGZoDe6nAUBMAIwZNFADER4EYsOFCSYyAhLA1osGBDUymuEQwRA4NNoQDHTFX6RFfkaHSIHo60ZT0QVa0WtbiPIQB+acbAofrl04nfxs8p2d074utOBxbLlwr4QBT9y1Sx//uUxN4AGP0dMfmtAkIxHGQzNZAAuu7d+Yex+lN5BSMHdeGS87gTjXJbGZG6ESgS679Awx2ASEjQ04YLOsN9lwtquueppRWs138b+ITl/P8VDxY9S98n2aB2GM+/////8Yh+ny5hz/9/V/x+enL34c//////////////////sWO2L2rF7ti8BP////+4whzlJlAIAmADACAGAQAAAQJaCECCUDemBFGCJDZE0wIBGwwQZJMBnxmaIQEDg40lEgZl0IdIR0CwAXbMYOmVmDH0OJ9gkNNYHgABAUtNpnDLxQeMRoPS0dUKkQCUzBAQw4nAQcYEBMQYmqeoXbaSLAq6gEIKMo/J4MlMAB04JfMQ41t4ILoGeK1NgUtUNfloUOtWcB6ldq2J3EIKYgNBxkYkHNOVwhwMSAXhRxHAdfkPiAGLTJ1T7rKcLDtGkzYmaU8mBog3Ti0klnssy9RKinJVDmMBO+zN75RUxxy3jk4Th3ccP//+HHuimW/+7r5l/YlM//ukxOkAHDF3L/msgAQMqOi/NbAAwzEqWGZVSxmVUrBlirPwkVPAsoZRFEUQBgAgASAECBEZ4ACCEbYoIlgq+IEgIXMxNEeEIovKK3DPKTJFBEHNoABo5JgvQkgCAyygCgDl4KAA5QPXgAKMefFiyZpxRpmFwMCAYoZEC08cJkhAtsDipMJZQ+iAdBdv0+F2rGROLkMtlRIApAgKySWYOQ7jTGDyiaWYyBc8ByBxbrcYvNwNIZprj8bZRDkqhe5VDj5RfsnjTovvG+J8SWfTnldx/IYtu9DzTIxevtd+HpfZltS67n2/////uubEP7/7y+AJ+lgFEAAAAAAAAOHGFRGBAkEaCJUDdAdwlCOxkBLu6FgYamGZooOghJhqB2fmAKhONxMHkm+MERkApNCtAygTSJGykEpj1Blj/lyRoVQNn6tr9NNLrO6kkJFrdZaZBsMurFn9nspPPQqAWlPZD1WGX8d9scC5SyCI2/NLHbNNDE3BMtafTy5pcsbs6j3rloofnXYuvxMS23hF7GMvluLozFHS4SqZsu7JJfepKXOjndVmkPiws7018mIwEQAAAAAuD0gwF6I9CWHmFLg8kGoNAlTNKVwWCS2MtNiky1mJQ7VEDRYbc4Nbk5D/Om9D//uUxNwAGZEfWfmtAALToCp/s5AEWWMK/EiiDUfIhSCppCn6X+DUF/w00iRpGXvZhvRWWgURi3FhAARPTTWRPWzxrze3J+0pD582N3nJtqFCZ4H5TycVBjIAALYM4QGmkdkdSU0V9EQsUTOpnTMJDLvslUZqOSRIWldsJBTGOEXEvyjhvWRjXZyqZwOmNo9OqUTTN3JxOOXmpSY6805zJeB2SZtsz+Tpetf4HlxWm2HyC+3z12n8vUek/IWdRAwThF5nWvI1B0IAAAAADgskZH5CKp4A6a0gusJ+9gQBDcygjMujxQKW7fVYSk1HwhJD2W6601RzILm9YSYyajhpe5k4yozuwlnvXXVGjt5rcHwLXkoOPuQpmmYxRESKY/E0gFNoRSG3pBiSMVJh9YwtReZEuTEztyrYuKyxsYDIlXUe/1e4ICkAAABoABIlKW7AWAbLHU1h109rltoKMzFA0mNZLRVJC+raBx7uzKjwBEdWW0LWmuPxLnCcqyyskK9V//uExNCADrD9W+wk1gG8n6x9h5mgZB4GNDwSQVt5tRLtopwhKUryU/JqL4InwR1KM2hEmlWqMQ048d1iI6oNd3VT1XjGyqJ+gLVaCd7dFfgBBkRQEpQALgWoCxtdFpC225jS4iYVJxOS2d9SathRPQQ4v3Z1h8jEVyqil3ZN0IMIhJaAzXrtraYzbRTt0bK/X/6rlhLgrnzEookf8lVTpAxQzMYjwSHkhWt5DjAiZSDGpZ1XpJuxrLBVQvEG3/wuIBA1EwAIMgPgvkhHKCFZkMIYh0G6qPs2XZihMYXR/XWzIaVaaHNWmWR/N/IcmX/cNoP/vGuYsRy04Tv3a/Mz+SsAeIjcaAqfys5Nv9e9G6WY/RaosowMoohToMbzDHfGowdkXwchHB9JZYlMf/WqoQJHZBAY43DwE/RQVocuEdWKgq3qPMTDdR0pRM7CaKJb//tkxPuAj9T7X+w9MmHbH6r9lJrgmaGcp0urVhUYmYJTBa4uBZmFjuw5H02q/8CxYNQ9D01eG4blW2Yq6KEZmbhskVa4Frla4vZmv2sVNrxa6FjpJjKmaWujYAEOIEkW/+2cAgDVBDIEfJ+GwEyS7RgCchhoTul9YhAEAmsasSx9ljbSqQ9kpS1FqpCUf5CrxVjkrjdVXICyaNsa6szqVGAjNdQqzYmZj84Wql91IM2ZqtVUCkQYEQZgsCO3gAFojl/9iACXhgDKkM7gDjVPRawNCpKCbbIGZvgy5yFGlCLZMDkFg1DRUanCKpsSJn7Q//tkxO4ADhD5X+w8bem6nut9hg7c03K0CWtqQyoX7TzW3R0uzc9289/MX04Oc9gqkBmISnm6rPrYBGokt/1hACcBAJCMLMtRAXqGGDAYGA4lIh6AVE3Dsu+j2xNWnhga8XPLEvurVERWDSqbbE4sSi9OTUZ7lerqWNN9Kql4Xe+fhXSAJ4noSlnbkwADAWhqdaZHMfpWIQAAAACATGaBmYxQB+E7iNXnE10IBkkkYNGKJJh0TDwXZaTEgxYVDKBDGgEZjAYJSJ9C+IA9g1YLgCJDvHgLqxUyYDZDUQndNaBuxTGQNk1I1l0qi/FzjniP//tkxOuADMkLWew9CWGKoGi9lI21BwDpHoPEgqrM1JGRoMofMCIGx0ctVdDLhoaldTLHeM2IMGZK4yhN/7rQNDxfN0xzCSIMTItpECeFL/+hNFv8rE6RUjCuZs//xhIEMcuSMKOyKr1dCYVM0AAADzgAACixggmZcSGxkhsxuaEVGTATAyQDgExIrNNCzCBMIACYMd83ILeCIqb7vKawKckAIhyCsV7GLKbLgV4kIW0S1Wk86tbraZImG90oLbtFYkg8hKcGJPwsx505lN3/ZQXUSsMI36iUtplSsqtS+vUksOgEZesBEQALMRXXW9DH//tUxPSACsiXMazxI2FLE6Y2tpAEpuKOzPQNDT2TkIhzCC3XU0sYzkMRhncfpWvP83WK3Zc1eRy/tiPyOfTrZ2io7mb+Rjnc3JaS4TvWrWvyyglr7tU8D403J0BbplIiXaQArBAUuZ8BWoEcJXOBlNg6iSF8ZEGJitZ63ztAoFQFxHBxdRFdR4uApbKO7qIs6pXVRgrUDBEXhdaQ646274BqfdNYkQa44YIMiLL+yHLTFOcudd2xk93uos5zZWo0//uUxPWAFcUlO/nJAkNfpSp/N4IJKOOi/6LXyKsAM8mIgs/gCdCE0AAYKERc5AiOoTn5DkEGTKCJUf40qAWQdckUBhgeB6OOA4Tys2bhgTJceOSYV0N2KYtEMSIEJz/X5WR//zsR4EgxJ17r0ScIyXOhu3/jJdzXS6J1zjtLxnmMKMU70X3O53bynLAFWHQBTfMAOgIHgMaxcGBwmcLcWuFgIeCZfGBGcLgq15IHGkW6iHysUutNOFoOIwgyIWo/C5BBQHgV5OMoi8xSv3Z5Uc0XGh+YYKB4em597u4zIqxouqiUOxyyD4fj2BuXlBwPPUsffC2Z6JLf3U9/Ck7l27G2xZLV4q92zQAbKyiBLxAB8DAkKEpKFqBtkrlFsC4A0BeB20EYFFt0I+hjQ9CHjxgUT5eVS/BnWPc3gbArBup0b42iRHZM9fuzoGPVdFjXefRbd0GPSnB4ZQqAqIpKlQcQWQwehEDYGgTOeOa4gQB3Io5ef1ENXzWYNQ4dLDxd//tkxOgADZT9V/2EACm5oGq9pZpNw+LFhzDP76zVhH9O1Lb2oBN4hTID8gC+EKUCeA7YZIwcMCjAYUGYpaCzC86NlAoEmZnjA40LCECXIJmRgOhx1DIw5IhSDgWxDwG8EGpQU6HnkoEQkkydaOShluT6f9fainO8hBZAUTIJH8qCj0CBESkYFsEbc2/AsykKAII0gBlk124JkaXnk73cbQFdpxPA4IWdVyf/z1bFiK96zPFJPDQZEHqAcKozVDAwcov8hCMKEaueE1WSIHdCFQUoXjCoqOM7BaV4cLO5O/O6uPzyJs3Zrjcdx+n7ZXGL//t0xOgAD7UBVe3hCeoZJaq9p6F1WMbls4l+1qRxCx3t05EM1crggPpo0LtUVxdolGxW2TOymlDTbDiYhgBAqIiBg9PU87G7P19yiPWkEVCOKPoqRwlNVfKgIUIAAAEADhNEqjrBQ4LTmSAEoA4KAjGIQg17U4dEI17YRgMBSPuDTiSfuP7TXYg/NRWwHBpX8WEZM6vFhaTpCUwyIa07gvszMznzM9zD6MeDEmlIxXLWhJOUJSVhCBgYInDAXCURjtgegKFIEg6KorH0fSxAZqHymeQcYqN5JsZxDZPSl2mtheNF3N4l9qVzYwAAAgAeEhgIVTuMmJROEZYGHhIUkCI5ZAQtpkBCSggtItxdszf54lkp6CJawJBs+E4Gs47U//t0xOuAUcUZXey9MSIAIKy9kKdE7GYuGC1DTpf///z916UZtQzJheUmUXI1CZQSCphM800y5YvG0JtCwsVjFz7xKePyWStXW2I4sqoSCn8ZPvOkACAAAAAAzh0i7LMwzQUKgmJ1vRiQrB1XIBlE4YfRDnIwFQrWyeBUNmbJyYrg2KwcAZJx2fE16AxZOzKUgmNqL//46lbDh2FENYZdDGUsba2aKkjmi5rlBxT2anSfHKtKs2IqnBGPHuNDIBu9HrLoAGAAfAwc9iKkZ5lpUqUiaG2JXU0FjGobXQuONW1FFLpQ0gQT1Dcu1cljkP44CgQU5mOJTJZcaYSrYjE5drM907MwOw6jcsbZrj9a0Z7mdhTLljVrVW17I+561gFb//t0xOmAEeD/W+1hh+HXnmy9piYcLNXJEy75YICpEOjCa37MRcZTUAAAABgALhCacQGyaC7dxG5a4hGomh8XkAal4FQrlCMZMM0RDCKbkzXUYA7c+ymBGeLpKgn1Uima1h+2BXKBwoNf2l/TLeZ4eOKxo2ksurrP8vC6qJxpC1EklMyTC6pKYqRLU5M459ss01KObtTjjmm22baz5PpwcvoSTd6KiCBGAJwpAlGKiaetMvSk+w2LIZNeboDRyEvmpqXEUpVCmgjKuV24TDDAijyFw9jAFiyVgzPQ5LLyLJmdnZ/LTbfaVOac0e6tL57b4FTcTNjMiKCkfikcYy0hNSTU+VwroU8BDToZ//xMtnaCAAAAfmlgICLKIUrHDmtc//tkxOyBDczxX+wxEoG+Haw9hg48U4QOQYTMpmEO0kzAbAEck0kqnPai3N/rbtvC7D+v5nDVDY3TXQK4k/9eeEdAbshyDpdvpcYs44MmOsIBEDGMl1OaZfH7S0IhKEGPCd5dSCzLSNcP7rOtmD8k5wWoMulwgZisBgIN4sBNAMyhGQsEiHMjR6SDHKL0vpwKU6EiYqhQ267FwBAHCmKCxA1X/e9FDgtDxVGiCKSkL//3dLc9yzbHrFTRNT/7XI+DX7es+oRSVJk9lAg0zHzf/9qHqJUAAADvSV4oAq9wBpBEJAKXUZGsR8W4pVZvG9L0//t0xOsBD8z7V+wNOCGqHas9hg5lsRXKRjI7KsSJEenZWfKxgzEyoLB1JZO2qz32p04d+nvyEzYydE4KQbg9UU+8U8ji6HU562QQKBw3fx1NXMLcxQxLtYFRqDTr4jIPGIOpxRaC5Eh9j/8OJDzDCAAACIIfFUgAbCF3HWSSBABobVV8srcJ9oJX6hhA12boYgElW1rS0boS8iwGzSw4HpamVw2m9/tmHdU793+viaaL1qj6x6zA5uHKOmMsOQEp96BW7nbTqZP2f2yNjwqmKtgWUy9R7SIoTd/ZOQIx//K1i5i3MTEAESC+HFIZUBxjNKGEQ0Go0F9XCR8hwVhyOYHVhZOBrHSMuNLZPWkkMBxQBNWTHu9LzvuUx/J5d42b//tUxPwBDNT1XewNN2mbnWs9h6C9WVR2VHy+ybwg9PDIyoIttlvv/9/090hjioQzPu6YZDuk+rBEXQHz7+qZusYjUQUrcV4tl5UBxZcs5NNLFngwDaQ4sS87EPtDqaBULpphcS4mhpplpcwwfuQ+6Rq7+NP1ylv2eNkchsm3Zadfl1y63XwwNFEizKxnyc/z/1tVR3qZds2rYuqPElHHmAJg92BVl87KAlQlPHJgKgiE2zZxGRYjllrlBVrq2JUu//t0xOqADsUNWewxD6HRIOp9hho8pgFhGgOLVSo3H44adNdnhKBEtZ9pMbOtzI+SWxj5jLfHRi3M19i2o7xsJUnsEiSorP//rN//8d2LzyVFZLVyhtnvtK9jLWVVVAChiFoZOAgwjiJJXKXslywyda2Wtwld1WGmUq9j1/33a/CL7SIScZRwq0oDkJL183///MemNeppLHQ27bfjtjW3ZPBIciEAaJ1Q+Y2Y1s/f7ra2zgKW2TXbpsRtmWFSVVO8VGgvUsvb3BIwAPxyXhoxOARFRIRhVtATi/6A5AVZLdVoknqA1aPBXJOLBKXPtEGMcFUsTHjAuXD/zb8WOpuLlNTJhWtu/bonU3D0ngQRxKzsqf/r/VXVJFZh3Q1Rph9C//tUxPqADQD9V+ywyuGaH6u9hJnkIKgdVuNn8u5ARAS/E5uMkEi7CEShogWh1R6amymjTI/AtKFSXcnkNgS+aX2v5YHDkESDA1sRKMzTidM5ZoaGqn7t/TW2Pky+QxzOBZAMnWS1N/bt5Zv+922M20ZaFaUEMACGJkVI16/vbdWc+JcAAAArTeAfgMgAMSXY6Qjk6qFSb+DIG/uS1lsFRddVtplpQaG4TV7aQXDANqCcdlUmpspqQ0qiPKJxJ0bv//tkxOiADCT1XewwyumiIGr9gyZ8Tqq8d/cvyjQzWQfUl5gejC2okZULdylveRUdRaNIuyp9OYLBGtL7O15Lai8rJQAAAEwAuHfOcw0xNNHF50zxaqb6755DhDbQVgGLUFDisC5JBFasMm4ajiDUzW0n9f//mzZmge3k2+rtcXjIySIv2jetdZuAs5sGwMfl+fntXyN22eYZzSdvW/Ujm60n4/r3/+EFFOSKopiRVFMcVam8xzEiAl0EQAGNECBwLd02FTpbJjJ9qwRJNCOwys6G7b2rh1IH2TUoVJEkIIOza9J2kjOYigafcmp/I6hj//tkxPEADCjzV+wxDKGTnuq9hhllqbEUNJRK04mVh0BRK6nXMRWizSX09EI5nRRAQUiqJGiLPmhNVx7sYgLUaKgFktiaC0aSS7WDLdQhRxoW5XWnNAFYnNKgsaHkfxQzOKyAwSrKuXpUGg6JBGPGTdsj1HcXH0l6papBJKwK+zWo2uoZs+DpsfXH7RW1pTr2HtiifyvDkN5FaJemMAACm0XQFeBWYAPQWoD6IiDZDIBfLwHJAVAiqTClIqTHT62c39jC4qI2mTvQ+0JFQsQXeZqvxHUzEMhNPUVioqohCzfHdizRtFfI5R+5l2RKFFHS//tkxPsADVjxSeylEwnIHek9hhnt1o8R7pvn1jBa5U25IuqmFQDOJRpQALBR9CEoClTIpRIvEKBXWoKwV0n3YKyeg6ZFVEbGNNrXHmTF20NPq0gwoKoUCP/bAijBUcS2pKq//KTVZTI4KClA0HMhqTwqCodBUsBXCV3hVdBMQU1FMy4xMDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqib+LC9MQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tUxPoADCz9R+wkr6mAnSi9hKGlVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tkxO6ADGkDP+exCWlulye9hg2kVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sUxNwDwHwDFACAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
+    var ibla3El = null;
+    function playIbla3(){
+      if (!soundOn || !basraSoundOn) return;
+      try {
+        if (!ibla3El){ ibla3El = new Audio(IBLA3_SRC); ibla3El.preload = "auto"; }
+        ibla3El.pause(); ibla3El.currentTime = 0;
+        var pr = ibla3El.play(); if (pr && pr.catch) pr.catch(function(){});
+      } catch(e){}
+    }
+    /* «قاك قاك» — three throaty clucks. v57: NO LONGER the Basra sound
+       (the Frog Prince's «ابلع!» replaced it there); the cluck now belongs
+       only to the chicken emote / chicken-on-head reaction, unchanged. */
     function playCluck(){
       if (!soundOn || !basraSoundOn) return;
       ensureAudio(); if (!audioCtx) return;
@@ -3614,7 +3655,7 @@
        light swish — a card sliding onto the felt; playCaptureSound is
        three rapid, heavier paper ticks plus a soft pile thump — cards
        being gathered up. Both ride the «المؤثرات الصوتية» switch
-       (soundOn); the Basra chicken above stays on its own switch. */
+       (soundOn); the Basra «ابلع!» shout above stays on its own switch. */
     var noiseBuf = null;
     function getNoiseBuf(){
       if (noiseBuf) return noiseBuf;
@@ -3660,17 +3701,83 @@
       ensureAudio(); if (!audioCtx) return;
       tone(480, 920, audioCtx.currentTime, 0.07, "sine", 0.09);
     }
-    /* The chicken pops at the victim's seat so everyone sees who got trapped. */
-    function showChicken(seat){
-      var el = document.getElementById("seat-" + seat);
-      if (!el) return;
-      var old = el.querySelector(".chicken-pop"); if (old) old.remove();
+    /* v57: «الضفدع الأمير» — the Frog Prince, drawn as inline SVG on
+       transparency (no background) so he pops naturally over the table:
+       emerald frog, gold crown, royal robe and cape, puffed cheeks, wide
+       laughing mouth, and one arm pointing at the victim. */
+    var FROG_SVG =
+      "<svg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='الضفدع الأمير'>" +
+      "<defs>" +
+      "<linearGradient id='frgBody' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5fce6e'/><stop offset='1' stop-color='#1e9e4a'/></linearGradient>" +
+      "<linearGradient id='frgBelly' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#eaf7c8'/><stop offset='1' stop-color='#cdeea0'/></linearGradient>" +
+      "<linearGradient id='frgGold' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffe98a'/><stop offset='.55' stop-color='#f5c33b'/><stop offset='1' stop-color='#c8890a'/></linearGradient>" +
+      "<linearGradient id='frgRobe' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0e7a43'/><stop offset='1' stop-color='#075c30'/></linearGradient>" +
+      "<radialGradient id='frgCheek' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#ffb3a0' stop-opacity='.95'/><stop offset='1' stop-color='#ffb3a0' stop-opacity='0'/></radialGradient>" +
+      "</defs>" +
+      /* cape flowing behind, viewer's left */
+      "<path d='M38 74 C22 82 14 98 16 112 C24 116 36 114 42 108 C36 96 35 84 38 74 Z' fill='url(#frgRobe)' stroke='#d4af37' stroke-width='2'/>" +
+      /* feet */
+      "<ellipse cx='38' cy='112' rx='11' ry='4.6' fill='#27ae56'/><ellipse cx='80' cy='112' rx='11' ry='4.6' fill='#27ae56'/>" +
+      /* body in the royal robe */
+      "<path d='M34 112 C34 88 44 74 59 74 C74 74 84 88 84 112 Z' fill='url(#frgRobe)'/>" +
+      "<path d='M34 112 C34 88 44 74 59 74 C74 74 84 88 84 112' fill='none' stroke='#d4af37' stroke-width='2.4'/>" +
+      "<ellipse cx='59' cy='99' rx='12.5' ry='12' fill='url(#frgBelly)'/>" +
+      /* gold robe trim + jewel clasp */
+      "<path d='M47 76 L59 96 L71 76' fill='none' stroke='url(#frgGold)' stroke-width='3.4' stroke-linecap='round'/>" +
+      "<circle cx='59' cy='82' r='3.4' fill='#0aa86b' stroke='url(#frgGold)' stroke-width='1.8'/>" +
+      /* resting arm, viewer's left */
+      "<path d='M36 82 C28 88 26 98 29 106' fill='none' stroke='#27ae56' stroke-width='6.5' stroke-linecap='round'/>" +
+      "<circle cx='29.5' cy='107' r='4' fill='#35bd63'/>" +
+      /* pointing arm, viewer's right, aimed at the victim */
+      "<path d='M82 84 C92 82 100 78 106 72' fill='none' stroke='#27ae56' stroke-width='6.5' stroke-linecap='round'/>" +
+      "<path d='M104 74 L116 68' stroke='#35bd63' stroke-width='5' stroke-linecap='round'/>" +
+      "<circle cx='105' cy='73' r='4.6' fill='#35bd63'/>" +
+      /* head */
+      "<ellipse cx='59' cy='52' rx='31' ry='25' fill='url(#frgBody)'/>" +
+      /* puffed cheeks */
+      "<circle cx='33' cy='60' r='11.5' fill='url(#frgBody)'/><circle cx='85' cy='60' r='11.5' fill='url(#frgBody)'/>" +
+      "<circle cx='33' cy='61' r='8' fill='url(#frgCheek)'/><circle cx='85' cy='61' r='8' fill='url(#frgCheek)'/>" +
+      /* eye bumps + eyes looking toward the pointing side */
+      "<circle cx='45' cy='31' r='9.5' fill='url(#frgBody)'/><circle cx='73' cy='31' r='9.5' fill='url(#frgBody)'/>" +
+      "<circle cx='45' cy='31' r='7' fill='#fff'/><circle cx='73' cy='31' r='7' fill='#fff'/>" +
+      "<circle cx='47.5' cy='32' r='3.6' fill='#4a2c10'/><circle cx='75.5' cy='32' r='3.6' fill='#4a2c10'/>" +
+      "<circle cx='46.2' cy='30.4' r='1.3' fill='#fff'/><circle cx='74.2' cy='30.4' r='1.3' fill='#fff'/>" +
+      /* wide open laughing mouth + tongue */
+      "<path d='M42 56 C46 74 72 74 76 56 C66 63 52 63 42 56 Z' fill='#7c1d12'/>" +
+      "<path d='M50 66 C54 71 64 71 68 66 C63 69 55 69 50 66 Z' fill='#ff8f8a'/>" +
+      /* gold crown with emerald jewel */
+      "<path d='M36 24 L40 8 L50 18 L59 4 L68 18 L78 8 L82 24 C74 20 44 20 36 24 Z' fill='url(#frgGold)' stroke='#a86e06' stroke-width='1.6' stroke-linejoin='round'/>" +
+      "<circle cx='40' cy='7' r='2.6' fill='url(#frgGold)' stroke='#a86e06' stroke-width='1.1'/>" +
+      "<circle cx='59' cy='3.4' r='2.9' fill='url(#frgGold)' stroke='#a86e06' stroke-width='1.1'/>" +
+      "<circle cx='78' cy='7' r='2.6' fill='url(#frgGold)' stroke='#a86e06' stroke-width='1.1'/>" +
+      "<path d='M59 12 L63 17 L59 22 L55 17 Z' fill='#0aa86b' stroke='#e9ffe9' stroke-width='.8'/>" +
+      "</svg>";
+    /* The Frog Prince pops at the victim's seat, points at him and shouts
+       «ابلع!» — about 2 seconds, purely visual, never blocks play. He is
+       spawned into #fxLayer (the reactions layer, above every card and
+       avatar) and centred beside the victim's avatar, nudged toward the
+       table, so no seat's own cards or avatar can cover him. */
+    function showFrog(seat){
+      var layer = document.getElementById("fxLayer");
+      var pt = (typeof fxPoint === "function") ? fxPoint(seat) : null;
+      if (!layer || !pt) return;
+      var old = layer.querySelector(".frog-pop"); if (old) old.remove();
+      var x = pt.x, y = pt.y;
+      if (seat === "top") y += 60;
+      else if (seat === "me") y -= 64;
+      else if (seat === "left"){ x += 64; y -= 6; }
+      else if (seat === "right"){ x -= 64; y -= 6; }
+      var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+      x = Math.max(88, Math.min(vw - 88, x));
+      y = Math.max(54, Math.min(vh - 72, y));
       var pop = document.createElement("div");
-      pop.className = "chicken-pop";
+      pop.className = "frog-pop";
       pop.setAttribute("aria-hidden", "true");
-      pop.innerHTML = "🐔<span>قاك قاك!</span>";
-      el.appendChild(pop);
-      setTimeout(function(){ if (pop.parentNode) pop.remove(); }, 1950);
+      pop.innerHTML = FROG_SVG + "<span class='frog-bubble'>ابلع!</span>";
+      pop.style.left = x + "px";
+      pop.style.top = y + "px";
+      layer.appendChild(pop);
+      setTimeout(function(){ if (pop.parentNode) pop.remove(); }, 2050);
     }
 
     /* ================= خسرانة — KHASRANA (inverted Basra) engine ================= */
@@ -4146,20 +4253,20 @@
         if (isBasra){
           addBasra(p, basraPts);
           if (p !== 0) S.oppBasras++;   // awards: Basras my opponents eat in my matches
-          // 🐔 the chicken mocks EVERY Basra victim — human or computer
-          playCluck();
+          // 🐸 v57: the Frog Prince mocks EVERY Basra victim — human or computer
+          playIbla3();
           var victimSeat = S.players[p].seat;
-          setTimeout(function(){ showChicken(victimSeat); }, 60);
+          setTimeout(function(){ showFrog(victimSeat); }, 60);
           if (wasTrap){
             log("🔥 " + who + " خد الكومي المحروق بالـ" + cardName(card) + " — بصرة إجباري! أي ورقة كانت هتاخده، ودي " + basraPts + " خسارة عليه.", "basra-ev");
             banner(p === 0
-              ? "بصرة الكومي المحروق! الـ" + cardName(card) + " خد الكومي المحروق غصب — " + basraPts + " نقاط خسارة عليك. 🐔 قاك قاك!"
-              : S.players[p].name + " لبس بصرة الكومي المحروق! أي ورقة كان هيلعبها كانت هتاخده — " + basraPts + " خسارة عليه. 🐔", p === 0 ? "forced-b" : "good");
+              ? "بصرة الكومي المحروق! الـ" + cardName(card) + " خد الكومي المحروق غصب — " + basraPts + " نقاط خسارة عليك. 🐸 ابلع!"
+              : S.players[p].name + " لبس بصرة الكومي المحروق! أي ورقة كان هيلعبها كانت هتاخده — " + basraPts + " خسارة عليه. 🐸", p === 0 ? "forced-b" : "good");
           } else {
             log("💥 " + who + " لبس بصرة" + (isJack(card) ? " بالولد" : "") + "! لمّ " + (capture.length + 1) + " ورقة بالـ" + cardName(card) + " — " + basraPts + " خسارة عليه.", "basra-ev");
             banner(p === 0
-              ? "بصرة عليك! لمّيت الأرض كلها بالـ" + cardName(card) + "… " + basraPts + " نقاط خسارة. 🐔 قاك قاك!"
-              : S.players[p].name + " لبس البصرة! لمّ الأرض كلها بالـ" + cardName(card) + "… " + basraPts + " خسارة عليه. 🐔", p === 0 ? "forced-b" : "good");
+              ? "بصرة عليك! لمّيت الأرض كلها بالـ" + cardName(card) + "… " + basraPts + " نقاط خسارة. 🐸 ابلع!"
+              : S.players[p].name + " لبس البصرة! لمّ الأرض كلها بالـ" + cardName(card) + "… " + basraPts + " خسارة عليه. 🐸", p === 0 ? "forced-b" : "good");
           }
         } else {
           playCaptureSound();
@@ -4886,7 +4993,7 @@
       try { localStorage.setItem("khasrana_sound", soundOn ? "1" : "0"); } catch(e){}
       this.textContent = soundOn ? "الصوت: شغال" : "الصوت: مكتوم";
       if (typeof paintSoundToggles === "function") paintSoundToggles();
-      if (soundOn) playCluck(); // a little taste of the chicken when you turn it back on
+      if (soundOn) playIbla3(); // a little taste of the Frog Prince's «ابلع!» when you turn it back on
     });
 
     /* ================= Online mode — private rooms by code =================
@@ -5711,7 +5818,7 @@
       wsSend({ t: "play", cardId: selCard.id, picks: ids, authToken: acctAuthToken() });
     }
 
-    /* ---------- Server events: sounds + the chicken ---------- */
+    /* ---------- Server events: sounds + the Frog Prince ---------- */
     function handleLastEvent(m){
       var le = m.lastEvent;
       if (!le || !le.card) return;
@@ -5723,9 +5830,9 @@
       playCardSound();
       if (le.isBasra && le.player !== mySeat) onlineOppBasras++;   // awards: an opponent ate a Basra in my match
       if (le.isBasra){
-        playCluck();
+        playIbla3();
         var seat = relSeat(le.player);
-        setTimeout(function(){ showChicken(seat); }, 60);
+        setTimeout(function(){ showFrog(seat); }, 60);
       } else if (le.kind === "capture") playCaptureSound();
     }
 
@@ -6297,7 +6404,7 @@
       var quote = efhatText(id);
       var ch = quote || emoteChar(id);
       if (!ch || typeof absSeat !== "number") return;
-      // The chicken emote clucks on EVERY screen, exactly like a Basra;
+      // The chicken emote clucks on EVERY screen (the reaction keeps its cluck in v57);
       // the rest get just a soft pop.
       if (id === "chicken") playCluck(); else playPopSound();
       var qcls = quote ? " quote" : "";
@@ -9385,7 +9492,7 @@
       basraSoundOn = !basraSoundOn;
       try { localStorage.setItem("khasrana_basra_sound", basraSoundOn ? "1" : "0"); } catch(e){}
       paintSoundToggles();
-      if (basraSoundOn && soundOn){ ensureAudio(); playCluck(); }
+      if (basraSoundOn && soundOn){ playIbla3(); }
     });
     $("setRulesBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
@@ -9423,7 +9530,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 56;
+    var APP_VERSION = 57;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -11120,7 +11227,7 @@
       fxFlyTo(c, from, { x: to.x, y: to.y - 36 }, 900, 130, 0);
       setTimeout(function(){
         if (c.parentNode) c.remove();
-        playCluck();   // the same «قاك قاك» as a Basra
+        playCluck();   // the chicken reaction keeps its own «قاك قاك» (v57 changed only the Basra moment)
         var sit = fxBit(toPos, "fx-chicken-sit", "🐔", {}, 2500);
         setTimeout(function(){ playCluck(); }, 950);
         setTimeout(function(){
