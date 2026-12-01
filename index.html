@@ -502,6 +502,57 @@
       .card.back .back-div{ width:55%; height:1.5px; background:linear-gradient(90deg, transparent, var(--card-back-frame), transparent); margin:2px 0; }
       .card.back .back-en{ color:var(--card-back-frame); font-size:calc(var(--cw) * .085); font-weight:700; letter-spacing:.3em; margin-inline-start:.3em; white-space:nowrap; }
 
+      /* v59: the gold shine sweep — a soft golden beam crosses every
+         card BACK diagonally every few seconds and glints on the gold
+         frame. Pure light overlay on the ::after of back surfaces ONLY
+         (.card.back, .mini-back, the deck stack, the captured-pile
+         icons): the back artwork and the framed «خسرانة»/KHASRANA
+         branding underneath stay exactly as they are, in every card
+         theme, and face-up cards never carry the beam. Each surface
+         keeps its own delay (and the fan / mini strips stagger card by
+         card via nth-child) so the backs never flash in sync. The
+         animation is transform-only (compositor-cheap), and the
+         reduced-motion block below switches it off entirely. */
+      .card.back{ overflow:hidden; }
+      .card.back::after, .mini-back::after,
+      .deck-hud .deck-card::after, .seat-pile .pile-ico::after{
+        content:""; position:absolute; top:-30%; bottom:-30%; left:0; width:60%;
+        background:linear-gradient(90deg, transparent, rgba(255,211,106,.16) 28%, rgba(255,240,196,.55) 50%, rgba(255,211,106,.16) 72%, transparent);
+        transform:translateX(-280%) rotate(14deg);
+        animation:backSheen 7.5s cubic-bezier(.45,0,.3,1) infinite;
+        pointer-events:none;
+      }
+      .card.back::after{ z-index:2; border-radius:inherit; }
+      .mini-back{ position:relative; overflow:hidden; }
+      .deck-hud .deck-card{ position:relative; overflow:hidden; }
+      .deck-hud .deck-card::after{
+        background:linear-gradient(90deg, transparent, rgba(201,162,39,.20) 28%, rgba(233,190,74,.55) 50%, rgba(201,162,39,.20) 72%, transparent);
+        animation-delay:2.4s;
+      }
+      .seat-pile .pile-ico{ position:relative; overflow:hidden; }
+      .seat-pile .pile-ico::after{ animation-delay:3.4s; }
+      #pilebox-left .pile-ico::after{ animation-delay:3.9s; }
+      #pilebox-right .pile-ico::after{ animation-delay:4.4s; }
+      #pilebox-me .pile-ico::after{ animation-delay:4.9s; }
+      #topBacks .card.back:nth-child(2)::after, .seat-backs .mini-back:nth-child(2)::after{ animation-delay:.45s; }
+      #topBacks .card.back:nth-child(3)::after, .seat-backs .mini-back:nth-child(3)::after{ animation-delay:.9s; }
+      #topBacks .card.back:nth-child(4)::after, .seat-backs .mini-back:nth-child(4)::after{ animation-delay:1.35s; }
+      #topBacks .card.back:nth-child(5)::after, .seat-backs .mini-back:nth-child(5)::after{ animation-delay:1.8s; }
+      #topBacks .card.back:nth-child(6)::after, .seat-backs .mini-back:nth-child(6)::after{ animation-delay:2.25s; }
+      #topBacks .card.back:nth-child(7)::after, .seat-backs .mini-back:nth-child(7)::after{ animation-delay:2.7s; }
+      #topBacks .card.back:nth-child(8)::after, .seat-backs .mini-back:nth-child(8)::after{ animation-delay:3.15s; }
+      .theme-opt:nth-child(3n+2) .card.back::after{ animation-delay:1.2s; }
+      .theme-opt:nth-child(3n) .card.back::after{ animation-delay:2.4s; }
+      @keyframes backSheen{
+        0%{ transform:translateX(-280%) rotate(14deg); }
+        20%{ transform:translateX(340%) rotate(14deg); }
+        100%{ transform:translateX(340%) rotate(14deg); }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .card.back::after, .mini-back::after,
+        .deck-hud .deck-card::after, .seat-pile .pile-ico::after{ animation:none; display:none; }
+      }
+
       /* ---------- Player hand: big fanned cards overlapping the table edge ---------- */
       .my-hand{
         display:flex; justify-content:center; align-items:flex-start;
@@ -9649,7 +9700,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 58;
+    var APP_VERSION = 59;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
