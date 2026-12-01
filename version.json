@@ -1,11 +1,10 @@
 {
-  "version": 55,
+  "version": 56,
   "changelog": [
-    "إصلاح التنسيق: شاشة اللعب بقت على قد الشاشة بالظبط من غير ما تنزل وتطلع",
-    "عدّاد الكروت اللي خدها كل لاعب بقى باين بوضوح جنب اسمه طول الوقت"
+    "الموجة بقت أقوى: بتطلع من مقعد اللي بعتها وتغرّق أفاتار الخصم، وهو يطلع من الإطار وينشّف نفسه بالفوطة"
   ],
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 574776,
-  "apkSha256": "7caac246f14e3e9b2ebdfa856a90c9296cc66bcf622115b7e957ce7894b0a033"
+  "apkBytes": 578872,
+  "apkSha256": "5481f93b3b19fbf7456c8f2f5f4b1390e3caefa761e156cf3797e1c350192536"
 }

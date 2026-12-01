@@ -1627,6 +1627,45 @@
       .fx-dry.dir-r{ left:calc(100% + 10px); transform:translateY(-50%); }
       .fx-dry .fx-dry-cap{ display:block; font-size:11.5px; font-weight:900; color:#14507e; line-height:1.45; margin-top:2px; }
       @keyframes fxDryIn{ from{ opacity:0; scale:.6; } to{ opacity:1; scale:1; } }
+      /* Wave v56: the flood that drowns the target's avatar — a circular
+         water fill rising inside his frame with a foam edge and bubbles —
+         then the ghost ring left behind when he pops out of the frame,
+         and the towel he rubs himself dry with. */
+      .fx-flood{ border-radius:50%; overflow:hidden;
+        box-shadow:inset 0 0 0 2px rgba(170,225,255,.7), inset 0 -10px 16px rgba(6,60,130,.45); }
+      .fx-flood-water{
+        position:absolute; left:0; right:0; bottom:0; height:5%;
+        background:linear-gradient(180deg, rgba(126,208,255,.88), rgba(35,140,225,.93) 34%, rgba(13,84,178,.96));
+        animation:fxFloodUp .45s ease-out forwards;
+      }
+      .fx-flood.drain .fx-flood-water{ animation:fxFloodDown .3s ease-in forwards; }
+      @keyframes fxFloodUp{ from{ height:5%; } to{ height:115%; } }
+      @keyframes fxFloodDown{ from{ height:115%; } to{ height:0%; } }
+      .fx-flood-foam{
+        position:absolute; top:-6px; left:0; width:100%; height:12px; opacity:.95;
+        background-image:radial-gradient(circle at 9px 7px, #f2fcff 6px, rgba(242,252,255,0) 7.5px);
+        background-size:20px 12px; background-repeat:repeat-x;
+        animation:fxFoamSlide .45s linear infinite;
+      }
+      @keyframes fxFoamSlide{ from{ background-position-x:0; } to{ background-position-x:20px; } }
+      .fx-bub{
+        position:absolute; bottom:7%; border-radius:50%; pointer-events:none;
+        background:radial-gradient(circle at 35% 30%, #ffffff, rgba(190,235,255,.3) 62%);
+        border:1px solid rgba(235,250,255,.85); opacity:0;
+        animation:fxBubUp .95s ease-in infinite;
+      }
+      @keyframes fxBubUp{ 0%{ transform:translateY(8px) scale(.65); opacity:0; } 22%{ opacity:.95; } 100%{ transform:translateY(-36px) scale(1.05); opacity:0; } }
+      .avatar.fx-drowned{ filter:brightness(.74) saturate(1.4) hue-rotate(-14deg); }
+      .av-wrap.fx-bob{ animation:fxBob .5s ease-in-out 2; }
+      @keyframes fxBob{ 0%,100%{ transform:rotate(0) translateY(0); } 30%{ transform:rotate(-2.6deg) translateY(1.5px); } 65%{ transform:rotate(2.3deg) translateY(-1px); } }
+      .fx-ringghost{
+        position:absolute; inset:0; border-radius:50%; z-index:1; pointer-events:none;
+        border:3px solid rgba(233,200,96,.9);
+        background:radial-gradient(circle at 40% 30%, rgba(165,218,255,.55), rgba(28,110,195,.5) 78%);
+        box-shadow:inset 0 -7px 12px rgba(6,55,115,.5), 0 4px 10px rgba(0,0,0,.35);
+      }
+      .fx-towel{ animation:fxTowelRub .24s ease-in-out infinite alternate; filter:drop-shadow(0 3px 5px rgba(0,0,0,.4)); }
+      @keyframes fxTowelRub{ from{ transform:translateX(-50%) rotate(-14deg) translateY(0); } to{ transform:translateX(-50%) rotate(12deg) translateY(3px); } }
       /* The profile-sheet picker */
       .pl-fx-box{ margin-top:14px; border-top:1px solid rgba(201,162,39,.3); padding-top:12px; }
       .pl-fx-title{ font-weight:900; color:var(--gold-2); font-size:16px; text-align:center; margin-bottom:10px; }
@@ -1645,8 +1684,8 @@
       .fx-pick .fx-lab{ font-size:11.5px; font-weight:900; line-height:1.3; }
       .pl-fx-note{ text-align:center; font-size:12.5px; font-weight:800; color:#ffb59d; min-height:18px; margin:8px 0 0; }
       @media (prefers-reduced-motion: reduce){
-        .av-wrap.fx-cough, .av-wrap.fx-shiver, .av-wrap.fx-wobble, .av-wrap.fx-recoil, .seat.fx-shake{ animation:none; }
-        .fx-dragon .fxd-wing, .fx-chicken, .fx-chicken-sit, .fx-flame-bit, .fx-star-bit{ animation:none; }
+        .av-wrap.fx-cough, .av-wrap.fx-shiver, .av-wrap.fx-wobble, .av-wrap.fx-recoil, .av-wrap.fx-bob, .seat.fx-shake{ animation:none; }
+        .fx-dragon .fxd-wing, .fx-chicken, .fx-chicken-sit, .fx-flame-bit, .fx-star-bit, .fx-towel, .fx-bub, .fx-flood-water, .fx-flood-foam{ animation:none; }
       }
 
       /* ---------- Character avatars: picker + lobby rows ----------
@@ -9384,7 +9423,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 55;
+    var APP_VERSION = 56;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -10729,6 +10768,12 @@
       + "<path d='M50,33 L64,33 M51,40 L63,40' stroke='#c9a227' stroke-width='2'/>"
       + "<path d='M52,52 C49,56 49,59 52,60 C55,59 55,56 52,52 Z' fill='#57b6f2'/><path d='M63,52 C60,56 60,59 63,60 C66,59 66,56 63,52 Z' fill='#57b6f2'/>"
       + "</svg>";
+    /* The little towel the wave's victim rubs himself dry with (v56). */
+    var FX_TOWEL_SVG = "<svg viewBox='0 0 60 46' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>"
+      + "<path d='M6,7 Q30,-2 54,7 L52,33 Q30,41 8,33 Z' fill='#eef9ff' stroke='#7fc4f5' stroke-width='2.5' stroke-linejoin='round'/>"
+      + "<path d='M10,15 Q30,8 50,15 M11,23 Q30,16 49,23' stroke='#57b6f2' stroke-width='3' fill='none' stroke-linecap='round'/>"
+      + "<path d='M15,34 L15,40 M25,36 L25,42 M35,36 L35,42 M45,34 L45,40' stroke='#7fc4f5' stroke-width='2.5' stroke-linecap='round'/>"
+      + "</svg>";
 
     /* ----- geometry / DOM helpers ----- */
     function fxSeatEl(pos){ return $("seat-" + pos); }
@@ -10812,6 +10857,8 @@
     function sfxRoar(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; tone(150, 52, t, 0.55, "sawtooth", 0.18); tone(96, 40, t, 0.62, "square", 0.09); noiseHit(t, 0.4, 500, 140, 0.12); }
     function sfxFireHiss(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; for (var i = 0; i < 11; i++) noiseHit(t + i * 0.11, 0.13, 3300, 1200, 0.04); }
     function sfxSplash(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; noiseHit(t, 0.45, 800, 2600, 0.15); noiseHit(t + 0.16, 0.4, 2500, 650, 0.12); tone(230, 90, t, 0.3, "sine", 0.07); }
+    function sfxWhoosh(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; noiseHit(t, 0.8, 320, 2400, 0.13); noiseHit(t + 0.34, 0.55, 2200, 500, 0.09); }
+    function sfxPlop(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; tone(340, 130, t, 0.14, "sine", 0.14); noiseHit(t, 0.1, 900, 500, 0.06); }
     function sfxSplat(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; noiseHit(t, 0.16, 650, 200, 0.22); tone(250, 65, t, 0.18, "sine", 0.16); }
     function sfxBoom(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; tone(125, 27, t, 0.55, "sine", 0.5); noiseHit(t, 0.42, 2800, 130, 0.3); }
     function sfxFreezeSnd(){ if (!fxSndOk()) return; var t = audioCtx.currentTime; [1568, 2093, 2637].forEach(function(f, i){ tone(f, f * 0.99, t + i * 0.13, 0.16, "sine", 0.07); }); }
@@ -10892,30 +10939,122 @@
       var from = fxPoint(fromPos), to = fxPoint(toPos);
       if (!to) return;
       if (!from) from = { x: to.x - 180, y: to.y };
+      /* v56 — the wave as the user described it, in three acts over ~3s:
+         (1) DIRECTIONAL: a big wave rises at the SENDER's seat and sweeps
+         across the table to the target's seat — either direction, side
+         seats included — trailing foam, with a whoosh. (2) DROWN: it
+         crashes on the target and floods his avatar: water rises inside
+         his circular frame with a foam edge and bubbles, and he stays
+         visibly submerged for about a second. (3) POP OUT & DRY: the
+         avatar element itself lifts out of its frame (leaving the ring
+         behind, full of water), shakes the water off while rubbing
+         himself with a small towel — droplets flying — then hops back
+         into the frame and settles. Purely cosmetic, never blocks play,
+         and identical for photo and character avatars. */
+      sfxWhoosh();
+      var flip = to.x < from.x;
+      var travel = FX_REDUCED ? 160 : 880;
       var w = fxSpawn(FX_WAVE_SVG, "fx-wave");
-      w.style.width = "168px";
+      w.style.width = "196px";
+      var svgEl = w.querySelector("svg");
+      if (svgEl && flip) svgEl.style.transform = "scaleX(-1)";
+      var tilt = flip ? -4 : 4;
       if (w.animate) w.animate([
-        { transform: "translate(" + from.x + "px," + (from.y + 66) + "px) translate(-50%,-50%) scale(.55)", opacity: 0 },
-        { transform: "translate(" + from.x + "px," + from.y + "px) translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.3 },
-        { transform: "translate(" + to.x + "px," + (to.y + 4) + "px) translate(-50%,-50%) scale(1.06) rotate(" + (to.x >= from.x ? 3 : -3) + "deg)", opacity: 1, offset: 0.82 },
-        { transform: "translate(" + to.x + "px," + (to.y + 26) + "px) translate(-50%,-50%) scale(1.12)", opacity: 0 }
-      ], { duration: 980, easing: "ease-out", fill: "forwards" });
+        { transform: "translate(" + from.x + "px," + (from.y + 54) + "px) translate(-50%,-50%) scale(.45)", opacity: 0 },
+        { transform: "translate(" + from.x + "px," + from.y + "px) translate(-50%,-50%) scale(1)", opacity: 1, offset: 0.28 },
+        { transform: "translate(" + ((from.x + to.x) / 2) + "px," + ((from.y + to.y) / 2 - 14) + "px) translate(-50%,-50%) scale(1.12) rotate(" + tilt + "deg)", opacity: 1, offset: 0.62 },
+        { transform: "translate(" + to.x + "px," + (to.y + 2) + "px) translate(-50%,-50%) scale(1.18) rotate(" + tilt + "deg)", opacity: 1, offset: 0.88 },
+        { transform: "translate(" + to.x + "px," + (to.y + 30) + "px) translate(-50%,-50%) scale(1.24)", opacity: 0 }
+      ], { duration: travel + 140, easing: "ease-out", fill: "forwards" });
       else fxPlace(w, to);
-      setTimeout(function(){ if (w.parentNode) w.remove(); }, 1010);
-      setTimeout(function(){ sfxSplash(); }, 760);
-      setTimeout(function(){   // the crash: spray, a dripping avatar, and the drying-his-clothes scene beside him
+      setTimeout(function(){ if (w.parentNode) w.remove(); }, travel + 190);
+      // foam drops trail off the wave as it crosses the table
+      var t0 = Date.now();
+      var trail = setInterval(function(){
+        var p = Math.min(1, (Date.now() - t0) / travel);
+        var px = from.x + (to.x - from.x) * p + (Math.random() * 44 - 22);
+        var py = from.y + (to.y - from.y) * p + 20 + Math.random() * 16;
+        var dr = document.createElement("div");
+        dr.className = "fx-drop";
+        var sz = 4 + Math.random() * 6;
+        dr.style.width = sz + "px"; dr.style.height = (sz * 1.35) + "px";
+        $("fxLayer").appendChild(dr);
+        if (dr.animate) dr.animate([
+          { transform: "translate(" + px + "px," + py + "px)", opacity: 0.95 },
+          { transform: "translate(" + px + "px," + (py + 34) + "px)", opacity: 0 }
+        ], { duration: 480, easing: "ease-in", fill: "forwards" });
+        else fxPlace(dr, { x: px, y: py });
+        setTimeout(function(){ if (dr.parentNode) dr.remove(); }, 520);
+        if (p >= 1) clearInterval(trail);
+      }, 95);
+      setTimeout(function(){ clearInterval(trail); }, travel + 60);
+
+      setTimeout(function(){   // (2) the crash: the target drowns inside his own frame
+        sfxSplash();
         fxSpray(to);
-        fxAvClass(toPos, "fx-wet", 3000);
-        for (var i = 0; i < 6; i++){
-          (function(i){
-            setTimeout(function(){
-              fxBit(toPos, "fx-drip-bit", "", { left: (18 + Math.random() * 60) + "%", bottom: "-4px" }, 850);
-            }, i * 380);
-          })(i);
-        }
-        fxBit(toPos, "fx-dry " + (toPos === "left" ? "dir-r" : "dir-l"),
-          FX_DRY_SVG + "<span class='fx-dry-cap'>بينشّف هدومه 😂</span>", {}, 3000);
-      }, 800);
+        fxAvClass(toPos, "fx-drowned", 1080);
+        fxAvClass(toPos, "fx-wet", 2500);
+        fxWrapClass(toPos, "fx-bob", 1020);
+        var bub = "";
+        [[16, 7, 0], [33, 5, 0.3], [50, 8, 0.12], [66, 5, 0.45], [81, 6, 0.2], [43, 4, 0.6]].forEach(function(b){
+          bub += "<span class='fx-bub' style='left:" + b[0] + "%;width:" + b[1] + "px;height:" + b[1] + "px;animation-delay:" + b[2] + "s'></span>";
+        });
+        var flood = fxBit(toPos, "fx-flood",
+          "<div class='fx-flood-water'><div class='fx-flood-foam'></div></div>" + bub,
+          { left: "-3px", top: "-3px", width: "calc(100% + 6px)", height: "calc(100% + 6px)" }, 0);
+
+        setTimeout(function(){   // (3) he pops out of the frame and dries himself off
+          if (flood){
+            flood.classList.add("drain");
+            setTimeout(function(){ if (flood.parentNode) flood.remove(); }, 340);
+          }
+          var wrap = fxWrap(toPos), av = fxAv(toPos);
+          if (!wrap || !av || !av.animate){
+            for (var i = 0; i < 4; i++){
+              (function(i){ setTimeout(function(){ fxBit(toPos, "fx-drip-bit", "", { left: (20 + Math.random() * 55) + "%", bottom: "-4px" }, 850); }, i * 300); })(i);
+            }
+            return;
+          }
+          var ring = document.createElement("span");
+          ring.className = "fx-ringghost";
+          wrap.appendChild(ring);
+          av.style.zIndex = "40";
+          sfxPlop();
+          /* He pops TOWARD the table centre — down from the top seat, up
+             from mine, inward from the side seats — so the raised avatar
+             and his towel always stay on screen, never clipped by the
+             edge he sits on. The towel rides on his far side. */
+          var pd = { top: [0, 1], me: [0, -1], left: [1, 0], right: [-1, 0] }[toPos] || [0, -1];
+          var towelAt = pd[1] < 0 ? { left: "56%", top: "-44px" }
+            : pd[1] > 0 ? { left: "56%", top: "calc(100% + 4px)" }
+            : pd[0] > 0 ? { left: "calc(100% + 2px)", top: "4px" }
+            : { left: "-44px", top: "4px" };
+          towelAt.width = "46px"; towelAt.zIndex = "41";
+          fxBit(toPos, "fx-towel", FX_TOWEL_SVG, towelAt, 1240);
+          function popTf(k, s, r){ return "translate(" + (pd[0] * k) + "%," + (pd[1] * k) + "%) scale(" + s + ") rotate(" + r + "deg)"; }
+          var anim = av.animate([
+            { transform: popTf(0, 1, 0), offset: 0 },
+            { transform: popTf(42, 1.16, 0), offset: 0.2 },
+            { transform: popTf(78, 1.27, -5), offset: 0.36 },
+            { transform: popTf(78, 1.27, 5), offset: 0.48 },
+            { transform: popTf(78, 1.27, -5), offset: 0.6 },
+            { transform: popTf(78, 1.27, 4), offset: 0.72 },
+            { transform: popTf(30, 1.09, 0), offset: 0.86 },
+            { transform: popTf(-2.5, 0.96, 0), offset: 0.94 },
+            { transform: popTf(0, 1, 0), offset: 1 }
+          ], { duration: 1250, easing: "ease-in-out", fill: "forwards" });
+          var shakePt = { x: to.x + pd[0] * 38, y: to.y + pd[1] * 38 };
+          setTimeout(function(){ fxSpray(shakePt); }, 430);   // water flying off the shake
+          setTimeout(function(){ fxSpray(shakePt); }, 760);
+          setTimeout(function(){   // the hop back in lands with a last little splash, then all settles
+            sfxSplash();
+            fxSpray(to);
+            if (ring.parentNode) ring.remove();
+            av.style.zIndex = "";
+            if (anim) try { anim.cancel(); } catch(e){}
+          }, 1210);
+        }, 1080);
+      }, travel);
     }
     function fxSceneTomato(fromPos, toPos){
       var from = fxPoint(fromPos), to = fxPoint(toPos);
