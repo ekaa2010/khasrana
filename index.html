@@ -219,6 +219,11 @@
         background:var(--card-back-bg); border:1.2px solid var(--card-back-frame);
       }
       .seat-pile.zero{ opacity:.85; }
+      /* v58: MY OWN pile chip is a tap target — it opens the panel that
+         lists the cards I captured this round. Opponents' chips stay
+         inert counters, exactly as before. */
+      #pilebox-me{ cursor:pointer; }
+      #pilebox-me:active{ transform:scale(.94); }
 
       /* online turn countdown: a small circular clock badge stuck on the
          edge of the avatar of whoever's turn it is — ⏱ + seconds left.
@@ -633,6 +638,15 @@
       .match-panel .mp-body{ overflow:auto; min-height:0; }
       .match-panel .mp-btns{ flex:none; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding-top:12px; }
       .match-panel .mp-btns .btn{ flex:1 1 120px; margin-top:0; }
+
+      /* v58 — «الورق اللي خدته» panel: the faces of MY OWN captured pile,
+         grouped by rank, over the standard dimmed overlay. Read-only —
+         opening or closing it never touches the match behind it. */
+      .pile-total{ font-size:14.5px; font-weight:800; color:#c3cec5; margin:2px 0 0; }
+      .pile-total b{ color:var(--gold-2); font-size:17px; }
+      .pile-grid{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:12px 0 4px; }
+      .pile-grid .card{ --cw:50px; }
+      .pile-empty{ font-size:15.5px; font-weight:800; color:#c3cec5; margin:16px 0 4px; }
 
       /* ---------- Update-available notice ---------- */
       .upd-ver{ font-size:14.5px; font-weight:900; color:var(--gold-2); margin:2px 0 4px; }
@@ -3008,7 +3022,7 @@
           <div class="seat player-zone seat-me" id="seat-me">
             <div class="av-wrap"><div class="avatar you-av">أنت</div><span class="turn-badge" id="badge-me"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
             <div class="seat-row"><div class="name-pill gold"><span id="name-me">أنت</span><span class="turn-dot"></span></div>
-            <div class="seat-pile zero" id="pilebox-me"><span class="pile-ico"></span><span id="pile-me">0</span></div></div>
+            <div class="seat-pile zero" id="pilebox-me" role="button" tabindex="0" aria-label="الورق اللي خدته"><span class="pile-ico"></span><span id="pile-me">0</span></div></div>
           </div>
 
           <!-- v53: match-end result panel — sits in the CENTRE OF THE
@@ -3193,6 +3207,22 @@
         <h2 id="modalTitle">نهاية الجولة</h2>
         <div id="modalBody"></div>
         <button class="btn primary" id="modalBtn" type="button">الجولة اللي بعدها</button>
+      </div>
+    </div>
+
+    <!-- v58: my captured pile — opened by tapping my OWN pile chip at my
+         seat. Lists exactly the cards in my pile this round (faces,
+         grouped by rank) with the total; the close button and a tap on
+         the dimmed backdrop both dismiss it, and the match behind it
+         never pauses. Opponents' chips open nothing. -->
+    <div class="overlay" id="pileOverlay" style="z-index:94">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="الورق اللي خدته">
+        <div class="m-logo">خسرانة</div>
+        <h2>الورق اللي خدته</h2>
+        <p class="pile-total">المجموع: <b id="pileTotal">0</b> ورقة</p>
+        <div class="pile-grid" id="pileGrid"></div>
+        <p class="pile-empty" id="pileEmpty" hidden>لسه مخدتش ورق</p>
+        <button class="btn primary" id="pileCloseBtn" type="button">إغلاق</button>
       </div>
     </div>
 
@@ -5212,6 +5242,7 @@
       lsDel("khasrana_room");
       roomCode = ""; roomToken = ""; mySeat = -1; roomHost = -1;
       O = null; lobbyData = null;
+      resetMyCap();
       feltOnlineMatch = false;
       onlinePhase = "idle";
       gameMode = "cpu";
@@ -5239,6 +5270,7 @@
       } else if (m.t === "joined"){
         closeRoomsList();
         roomCode = m.code; mySeat = m.seat; roomToken = m.token;
+        resetMyCap();
         if (m.size) roomSize = m.size;
         // A rejoin into the SAME room keeps its chat; a different room
         // starts with an empty one.
@@ -5261,6 +5293,7 @@
         refreshRoomUI();
       } else if (m.t === "state"){
         closeRoomsList();
+        var prevOFloor = (O && O.floor) ? O.floor : [];   // floor before this state — trackMyCap diffs it against the new one
         O = m;
         voiceNoteMembership(m.players);
         if (typeof m.host === "number") roomHost = m.host;
@@ -5282,6 +5315,7 @@
         if (reconnecting){ stopReconnect(); }
         $("startMenu").classList.remove("show");
         renderOnline();
+        trackMyCap(m, prevOFloor);
         handleLastEvent(m);
         if (m.phase === "roundOver" || m.phase === "matchOver") showOnlineSummary(m);
         else { hideModal(); shownSummaryKey = ""; }
@@ -5817,6 +5851,91 @@
       suggestMode = false; selFloor = new Set();
       wsSend({ t: "play", cardId: selCard.id, picks: ids, authToken: acctAuthToken() });
     }
+
+    /* ---------- v58: my own captured pile («الورق اللي خدته») ----------
+       Tapping MY OWN pile chip opens a read-only panel listing exactly
+       the cards in MY captured pile this round. Locally that is simply
+       S.players[0].cap. Online the server never sends any pile's cards
+       (counts only — card-counting still matters), but MY OWN takes are
+       fully reconstructible from data this client already legitimately
+       sees: the floor is public, every play's lastEvent is broadcast to
+       the whole room, and the floor cards a capture removes are exactly
+       the ones that vanish between the states around it (plus the played
+       card itself). Round-end leftovers that come to me are the floor
+       cards still standing in the last state (plus a trailed final
+       card), which the round summary attributes via leftoverTo.
+       Opponents' piles are never tracked, and their chips open nothing. */
+    var myCapCards = [], myCapRound = -1, myCapEventKey = "", myCapLeftKey = "";
+    function resetMyCap(){
+      myCapCards = []; myCapRound = -1; myCapEventKey = ""; myCapLeftKey = "";
+    }
+    function trackMyCap(m, prevFloor){
+      if (!m || !m.players || mySeat < 0 || !m.players[mySeat]) return;
+      var capCount = m.players[mySeat].capCount || 0;
+      // The server nulls lastEvent on startMatch / nextRound, so a
+      // playing state with no event yet means a fresh round: my pile
+      // restarts empty.
+      if (m.phase === "playing" && !m.lastEvent && (myCapRound !== m.round || myCapCards.length)){
+        myCapCards = []; myCapEventKey = ""; myCapLeftKey = "";
+      }
+      if (typeof m.round === "number") myCapRound = m.round;
+      var le = m.lastEvent, newFloor = m.floor || [];
+      if (le && le.card){
+        var key = (m.round || 0) + "|" + le.player + "|" + le.card.id + "|" + le.kind + "|" + (le.captured || 0) + "|" + (le.isBasra ? 1 : 0);
+        if (key !== myCapEventKey){
+          myCapEventKey = key;
+          if (le.player === mySeat && le.kind === "capture"){
+            var newIds = {};
+            newFloor.forEach(function(c){ newIds[c.id] = true; });
+            (prevFloor || []).forEach(function(c){ if (!newIds[c.id]) myCapCards.push(c); });
+            myCapCards.push(le.card);
+          }
+        }
+      }
+      // Round-end leftovers awarded to me. A final capture needs no
+      // extra work: the capturer is the lastCapturer, and the emptied
+      // floor above already folded his leftovers into his take. The
+      // case left is a final trail / burn with me as lastCapturer.
+      var rs = m.roundSummary;
+      if (rs && (m.phase === "roundOver" || m.phase === "matchOver") &&
+          rs.leftoverTo === mySeat && (rs.leftoverCount || 0) > 0){
+        var lk = (rs.round || m.round || 0) + "|leftovers";
+        if (lk !== myCapLeftKey){
+          myCapLeftKey = lk;
+          if (!(le && le.kind === "capture")){
+            var have = {};
+            myCapCards.forEach(function(c){ have[c.id] = true; });
+            var add = (prevFloor || []).slice();
+            if (le && le.card && !(rs.komiCarried && isKomi(le.card))) add.push(le.card);
+            add.forEach(function(c){ if (!have[c.id]){ myCapCards.push(c); have[c.id] = true; } });
+          }
+        }
+      }
+      // Safety: never claim more cards than the server's own count.
+      if (myCapCards.length > capCount) myCapCards.length = capCount;
+    }
+    function ownPileCards(){
+      if (gameMode === "online" && O && O.players) return myCapCards;
+      if (S && S.players && S.players[0]) return S.players[0].cap || [];
+      return [];
+    }
+    function openPilePanel(){
+      var cards = ownPileCards().slice().sort(function(a, b){
+        var d = RANKS.indexOf(a.rank) - RANKS.indexOf(b.rank);
+        return d !== 0 ? d : a.suit - b.suit;
+      });
+      var grid = $("pileGrid"); grid.innerHTML = "";
+      cards.forEach(function(c){ grid.appendChild(faceCardEl(c)); });
+      $("pileTotal").textContent = cards.length;
+      $("pileEmpty").hidden = cards.length > 0;
+      grid.style.display = cards.length ? "" : "none";
+      $("pileOverlay").classList.add("show");
+    }
+    function closePilePanel(){ $("pileOverlay").classList.remove("show"); }
+    $("pilebox-me").addEventListener("click", function(){ ensureAudio(); playCardSound(); openPilePanel(); });
+    $("pilebox-me").addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ensureAudio(); playCardSound(); openPilePanel(); } });
+    $("pileCloseBtn").addEventListener("click", function(){ playCardSound(); closePilePanel(); });
+    $("pileOverlay").addEventListener("click", function(e){ if (e.target === $("pileOverlay")) closePilePanel(); });
 
     /* ---------- Server events: sounds + the Frog Prince ---------- */
     function handleLastEvent(m){
@@ -9530,7 +9649,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 57;
+    var APP_VERSION = 58;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the

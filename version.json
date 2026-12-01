@@ -1,10 +1,10 @@
 {
-  "version": 57,
+  "version": 58,
   "changelog": [
-    "جديد: الضفدع الأمير بقى نجم البصرة بدل الفرخة — بيطلع عند اللي لبس البصرة ويقول «ابلع!» بصوت صاحب اللعبة نفسه"
+    "جديد: دوس على كومة الورق بتاعتك في أي وقت عشان تشوف الورق اللي خدته كله مترتب وبالعدد"
   ],
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 587064,
-  "apkSha256": "48c38ddb2d7c1336ce2352e67a035552fc7f35ab8a23de3c8310245be3ecdf85"
+  "apkBytes": 591160,
+  "apkSha256": "2a951620b23d2634fa013b0b735a2bca074ced48ef173825ef93869ec9daa276"
 }
