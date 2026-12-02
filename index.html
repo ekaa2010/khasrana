@@ -8528,6 +8528,14 @@
     function showRoomsView(){
       hideStartScreens();
       $("roomsView").hidden = false;
+      /* This screen's own tab bar always lands on «الغرف المفتوحة»
+         selected (gold) — entering the screen IS choosing that tab,
+         exactly like choosing «إنشاء غرفة» lights its tab on the hub. */
+      $("roomsView").querySelectorAll(".hub-tab").forEach(function(t){
+        var on = t.getAttribute("data-hubtab") === "rooms";
+        t.classList.toggle("selected", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+      });
       $("startMenu").classList.add("show");
       $("startMenu").classList.remove("home-mode");
       $("startMenu").classList.remove("can-close");
@@ -8639,7 +8647,14 @@
       var create = $("hubPanelCreate"), code = $("hubPanelCode");
       if (create) create.hidden = key !== "create";
       if (code) code.hidden = key !== "code";
-      document.querySelectorAll(".hub-tab").forEach(function(t){
+      /* Scoped to the HUB's own bar: this used to rewrite EVERY
+         .hub-tab on the page, so picking «إنشاء غرفة» / «دخول بكود»
+         here also overwrote the open-rooms screen's bar — and since
+         entering that screen never re-selected its tab, it could
+         open showing «إنشاء غرفة» in gold while standing on the
+         rooms list. Each screen's bar now owns its selected state:
+         the hub's here, the rooms screen's in showRoomsView(). */
+      document.querySelectorAll("#onlineSetup .hub-tab").forEach(function(t){
         var on = t.getAttribute("data-hubtab") === key;
         t.classList.toggle("selected", on);
         t.setAttribute("aria-selected", on ? "true" : "false");
@@ -13012,7 +13027,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 71;
+    var APP_VERSION = 72;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
