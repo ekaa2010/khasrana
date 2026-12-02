@@ -996,6 +996,60 @@
       /* The picker swatch for the Pharaonic table: a thick polished-
          gold rim with a lapis inlay line around the lapis felt. */
       .sw-table.tt-18{ border:3px solid #d4af37; box-shadow:inset 0 0 0 2px #54400c, inset 0 0 0 5px #c9a437, inset 0 0 0 7px #12295c, inset 0 0 12px rgba(0,0,0,.5); }
+      /* t19 «ليالي القاهرة» (v63) — Cairo Nights, free for everyone:
+         a deep midnight-navy felt inside a WIDE antique-gold
+         mashrabiya rim — eight-pointed khatam stars and crescent
+         moons carved as navy inlay on the gold band, painted by
+         .felt::before exactly like the Pharaonic band (four strips;
+         each motif drawn twice, a pale emboss copy offset under the
+         carved navy-gradient copy, so the lattice has real depth),
+         while the .felt box-shadow stack lays the band's antique
+         gold plus its dark outer hairline and bright inner pinline.
+         The felt itself carries NO watermark print: the scattered
+         suit logos (.felt-logos) and the centre ornament stay off
+         for this table. Geometry is untouched, so nothing moves. */
+      html[data-table="t19"], .tt-19{ --felt-a:#1b3468; --felt-b:#101f42; --felt-c:#060f26; --felt-d:#02050f; --edge-a:#7c5f1e; --edge-b:#54400f; --edge-c:#2a1e04; --gold:#c9a24a; --gold-2:#e8cf85; --gold-3:#f7ecc8; --gold-dim:#8a6d2f; --felt-radius:34px; --felt-pattern:linear-gradient(115deg, rgba(232,207,133,.05), rgba(232,207,133,0) 46%); --felt-ornament:""; --felt-ornament-size:170px; }
+      html[data-table="t19"] .felt{
+        box-shadow:
+          inset 0 2px 0 rgba(255,255,255,.13),
+          inset 0 0 0 2px #02040c,
+          inset 0 0 0 27px #9c7c2e,
+          inset 0 0 0 28.5px #4a380c,
+          inset 0 0 0 30px rgba(232,207,133,.30),
+          inset 0 0 110px rgba(0,0,0,.62);
+      }
+      html[data-table="t19"] .felt::before{
+        content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+        border-radius:inherit;
+        background-image:
+          url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='27'%20viewBox='0%200%20240%2027'%3E%3Cdefs%3E%3ClinearGradient%20id='gg'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%232a4176'/%3E%3Cstop%20offset='.55'%20stop-color='%2316294f'/%3E%3Cstop%20offset='1'%20stop-color='%230a1730'/%3E%3C/linearGradient%3E%3Cg%20id='s'%3E%3Cpath%20d='M10%200L7.07%202.93L7.07%207.07L2.93%207.07L0%2010L-2.93%207.07L-7.07%207.07L-7.07%202.93L-10%200L-7.07-2.93L-7.07-7.07L-2.93-7.07L0-10L2.93-7.07L7.07-7.07L7.07-2.93Z'/%3E%3C/g%3E%3Cg%20id='m'%20fill-rule='evenodd'%3E%3Cpath%20d='M-8.5%200A8.5%208.5%200%201%201%208.5%200A8.5%208.5%200%201%201-8.5%200ZM-3.6%200A6.8%206.8%200%201%201%2010%200A6.8%206.8%200%201%201-3.6%200Z'/%3E%3C/g%3E%3C/defs%3E%3Cg%20fill='%23fff3c4'%20fill-opacity='.45'%3E%3Cuse%20href='%23s'%20transform='translate(24%2015)'/%3E%3Cuse%20href='%23m'%20transform='translate(72%2015)'/%3E%3Cuse%20href='%23s'%20transform='translate(120%2015)'/%3E%3Cuse%20href='%23m'%20transform='translate(168%2015)%20rotate(180)'/%3E%3Cuse%20href='%23s'%20transform='translate(216%2015)'/%3E%3C/g%3E%3Cg%20fill='url(%23gg)'%20stroke='%23050d1f'%20stroke-width='.5'%3E%3Cuse%20href='%23s'%20transform='translate(24%2013.6)'/%3E%3Cuse%20href='%23m'%20transform='translate(72%2013.6)'/%3E%3Cuse%20href='%23s'%20transform='translate(120%2013.6)'/%3E%3Cuse%20href='%23m'%20transform='translate(168%2013.6)%20rotate(180)'/%3E%3Cuse%20href='%23s'%20transform='translate(216%2013.6)'/%3E%3C/g%3E%3Cg%20fill='%23d9b45c'%3E%3Ccircle%20cx='24'%20cy='13.6'%20r='1.6'/%3E%3Ccircle%20cx='120'%20cy='13.6'%20r='1.6'/%3E%3Ccircle%20cx='216'%20cy='13.6'%20r='1.6'/%3E%3C/g%3E%3Cg%20fill='%2316294f'%20stroke='%23eed488'%20stroke-width='.8'%3E%3Cpath%20d='M0%209.5L3.2%2013.5L0%2017.5L-3.2%2013.5Z'/%3E%3Cpath%20d='M48%209.5L51.2%2013.5L48%2017.5L44.8%2013.5Z'/%3E%3Cpath%20d='M96%209.5L99.2%2013.5L96%2017.5L92.8%2013.5Z'/%3E%3Cpath%20d='M144%209.5L147.2%2013.5L144%2017.5L140.8%2013.5Z'/%3E%3Cpath%20d='M192%209.5L195.2%2013.5L192%2017.5L188.8%2013.5Z'/%3E%3Cpath%20d='M240%209.5L243.2%2013.5L240%2017.5L236.8%2013.5Z'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='27'%20viewBox='0%200%20240%2027'%3E%3Cdefs%3E%3ClinearGradient%20id='gg'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%232a4176'/%3E%3Cstop%20offset='.55'%20stop-color='%2316294f'/%3E%3Cstop%20offset='1'%20stop-color='%230a1730'/%3E%3C/linearGradient%3E%3Cg%20id='s'%3E%3Cpath%20d='M10%200L7.07%202.93L7.07%207.07L2.93%207.07L0%2010L-2.93%207.07L-7.07%207.07L-7.07%202.93L-10%200L-7.07-2.93L-7.07-7.07L-2.93-7.07L0-10L2.93-7.07L7.07-7.07L7.07-2.93Z'/%3E%3C/g%3E%3Cg%20id='m'%20fill-rule='evenodd'%3E%3Cpath%20d='M-8.5%200A8.5%208.5%200%201%201%208.5%200A8.5%208.5%200%201%201-8.5%200ZM-3.6%200A6.8%206.8%200%201%201%2010%200A6.8%206.8%200%201%201-3.6%200Z'/%3E%3C/g%3E%3C/defs%3E%3Cg%20fill='%23fff3c4'%20fill-opacity='.45'%3E%3Cuse%20href='%23s'%20transform='translate(24%2015)'/%3E%3Cuse%20href='%23m'%20transform='translate(72%2015)'/%3E%3Cuse%20href='%23s'%20transform='translate(120%2015)'/%3E%3Cuse%20href='%23m'%20transform='translate(168%2015)%20rotate(180)'/%3E%3Cuse%20href='%23s'%20transform='translate(216%2015)'/%3E%3C/g%3E%3Cg%20fill='url(%23gg)'%20stroke='%23050d1f'%20stroke-width='.5'%3E%3Cuse%20href='%23s'%20transform='translate(24%2013.6)'/%3E%3Cuse%20href='%23m'%20transform='translate(72%2013.6)'/%3E%3Cuse%20href='%23s'%20transform='translate(120%2013.6)'/%3E%3Cuse%20href='%23m'%20transform='translate(168%2013.6)%20rotate(180)'/%3E%3Cuse%20href='%23s'%20transform='translate(216%2013.6)'/%3E%3C/g%3E%3Cg%20fill='%23d9b45c'%3E%3Ccircle%20cx='24'%20cy='13.6'%20r='1.6'/%3E%3Ccircle%20cx='120'%20cy='13.6'%20r='1.6'/%3E%3Ccircle%20cx='216'%20cy='13.6'%20r='1.6'/%3E%3C/g%3E%3Cg%20fill='%2316294f'%20stroke='%23eed488'%20stroke-width='.8'%3E%3Cpath%20d='M0%209.5L3.2%2013.5L0%2017.5L-3.2%2013.5Z'/%3E%3Cpath%20d='M48%209.5L51.2%2013.5L48%2017.5L44.8%2013.5Z'/%3E%3Cpath%20d='M96%209.5L99.2%2013.5L96%2017.5L92.8%2013.5Z'/%3E%3Cpath%20d='M144%209.5L147.2%2013.5L144%2017.5L140.8%2013.5Z'/%3E%3Cpath%20d='M192%209.5L195.2%2013.5L192%2017.5L188.8%2013.5Z'/%3E%3Cpath%20d='M240%209.5L243.2%2013.5L240%2017.5L236.8%2013.5Z'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='27'%20height='240'%20viewBox='0%200%2027%20240'%3E%3Cdefs%3E%3ClinearGradient%20id='gg'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%232a4176'/%3E%3Cstop%20offset='.55'%20stop-color='%2316294f'/%3E%3Cstop%20offset='1'%20stop-color='%230a1730'/%3E%3C/linearGradient%3E%3Cg%20id='s'%3E%3Cpath%20d='M10%200L7.07%202.93L7.07%207.07L2.93%207.07L0%2010L-2.93%207.07L-7.07%207.07L-7.07%202.93L-10%200L-7.07-2.93L-7.07-7.07L-2.93-7.07L0-10L2.93-7.07L7.07-7.07L7.07-2.93Z'/%3E%3C/g%3E%3Cg%20id='m'%20fill-rule='evenodd'%3E%3Cpath%20d='M-8.5%200A8.5%208.5%200%201%201%208.5%200A8.5%208.5%200%201%201-8.5%200ZM-3.6%200A6.8%206.8%200%201%201%2010%200A6.8%206.8%200%201%201-3.6%200Z'/%3E%3C/g%3E%3C/defs%3E%3Cg%20fill='%23fff3c4'%20fill-opacity='.45'%3E%3Cuse%20href='%23s'%20transform='translate(15%2024)'/%3E%3Cuse%20href='%23m'%20transform='translate(15%2072)%20rotate(90)'/%3E%3Cuse%20href='%23s'%20transform='translate(15%20120)'/%3E%3Cuse%20href='%23m'%20transform='translate(15%20168)%20rotate(270)'/%3E%3Cuse%20href='%23s'%20transform='translate(15%20216)'/%3E%3C/g%3E%3Cg%20fill='url(%23gg)'%20stroke='%23050d1f'%20stroke-width='.5'%3E%3Cuse%20href='%23s'%20transform='translate(13.6%2024)'/%3E%3Cuse%20href='%23m'%20transform='translate(13.6%2072)%20rotate(90)'/%3E%3Cuse%20href='%23s'%20transform='translate(13.6%20120)'/%3E%3Cuse%20href='%23m'%20transform='translate(13.6%20168)%20rotate(270)'/%3E%3Cuse%20href='%23s'%20transform='translate(13.6%20216)'/%3E%3C/g%3E%3Cg%20fill='%23d9b45c'%3E%3Ccircle%20cx='13.6'%20cy='24'%20r='1.6'/%3E%3Ccircle%20cx='13.6'%20cy='120'%20r='1.6'/%3E%3Ccircle%20cx='13.6'%20cy='216'%20r='1.6'/%3E%3C/g%3E%3Cg%20fill='%2316294f'%20stroke='%23eed488'%20stroke-width='.8'%3E%3Cpath%20d='M9.5%200L13.5%203.2L17.5%200L13.5%20-3.2Z'/%3E%3Cpath%20d='M9.5%2048L13.5%2051.2L17.5%2048L13.5%2044.8Z'/%3E%3Cpath%20d='M9.5%2096L13.5%2099.2L17.5%2096L13.5%2092.8Z'/%3E%3Cpath%20d='M9.5%20144L13.5%20147.2L17.5%20144L13.5%20140.8Z'/%3E%3Cpath%20d='M9.5%20192L13.5%20195.2L17.5%20192L13.5%20188.8Z'/%3E%3Cpath%20d='M9.5%20240L13.5%20243.2L17.5%20240L13.5%20236.8Z'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='27'%20height='240'%20viewBox='0%200%2027%20240'%3E%3Cdefs%3E%3ClinearGradient%20id='gg'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%232a4176'/%3E%3Cstop%20offset='.55'%20stop-color='%2316294f'/%3E%3Cstop%20offset='1'%20stop-color='%230a1730'/%3E%3C/linearGradient%3E%3Cg%20id='s'%3E%3Cpath%20d='M10%200L7.07%202.93L7.07%207.07L2.93%207.07L0%2010L-2.93%207.07L-7.07%207.07L-7.07%202.93L-10%200L-7.07-2.93L-7.07-7.07L-2.93-7.07L0-10L2.93-7.07L7.07-7.07L7.07-2.93Z'/%3E%3C/g%3E%3Cg%20id='m'%20fill-rule='evenodd'%3E%3Cpath%20d='M-8.5%200A8.5%208.5%200%201%201%208.5%200A8.5%208.5%200%201%201-8.5%200ZM-3.6%200A6.8%206.8%200%201%201%2010%200A6.8%206.8%200%201%201-3.6%200Z'/%3E%3C/g%3E%3C/defs%3E%3Cg%20fill='%23fff3c4'%20fill-opacity='.45'%3E%3Cuse%20href='%23s'%20transform='translate(15%2024)'/%3E%3Cuse%20href='%23m'%20transform='translate(15%2072)%20rotate(90)'/%3E%3Cuse%20href='%23s'%20transform='translate(15%20120)'/%3E%3Cuse%20href='%23m'%20transform='translate(15%20168)%20rotate(270)'/%3E%3Cuse%20href='%23s'%20transform='translate(15%20216)'/%3E%3C/g%3E%3Cg%20fill='url(%23gg)'%20stroke='%23050d1f'%20stroke-width='.5'%3E%3Cuse%20href='%23s'%20transform='translate(13.6%2024)'/%3E%3Cuse%20href='%23m'%20transform='translate(13.6%2072)%20rotate(90)'/%3E%3Cuse%20href='%23s'%20transform='translate(13.6%20120)'/%3E%3Cuse%20href='%23m'%20transform='translate(13.6%20168)%20rotate(270)'/%3E%3Cuse%20href='%23s'%20transform='translate(13.6%20216)'/%3E%3C/g%3E%3Cg%20fill='%23d9b45c'%3E%3Ccircle%20cx='13.6'%20cy='24'%20r='1.6'/%3E%3Ccircle%20cx='13.6'%20cy='120'%20r='1.6'/%3E%3Ccircle%20cx='13.6'%20cy='216'%20r='1.6'/%3E%3C/g%3E%3Cg%20fill='%2316294f'%20stroke='%23eed488'%20stroke-width='.8'%3E%3Cpath%20d='M9.5%200L13.5%203.2L17.5%200L13.5%20-3.2Z'/%3E%3Cpath%20d='M9.5%2048L13.5%2051.2L17.5%2048L13.5%2044.8Z'/%3E%3Cpath%20d='M9.5%2096L13.5%2099.2L17.5%2096L13.5%2092.8Z'/%3E%3Cpath%20d='M9.5%20144L13.5%20147.2L17.5%20144L13.5%20140.8Z'/%3E%3Cpath%20d='M9.5%20192L13.5%20195.2L17.5%20192L13.5%20188.8Z'/%3E%3Cpath%20d='M9.5%20240L13.5%20243.2L17.5%20240L13.5%20236.8Z'/%3E%3C/g%3E%3C/svg%3E"),
+          linear-gradient(180deg, #eed88f 0%, #d9b45c 22%, #b08a34 52%, #7c5f1e 85%, #54400f 100%),
+          linear-gradient(180deg, #54400f 0%, #7c5f1e 15%, #b08a34 48%, #d9b45c 78%, #eed88f 100%),
+          linear-gradient(90deg, #eed88f 0%, #b08a34 48%, #7c5f1e 85%, #54400f 100%),
+          linear-gradient(270deg, #eed88f 0%, #b08a34 48%, #7c5f1e 85%, #54400f 100%);
+        background-repeat:repeat-x, repeat-x, repeat-y, repeat-y, no-repeat, no-repeat, no-repeat, no-repeat;
+        background-position:top center, bottom center, left center, right center, top center, bottom center, left center, right center;
+        background-size:auto 27px, auto 27px, 27px calc(100% - 54px), 27px calc(100% - 54px), 100% 27px, 100% 27px, 27px calc(100% - 54px), 27px calc(100% - 54px);
+      }
+      /* No watermark print on the Cairo Nights felt (v63), same as
+         the Pharaonic table. */
+      html[data-table="t19"] .felt .felt-logos{ display:none; }
+      /* The deck HUD floats over the rim's top-left corner; on
+         shorter screens its label and round counter land ON the
+         wide gold band, so while this table is on, both sit on a
+         small dark navy plate and stay readable over the gold. */
+      html[data-table="t19"] .deck-hud .deck-label,
+      html[data-table="t19"] .deck-hud .round-count{
+        background:rgba(2,5,14,.88); border:1px solid rgba(201,162,74,.55);
+        border-radius:7px; padding:1px 8px; text-shadow:none;
+      }
+      /* The picker swatch for the Cairo Nights table: a thick
+         antique-gold rim with a navy inlay line around the navy felt. */
+      .sw-table.tt-19{ border:3px solid #c9a24a; box-shadow:inset 0 0 0 2px #4a380c, inset 0 0 0 5px #b08a34, inset 0 0 0 7px #101f42, inset 0 0 12px rgba(0,0,0,.5); }
+
 
       /* ===== APP SHAPE PERSONALITIES (v43) — «نطوّر كله»: the full-design
          treatment full-design sets get (shape variables, not just
@@ -1035,6 +1089,16 @@
          classic red — with gold-lapis corner accents (face block in
          the FACE DESIGNS section). */
       html[data-cards="c18"], .ct-18{ --face-bg:linear-gradient(170deg,#ffffff,#fffdf4 70%,#f7efdb); --face-ink:#14264f; --face-red:#b3202c; --face-line:#d9c58a; --face-ring:#fffdf6; --card-back-bg:repeating-linear-gradient(45deg, rgba(238,214,136,.07) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(238,214,136,.07) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #1a3a75 0%, #0c2250 48%, #040c22 100%); --card-back-frame:#e6c65c; --card-back-frame-soft:rgba(230,198,92,.55); --card-back-logo:#f5d97a; --card-radius-k:.09; }
+      /* c19 «ليالي القاهرة» (v63) — Cairo Nights cards, free for
+         everyone: midnight-navy backs woven with a faint gold
+         mashrabiya lattice, an antique-gold frame and the standing
+         framed «خسرانة» / KHASRANA branding in gold; a khatam-star
+         medallion crowns the frame and a crescent with its star
+         rests at its foot (the emblem rules further below). Faces
+         stay the standard readable print — warm white stock, deep
+         navy ink, classic red — with navy/gold corner accents
+         (face block in the FACE DESIGNS section). */
+      html[data-cards="c19"], .ct-19{ --face-bg:linear-gradient(170deg,#ffffff,#fffdf6 70%,#f6efdd); --face-ink:#14264d; --face-red:#b3202c; --face-line:#d9c58a; --face-ring:#fffdf6; --card-back-bg:repeating-linear-gradient(45deg, rgba(217,180,92,.09) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(217,180,92,.09) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #1d3565 0%, #0c1e42 48%, #03091c 100%); --card-back-frame:#dcb95e; --card-back-frame-soft:rgba(220,185,94,.55); --card-back-logo:#f2d98c; --card-radius-k:.09; }
       /* ===== FACE DESIGNS (v43) — the face half of every card style,
          driven by the SAME style id as the back (so it applies in hand,
          on the floor and in the picker previews, and rides the host's
@@ -1055,6 +1119,7 @@
       html[data-cards="c6"], .ct-6{ --face-dark:#2f2a16; --face-font:"Amiri", serif; --face-orn:"✦"; --face-orn-c:#96721c; --face-ace:"♛"; --face-ace-c:#96721c; --face-court:linear-gradient(165deg, rgba(217,182,74,.34), rgba(150,114,28,.10) 55%, rgba(217,182,74,.26)); --face-komi:#e8c33c; --face-komi-soft:rgba(232,195,60,.6); }
       html[data-cards="c11"], .ct-11{ --face-dark:#2b2110; --face-font:"Amiri", serif; --face-orn:"★"; --face-orn-c:#a37f16; --face-ace:"★"; --face-ace-c:#96721c; --face-court:linear-gradient(165deg, rgba(217,182,74,.36), rgba(163,127,22,.12) 55%, rgba(217,182,74,.28)); --face-komi:#ffcf3f; --face-komi-soft:rgba(255,207,63,.65); }
       html[data-cards="c18"], .ct-18{ --face-dark:#101f42; --face-font:"Amiri", serif; --face-orn:"☥"; --face-orn-c:#a8842a; --face-ace:"☥"; --face-ace-c:#8a6d1f; --face-court:linear-gradient(165deg, rgba(212,175,55,.30), rgba(18,41,92,.12) 55%, rgba(212,175,55,.20)); --face-komi:#e6c65c; --face-komi-soft:rgba(230,198,92,.6); }
+      html[data-cards="c19"], .ct-19{ --face-dark:#0d1b3d; --face-font:"Amiri", serif; --face-orn:"✦"; --face-orn-c:#a8842a; --face-ace:"☾"; --face-ace-c:#8a6d1f; --face-court:linear-gradient(165deg, rgba(201,162,74,.30), rgba(16,31,66,.12) 55%, rgba(201,162,74,.20)); --face-komi:#e6c65c; --face-komi-soft:rgba(230,198,92,.6); }
       /* Pharaonic back emblems (v60, enlarged v62): a large gold
          scarab with spread wings and a lapis cabochon, crowned by its
          sun disc at the head of the frame, and a bold Eye of Horus
@@ -1075,6 +1140,26 @@
         content:""; position:absolute; bottom:calc(var(--cw) * .005); left:50%; transform:translateX(-50%);
         width:calc(var(--cw) * .52); height:calc(var(--cw) * .24); pointer-events:none;
         background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='26'%20viewBox='0%200%2056%2026'%3E%3Cg%20fill='none'%20stroke='%23e9cd72'%20stroke-width='2.3'%20stroke-linecap='round'%3E%3Cpath%20d='M4%2013Q28-2%2052%2013Q28%2024%204%2013Z'/%3E%3Cpath%20d='M2.5%209.5Q28-4.5%2053.5%209.5'/%3E%3Cpath%20d='M20%2017.5V23M36%2017Q41%2022.5%2047.5%2019.5'/%3E%3C/g%3E%3Ccircle%20cx='28'%20cy='11.5'%20r='4.4'%20fill='%231a4fa0'%20stroke='%23e9cd72'%20stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+
+      /* Cairo Nights back emblems (v63): a gold khatam-star
+         medallion — the eight-pointed mashrabiya star inside a
+         double gold ring on a navy disc — at the head of the frame,
+         and a gold crescent moon with its small star at its foot,
+         both drawn as inline SVG (antique gold on the navy back, no
+         font dependency), on the live backs and the picker previews
+         alike. The frame itself gets a heavier gold line plus a
+         navy inlay ring, like the Pharaonic set. */
+      html[data-cards="c19"] .card.back .back-frame, .ct-19 .back-frame{ position:relative; border-width:2px; box-shadow:inset 0 0 0 3px rgba(29,53,101,.5), inset 0 0 16px rgba(0,0,0,.35); }
+      html[data-cards="c19"] .card.back .back-frame::before, .ct-19 .back-frame::before{
+        content:""; position:absolute; top:calc(var(--cw) * .01); left:50%; transform:translateX(-50%);
+        width:calc(var(--cw) * .68); height:calc(var(--cw) * .45); pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='72'%20height='48'%20viewBox='0%200%2072%2048'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23f9e79b'/%3E%3Cstop%20offset='.5'%20stop-color='%23dcba5e'/%3E%3Cstop%20offset='1'%20stop-color='%23a37f2a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle%20cx='36'%20cy='24'%20r='19'%20fill='%230a1a3d'%20stroke='url(%23g)'%20stroke-width='2.4'/%3E%3Ccircle%20cx='36'%20cy='24'%20r='15.5'%20fill='none'%20stroke='%23dcba5e'%20stroke-width='.8'%20opacity='.65'/%3E%3Cg%20transform='translate(36%2024)'%3E%3Cpath%20d='M11%200L7.78%203.22L7.78%207.78L3.22%207.78L0%2011L-3.22%207.78L-7.78%207.78L-7.78%203.22L-11%200L-7.78-3.22L-7.78-7.78L-3.22-7.78L0-11L3.22-7.78L7.78-7.78L7.78-3.22Z'%20fill='url(%23g)'%20stroke='%236e5410'%20stroke-width='.9'%20stroke-linejoin='round'/%3E%3Ccircle%20r='2.7'%20fill='%230a1a3d'%20stroke='%23f2d98c'%20stroke-width='.9'/%3E%3C/g%3E%3Ccircle%20cx='8'%20cy='24'%20r='1.7'%20fill='%23dcba5e'/%3E%3Ccircle%20cx='64'%20cy='24'%20r='1.7'%20fill='%23dcba5e'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+      html[data-cards="c19"] .card.back .back-frame::after, .ct-19 .back-frame::after{
+        content:""; position:absolute; bottom:calc(var(--cw) * .005); left:50%; transform:translateX(-50%);
+        width:calc(var(--cw) * .52); height:calc(var(--cw) * .24); pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='26'%20viewBox='0%200%2056%2026'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23f9e79b'/%3E%3Cstop%20offset='.5'%20stop-color='%23dcba5e'/%3E%3Cstop%20offset='1'%20stop-color='%23a37f2a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20transform='translate(24%2013)'%20fill-rule='evenodd'%3E%3Cpath%20d='M-8.5%200A8.5%208.5%200%201%201%208.5%200A8.5%208.5%200%201%201-8.5%200ZM-3.6%200A6.8%206.8%200%201%201%2010%200A6.8%206.8%200%201%201-3.6%200Z'%20fill='url(%23g)'/%3E%3C/g%3E%3Cg%20transform='translate(43%209)'%3E%3Cpath%20d='M4%200L2.83%201.17L2.83%202.83L1.17%202.83L0%204L-1.17%202.83L-2.83%202.83L-2.83%201.17L-4%200L-2.83-1.17L-2.83-2.83L-1.17-2.83L0-4L1.17-2.83L2.83-2.83L2.83-1.17Z'%20fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
       }
 
       /* ================= APP THEMES (مظهر التطبيق) =================
@@ -1098,6 +1183,14 @@
          Every rule is scoped to html[data-app="a13"], so picking any
          other app style removes the skin completely. */
       html[data-app="a13"]{ --gold:#d4af37; --gold-2:#eed688; --gold-3:#faefc4; --gold-dim:#8a6d1f; --panel-line:rgba(212,175,55,.42); --pri-a:#f7e08a; --pri-b:#d4af37; --pri-c:#8a6d1f; --ui-deep-hi:#1d3f83; --ui-deep-a:#0a1c42; --ui-deep-b:#050f26; --bg-tint:rgba(18,38,84,.55); --btn-radius:999px; --panel-radius:18px; --panel-border-w:2px; --choice-radius:14px; --ui-border-style:solid; --card-radius-k:.09; --ui-pattern:repeating-linear-gradient(45deg, rgba(238,214,136,.05) 0 2px, transparent 2px 22px), repeating-linear-gradient(-45deg, rgba(238,214,136,.05) 0 2px, transparent 2px 22px); }
+      /* a14 «ليالي القاهرة» (v63) — Cairo Nights app style, free for
+         everyone: antique gold + midnight navy over deep navy
+         sheets. Beyond the color family it carries the old-Cairo
+         arch treatment in the skin blocks right below: primary
+         buttons and the ☰ button become gold arch doorways ringed
+         with navy. Every rule is scoped to html[data-app="a14"], so
+         picking any other app style removes the skin completely. */
+      html[data-app="a14"]{ --gold:#c9a24a; --gold-2:#e8cf85; --gold-3:#f7ecc8; --gold-dim:#8a6d2f; --panel-line:rgba(201,162,74,.42); --pri-a:#eed488; --pri-b:#c9a24a; --pri-c:#8a6d2f; --ui-deep-hi:#1e3565; --ui-deep-a:#0a1730; --ui-deep-b:#040a1a; --bg-tint:rgba(16,30,64,.55); --btn-radius:999px; --panel-radius:18px; --panel-border-w:2px; --choice-radius:14px; --ui-border-style:solid; --card-radius-k:.09; --ui-pattern:repeating-linear-gradient(45deg, rgba(232,207,133,.05) 0 2px, transparent 2px 22px), repeating-linear-gradient(-45deg, rgba(232,207,133,.05) 0 2px, transparent 2px 22px); }
       /* ===== Pharaonic cartouche skin (v60, a13 only) =====
          Primary buttons: a polished-gold cartouche — gold pill, a
          lapis inlay ring inside the rim, and a small ankh carved at
@@ -1214,6 +1307,137 @@
         background:
           repeating-conic-gradient(from -6deg, rgba(46,32,2,.85) 0deg 1.6deg, rgba(46,32,2,0) 1.6deg 30deg),
           repeating-conic-gradient(from 0deg, #e9cd72 0deg 17deg, #17509e 17deg 27deg, #b8912f 27deg 43deg, #0d2a5c 43deg 52deg, #d4af37 52deg 60deg);
+        background-origin:border-box;
+        -webkit-mask:linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite:xor; mask-composite:exclude;
+        filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));
+      }
+
+      /* ===== Cairo Nights arch skin (v63, a14 only) =====
+         The old-Cairo doorway treatment: primary buttons become
+         antique-gold arch plaques — a fully rounded arch top over
+         straight sides, a navy inlay ring inside the rim, a faint
+         mashrabiya lattice woven into the gold, and a small star at
+         each end of the label. Seat name pills (mine AND the
+         opponents') wear the same gold with the navy ring, the home
+         sheet turns deep midnight navy, the ☰ button becomes a
+         little gold doorway and the deck counter a gold plaque,
+         secondary buttons go navy with gold trim, and the sticky
+         action bar gets a navy ground + gold rim. */
+      html[data-app="a14"] .btn.primary{
+        border:1.5px solid #f7ecc8; color:#241a02; border-radius:999px 999px 14px 14px;
+        background:
+          url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='18'%20height='18'%20viewBox='0%200%2018%2018'%3E%3Cpath%20d='M15%209L13.24%2010.76L13.24%2013.24L10.76%2013.24L9%2015L7.24%2013.24L4.76%2013.24L4.76%2010.76L3%209L4.76%207.24L4.76%204.76L7.24%204.76L9%203L10.76%204.76L13.24%204.76L13.24%207.24Z'%20fill='none'%20stroke='%23241a02'%20stroke-opacity='.16'%20stroke-width='1'/%3E%3C/svg%3E") center / 18px 18px repeat,
+          linear-gradient(180deg, var(--pri-a), var(--pri-b) 62%, var(--pri-c));
+        box-shadow:inset 0 0 0 2px rgba(10,23,48,.8), inset 0 0 0 4.5px rgba(238,212,136,.85), inset 0 1px 0 rgba(255,255,255,.55), 0 5px 18px rgba(201,162,74,.35);
+      }
+      html[data-app="a14"] .btn.primary::before,
+      html[data-app="a14"] .btn.primary::after{
+        content:"✦"; font-size:11px; line-height:1; color:rgba(10,23,48,.75); margin:0 7px; vertical-align:1px;
+      }
+      html[data-app="a14"] .btn:not(.primary){
+        background:linear-gradient(180deg, rgba(30,53,101,.55), rgba(8,20,44,.55));
+        border-color:rgba(201,162,74,.65); color:var(--gold-3);
+      }
+      html[data-app="a14"] .btn:not(.primary):hover{ background:linear-gradient(180deg, rgba(30,53,101,.75), rgba(8,20,44,.7)); }
+      html[data-app="a14"] .name-pill, html[data-app="a14"] .name-pill.gold{
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 62%, var(--pri-c));
+        color:#241a02; border:1.5px solid #f7ecc8;
+        box-shadow:inset 0 0 0 2px rgba(10,23,48,.55), 0 3px 10px rgba(0,0,0,.5);
+      }
+      html[data-app="a14"] .name-pill .turn-dot{ background:#0a1730; box-shadow:none; }
+      html[data-app="a14"] .seat.active .name-pill .turn-dot{ background:#0a1730; box-shadow:0 0 7px rgba(10,23,48,.8); }
+      html[data-app="a14"] .start-sheet{
+        background:
+          radial-gradient(120% 52% at 50% -8%, rgba(30,53,101,.5), rgba(30,53,101,0) 60%),
+          radial-gradient(90% 38% at 50% 112%, rgba(201,162,74,.18), rgba(201,162,74,0) 62%),
+          linear-gradient(180deg, #0a1730, #040a1a 55%, #02060f);
+      }
+      html[data-app="a14"] .menu-btn{
+        border-radius:999px 999px 10px 10px;
+        background:radial-gradient(circle at 34% 28%, #eed488, #c9a24a 62%, #8a6d2f);
+        color:#241a02; border:1.5px solid #f7ecc8;
+        box-shadow:inset 0 0 0 2px rgba(10,23,48,.55), inset 0 0 0 5px rgba(238,212,136,.45), 0 0 0 2px #6e5410, 0 4px 14px rgba(0,0,0,.5);
+      }
+      html[data-app="a14"] .deck-hud .deck-card{
+        background:linear-gradient(170deg, #eed488, #c9a24a 62%, #96702a);
+        color:#241a02; border:1.5px solid #f7ecc8; box-shadow:0 6px 14px rgba(0,0,0,.55), inset 0 0 0 2.5px rgba(10,23,48,.65), inset 0 0 0 5px rgba(238,212,136,.4);
+      }
+      html[data-app="a14"] .actions{
+        background:rgba(3,8,20,.94); border-color:rgba(201,162,74,.65);
+      }
+      html[data-app="a14"] .choice.selected{
+        border-color:var(--gold); background:linear-gradient(180deg, rgba(30,53,101,.5), rgba(201,162,74,.14));
+        box-shadow:0 0 0 1px var(--gold), inset 0 0 0 2px rgba(10,23,48,.35);
+      }
+      html[data-app="a14"] .avatar{ border-color:#e8cf85; }
+      /* The home screen's own play buttons join the arch skin:
+         «العب مع الكمبيوتر» becomes the gold arch plaque, «العب
+         أونلاين» a navy arch panel with gold trim, and the
+         sub-buttons get the navy ground — all only while a14 is
+         the app style. */
+      html[data-app="a14"] .home-play.cpu{
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 60%, var(--pri-c));
+        color:#241a02; border-color:#f7ecc8; text-shadow:none; border-radius:999px 999px 13px 13px;
+        box-shadow:inset 0 0 0 2px rgba(10,23,48,.8), inset 0 0 0 4.5px rgba(238,212,136,.85), inset 0 1px 0 rgba(255,255,255,.55), 0 8px 18px rgba(0,0,0,.45);
+      }
+      html[data-app="a14"] .home-play.cpu svg{ color:#0a1730; }
+      html[data-app="a14"] .home-play.online{
+        background:linear-gradient(180deg, #1e3565, #0a1730 60%, #040a1a);
+        color:var(--gold-3); border-color:rgba(201,162,74,.8); border-radius:999px 999px 13px 13px;
+        box-shadow:inset 0 0 0 2px rgba(201,162,74,.3), 0 8px 18px rgba(0,0,0,.45);
+      }
+      html[data-app="a14"] .home-sub-btn{
+        background:rgba(16,31,66,.45); border-color:rgba(201,162,74,.45); color:var(--gold-3);
+      }
+
+      /* ===== Cairo Nights skin, second pass (v63, a14 only) =====
+         Everything else the chrome wears, so NO element stays dark
+         or plain while the Cairo Nights app style is on: the
+         captured-count chips become gold plaques, the deck label
+         and round counter take the gold / navy print, the setup
+         choices and the compact cycler arrows join the navy-and-
+         gold family, the account chip becomes a navy plaque — and
+         every table seat's avatar wears a Cairo MEDALLION frame: a
+         thick antique-gold ring woven with navy mashrabiya stars
+         and engraved ticks, sitting UNDER the «ملك الخسرانة»
+         crown / laurel / glow, which keep stacking on top of it so
+         the king still reads as special. */
+      html[data-app="a14"] .seat-pile{
+        background:linear-gradient(180deg, #eed488, #c9a24a 62%, #96702a);
+        color:#241a02; border:1.5px solid #f7ecc8;
+        box-shadow:inset 0 0 0 2px rgba(10,23,48,.5), 0 3px 8px rgba(0,0,0,.5);
+      }
+      html[data-app="a14"] .deck-hud .deck-label{ color:var(--gold-3); }
+      html[data-app="a14"] .deck-hud .round-count{ color:#a9b8d8; }
+      html[data-app="a14"] .deck-hud .round-count b{ color:var(--gold-2); }
+      html[data-app="a14"] .choice{
+        background:rgba(16,31,66,.35); border-color:rgba(201,162,74,.45); color:var(--gold-3);
+      }
+      html[data-app="a14"] .ap-arrow{
+        background:linear-gradient(180deg, rgba(30,53,101,.55), rgba(8,20,44,.55));
+        border-color:rgba(201,162,74,.65); color:var(--gold-3);
+      }
+      html[data-app="a14"] .acct-chip{
+        background:linear-gradient(180deg, rgba(30,53,101,.5), rgba(8,20,44,.5));
+        border-color:rgba(201,162,74,.7); color:var(--gold-3);
+        box-shadow:inset 0 0 0 2px rgba(201,162,74,.22);
+      }
+      html[data-app="a14"] .seat .avatar{
+        border-color:#c9a24a;
+        box-shadow:0 0 0 2px #0a1730, 0 0 0 3.5px #ecd084, 0 0 0 5.5px #6e5410, 0 6px 18px rgba(0,0,0,.65), inset 0 -4px 8px rgba(0,0,0,.25);
+      }
+      html[data-app="a14"] .seat.active .avatar{
+        box-shadow:0 0 0 2px #0a1730, 0 0 0 3.5px #ffe97a, 0 0 0 5.5px #6e5410, 0 0 30px rgba(255,217,77,.75), 0 6px 18px rgba(0,0,0,.65), inset 0 -4px 8px rgba(0,0,0,.25);
+      }
+      html[data-app="a14"] .seat .av-wrap::before{
+        content:""; position:absolute; inset:-11px; border-radius:50%; z-index:0; pointer-events:none;
+        border:6.5px solid transparent;
+        background:
+          url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='15'%20height='15'%20viewBox='0%200%2015%2015'%3E%3Cpath%20d='M12.5%207.5L11%209L11%2011L9%2011L7.5%2012.5L6%2011L4%2011L4%209L2.5%207.5L4%206L4%204L6%204L7.5%202.5L9%204L11%204L11%206Z'%20fill='%23060d1f'%20fill-opacity='.45'/%3E%3C/svg%3E"),
+          repeating-conic-gradient(from -6deg, rgba(20,14,1,.85) 0deg 1.6deg, rgba(20,14,1,0) 1.6deg 30deg),
+          repeating-conic-gradient(from 0deg, #dcb95e 0deg 17deg, #12295c 17deg 27deg, #a8842f 27deg 43deg, #0a1a3d 43deg 52deg, #c9a24a 52deg 60deg);
+        background-size:15px 15px, auto, auto;
         background-origin:border-box;
         -webkit-mask:linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
         -webkit-mask-composite:xor; mask-composite:exclude;
@@ -2694,9 +2918,9 @@
            back to the default BEFORE first paint, so there is no flash
            of a dead style, and the fallback is written back so the
            removed ID never lingers in storage. */
-        if (!/^t(1|2|3|4|5|6|7|8|10|11|18)$/.test(_tt || "")) _tt = "t1";
-        if (!/^c(1|2|3|4|5|6|11|18)$/.test(_ct || "")) _ct = "c1";
-        if (!/^a(1|2|3|4|5|6|13)$/.test(_at || "")) _at = "a1";
+        if (!/^t(1|2|3|4|5|6|7|8|10|11|18|19)$/.test(_tt || "")) _tt = "t1";
+        if (!/^c(1|2|3|4|5|6|11|18|19)$/.test(_ct || "")) _ct = "c1";
+        if (!/^a(1|2|3|4|5|6|13|14)$/.test(_at || "")) _at = "a1";
         try {
           if (localStorage.getItem("khasrana_table_theme") !== _tt) localStorage.setItem("khasrana_table_theme", _tt);
           if (localStorage.getItem("khasrana_card_theme") !== _ct) localStorage.setItem("khasrana_card_theme", _ct);
@@ -8106,7 +8330,8 @@
       { id: "t7", name: "ذهبي رملي" }, { id: "t8", name: "فيروزي" },
       { id: "t10", name: "خشب كلاسيك" },
       { id: "t11", name: "قاعة الأبطال", lock: "win50" },   // exclusive: opens with the «٥٠ انتصار» award
-      { id: "t18", name: "الفرعوني" }   // Pharaonic Royal (v60) — free for everyone, no lock
+      { id: "t18", name: "الفرعوني" },   // Pharaonic Royal (v60) — free for everyone, no lock
+      { id: "t19", name: "ليالي القاهرة" }   // Cairo Nights (v63) — free for everyone, no lock
     ];
     /* v61 prune: «وردي هادي», «نيون أركيد», «عتيق», «أبيض مينيمال», the pastel
        trio and the rank sets left the catalog; IDs stay stable and a
@@ -8116,7 +8341,8 @@
       { id: "c3", name: "أحمر كلاسيك" }, { id: "c4", name: "أزرق محيطي" },
       { id: "c5", name: "بنفسجي ملكي" }, { id: "c6", name: "ذهبي فاخر" },
       { id: "c11", name: "ذهبي الأبطال", lock: "win25" },   // exclusive: opens with the «٢٥ انتصار» award
-      { id: "c18", name: "الفرعوني" }   // Pharaonic Royal (v60) — free for everyone, no lock
+      { id: "c18", name: "الفرعوني" },   // Pharaonic Royal (v60) — free for everyone, no lock
+      { id: "c19", name: "ليالي القاهرة" }   // Cairo Nights (v63) — free for everyone, no lock
     ];
     function validTheme(list, id){
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return id;
@@ -8238,7 +8464,8 @@
       { id: "a4", name: "بنفسجي ملكي", dots: ["#2c1c49", "#9a7bd0", "#cdbcf2"] },
       { id: "a5", name: "أسود وذهبي", dots: ["#1a1608", "#d9b64a", "#ecd284"] },
       { id: "a6", name: "زيتي ذهبي", dots: ["#2e2c10", "#9c9a3f", "#d8d488"] },
-      { id: "a13", name: "الفرعوني", dots: ["#0a1c42", "#d4af37", "#eed688"] }   // Pharaonic Royal (v60) — free for everyone, no lock
+      { id: "a13", name: "الفرعوني", dots: ["#0a1c42", "#d4af37", "#eed688"] },   // Pharaonic Royal (v60) — free for everyone, no lock
+      { id: "a14", name: "ليالي القاهرة", dots: ["#0a1730", "#c9a24a", "#e8cf85"] }   // Cairo Nights (v63) — free for everyone, no lock
       // v61 prune: the pastel trio (a7–a9) and the rank sets (a10–a12) left this
       // catalog too; a removed pick falls back to a1 through validTheme().
     ];
@@ -8293,7 +8520,9 @@
        designs land; «الفرعوني» is the first. */
     var COMPLETE_DESIGNS = [
       { id: "pharaonic", name: "الفرعوني", table: "t18", cards: "c18", app: "a13",
-        desc: "تصميم كامل: طاولة هيروغليفية + ورق لازوردي بالجعران وعين حورس + شكل التطبيق الذهبي" }
+        desc: "تصميم كامل: طاولة هيروغليفية + ورق لازوردي بالجعران وعين حورس + شكل التطبيق الذهبي" },
+      { id: "cairo", name: "ليالي القاهرة", table: "t19", cards: "c19", app: "a14",
+        desc: "تصميم كامل: طاولة كحلية بحافة مشربية ذهبية نجوم وأهلة + ورق كحلي بنجمة المشربية وهلالها + شكل التطبيق بأزرار على هيئة عقود القاهرة القديمة" }
     ];
     function bundleActive(d){ return tableTheme === d.table && cardTheme === d.cards && appTheme === d.app; }
     function paintBundleGrid(){
@@ -9885,7 +10114,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 62;
+    var APP_VERSION = 63;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
