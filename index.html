@@ -4027,6 +4027,16 @@
         background:linear-gradient(180deg, rgba(228,87,61,.38), rgba(228,87,61,.14));
         border-color:#ff8a70; color:#ffe9e2;
       }
+      /* v80: the joining state — from the tap until the mic answers
+         (permission granted or refused), the button shows it is
+         working instead of sitting silent, and it is disabled so a
+         second tap cannot stack a second request. */
+      .mic-btn.voice-joining{
+        background:linear-gradient(180deg, rgba(201,162,39,.45), rgba(201,162,39,.16));
+        border-color:var(--gold); color:#fff3c4;
+        animation:pulse 1.1s infinite;
+      }
+      .mic-btn[disabled]{ cursor:wait; }
       .seat .avatar.speaking{
         box-shadow:0 0 0 3px #43d17c, 0 0 22px rgba(67,209,124,.85), 0 6px 18px rgba(0,0,0,.6);
       }
@@ -8307,6 +8317,54 @@
       /* (5) the empty leaderboard's crown stays glued to its word —
          the same nowrap treatment the king title got in v77. */
       .lb-nw{ white-space:nowrap; }
+
+      /* ================= v80 — stability package 2 =================
+         Short-screen setup: the v77/v78 compaction fit «ابدأ اللعب»
+         at 844 and ~700, but at 640 the button still sat ~67px below
+         the fold and at 568 ~139px. Under a height breakpoint the
+         setup (and only the setup) goes compact — tighter section
+         rhythm, seat cards and difficulty-ladder rows — so the whole
+         screen fits at 390×568 with no scrolling. Taller screens keep
+         the exact v79 spacing. */
+      @media (max-height:680px){
+        #startSetup .setup-head{ padding-top:calc(3px + env(safe-area-inset-top)); padding-bottom:3px; }
+        #startSetup .view-body{ padding:2px 12px calc(4px + env(safe-area-inset-bottom)); }
+        #startSetup .start-sub{ font-size:10.5px; line-height:1.35; margin:0 0 1px; }
+        #startSetup .start-sec{ margin:3px 0 1px; font-size:11px; }
+        #countChoices{ gap:4px; }
+        #countChoices .choice{ padding:2px 8px; }
+        #countChoices .mini-table{ width:40px; height:28px; margin-bottom:3px; }
+        #countChoices .choice-name{ font-size:14px; }
+        #countChoices .choice-desc{ font-size:10px; line-height:1.3; }
+        #diffChoices{ gap:4px; }
+        #diffChoices .choice{ padding:3px 8px; padding-inline-end:64px; }
+        #diffChoices .choice-name{ font-size:13.5px; }
+        #diffChoices .choice-desc{ font-size:10px; line-height:1.28; margin-top:0; }
+        #diffChoices .choice::after{ top:4px; inset-inline-end:8px; font-size:10.5px; }
+        #targetChoices{ padding:2px; }
+        #targetChoices .choice{ padding:2px; }
+        #targetChoices .choice-name{ font-size:14px; }
+        #targetChoices .choice-desc{ font-size:9.5px; margin-top:0; }
+        #startSetup .start-go{ margin-top:4px; padding:6px 22px; font-size:16px; }
+      }
+      /* The tightest screens (≤600px tall): the difficulty ladder's
+         long descriptions clamp to two lines — the level names and
+         the selected state stay fully visible, and the start button
+         lands above the fold. */
+      @media (max-height:600px){
+        #diffChoices .choice-desc{
+          display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+        }
+        #countChoices .mini-table{ width:36px; height:24px; margin-bottom:2px; }
+        /* The target section's explainer line is the one piece of
+           prose this screen can spare at the shortest heights (the
+           same sentence lives in the rules and on the table's target
+           note); the target choices themselves stay fully visible. */
+        #startSetup .target-sub{ display:none; }
+        #startSetup .view-body{ padding-bottom:calc(1px + env(safe-area-inset-bottom)); }
+        #startSetup .setup-head{ padding-bottom:2px; }
+        #startSetup .start-go{ margin-top:2px; }
+      }
     </style>
     <script>
       /* Apply the saved appearance (table + card themes) before first paint,
@@ -8731,7 +8789,7 @@
           </div>
 
           <div class="start-sec">هدف الماتش</div>
-          <p class="start-sub">اللي يوصل لهدف الخسارة الأول يخسر الماتش — وصاحب أقل خسارة هو الكسبان.</p>
+          <p class="start-sub target-sub">اللي يوصل لهدف الخسارة الأول يخسر الماتش — وصاحب أقل خسارة هو الكسبان.</p>
           <div class="choice-row tt-row" id="targetChoices" role="group" aria-label="هدف الماتش">
             <button type="button" class="choice target-choice" data-target="50">
               <span class="choice-name">50</span>
@@ -8926,7 +8984,7 @@
               <div class="start-sec">لوبي الغرفة</div>
             </div>
             <div class="view-body">
-            <div class="start-sec">غرفتك جاهزة — ابعث الكود لصحابك</div>
+            <div class="start-sec" id="lobbyHeadMsg">غرفتك جاهزة — ابعث الكود لصحابك</div>
             <div class="lobby-code" id="lobbyCode">----</div>
             <button class="btn" id="copyCodeBtn" type="button">📋 نسخ الكود</button>
             <p class="online-status" id="copyNote"></p>
@@ -9050,7 +9108,7 @@
         <div class="voice-diag" id="voiceDiagGame" dir="ltr"></div>
 
         <div class="actions">
-          <div class="hint" id="hint">دبل كليك على ورقة من إيدك عشان تلعبها.</div>
+          <div class="hint" id="hint" aria-live="polite">دبل كليك على ورقة من إيدك عشان تلعبها.</div>
           <button class="btn primary" id="suggestBtn" type="button" disabled>اقترح أكلة</button>
           <button class="btn primary" id="confirmBtn" type="button" style="display:none">تأكيد الأكلة</button>
           <button class="btn" id="cancelSuggestBtn" type="button" style="display:none">إلغاء</button>
@@ -10307,6 +10365,7 @@
 
     function startMatch(){
       scatterFeltLogos();   // every new match gets a fresh felt scatter
+      logs = []; renderLog();   // v80: «اللي حصل» belongs to THIS match only — a new match starts with an empty log (QA-02)
       S = newState();
       S.players = buildPlayers();
       S.round = 0;
@@ -10888,6 +10947,12 @@
         el.style.zIndex = (selCard && selCard.id === c.id) ? 30 : i + 1;
         el.setAttribute("role", "button");
         el.setAttribute("aria-label", "ورقة في إيدك: " + cardName(c));
+        // v80: the forced-Basra lock is a programmatic state too, not
+        // only a dimmer picture — locked cards expose aria-disabled
+        // (they stay tappable so the tap can still explain the lock),
+        // and the forced card's label says it is the one to play.
+        if (myForced.length && forcedIds[c.id]) el.setAttribute("aria-label", "ورقة في إيدك: " + cardName(c) + " — دي ورقة البصرة الإجباري، العبها");
+        else if (myForced.length){ el.setAttribute("aria-disabled", "true"); el.setAttribute("aria-label", "ورقة في إيدك: " + cardName(c) + " — مقفولة، عندك بصرة إجباري"); }
         el.tabIndex = 0;
         el.addEventListener("click", function(){
           var now = Date.now();
@@ -11094,7 +11159,7 @@
       var inForced = myForced && myForced.length > 0;
       if (!selCard){
         hint.textContent = inForced
-          ? "عندك بصرة إجباري! دبل كليك على الورقة المضيئة بالأحمر — غيرها مقفول."
+          ? "عندك بصرة إجباري! الورقة اللي تقدر تلعبها: " + myForced.map(function(c){ return "الـ" + cardName(c); }).join(" أو ") + " — دبل كليك عليها، وباقي ورقك مقفول."
           : "دبل كليك على أي ورقة من إيدك عشان تلعبها على طول — النظام هينفّذ اللي يطلع منها: أكلة، أو بصرة، أو رمية على الأرض.";
         return;
       }
@@ -11610,7 +11675,7 @@
         // this screen only. Rounds inside the same match keep the scatter;
         // matchOver (or falling back to the lobby) rearms the next one.
         if (m.phase === "matchOver") feltOnlineMatch = false;
-        else if (m.phase === "playing" && !feltOnlineMatch){ feltOnlineMatch = true; scatterFeltLogos(); onlineOppBasras = 0; }
+        else if (m.phase === "playing" && !feltOnlineMatch){ feltOnlineMatch = true; scatterFeltLogos(); onlineOppBasras = 0; logs = []; renderLog(); }
         if (typeof rtSetPresence === "function") rtSetPresence("in-room", roomCode);
         refreshRoomUI();
         if (reconnecting){ stopReconnect(); }
@@ -11651,6 +11716,25 @@
     }
 
     /* ---------- Lobby ---------- */
+    /* v80: the lobby payload carries no @username, so seatDispName
+       could never disambiguate two same-named accounts here (v78
+       fixed the in-game state, which does carry one). Fill each
+       seat's username from what this client already knows — my own
+       from my profile, the others from the presence map by uid —
+       display only; a seat whose username cannot be resolved keeps
+       exactly the v79 rendering. */
+    function lobbyFillUsernames(seats){
+      if (!seats) return;
+      for (var i = 0; i < seats.length; i++){
+        var s = seats[i];
+        if (!s || !s.name || s.username) continue;
+        if (i === mySeat && typeof acctProfile !== "undefined" && acctProfile && acctProfile.username){
+          s.username = acctProfile.username;
+        } else if (s.uid && typeof presMap !== "undefined" && presMap[s.uid] && presMap[s.uid].username){
+          s.username = presMap[s.uid].username;
+        }
+      }
+    }
     function renderLobby(m){
       lobbyData = m;
       if (m.code) roomCode = m.code;
@@ -11659,6 +11743,11 @@
       showLobbyView();
       $("lobbyCode").textContent = roomCode || "----";
       setLobbyErr("");
+      // v80: a voice failure from a few seconds ago survives this
+      // re-render — the blanket clear above used to wipe the mic
+      // error before it could be read whenever a lobby update landed
+      // right after the tap.
+      if (typeof voiceErrText !== "undefined" && voiceErrText && Date.now() - voiceErrAt < 6000) setLobbyErr(voiceErrText);
       if (typeof m.listed === "boolean"){
         $("lobbyListed").textContent = m.listed
           ? "غرفة عامة — ظاهرة في قائمة «الغرف المفتوحة» لأي حد"
@@ -11673,6 +11762,7 @@
       // means the classic 100.
       roomTarget = (typeof m.target === "number" && (m.target === 50 || m.target === 150 || m.target === 200)) ? m.target : 100;
       $("lobbyTarget").textContent = "الهدف: " + roomTarget;
+      lobbyFillUsernames(m.seats);
       var joinedCount = 0;
       var list = $("lobbySeats"); list.innerHTML = "";
       for (var i = 0; i < roomSize; i++){
@@ -11717,6 +11807,19 @@
           })(s);
         }
         list.appendChild(row);
+      }
+      // v80: the lobby header speaks to MY role — the host is told to
+      // share the code; a guest who joined by code is told he is in
+      // and waiting on the host (the host's «غرفتك جاهزة» line shown
+      // to a guest was QA UX-01). Re-painted on every lobby update,
+      // so it follows the room as it fills.
+      var headMsg = $("lobbyHeadMsg");
+      if (headMsg){
+        headMsg.textContent = (mySeat === roomHost)
+          ? "غرفتك جاهزة — ابعث الكود لصحابك"
+          : (joinedCount >= roomSize
+              ? "الغرفة اكتملت — مستنيين الهوست يبدأ اللعب"
+              : "انضممت للغرفة — مستنيين الهوست يبدأ");
       }
       var startBtn = $("lobbyStartBtn");
       if (mySeat === roomHost){
@@ -12147,6 +12250,11 @@
         el.style.zIndex = (selCard && selCard.id === c.id) ? 30 : i + 1;
         el.setAttribute("role", "button");
         el.setAttribute("aria-label", "ورقة في إيدك: " + cardName(c));
+        // v80: same programmatic lock as the computer game — during a
+        // forced Basra the dimmed cards expose aria-disabled, and the
+        // forced card's label names it as the one to play.
+        if (hasForced && forcedIds[c.id]) el.setAttribute("aria-label", "ورقة في إيدك: " + cardName(c) + " — دي ورقة البصرة الإجباري، العبها");
+        else if (hasForced){ el.setAttribute("aria-disabled", "true"); el.setAttribute("aria-label", "ورقة في إيدك: " + cardName(c) + " — مقفولة، عندك بصرة إجباري"); }
         el.tabIndex = 0;
         el.addEventListener("click", function(){
           var now = Date.now();
@@ -12242,9 +12350,13 @@
         return;
       }
       if ((O.forced || []).length){
-        hint.textContent = !selCard
-          ? "عندك بصرة إجباري! دبل كليك على الورقة المضيئة بالأحمر — غيرها مقفول."
-          : "دبل كليك على الـ" + cardName(selCard) + " عشان تلمّ الأرض كلها — بصرة إجباري، " + (captureBasraPts(selCard, O.floor || []) || 10) + " خسارة عليك.";
+        if (!selCard){
+          var fNames = (O.yourHand || []).filter(function(c){ return (O.forced || []).indexOf(c.id) !== -1; })
+            .map(function(c){ return "الـ" + cardName(c); }).join(" أو ");
+          hint.textContent = "عندك بصرة إجباري! الورقة اللي تقدر تلعبها: " + (fNames || "الورقة المضيئة بالأحمر") + " — دبل كليك عليها، وباقي ورقك مقفول.";
+        } else {
+          hint.textContent = "دبل كليك على الـ" + cardName(selCard) + " عشان تلمّ الأرض كلها — بصرة إجباري، " + (captureBasraPts(selCard, O.floor || []) || 10) + " خسارة عليك.";
+        }
         return;
       }
       if (!selCard){
@@ -13188,6 +13300,14 @@
     var voiceDiag = {};                // absSeat -> { state, relay } last ICE state per player + whether a relay candidate ever arrived (diagnostics line)
     var myAnalyser = null, voiceTickInt = null;
     var VOICE_ERR = "مش قادر أوصل للمايك — ادّي اللعبة إذن المايك وجرب تاني";
+    /* v80 — mic BUTTON state only (the voice flow itself is untouched):
+       voiceJoining is true from the tap until getUserMedia answers, so
+       the button can show a joining state instead of sitting silent;
+       voiceErrText/voiceErrAt remember the last failure for a few
+       seconds so a lobby re-render landing a split second later
+       cannot wipe the message before it is read. */
+    var voiceJoining = false;
+    var voiceErrText = "", voiceErrAt = 0;
     /* Google STUN plus TWO independent free TURN relays: Open Relay
        (UDP, TCP and TLS) and FreeTURN (UDP, TCP and TLS). Direct peer
        paths are blocked on many mobile networks (CGNAT — no direct
@@ -13318,9 +13438,22 @@
     function voiceSupported(){
       return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.RTCPeerConnection);
     }
-    function voiceShowErr(){
-      if (!$("lobbyView").hidden) setLobbyErr(VOICE_ERR);
-      else banner(VOICE_ERR, "forced-b");
+    function voiceShowErr(msg){
+      msg = msg || VOICE_ERR;
+      voiceErrText = msg; voiceErrAt = Date.now();
+      if (!$("lobbyView").hidden) setLobbyErr(msg);
+      else banner(msg, "forced-b");
+    }
+    /* v80: name the actual failure in one short line — a refused
+       permission, a missing microphone and a busy microphone are
+       three different problems with three different fixes, and the
+       old single message hid which one happened. */
+    function voiceErrFor(err){
+      var n = (err && err.name) || "";
+      if (n === "NotAllowedError" || n === "SecurityError") return "إذن المايك مرفوض — فعّل إذن المايك للعبة من إعدادات المتصفح وجرّب تاني";
+      if (n === "NotFoundError" || n === "DevicesNotFoundError" || n === "OverconstrainedError") return "ملقيناش مايك على الجهاز ده — وصّل مايك وجرّب تاني";
+      if (n === "NotReadableError" || n === "TrackStartError") return "المايك مشغول في برنامج تاني — اقفله وجرّب تاني";
+      return VOICE_ERR;
     }
     function voiceSeatName(seat){
       if (O && O.players && O.players[seat] && O.players[seat].name) return seatDispName(O.players, seat);
@@ -13364,11 +13497,15 @@
     function refreshMicBtns(){
       ["micBtnLobby", "micBtnGame"].forEach(function(id){
         var b = $(id); if (!b) return;
-        b.textContent = voiceOn && voiceMuted ? "🔇" : "🎤";
+        b.disabled = !!voiceJoining;
+        b.textContent = voiceJoining ? "⏳" : (voiceOn && voiceMuted ? "🔇" : "🎤");
         b.classList.toggle("voice-live", voiceOn && !voiceMuted);
         b.classList.toggle("voice-muted", voiceOn && voiceMuted);
+        b.classList.toggle("voice-joining", !!voiceJoining);
         b.setAttribute("aria-label",
+          voiceJoining ? "جاري تشغيل الصوت…" :
           !voiceOn ? "تشغيل الصوت مع اللاعبين" : (voiceMuted ? "فتح المايك" : "كتم المايك"));
+        b.setAttribute("aria-pressed", voiceOn ? "true" : "false");
       });
     }
     function voiceHumanSeats(){
@@ -13714,9 +13851,32 @@
        microphone); later taps only mute/unmute MY mic — the connections
        stay up. Voice ends only when I leave the room. ---------- */
     function enableVoice(){
-      if (!voiceSupported()){ voiceShowErr(); return; }
+      /* v80 — the tap must VISIBLY start the flow and every early exit
+         must SAY why (the v78 button failed silently three different
+         ways: an insecure page, an unsupported browser and a dead
+         room socket all looked exactly like "nothing happened").
+         The voice flow itself — the Metered fetch, the getUserMedia
+         call and everything after it — is unchanged. */
+      if (voiceJoining) return;
+      if (window.isSecureContext === false){ voiceShowErr("الصوت محتاج اتصال آمن (HTTPS) — افتح اللعبة من رابطها الرسمي وجرّب تاني"); return; }
+      if (!voiceSupported()){
+        voiceShowErr((navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
+          ? VOICE_ERR
+          : "المتصفح ده مش بيدعم المايك — جرّب متصفح أحدث أو افتح اللعبة من التطبيق");
+        return;
+      }
+      if (!ws || ws.readyState !== 1){ voiceShowErr("مش متصل بسيرفر الغرفة دلوقتي — استنى الاتصال يرجع وجرّب تاني"); return; }
+      voiceJoining = true;
+      refreshMicBtns();
+      // Safety net for a permission prompt that never answers (seen
+      // on some WebViews when the prompt is dismissed): the joining
+      // state clears itself after 20s so the button can never wedge;
+      // a late answer still runs the normal flow below.
+      setTimeout(function(){ if (voiceJoining){ voiceJoining = false; refreshMicBtns(); } }, 20000);
       voiceFetchMeteredIce();
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+        voiceJoining = false;
+        voiceErrText = ""; voiceErrAt = 0;
         voiceStream = stream;
         voiceOn = true; voiceMuted = false;
         myAnalyser = makeVoiceAnalyser(stream);
@@ -13729,7 +13889,11 @@
         voiceHumanSeats().forEach(function(seat){
           wsSend({ t: "rtc", to: seat, data: { kind: "hello" } });
         });
-      }).catch(function(){ voiceShowErr(); });
+      }).catch(function(err){
+        voiceJoining = false;
+        refreshMicBtns();
+        voiceShowErr(voiceErrFor(err));
+      });
     }
     function toggleVoiceMute(){
       voiceMuted = !voiceMuted;
@@ -13739,7 +13903,8 @@
       refreshMicBtns();
     }
     function onMicBtn(){
-      ensureAudio();
+      try { ensureAudio(); } catch(e){}
+      if (voiceJoining) return;   // a tap while the prompt is open changes nothing
       if (!voiceOn) enableVoice();
       else toggleVoiceMute();
     }
@@ -13842,6 +14007,12 @@
     }
     function showStartHome(){
       cancelRestore();   // v79: heading home on purpose stops an in-flight seat restore (the saved room itself stays)
+      // v80: home is the root — no full-screen page (account, settings,
+      // leaderboard, player sheet…) may still be layered over it. One
+      // page once survived its own back button and only a reload
+      // cleared it; arriving home now sweeps every page closed, so an
+      // orphaned layer can never outlive the navigation that left it.
+      try { document.querySelectorAll(".page.show").forEach(function(p){ p.classList.remove("show"); }); } catch(e){}
       hideStartScreens();
       $("startHome").hidden = false;
       $("startMenu").classList.add("home-mode");
@@ -14961,6 +15132,7 @@
        account-side: any failure leaves an Arabic message, never a
        broken page. */
     var lbTab = "points";
+    var lbDupMap = {};         // v80: display names shared by 2+ shown entries -> true (those rows carry their @username)
     var lbEntries = null;      // every board entry, in points order
     var lbKingUid = null;      // the points champion's uid («ملك الخسرانة»)
     var lbKingUser = null;     // …and his unique username (the frame's fallback identity)
@@ -15073,6 +15245,18 @@
       });
     }
     function lbMedal(rank){ return rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : String(rank); }
+    /* v80: two accounts can share one display name — a row whose name
+       is duplicated among the shown entries carries its distinct
+       @username beside it (the same treatment seatDispName gives the
+       table), so the two players stay tellable apart. */
+    function lbDupOf(list){
+      var seen = {}, dup = {};
+      (list || []).forEach(function(e){ if (!e) return; if (seen[e.name]) dup[e.name] = true; else seen[e.name] = true; });
+      return dup;
+    }
+    function lbDispName(e){
+      return (e && e.username && lbDupMap[e.name]) ? e.name + " (@" + e.username + ")" : (e ? e.name : "");
+    }
     function lbRowEl(e, rank){
       var row = document.createElement("div");
       row.className = "lb-row" + (rank === 1 ? " top1" : rank === 2 ? " top2" : rank === 3 ? " top3" : "") + (e.uid === lbMyUid() ? " me" : "");
@@ -15089,7 +15273,7 @@
       tx.className = "lb-txt";
       var nm = document.createElement("div");
       nm.className = "lb-name";
-      nm.innerHTML = "<span class='nm'>" + escHtml(e.name) + "</span><span class='lvl-badge'>ليفل <b>" + e.level + "</b></span>";
+      nm.innerHTML = "<span class='nm'>" + escHtml(lbDispName(e)) + "</span><span class='lvl-badge'>ليفل <b>" + e.level + "</b></span>";
       tx.appendChild(nm);
       if (lbKingUid && e.uid === lbKingUid){
         var kg = document.createElement("div");
@@ -15144,7 +15328,10 @@
       tx.className = "lb-txt";
       var nm = document.createElement("div");
       nm.className = "lb-name";
-      nm.innerHTML = "<span class='nm'>" + escHtml(me.name) + "</span><span class='lvl-badge'>ليفل <b>" + me.level + "</b></span>";
+      // v80: my own pinned bar disambiguates too — against the whole
+      // board, not just the current tab's slice.
+      var meDisp = (me.username && lbDupOf(lbEntries)[me.name]) ? me.name + " (@" + me.username + ")" : me.name;
+      nm.innerHTML = "<span class='nm'>" + escHtml(meDisp) + "</span><span class='lvl-badge'>ليفل <b>" + me.level + "</b></span>";
       tx.appendChild(nm);
       if (lbKingUid && me.uid === lbKingUid){
         var kg = document.createElement("div");
@@ -15204,7 +15391,7 @@
         kingMark(av, e.uid, e.username || null);
         step.appendChild(avw);
         var nm = document.createElement("div"); nm.className = "pod-name";
-        nm.innerHTML = "<span class='nm'>" + escHtml(e.name) + "</span>";
+        nm.innerHTML = "<span class='nm'>" + escHtml(lbDispName(e)) + "</span>";
         step.appendChild(nm);
         if (lbKingUid && e.uid === lbKingUid){
           var kg = document.createElement("div"); kg.className = "pod-king"; kg.textContent = "ملك الخسرانة 👑";
@@ -15269,6 +15456,7 @@
         } catch(e){}
       }
       var sorted = lbSortFor(lbTab, rows);
+      lbDupMap = lbDupOf(sorted);
       list.innerHTML = "";
       lbPaintPodium(sorted);
       sorted.slice(3, 50).forEach(function(e, i){ list.appendChild(lbRowEl(e, i + 4)); });
@@ -16216,10 +16404,17 @@
        in-view arrows did — and from the profile view it closes the
        page, exactly what the old «إغلاق» button did. */
     function acctPageBack(){
-      if (!$("acctFriends").hidden || !$("acctMatches").hidden) acctRefreshPanel();
-      else $("acctOverlay").classList.remove("show");
+      // v80: the close is unconditional — if reading the sub-view
+      // state or repainting the profile view throws, the page still
+      // closes instead of stranding itself over the home screen.
+      var inSub = false;
+      try { inSub = !$("acctFriends").hidden || !$("acctMatches").hidden; } catch(e){}
+      if (inSub){
+        try { acctRefreshPanel(); return; } catch(e){}
+      }
+      $("acctOverlay").classList.remove("show");
     }
-    $("acctBackBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); acctPageBack(); });
+    $("acctBackBtn").addEventListener("click", function(){ try { ensureAudio(); playCardSound(); } catch(e){} acctPageBack(); });
     $("acctOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
     $("acctGoogleBtn").addEventListener("click", acctGoogleLogin);
     $("acctGuestBtn").addEventListener("click", acctGuestLogin);
@@ -16490,7 +16685,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 79;
+    var APP_VERSION = 80;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -17054,7 +17249,7 @@
          accept / decline / remove rows in `friendships`.
        - Presence: Supabase Realtime spoken in the RAW Phoenix protocol
          (no library) — one websocket, a `lobby` presence channel keyed
-         by my uid, a 25s heartbeat and automatic reconnect. My status
+         by my uid, a 15s heartbeat (v80; was 25s) and automatic reconnect. My status
          is "online" in the menus and "in-room" (+ the room code) while
          I sit in an online lobby or match.
        - Invites: from a room lobby I broadcast `room-invite` on a
@@ -17072,6 +17267,21 @@
 
     /* ---------- Presence: raw Phoenix over one websocket ---------- */
     var presMap = {};          // uid -> {status, room, name, username, avatar, photo_url}
+    /* v80 — presence grace: a friend's client heartbeats over this
+       socket, but a background tab throttles its timers and a flaky
+       network drops packets, so a single missed beat (or a spurious
+       "leave" while his socket reconnects) used to flip him offline
+       within seconds while his game was still open. Presence is now
+       judged by RECENCY alone: he counts as online for PRES_GRACE_MS
+       after the last presence heard from him; a "leave" starts no
+       countdown of its own — when he is really gone, his heartbeats
+       simply stop and he fades once the window passes. */
+    var presSeen = {};         // uid -> ms timestamp of the last presence heard from him
+    var PRES_GRACE_MS = 75000;
+    function presFresh(uid){
+      var t = presSeen[uid];
+      return !!t && (Date.now() - t <= PRES_GRACE_MS);
+    }
     var presStatus = "online", presRoom = "";
     var rtWs = null, rtRef = 0, rtHbTimer = null, rtRcTimer = null, rtWanted = false;
     var rtJoined = {};         // topic -> join_ref, once its phx_reply said ok
@@ -17147,7 +17357,9 @@
           rtHbTimer = setInterval(function(){
             rtSendRaw({ topic: "phoenix", event: "heartbeat", payload: {}, ref: rtNextRef() });
             rtWatchdogJoins();
-          }, 25000);
+            rtTrack();   // v80: re-track with every heartbeat (15s now, was 25s) — my presence no longer depends on a status change to stay fresh
+            try { frOnPresenceChange(); } catch(e){}   // v80: repaint the dots on the same tick, so a silent friend ages out after the grace window instead of staying green forever
+          }, 15000);
         } catch(e){}
       };
       ws.onmessage = function(ev){
@@ -17158,7 +17370,9 @@
         if (rtWs === ws) rtWs = null;
         rtJoined = {}; rtJoinWaiters = {}; rtJoining = {}; rtReplyWaiters = {};
         if (rtHbTimer){ clearInterval(rtHbTimer); rtHbTimer = null; }
-        presMap = {};
+        // v80: presMap is NOT wiped on a socket drop — the entries age
+        // out through presSeen's grace window, and the fresh
+        // presence_state after the reconnect replaces them wholesale.
         frOnPresenceChange();
         rtScheduleReconnect();
       };
@@ -17192,12 +17406,23 @@
       rtWanted = true;
       rtConnect();
     }
+    /* v80: a background tab throttles its timers, so the heartbeat
+       can stall for far longer than its interval — the moment the
+       tab is visible again, re-track at once (and reconnect early if
+       the socket died meanwhile) instead of waiting for a tick that
+       may be seconds away. The reconnect path itself re-joins and
+       re-tracks in onopen, exactly as it always did. */
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden || !rtWanted) return;
+      if (rtWs && rtWs.readyState === 1) rtTrack();
+      else rtConnect();
+    });
     function rtStop(){
       rtWanted = false;
       if (rtRcTimer){ clearTimeout(rtRcTimer); rtRcTimer = null; }
       if (rtHbTimer){ clearInterval(rtHbTimer); rtHbTimer = null; }
       rtJoined = {}; rtJoinWaiters = {}; rtJoining = {}; rtReplyWaiters = {};
-      presMap = {}; presStatus = "online"; presRoom = "";
+      presMap = {}; presSeen = {}; presStatus = "online"; presRoom = "";
       if (rtWs){ var w = rtWs; rtWs = null; try { w.onclose = null; w.close(); } catch(e){} }
       try { frOnPresenceChange(); } catch(e){}
     }
@@ -17219,6 +17444,7 @@
       }
       if (m.topic === "realtime:lobby" && m.event === "presence_state"){
         presMap = {};
+        presSeen = {};   // v80: a full state replaces the recency bookkeeping too
         rtApplyPresence(m.payload, true);
         frOnPresenceChange();
         return;
@@ -17240,7 +17466,7 @@
     function rtApplyPresence(obj, present){
       if (!obj) return;
       for (var uid in obj){
-        if (!present){ delete presMap[uid]; continue; }
+        if (!present){ continue; }   // v80: a leave deletes nothing on the spot — recency (presFresh) decides when he fades
         var metas = obj[uid] && obj[uid].metas;
         if (metas && metas.length){
           var mt = metas[0] || {};
@@ -17249,6 +17475,7 @@
             name: mt.name || "", username: mt.username || "",
             avatar: mt.avatar || null, photo_url: mt.photo_url || null
           };
+          presSeen[uid] = Date.now();
         }
       }
     }
@@ -17378,7 +17605,7 @@
     /* ---------- Friends UI ---------- */
     function frPresenceOf(uid){
       var p = presMap[uid];
-      if (!p) return { cls: "", label: "أوفلاين", color: "#8a978d" };
+      if (!p || !presFresh(uid)) return { cls: "", label: "أوفلاين", color: "#8a978d" };
       if (p.status === "in-room") return { cls: "room", label: "في غرفة", color: "#f5c542" };
       return { cls: "on", label: "أونلاين", color: "#8be0b0" };
     }
@@ -17614,7 +17841,7 @@
       var any = false;
       frFriends.forEach(function(f){
         var p = presMap[f.profile.id];
-        if (!p) return;   // offline — an invite can't reach him now
+        if (!p || !presFresh(f.profile.id)) return;   // offline (or silent past the grace window) — an invite can't reach him now
         if (p.status === "in-room" && p.room && roomCode && p.room === roomCode) return;   // already in my room
         any = true;
         var act = document.createElement("div"); act.className = "fr-act";

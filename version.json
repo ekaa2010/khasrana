@@ -1,8 +1,8 @@
 {
-  "version": 79,
+  "version": 80,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 689464,
-  "apkSha256": "430b7a8e482fbd695651c3e5f0d4ac5ed5ddb1697daa5dc5dbfec9091a56ed76",
-  "changelog": "جولة الاستقرار الأولى: رجوع تلقائي لماتشك لو النت قطع أو عملت ريفريش، دعوات الغرف بقت توصل، وإصلاح درس الكومي المحروق"
+  "apkBytes": 693560,
+  "apkSha256": "dad02cb232e8a768113152afbc6aab50a5968ddcebaa52ce5a05baadc0bf15c9",
+  "changelog": "جولة الاستقرار التانية: زرار المايك بقى يرد ويوضح حالته، الحضور مبيومضش، وأسماء المستخدمين باينة في المتصدرين واللوبي"
 }
