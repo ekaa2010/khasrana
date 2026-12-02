@@ -1,8 +1,1 @@
-{
-  "version": 80,
-  "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 693560,
-  "apkSha256": "dad02cb232e8a768113152afbc6aab50a5968ddcebaa52ce5a05baadc0bf15c9",
-  "changelog": "جولة الاستقرار التانية: زرار المايك بقى يرد ويوضح حالته، الحضور مبيومضش، وأسماء المستخدمين باينة في المتصدرين واللوبي"
-}
+{"apkBytes":697656,"apkSha256":"ff20aee7f981b4e3915fa85000bfb05fed6dd834be65990b355be1c7eb7434c6","apkUrl":"https://ekaa2010.github.io/khasrana/khasrana.apk","apk_url":"https://ekaa2010.github.io/khasrana/khasrana.apk","changelog":"جولة الأمان والاستقرار: إصلاح تجميد نادر بعد الكومي المحروق، تقفيل ثغرة تكرار الورق في الأكلات، الثيمات بقت توصل لكل اللي في الغرفة، أكواد الغرف بقت ٦ حروف، والخروج بقى بيقفل جلستك فعلاً","version":82}
