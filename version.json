@@ -1,8 +1,8 @@
 {
-  "version": 72,
+  "version": 73,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 644408,
-  "apkSha256": "782923dcea253fa6eb63eeb21b32937f299b871b371c23bb5dffe85af547be43",
-  "changelog": "إصلاح تبويبات الأونلاين: التبويب اللي تختاره هو اللي ينوّر دهب فوق — إنشاء غرفة، الغرف المفتوحة، ودخول بكود"
+  "apkBytes": 652600,
+  "apkSha256": "081e289199ab72d47a18f741f4dd26314ec215ede8bd6b3017d8f7759235d9ed",
+  "changelog": "أربعة تصميمات بقت أبليكيشن كامل: الفرعوني وليالي القاهرة وحرب الملوك والضفدع الأمير — كل شاشة وكل زرار بالتصميم اللي تختاره"
 }
