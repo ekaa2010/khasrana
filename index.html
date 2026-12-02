@@ -1049,6 +1049,60 @@
       /* The picker swatch for the Cairo Nights table: a thick
          antique-gold rim with a navy inlay line around the navy felt. */
       .sw-table.tt-19{ border:3px solid #c9a24a; box-shadow:inset 0 0 0 2px #4a380c, inset 0 0 0 5px #b08a34, inset 0 0 0 7px #101f42, inset 0 0 12px rgba(0,0,0,.5); }
+      /* t20 «حرب الملوك» (v64) — War of Kings, free for everyone:
+         a dark charcoal-green commander's war-map felt inside a
+         WIDE bronze-and-gold rim engraved with shields, crossed
+         swords, battle banners, laurel wreaths and star medals —
+         painted by .felt::before exactly like the Pharaonic and
+         Cairo bands (four strips; each motif drawn twice, a pale
+         emboss copy offset under the carved dark-green copy, so
+         the engraving has real depth), while the .felt box-shadow
+         stack lays the band's bronze plus its dark outer hairline
+         and bright inner pinline. The felt itself carries NO
+         watermark print: the scattered suit logos (.felt-logos)
+         and the centre ornament stay off for this table. Geometry
+         is untouched, so nothing on the table moves. */
+      html[data-table="t20"], .tt-20{ --felt-a:#2e4238; --felt-b:#1c2b23; --felt-c:#0f1a14; --felt-d:#050a07; --edge-a:#6e5326; --edge-b:#4a3717; --edge-c:#241a08; --gold:#c9973f; --gold-2:#e8c476; --gold-3:#f7e7bb; --gold-dim:#8a6a2a; --felt-radius:34px; --felt-pattern:linear-gradient(115deg, rgba(232,196,118,.05), rgba(232,196,118,0) 46%); --felt-ornament:""; --felt-ornament-size:170px; }
+      html[data-table="t20"] .felt{
+        box-shadow:
+          inset 0 2px 0 rgba(255,255,255,.13),
+          inset 0 0 0 2px #030503,
+          inset 0 0 0 27px #8f6a28,
+          inset 0 0 0 28.5px #42300d,
+          inset 0 0 0 30px rgba(232,196,118,.30),
+          inset 0 0 110px rgba(0,0,0,.62);
+      }
+      html[data-table="t20"] .felt::before{
+        content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+        border-radius:inherit;
+        background-image:
+          url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='27'%20viewBox='0%200%20240%2027'%3E%3Cdefs%3E%3ClinearGradient%20id='gg'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2333463c'/%3E%3Cstop%20offset='.55'%20stop-color='%231d2c24'/%3E%3Cstop%20offset='1'%20stop-color='%230c1510'/%3E%3C/linearGradient%3E%3Cg%20id='h'%20fill-rule='evenodd'%3E%3Cpath%20d='M0-10.5%20L8-8.8%20V0.5%20C8%205.8%204.8%209.3%200%2011.5%20C-4.8%209.3%20-8%205.8%20-8%200.5%20V-8.8%20Z%20M0-3.4%20L2.4%200%20L0%203.4%20L-2.4%200%20Z'/%3E%3C/g%3E%3Cg%20id='x'%3E%3Cpath%20d='M10.5-10.5%20L3.3-1.1%20L1.1-3.3%20Z%20M-10.5-10.5%20L-3.3-1.1%20L-1.1-3.3%20Z%20M4.13%202.27%20L5.27%201.13%20L-1.13-5.27%20L-2.27-4.13%20Z%20M-4.13%202.27%20L-5.27%201.13%20L1.13-5.27%20L2.27-4.13%20Z%20M0.3-1.3%20L1.3-0.3%20L-2.9%202.9%20L-3.9%203.9%20Z%20M-0.3-1.3%20L-1.3-0.3%20L2.9%202.9%20L3.9%203.9%20Z'/%3E%3Ccircle%20cx='-4.6'%20cy='4.6'%20r='1.5'/%3E%3Ccircle%20cx='4.6'%20cy='4.6'%20r='1.5'/%3E%3C/g%3E%3Cg%20id='b'%3E%3Cpath%20d='M-1-10.5%20L1-10.5%20L1%2011%20L-1%2011%20Z%20M1-10.5%20C4.5-12%207.5-9.8%2011-11%20L11-4.8%20C7.5-3.3%204.5-5.5%201-4%20Z'/%3E%3Ccircle%20cx='0'%20cy='-11.9'%20r='1.5'/%3E%3C/g%3E%3Cg%20id='l'%3E%3Cellipse%20cx='-3.6'%20cy='7.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-30%20-3.6%207.7)'/%3E%3Cellipse%20cx='-7'%20cy='4.9'%20rx='1.5'%20ry='3.4'%20transform='rotate(-62%20-7%204.9)'/%3E%3Cellipse%20cx='-8.5'%20cy='0.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-95%20-8.5%200.7)'/%3E%3Cellipse%20cx='-7.7'%20cy='-3.6'%20rx='1.5'%20ry='3.4'%20transform='rotate(-122%20-7.7%20-3.6)'/%3E%3Cellipse%20cx='-5.2'%20cy='-6.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-148%20-5.2%20-6.7)'/%3E%3Cellipse%20cx='3.6'%20cy='7.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(30%203.6%207.7)'/%3E%3Cellipse%20cx='7'%20cy='4.9'%20rx='1.5'%20ry='3.4'%20transform='rotate(62%207%204.9)'/%3E%3Cellipse%20cx='8.5'%20cy='0.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(95%208.5%200.7)'/%3E%3Cellipse%20cx='7.7'%20cy='-3.6'%20rx='1.5'%20ry='3.4'%20transform='rotate(122%207.7%20-3.6)'/%3E%3Cellipse%20cx='5.2'%20cy='-6.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(148%205.2%20-6.7)'/%3E%3Ccircle%20cx='0'%20cy='10'%20r='1.6'/%3E%3C/g%3E%3Cg%20id='d'%20fill-rule='evenodd'%3E%3Cpath%20d='M0-8.5%20A6.5%206.5%200%201%201%20-0.01-8.5%20Z%20M0-5.6%20L0.88-3.21%20L3.42-3.11%20L1.43-1.54%20L2.12%200.91%20L0-0.5%20L-2.12%200.91%20L-1.43-1.54%20L-3.42-3.11%20L-0.88-3.21%20Z'/%3E%3Cpath%20d='M-4.5%203.2%20L-6.8%2010.5%20L-3.4%2010.5%20L-1.2%205.2%20Z%20M4.5%203.2%20L6.8%2010.5%20L3.4%2010.5%20L1.2%205.2%20Z'/%3E%3C/g%3E%3C/defs%3E%3Cg%20fill='%23ffe9b8'%20fill-opacity='.45'%3E%3Cuse%20href='%23h'%20transform='translate(24%2015)'/%3E%3Cuse%20href='%23b'%20transform='translate(72%2015)'/%3E%3Cuse%20href='%23x'%20transform='translate(120%2015)'/%3E%3Cuse%20href='%23l'%20transform='translate(168%2015)'/%3E%3Cuse%20href='%23d'%20transform='translate(216%2015)'/%3E%3C/g%3E%3Cg%20fill='url(%23gg)'%20stroke='%23050a07'%20stroke-width='.5'%3E%3Cuse%20href='%23h'%20transform='translate(24%2013.6)'/%3E%3Cuse%20href='%23b'%20transform='translate(72%2013.6)'/%3E%3Cuse%20href='%23x'%20transform='translate(120%2013.6)'/%3E%3Cuse%20href='%23l'%20transform='translate(168%2013.6)'/%3E%3Cuse%20href='%23d'%20transform='translate(216%2013.6)'/%3E%3C/g%3E%3Ccircle%20cx='120'%20cy='13.6'%20r='1.7'%20fill='%23e8c476'/%3E%3Cg%20fill='%231d2c24'%20stroke='%23e8c476'%20stroke-width='.8'%3E%3Cpath%20d='M0%209.5L3.2%2013.5L0%2017.5L-3.2%2013.5Z'/%3E%3Cpath%20d='M48%209.5L51.2%2013.5L48%2017.5L44.8%2013.5Z'/%3E%3Cpath%20d='M96%209.5L99.2%2013.5L96%2017.5L92.8%2013.5Z'/%3E%3Cpath%20d='M144%209.5L147.2%2013.5L144%2017.5L140.8%2013.5Z'/%3E%3Cpath%20d='M192%209.5L195.2%2013.5L192%2017.5L188.8%2013.5Z'/%3E%3Cpath%20d='M240%209.5L243.2%2013.5L240%2017.5L236.8%2013.5Z'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='27'%20viewBox='0%200%20240%2027'%3E%3Cdefs%3E%3ClinearGradient%20id='gg'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2333463c'/%3E%3Cstop%20offset='.55'%20stop-color='%231d2c24'/%3E%3Cstop%20offset='1'%20stop-color='%230c1510'/%3E%3C/linearGradient%3E%3Cg%20id='h'%20fill-rule='evenodd'%3E%3Cpath%20d='M0-10.5%20L8-8.8%20V0.5%20C8%205.8%204.8%209.3%200%2011.5%20C-4.8%209.3%20-8%205.8%20-8%200.5%20V-8.8%20Z%20M0-3.4%20L2.4%200%20L0%203.4%20L-2.4%200%20Z'/%3E%3C/g%3E%3Cg%20id='x'%3E%3Cpath%20d='M10.5-10.5%20L3.3-1.1%20L1.1-3.3%20Z%20M-10.5-10.5%20L-3.3-1.1%20L-1.1-3.3%20Z%20M4.13%202.27%20L5.27%201.13%20L-1.13-5.27%20L-2.27-4.13%20Z%20M-4.13%202.27%20L-5.27%201.13%20L1.13-5.27%20L2.27-4.13%20Z%20M0.3-1.3%20L1.3-0.3%20L-2.9%202.9%20L-3.9%203.9%20Z%20M-0.3-1.3%20L-1.3-0.3%20L2.9%202.9%20L3.9%203.9%20Z'/%3E%3Ccircle%20cx='-4.6'%20cy='4.6'%20r='1.5'/%3E%3Ccircle%20cx='4.6'%20cy='4.6'%20r='1.5'/%3E%3C/g%3E%3Cg%20id='b'%3E%3Cpath%20d='M-1-10.5%20L1-10.5%20L1%2011%20L-1%2011%20Z%20M1-10.5%20C4.5-12%207.5-9.8%2011-11%20L11-4.8%20C7.5-3.3%204.5-5.5%201-4%20Z'/%3E%3Ccircle%20cx='0'%20cy='-11.9'%20r='1.5'/%3E%3C/g%3E%3Cg%20id='l'%3E%3Cellipse%20cx='-3.6'%20cy='7.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-30%20-3.6%207.7)'/%3E%3Cellipse%20cx='-7'%20cy='4.9'%20rx='1.5'%20ry='3.4'%20transform='rotate(-62%20-7%204.9)'/%3E%3Cellipse%20cx='-8.5'%20cy='0.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-95%20-8.5%200.7)'/%3E%3Cellipse%20cx='-7.7'%20cy='-3.6'%20rx='1.5'%20ry='3.4'%20transform='rotate(-122%20-7.7%20-3.6)'/%3E%3Cellipse%20cx='-5.2'%20cy='-6.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-148%20-5.2%20-6.7)'/%3E%3Cellipse%20cx='3.6'%20cy='7.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(30%203.6%207.7)'/%3E%3Cellipse%20cx='7'%20cy='4.9'%20rx='1.5'%20ry='3.4'%20transform='rotate(62%207%204.9)'/%3E%3Cellipse%20cx='8.5'%20cy='0.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(95%208.5%200.7)'/%3E%3Cellipse%20cx='7.7'%20cy='-3.6'%20rx='1.5'%20ry='3.4'%20transform='rotate(122%207.7%20-3.6)'/%3E%3Cellipse%20cx='5.2'%20cy='-6.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(148%205.2%20-6.7)'/%3E%3Ccircle%20cx='0'%20cy='10'%20r='1.6'/%3E%3C/g%3E%3Cg%20id='d'%20fill-rule='evenodd'%3E%3Cpath%20d='M0-8.5%20A6.5%206.5%200%201%201%20-0.01-8.5%20Z%20M0-5.6%20L0.88-3.21%20L3.42-3.11%20L1.43-1.54%20L2.12%200.91%20L0-0.5%20L-2.12%200.91%20L-1.43-1.54%20L-3.42-3.11%20L-0.88-3.21%20Z'/%3E%3Cpath%20d='M-4.5%203.2%20L-6.8%2010.5%20L-3.4%2010.5%20L-1.2%205.2%20Z%20M4.5%203.2%20L6.8%2010.5%20L3.4%2010.5%20L1.2%205.2%20Z'/%3E%3C/g%3E%3C/defs%3E%3Cg%20fill='%23ffe9b8'%20fill-opacity='.45'%3E%3Cuse%20href='%23h'%20transform='translate(24%2015)'/%3E%3Cuse%20href='%23b'%20transform='translate(72%2015)'/%3E%3Cuse%20href='%23x'%20transform='translate(120%2015)'/%3E%3Cuse%20href='%23l'%20transform='translate(168%2015)'/%3E%3Cuse%20href='%23d'%20transform='translate(216%2015)'/%3E%3C/g%3E%3Cg%20fill='url(%23gg)'%20stroke='%23050a07'%20stroke-width='.5'%3E%3Cuse%20href='%23h'%20transform='translate(24%2013.6)'/%3E%3Cuse%20href='%23b'%20transform='translate(72%2013.6)'/%3E%3Cuse%20href='%23x'%20transform='translate(120%2013.6)'/%3E%3Cuse%20href='%23l'%20transform='translate(168%2013.6)'/%3E%3Cuse%20href='%23d'%20transform='translate(216%2013.6)'/%3E%3C/g%3E%3Ccircle%20cx='120'%20cy='13.6'%20r='1.7'%20fill='%23e8c476'/%3E%3Cg%20fill='%231d2c24'%20stroke='%23e8c476'%20stroke-width='.8'%3E%3Cpath%20d='M0%209.5L3.2%2013.5L0%2017.5L-3.2%2013.5Z'/%3E%3Cpath%20d='M48%209.5L51.2%2013.5L48%2017.5L44.8%2013.5Z'/%3E%3Cpath%20d='M96%209.5L99.2%2013.5L96%2017.5L92.8%2013.5Z'/%3E%3Cpath%20d='M144%209.5L147.2%2013.5L144%2017.5L140.8%2013.5Z'/%3E%3Cpath%20d='M192%209.5L195.2%2013.5L192%2017.5L188.8%2013.5Z'/%3E%3Cpath%20d='M240%209.5L243.2%2013.5L240%2017.5L236.8%2013.5Z'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='27'%20height='240'%20viewBox='0%200%2027%20240'%3E%3Cdefs%3E%3ClinearGradient%20id='gg'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2333463c'/%3E%3Cstop%20offset='.55'%20stop-color='%231d2c24'/%3E%3Cstop%20offset='1'%20stop-color='%230c1510'/%3E%3C/linearGradient%3E%3Cg%20id='h'%20fill-rule='evenodd'%3E%3Cpath%20d='M0-10.5%20L8-8.8%20V0.5%20C8%205.8%204.8%209.3%200%2011.5%20C-4.8%209.3%20-8%205.8%20-8%200.5%20V-8.8%20Z%20M0-3.4%20L2.4%200%20L0%203.4%20L-2.4%200%20Z'/%3E%3C/g%3E%3Cg%20id='x'%3E%3Cpath%20d='M10.5-10.5%20L3.3-1.1%20L1.1-3.3%20Z%20M-10.5-10.5%20L-3.3-1.1%20L-1.1-3.3%20Z%20M4.13%202.27%20L5.27%201.13%20L-1.13-5.27%20L-2.27-4.13%20Z%20M-4.13%202.27%20L-5.27%201.13%20L1.13-5.27%20L2.27-4.13%20Z%20M0.3-1.3%20L1.3-0.3%20L-2.9%202.9%20L-3.9%203.9%20Z%20M-0.3-1.3%20L-1.3-0.3%20L2.9%202.9%20L3.9%203.9%20Z'/%3E%3Ccircle%20cx='-4.6'%20cy='4.6'%20r='1.5'/%3E%3Ccircle%20cx='4.6'%20cy='4.6'%20r='1.5'/%3E%3C/g%3E%3Cg%20id='b'%3E%3Cpath%20d='M-1-10.5%20L1-10.5%20L1%2011%20L-1%2011%20Z%20M1-10.5%20C4.5-12%207.5-9.8%2011-11%20L11-4.8%20C7.5-3.3%204.5-5.5%201-4%20Z'/%3E%3Ccircle%20cx='0'%20cy='-11.9'%20r='1.5'/%3E%3C/g%3E%3Cg%20id='l'%3E%3Cellipse%20cx='-3.6'%20cy='7.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-30%20-3.6%207.7)'/%3E%3Cellipse%20cx='-7'%20cy='4.9'%20rx='1.5'%20ry='3.4'%20transform='rotate(-62%20-7%204.9)'/%3E%3Cellipse%20cx='-8.5'%20cy='0.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-95%20-8.5%200.7)'/%3E%3Cellipse%20cx='-7.7'%20cy='-3.6'%20rx='1.5'%20ry='3.4'%20transform='rotate(-122%20-7.7%20-3.6)'/%3E%3Cellipse%20cx='-5.2'%20cy='-6.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-148%20-5.2%20-6.7)'/%3E%3Cellipse%20cx='3.6'%20cy='7.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(30%203.6%207.7)'/%3E%3Cellipse%20cx='7'%20cy='4.9'%20rx='1.5'%20ry='3.4'%20transform='rotate(62%207%204.9)'/%3E%3Cellipse%20cx='8.5'%20cy='0.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(95%208.5%200.7)'/%3E%3Cellipse%20cx='7.7'%20cy='-3.6'%20rx='1.5'%20ry='3.4'%20transform='rotate(122%207.7%20-3.6)'/%3E%3Cellipse%20cx='5.2'%20cy='-6.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(148%205.2%20-6.7)'/%3E%3Ccircle%20cx='0'%20cy='10'%20r='1.6'/%3E%3C/g%3E%3Cg%20id='d'%20fill-rule='evenodd'%3E%3Cpath%20d='M0-8.5%20A6.5%206.5%200%201%201%20-0.01-8.5%20Z%20M0-5.6%20L0.88-3.21%20L3.42-3.11%20L1.43-1.54%20L2.12%200.91%20L0-0.5%20L-2.12%200.91%20L-1.43-1.54%20L-3.42-3.11%20L-0.88-3.21%20Z'/%3E%3Cpath%20d='M-4.5%203.2%20L-6.8%2010.5%20L-3.4%2010.5%20L-1.2%205.2%20Z%20M4.5%203.2%20L6.8%2010.5%20L3.4%2010.5%20L1.2%205.2%20Z'/%3E%3C/g%3E%3C/defs%3E%3Cg%20fill='%23ffe9b8'%20fill-opacity='.45'%3E%3Cuse%20href='%23h'%20transform='translate(15%2024)%20rotate(90)'/%3E%3Cuse%20href='%23b'%20transform='translate(15%2072)%20rotate(90)'/%3E%3Cuse%20href='%23x'%20transform='translate(15%20120)%20rotate(90)'/%3E%3Cuse%20href='%23l'%20transform='translate(15%20168)%20rotate(90)'/%3E%3Cuse%20href='%23d'%20transform='translate(15%20216)%20rotate(90)'/%3E%3C/g%3E%3Cg%20fill='url(%23gg)'%20stroke='%23050a07'%20stroke-width='.5'%3E%3Cuse%20href='%23h'%20transform='translate(13.6%2024)%20rotate(90)'/%3E%3Cuse%20href='%23b'%20transform='translate(13.6%2072)%20rotate(90)'/%3E%3Cuse%20href='%23x'%20transform='translate(13.6%20120)%20rotate(90)'/%3E%3Cuse%20href='%23l'%20transform='translate(13.6%20168)%20rotate(90)'/%3E%3Cuse%20href='%23d'%20transform='translate(13.6%20216)%20rotate(90)'/%3E%3C/g%3E%3Ccircle%20cx='13.6'%20cy='120'%20r='1.7'%20fill='%23e8c476'/%3E%3Cg%20fill='%231d2c24'%20stroke='%23e8c476'%20stroke-width='.8'%3E%3Cpath%20d='M9.5%200L13.5%203.2L17.5%200L13.5%20-3.2Z'/%3E%3Cpath%20d='M9.5%2048L13.5%2051.2L17.5%2048L13.5%2044.8Z'/%3E%3Cpath%20d='M9.5%2096L13.5%2099.2L17.5%2096L13.5%2092.8Z'/%3E%3Cpath%20d='M9.5%20144L13.5%20147.2L17.5%20144L13.5%20140.8Z'/%3E%3Cpath%20d='M9.5%20192L13.5%20195.2L17.5%20192L13.5%20188.8Z'/%3E%3Cpath%20d='M9.5%20240L13.5%20243.2L17.5%20240L13.5%20236.8Z'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='27'%20height='240'%20viewBox='0%200%2027%20240'%3E%3Cdefs%3E%3ClinearGradient%20id='gg'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%2333463c'/%3E%3Cstop%20offset='.55'%20stop-color='%231d2c24'/%3E%3Cstop%20offset='1'%20stop-color='%230c1510'/%3E%3C/linearGradient%3E%3Cg%20id='h'%20fill-rule='evenodd'%3E%3Cpath%20d='M0-10.5%20L8-8.8%20V0.5%20C8%205.8%204.8%209.3%200%2011.5%20C-4.8%209.3%20-8%205.8%20-8%200.5%20V-8.8%20Z%20M0-3.4%20L2.4%200%20L0%203.4%20L-2.4%200%20Z'/%3E%3C/g%3E%3Cg%20id='x'%3E%3Cpath%20d='M10.5-10.5%20L3.3-1.1%20L1.1-3.3%20Z%20M-10.5-10.5%20L-3.3-1.1%20L-1.1-3.3%20Z%20M4.13%202.27%20L5.27%201.13%20L-1.13-5.27%20L-2.27-4.13%20Z%20M-4.13%202.27%20L-5.27%201.13%20L1.13-5.27%20L2.27-4.13%20Z%20M0.3-1.3%20L1.3-0.3%20L-2.9%202.9%20L-3.9%203.9%20Z%20M-0.3-1.3%20L-1.3-0.3%20L2.9%202.9%20L3.9%203.9%20Z'/%3E%3Ccircle%20cx='-4.6'%20cy='4.6'%20r='1.5'/%3E%3Ccircle%20cx='4.6'%20cy='4.6'%20r='1.5'/%3E%3C/g%3E%3Cg%20id='b'%3E%3Cpath%20d='M-1-10.5%20L1-10.5%20L1%2011%20L-1%2011%20Z%20M1-10.5%20C4.5-12%207.5-9.8%2011-11%20L11-4.8%20C7.5-3.3%204.5-5.5%201-4%20Z'/%3E%3Ccircle%20cx='0'%20cy='-11.9'%20r='1.5'/%3E%3C/g%3E%3Cg%20id='l'%3E%3Cellipse%20cx='-3.6'%20cy='7.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-30%20-3.6%207.7)'/%3E%3Cellipse%20cx='-7'%20cy='4.9'%20rx='1.5'%20ry='3.4'%20transform='rotate(-62%20-7%204.9)'/%3E%3Cellipse%20cx='-8.5'%20cy='0.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-95%20-8.5%200.7)'/%3E%3Cellipse%20cx='-7.7'%20cy='-3.6'%20rx='1.5'%20ry='3.4'%20transform='rotate(-122%20-7.7%20-3.6)'/%3E%3Cellipse%20cx='-5.2'%20cy='-6.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(-148%20-5.2%20-6.7)'/%3E%3Cellipse%20cx='3.6'%20cy='7.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(30%203.6%207.7)'/%3E%3Cellipse%20cx='7'%20cy='4.9'%20rx='1.5'%20ry='3.4'%20transform='rotate(62%207%204.9)'/%3E%3Cellipse%20cx='8.5'%20cy='0.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(95%208.5%200.7)'/%3E%3Cellipse%20cx='7.7'%20cy='-3.6'%20rx='1.5'%20ry='3.4'%20transform='rotate(122%207.7%20-3.6)'/%3E%3Cellipse%20cx='5.2'%20cy='-6.7'%20rx='1.5'%20ry='3.4'%20transform='rotate(148%205.2%20-6.7)'/%3E%3Ccircle%20cx='0'%20cy='10'%20r='1.6'/%3E%3C/g%3E%3Cg%20id='d'%20fill-rule='evenodd'%3E%3Cpath%20d='M0-8.5%20A6.5%206.5%200%201%201%20-0.01-8.5%20Z%20M0-5.6%20L0.88-3.21%20L3.42-3.11%20L1.43-1.54%20L2.12%200.91%20L0-0.5%20L-2.12%200.91%20L-1.43-1.54%20L-3.42-3.11%20L-0.88-3.21%20Z'/%3E%3Cpath%20d='M-4.5%203.2%20L-6.8%2010.5%20L-3.4%2010.5%20L-1.2%205.2%20Z%20M4.5%203.2%20L6.8%2010.5%20L3.4%2010.5%20L1.2%205.2%20Z'/%3E%3C/g%3E%3C/defs%3E%3Cg%20fill='%23ffe9b8'%20fill-opacity='.45'%3E%3Cuse%20href='%23h'%20transform='translate(15%2024)%20rotate(90)'/%3E%3Cuse%20href='%23b'%20transform='translate(15%2072)%20rotate(90)'/%3E%3Cuse%20href='%23x'%20transform='translate(15%20120)%20rotate(90)'/%3E%3Cuse%20href='%23l'%20transform='translate(15%20168)%20rotate(90)'/%3E%3Cuse%20href='%23d'%20transform='translate(15%20216)%20rotate(90)'/%3E%3C/g%3E%3Cg%20fill='url(%23gg)'%20stroke='%23050a07'%20stroke-width='.5'%3E%3Cuse%20href='%23h'%20transform='translate(13.6%2024)%20rotate(90)'/%3E%3Cuse%20href='%23b'%20transform='translate(13.6%2072)%20rotate(90)'/%3E%3Cuse%20href='%23x'%20transform='translate(13.6%20120)%20rotate(90)'/%3E%3Cuse%20href='%23l'%20transform='translate(13.6%20168)%20rotate(90)'/%3E%3Cuse%20href='%23d'%20transform='translate(13.6%20216)%20rotate(90)'/%3E%3C/g%3E%3Ccircle%20cx='13.6'%20cy='120'%20r='1.7'%20fill='%23e8c476'/%3E%3Cg%20fill='%231d2c24'%20stroke='%23e8c476'%20stroke-width='.8'%3E%3Cpath%20d='M9.5%200L13.5%203.2L17.5%200L13.5%20-3.2Z'/%3E%3Cpath%20d='M9.5%2048L13.5%2051.2L17.5%2048L13.5%2044.8Z'/%3E%3Cpath%20d='M9.5%2096L13.5%2099.2L17.5%2096L13.5%2092.8Z'/%3E%3Cpath%20d='M9.5%20144L13.5%20147.2L17.5%20144L13.5%20140.8Z'/%3E%3Cpath%20d='M9.5%20192L13.5%20195.2L17.5%20192L13.5%20188.8Z'/%3E%3Cpath%20d='M9.5%20240L13.5%20243.2L17.5%20240L13.5%20236.8Z'/%3E%3C/g%3E%3C/svg%3E"),
+          linear-gradient(180deg, #f0d48a 0%, #d9b45c 22%, #a87f2e 52%, #6e5320 85%, #463410 100%),
+          linear-gradient(180deg, #463410 0%, #6e5320 15%, #a87f2e 48%, #d9b45c 78%, #f0d48a 100%),
+          linear-gradient(90deg, #f0d48a 0%, #a87f2e 48%, #6e5320 85%, #463410 100%),
+          linear-gradient(270deg, #f0d48a 0%, #a87f2e 48%, #6e5320 85%, #463410 100%);
+        background-repeat:repeat-x, repeat-x, repeat-y, repeat-y, no-repeat, no-repeat, no-repeat, no-repeat;
+        background-position:top center, bottom center, left center, right center, top center, bottom center, left center, right center;
+        background-size:auto 27px, auto 27px, 27px calc(100% - 54px), 27px calc(100% - 54px), 100% 27px, 100% 27px, 27px calc(100% - 54px), 27px calc(100% - 54px);
+      }
+      /* No watermark print on the War of Kings felt (v64), same as
+         the Pharaonic and Cairo Nights tables. */
+      html[data-table="t20"] .felt .felt-logos{ display:none; }
+      /* The deck HUD floats over the rim's top-left corner; on
+         shorter screens its label and round counter land ON the
+         wide bronze band, so while this table is on, both sit on a
+         small dark command-green plate and stay readable. */
+      html[data-table="t20"] .deck-hud .deck-label,
+      html[data-table="t20"] .deck-hud .round-count{
+        background:rgba(4,8,5,.88); border:1px solid rgba(201,151,63,.55);
+        border-radius:7px; padding:1px 8px; text-shadow:none;
+      }
+      /* The picker swatch for the War of Kings table: a thick
+         bronze rim with a dark-green inlay line around the felt. */
+      .sw-table.tt-20{ border:3px solid #c9973f; box-shadow:inset 0 0 0 2px #42300d, inset 0 0 0 5px #a87f2e, inset 0 0 0 7px #16231c, inset 0 0 12px rgba(0,0,0,.5); }
 
 
       /* ===== APP SHAPE PERSONALITIES (v43) — «نطوّر كله»: the full-design
@@ -1099,6 +1153,16 @@
          navy ink, classic red — with navy/gold corner accents
          (face block in the FACE DESIGNS section). */
       html[data-cards="c19"], .ct-19{ --face-bg:linear-gradient(170deg,#ffffff,#fffdf6 70%,#f6efdd); --face-ink:#14264d; --face-red:#b3202c; --face-line:#d9c58a; --face-ring:#fffdf6; --card-back-bg:repeating-linear-gradient(45deg, rgba(217,180,92,.09) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(217,180,92,.09) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #1d3565 0%, #0c1e42 48%, #03091c 100%); --card-back-frame:#dcb95e; --card-back-frame-soft:rgba(220,185,94,.55); --card-back-logo:#f2d98c; --card-radius-k:.09; }
+      /* c20 «حرب الملوك» (v64) — War of Kings cards, free for
+         everyone: dark steel backs brushed with a faint bronze
+         cross-hatch, a bronze frame and the standing framed
+         «خسرانة» / KHASRANA branding in gold; a shield with
+         crossed swords crowns the frame and a laurel-and-shield
+         rests at its foot (the emblem rules further below). Faces
+         stay the standard readable print — warm white stock, deep
+         command-green ink, classic red — with bronze corner
+         accents (face block in the FACE DESIGNS section). */
+      html[data-cards="c20"], .ct-20{ --face-bg:linear-gradient(170deg,#ffffff,#fffdf6 70%,#f6efdd); --face-ink:#26332b; --face-red:#b3202c; --face-line:#d8c08a; --face-ring:#fffdf6; --card-back-bg:repeating-linear-gradient(45deg, rgba(201,151,63,.08) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(201,151,63,.08) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #39443e 0%, #232d27 48%, #0d130f 100%); --card-back-frame:#d9ab4e; --card-back-frame-soft:rgba(217,171,78,.55); --card-back-logo:#f2d98c; --card-radius-k:.09; }
       /* ===== FACE DESIGNS (v43) — the face half of every card style,
          driven by the SAME style id as the back (so it applies in hand,
          on the floor and in the picker previews, and rides the host's
@@ -1120,6 +1184,7 @@
       html[data-cards="c11"], .ct-11{ --face-dark:#2b2110; --face-font:"Amiri", serif; --face-orn:"★"; --face-orn-c:#a37f16; --face-ace:"★"; --face-ace-c:#96721c; --face-court:linear-gradient(165deg, rgba(217,182,74,.36), rgba(163,127,22,.12) 55%, rgba(217,182,74,.28)); --face-komi:#ffcf3f; --face-komi-soft:rgba(255,207,63,.65); }
       html[data-cards="c18"], .ct-18{ --face-dark:#101f42; --face-font:"Amiri", serif; --face-orn:"☥"; --face-orn-c:#a8842a; --face-ace:"☥"; --face-ace-c:#8a6d1f; --face-court:linear-gradient(165deg, rgba(212,175,55,.30), rgba(18,41,92,.12) 55%, rgba(212,175,55,.20)); --face-komi:#e6c65c; --face-komi-soft:rgba(230,198,92,.6); }
       html[data-cards="c19"], .ct-19{ --face-dark:#0d1b3d; --face-font:"Amiri", serif; --face-orn:"✦"; --face-orn-c:#a8842a; --face-ace:"☾"; --face-ace-c:#8a6d1f; --face-court:linear-gradient(165deg, rgba(201,162,74,.30), rgba(16,31,66,.12) 55%, rgba(201,162,74,.20)); --face-komi:#e6c65c; --face-komi-soft:rgba(230,198,92,.6); }
+      html[data-cards="c20"], .ct-20{ --face-dark:#1d2a22; --face-font:"Amiri", serif; --face-orn:"❖"; --face-orn-c:#96702a; --face-ace:"♛"; --face-ace-c:#7c5f1e; --face-court:linear-gradient(165deg, rgba(201,151,63,.30), rgba(28,43,35,.12) 55%, rgba(201,151,63,.20)); --face-komi:#e6c65c; --face-komi-soft:rgba(230,198,92,.6); }
       /* Pharaonic back emblems (v60, enlarged v62): a large gold
          scarab with spread wings and a lapis cabochon, crowned by its
          sun disc at the head of the frame, and a bold Eye of Horus
@@ -1162,6 +1227,26 @@
         background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='26'%20viewBox='0%200%2056%2026'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23f9e79b'/%3E%3Cstop%20offset='.5'%20stop-color='%23dcba5e'/%3E%3Cstop%20offset='1'%20stop-color='%23a37f2a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20transform='translate(24%2013)'%20fill-rule='evenodd'%3E%3Cpath%20d='M-8.5%200A8.5%208.5%200%201%201%208.5%200A8.5%208.5%200%201%201-8.5%200ZM-3.6%200A6.8%206.8%200%201%201%2010%200A6.8%206.8%200%201%201-3.6%200Z'%20fill='url(%23g)'/%3E%3C/g%3E%3Cg%20transform='translate(43%209)'%3E%3Cpath%20d='M4%200L2.83%201.17L2.83%202.83L1.17%202.83L0%204L-1.17%202.83L-2.83%202.83L-2.83%201.17L-4%200L-2.83-1.17L-2.83-2.83L-1.17-2.83L0-4L1.17-2.83L2.83-2.83L2.83-1.17Z'%20fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
       }
 
+      /* War of Kings back emblems (v64): a gold shield with a
+         green enamel diamond, crossed swords sweeping behind it,
+         at the head of the frame, and twin laurel branches
+         guarding a small shield at its foot — both drawn as
+         inline SVG (bronze-gold on the dark steel back, no font
+         dependency), on the live backs and the picker previews
+         alike. The frame itself gets a heavier bronze line plus
+         a steel inlay ring, like the Pharaonic and Cairo sets. */
+      html[data-cards="c20"] .card.back .back-frame, .ct-20 .back-frame{ position:relative; border-width:2px; box-shadow:inset 0 0 0 3px rgba(57,68,62,.5), inset 0 0 16px rgba(0,0,0,.35); }
+      html[data-cards="c20"] .card.back .back-frame::before, .ct-20 .back-frame::before{
+        content:""; position:absolute; top:calc(var(--cw) * .01); left:50%; transform:translateX(-50%);
+        width:calc(var(--cw) * .68); height:calc(var(--cw) * .45); pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='72'%20height='48'%20viewBox='0%200%2072%2048'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23f9e79b'/%3E%3Cstop%20offset='.5'%20stop-color='%23dcba5e'/%3E%3Cstop%20offset='1'%20stop-color='%23a37f2a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20stroke='url(%23g)'%20stroke-width='3.2'%20stroke-linecap='round'%3E%3Cpath%20d='M9%205%20L33%2033'/%3E%3Cpath%20d='M63%205%20L39%2033'/%3E%3C/g%3E%3Cg%20stroke='%237a5c10'%20stroke-width='2'%20stroke-linecap='round'%3E%3Cpath%20d='M27%2027%20L33%2033'/%3E%3Cpath%20d='M45%2027%20L39%2033'/%3E%3C/g%3E%3Cpath%20d='M36%207%20L50%2011%20V23%20C50%2032.5%2043.8%2039%2036%2043%20C28.2%2039%2022%2032.5%2022%2023%20V11%20Z'%20fill='url(%23g)'%20stroke='%236e5410'%20stroke-width='1.6'%20stroke-linejoin='round'/%3E%3Cpath%20d='M36%2011.5%20L46%2014.3%20V23%20C46%2030%2041.5%2035%2036%2038.2%20C30.5%2035%2026%2030%2026%2023%20V14.3%20Z'%20fill='none'%20stroke='%237a5c10'%20stroke-width='1'/%3E%3Cpath%20d='M36%2019%20L40%2024.5%20L36%2030%20L32%2024.5%20Z'%20fill='%2322382c'%20stroke='%23f2d98c'%20stroke-width='.8'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+      html[data-cards="c20"] .card.back .back-frame::after, .ct-20 .back-frame::after{
+        content:""; position:absolute; bottom:calc(var(--cw) * .005); left:50%; transform:translateX(-50%);
+        width:calc(var(--cw) * .52); height:calc(var(--cw) * .24); pointer-events:none;
+        background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='26'%20viewBox='0%200%2056%2026'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23f9e79b'/%3E%3Cstop%20offset='.5'%20stop-color='%23dcba5e'/%3E%3Cstop%20offset='1'%20stop-color='%23a37f2a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20fill='none'%20stroke='%23dcb95e'%20stroke-width='1.8'%20stroke-linecap='round'%3E%3Cpath%20d='M15%2022%20Q5%2015%209%204'/%3E%3Cpath%20d='M41%2022%20Q51%2015%2047%204'/%3E%3Cpath%20d='M10.5%2015.5%20L6.5%2014'/%3E%3Cpath%20d='M11%2010%20L6.8%209.5'/%3E%3Cpath%20d='M45.5%2015.5%20L49.5%2014'/%3E%3Cpath%20d='M45%2010%20L49.2%209.5'/%3E%3C/g%3E%3Cpath%20d='M28%205%20L33.5%206.8%20V12%20C33.5%2016%2031.2%2018.4%2028%2020.2%20C24.8%2018.4%2022.5%2016%2022.5%2012%20V6.8%20Z'%20fill='url(%23g)'%20stroke='%236e5410'%20stroke-width='1.1'%20stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+
       /* ================= APP THEMES (مظهر التطبيق) =================
          The app-wide look, chosen on the settings page: accent family
          (--gold…), the primary-button gradient (--pri…), the deep sheet
@@ -1191,6 +1276,15 @@
          with navy. Every rule is scoped to html[data-app="a14"], so
          picking any other app style removes the skin completely. */
       html[data-app="a14"]{ --gold:#c9a24a; --gold-2:#e8cf85; --gold-3:#f7ecc8; --gold-dim:#8a6d2f; --panel-line:rgba(201,162,74,.42); --pri-a:#eed488; --pri-b:#c9a24a; --pri-c:#8a6d2f; --ui-deep-hi:#1e3565; --ui-deep-a:#0a1730; --ui-deep-b:#040a1a; --bg-tint:rgba(16,30,64,.55); --btn-radius:999px; --panel-radius:18px; --panel-border-w:2px; --choice-radius:14px; --ui-border-style:solid; --card-radius-k:.09; --ui-pattern:repeating-linear-gradient(45deg, rgba(232,207,133,.05) 0 2px, transparent 2px 22px), repeating-linear-gradient(-45deg, rgba(232,207,133,.05) 0 2px, transparent 2px 22px); }
+      /* a15 «حرب الملوك» (v64) — War of Kings app style, free for
+         everyone: bronze + command green over deep charcoal-green
+         sheets. Beyond the color family it carries the military
+         plaque treatment in the skin blocks further below: buttons
+         and name pills become riveted bronze plaques, and the ☰
+         button takes a shield silhouette. Every rule is scoped to
+         html[data-app="a15"], so picking any other app style
+         removes the skin completely. */
+      html[data-app="a15"]{ --gold:#c9973f; --gold-2:#e8c476; --gold-3:#f7e7bb; --gold-dim:#8a6a2a; --panel-line:rgba(201,151,63,.42); --pri-a:#eec987; --pri-b:#c9973f; --pri-c:#8a6a2a; --ui-deep-hi:#2e4238; --ui-deep-a:#14231b; --ui-deep-b:#081009; --bg-tint:rgba(20,32,24,.55); --btn-radius:10px; --panel-radius:14px; --panel-border-w:2px; --choice-radius:10px; --ui-border-style:solid; --card-radius-k:.09; --ui-pattern:repeating-linear-gradient(45deg, rgba(232,196,118,.05) 0 2px, transparent 2px 22px), repeating-linear-gradient(-45deg, rgba(232,196,118,.05) 0 2px, transparent 2px 22px); }
       /* ===== Pharaonic cartouche skin (v60, a13 only) =====
          Primary buttons: a polished-gold cartouche — gold pill, a
          lapis inlay ring inside the rim, and a small ankh carved at
@@ -1437,6 +1531,138 @@
           url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='15'%20height='15'%20viewBox='0%200%2015%2015'%3E%3Cpath%20d='M12.5%207.5L11%209L11%2011L9%2011L7.5%2012.5L6%2011L4%2011L4%209L2.5%207.5L4%206L4%204L6%204L7.5%202.5L9%204L11%204L11%206Z'%20fill='%23060d1f'%20fill-opacity='.45'/%3E%3C/svg%3E"),
           repeating-conic-gradient(from -6deg, rgba(20,14,1,.85) 0deg 1.6deg, rgba(20,14,1,0) 1.6deg 30deg),
           repeating-conic-gradient(from 0deg, #dcb95e 0deg 17deg, #12295c 17deg 27deg, #a8842f 27deg 43deg, #0a1a3d 43deg 52deg, #c9a24a 52deg 60deg);
+        background-size:15px 15px, auto, auto;
+        background-origin:border-box;
+        -webkit-mask:linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite:xor; mask-composite:exclude;
+        filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));
+      }
+
+      /* ===== War of Kings plaque skin (v64, a15 only) =====
+         The commander's plaque treatment: primary buttons become
+         riveted dark-bronze military plaques — squared corners, a
+         dark inner ring, gold print and a rivet dot at each end of
+         the label. Seat name pills (mine AND the opponents', as
+         in the approved mockup) wear the same bronze plaque, the
+         home sheet turns deep command green, the ☰ button takes
+         a bronze SHIELD silhouette with a dark ring, the deck
+         counter becomes a bright bronze plaque, secondary buttons
+         go command green with bronze trim, and the sticky action
+         bar gets a dark-green ground + bronze rim. */
+      html[data-app="a15"] .btn.primary{
+        border:1.5px solid #e8c476; color:#f7e7bb; border-radius:10px;
+        background:linear-gradient(180deg, #6e5320, #4a380f 58%, #33270a);
+        box-shadow:inset 0 0 0 2px rgba(16,11,2,.6), inset 0 0 0 4.5px rgba(238,201,135,.35), inset 0 1px 0 rgba(255,240,200,.4), 0 5px 18px rgba(0,0,0,.5);
+        text-shadow:0 1px 2px rgba(0,0,0,.6);
+      }
+      html[data-app="a15"] .btn.primary::before,
+      html[data-app="a15"] .btn.primary::after{
+        content:"•"; font-size:15px; line-height:1; color:rgba(247,231,187,.85); margin:0 8px; vertical-align:0;
+      }
+      html[data-app="a15"] .btn:not(.primary){
+        background:linear-gradient(180deg, rgba(46,66,56,.6), rgba(14,24,18,.6));
+        border-color:rgba(201,151,63,.65); color:var(--gold-3);
+      }
+      html[data-app="a15"] .btn:not(.primary):hover{ background:linear-gradient(180deg, rgba(46,66,56,.8), rgba(14,24,18,.75)); }
+      html[data-app="a15"] .name-pill, html[data-app="a15"] .name-pill.gold{
+        background:linear-gradient(180deg, #6e5320, #4a380f 58%, #33270a);
+        color:#f7e7bb; border:1.5px solid #e8c476;
+        box-shadow:inset 0 0 0 2px rgba(16,11,2,.55), 0 3px 10px rgba(0,0,0,.5);
+        text-shadow:0 1px 2px rgba(0,0,0,.6);
+      }
+      html[data-app="a15"] .name-pill .turn-dot{ background:#0d130f; box-shadow:none; }
+      html[data-app="a15"] .seat.active .name-pill .turn-dot{ background:#ffd94d; box-shadow:0 0 7px rgba(255,217,77,.8); }
+      html[data-app="a15"] .start-sheet{
+        background:
+          radial-gradient(120% 52% at 50% -8%, rgba(46,66,56,.5), rgba(46,66,56,0) 60%),
+          radial-gradient(90% 38% at 50% 112%, rgba(201,151,63,.18), rgba(201,151,63,0) 62%),
+          linear-gradient(180deg, #14231b, #081009 55%, #040805);
+      }
+      html[data-app="a15"] .menu-btn{
+        border-radius:9px 9px 50% 50% / 9px 9px 30px 30px;
+        background:radial-gradient(circle at 34% 28%, #eec987, #c9973f 62%, #8a6a2a);
+        color:#241a02; border:1.5px solid #f7e7bb;
+        box-shadow:inset 0 0 0 2px rgba(13,19,15,.55), inset 0 0 0 5px rgba(238,201,135,.45), 0 0 0 2px #54401a, 0 4px 14px rgba(0,0,0,.5);
+      }
+      html[data-app="a15"] .deck-hud .deck-card{
+        background:linear-gradient(170deg, #eec987, #c9973f 62%, #96702a);
+        color:#241a02; border:1.5px solid #f7e7bb; box-shadow:0 6px 14px rgba(0,0,0,.55), inset 0 0 0 2.5px rgba(13,19,15,.65), inset 0 0 0 5px rgba(238,201,135,.4);
+      }
+      html[data-app="a15"] .actions{
+        background:rgba(5,9,6,.94); border-color:rgba(201,151,63,.65);
+      }
+      html[data-app="a15"] .choice.selected{
+        border-color:var(--gold); background:linear-gradient(180deg, rgba(46,66,56,.5), rgba(201,151,63,.14));
+        box-shadow:0 0 0 1px var(--gold), inset 0 0 0 2px rgba(13,19,15,.35);
+      }
+      html[data-app="a15"] .avatar{ border-color:#e8c476; }
+      /* The home screen's own play buttons join the plaque skin:
+         «العب مع الكمبيوتر» becomes the bright bronze plaque,
+         «العب أونلاين» a command-green panel with bronze trim,
+         and the sub-buttons get the green ground — all only
+         while a15 is the app style. */
+      html[data-app="a15"] .home-play.cpu{
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 60%, var(--pri-c));
+        color:#241a02; border-color:#f7e7bb; text-shadow:none; border-radius:10px;
+        box-shadow:inset 0 0 0 2px rgba(16,11,2,.55), inset 0 0 0 4.5px rgba(238,201,135,.5), inset 0 1px 0 rgba(255,255,255,.55), 0 8px 18px rgba(0,0,0,.45);
+      }
+      html[data-app="a15"] .home-play.cpu svg{ color:#14231b; }
+      html[data-app="a15"] .home-play.online{
+        background:linear-gradient(180deg, #2e4238, #14231b 60%, #081009);
+        color:var(--gold-3); border-color:rgba(201,151,63,.8); border-radius:10px;
+        box-shadow:inset 0 0 0 2px rgba(201,151,63,.3), 0 8px 18px rgba(0,0,0,.45);
+      }
+      html[data-app="a15"] .home-sub-btn{
+        background:rgba(28,43,35,.45); border-color:rgba(201,151,63,.45); color:var(--gold-3);
+      }
+
+      /* ===== War of Kings skin, second pass (v64, a15 only) =====
+         Everything else the chrome wears, so NO element stays
+         dark or plain while the War of Kings app style is on:
+         the captured-count chips become bronze medal plaques,
+         the deck label and round counter take the gold / green
+         print, the setup choices and the compact cycler arrows
+         join the bronze-and-green family, the account chip
+         becomes a green plaque — and every table seat's avatar
+         wears a bronze SHIELD-MEDALLION frame: a thick bronze
+         ring woven with dark-green shield inlays and engraved
+         ticks, sitting UNDER the «ملك الخسرانة» crown / laurel /
+         glow, which keep stacking on top of it so the king
+         still reads as special. */
+      html[data-app="a15"] .seat-pile{
+        background:linear-gradient(180deg, #eec987, #c9973f 62%, #96702a);
+        color:#241a02; border:1.5px solid #f7e7bb;
+        box-shadow:inset 0 0 0 2px rgba(13,19,15,.5), 0 3px 8px rgba(0,0,0,.5);
+      }
+      html[data-app="a15"] .deck-hud .deck-label{ color:var(--gold-3); }
+      html[data-app="a15"] .deck-hud .round-count{ color:#b3c4b6; }
+      html[data-app="a15"] .deck-hud .round-count b{ color:var(--gold-2); }
+      html[data-app="a15"] .choice{
+        background:rgba(28,43,35,.35); border-color:rgba(201,151,63,.45); color:var(--gold-3);
+      }
+      html[data-app="a15"] .ap-arrow{
+        background:linear-gradient(180deg, rgba(46,66,56,.55), rgba(14,24,18,.55));
+        border-color:rgba(201,151,63,.65); color:var(--gold-3);
+      }
+      html[data-app="a15"] .acct-chip{
+        background:linear-gradient(180deg, rgba(46,66,56,.5), rgba(14,24,18,.5));
+        border-color:rgba(201,151,63,.7); color:var(--gold-3);
+        box-shadow:inset 0 0 0 2px rgba(201,151,63,.22);
+      }
+      html[data-app="a15"] .seat .avatar{
+        border-color:#c9973f;
+        box-shadow:0 0 0 2px #0d130f, 0 0 0 3.5px #e8c476, 0 0 0 5.5px #6e5320, 0 6px 18px rgba(0,0,0,.65), inset 0 -4px 8px rgba(0,0,0,.25);
+      }
+      html[data-app="a15"] .seat.active .avatar{
+        box-shadow:0 0 0 2px #0d130f, 0 0 0 3.5px #ffe97a, 0 0 0 5.5px #6e5320, 0 0 30px rgba(255,217,77,.75), 0 6px 18px rgba(0,0,0,.65), inset 0 -4px 8px rgba(0,0,0,.25);
+      }
+      html[data-app="a15"] .seat .av-wrap::before{
+        content:""; position:absolute; inset:-11px; border-radius:50%; z-index:0; pointer-events:none;
+        border:6.5px solid transparent;
+        background:
+          url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='15'%20height='15'%20viewBox='0%200%2015%2015'%3E%3Cpath%20d='M7.5%201.6%20L12.2%203.1%20V7.2%20C12.2%2010.8%2010.3%2012.9%207.5%2014.2%20C4.7%2012.9%202.8%2010.8%202.8%207.2%20V3.1%20Z'%20fill='%230a0f0b'%20fill-opacity='.45'/%3E%3C/svg%3E"),
+          repeating-conic-gradient(from -6deg, rgba(18,12,1,.85) 0deg 1.6deg, rgba(18,12,1,0) 1.6deg 30deg),
+          repeating-conic-gradient(from 0deg, #d9ab4e 0deg 17deg, #22382c 17deg 27deg, #a37c2a 27deg 43deg, #131f18 43deg 52deg, #c9973f 52deg 60deg);
         background-size:15px 15px, auto, auto;
         background-origin:border-box;
         -webkit-mask:linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
@@ -2918,9 +3144,9 @@
            back to the default BEFORE first paint, so there is no flash
            of a dead style, and the fallback is written back so the
            removed ID never lingers in storage. */
-        if (!/^t(1|2|3|4|5|6|7|8|10|11|18|19)$/.test(_tt || "")) _tt = "t1";
-        if (!/^c(1|2|3|4|5|6|11|18|19)$/.test(_ct || "")) _ct = "c1";
-        if (!/^a(1|2|3|4|5|6|13|14)$/.test(_at || "")) _at = "a1";
+        if (!/^t(1|2|3|4|5|6|7|8|10|11|18|19|20)$/.test(_tt || "")) _tt = "t1";
+        if (!/^c(1|2|3|4|5|6|11|18|19|20)$/.test(_ct || "")) _ct = "c1";
+        if (!/^a(1|2|3|4|5|6|13|14|15)$/.test(_at || "")) _at = "a1";
         try {
           if (localStorage.getItem("khasrana_table_theme") !== _tt) localStorage.setItem("khasrana_table_theme", _tt);
           if (localStorage.getItem("khasrana_card_theme") !== _ct) localStorage.setItem("khasrana_card_theme", _ct);
@@ -8331,7 +8557,8 @@
       { id: "t10", name: "خشب كلاسيك" },
       { id: "t11", name: "قاعة الأبطال", lock: "win50" },   // exclusive: opens with the «٥٠ انتصار» award
       { id: "t18", name: "الفرعوني" },   // Pharaonic Royal (v60) — free for everyone, no lock
-      { id: "t19", name: "ليالي القاهرة" }   // Cairo Nights (v63) — free for everyone, no lock
+      { id: "t19", name: "ليالي القاهرة" },   // Cairo Nights (v63) — free for everyone, no lock
+      { id: "t20", name: "حرب الملوك" }   // War of Kings (v64) — free for everyone, no lock
     ];
     /* v61 prune: «وردي هادي», «نيون أركيد», «عتيق», «أبيض مينيمال», the pastel
        trio and the rank sets left the catalog; IDs stay stable and a
@@ -8342,7 +8569,8 @@
       { id: "c5", name: "بنفسجي ملكي" }, { id: "c6", name: "ذهبي فاخر" },
       { id: "c11", name: "ذهبي الأبطال", lock: "win25" },   // exclusive: opens with the «٢٥ انتصار» award
       { id: "c18", name: "الفرعوني" },   // Pharaonic Royal (v60) — free for everyone, no lock
-      { id: "c19", name: "ليالي القاهرة" }   // Cairo Nights (v63) — free for everyone, no lock
+      { id: "c19", name: "ليالي القاهرة" },   // Cairo Nights (v63) — free for everyone, no lock
+      { id: "c20", name: "حرب الملوك" }   // War of Kings (v64) — free for everyone, no lock
     ];
     function validTheme(list, id){
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return id;
@@ -8465,7 +8693,8 @@
       { id: "a5", name: "أسود وذهبي", dots: ["#1a1608", "#d9b64a", "#ecd284"] },
       { id: "a6", name: "زيتي ذهبي", dots: ["#2e2c10", "#9c9a3f", "#d8d488"] },
       { id: "a13", name: "الفرعوني", dots: ["#0a1c42", "#d4af37", "#eed688"] },   // Pharaonic Royal (v60) — free for everyone, no lock
-      { id: "a14", name: "ليالي القاهرة", dots: ["#0a1730", "#c9a24a", "#e8cf85"] }   // Cairo Nights (v63) — free for everyone, no lock
+      { id: "a14", name: "ليالي القاهرة", dots: ["#0a1730", "#c9a24a", "#e8cf85"] },   // Cairo Nights (v63) — free for everyone, no lock
+      { id: "a15", name: "حرب الملوك", dots: ["#14231b", "#c9973f", "#e8c476"] }   // War of Kings (v64) — free for everyone, no lock
       // v61 prune: the pastel trio (a7–a9) and the rank sets (a10–a12) left this
       // catalog too; a removed pick falls back to a1 through validTheme().
     ];
@@ -8522,7 +8751,9 @@
       { id: "pharaonic", name: "الفرعوني", table: "t18", cards: "c18", app: "a13",
         desc: "تصميم كامل: طاولة هيروغليفية + ورق لازوردي بالجعران وعين حورس + شكل التطبيق الذهبي" },
       { id: "cairo", name: "ليالي القاهرة", table: "t19", cards: "c19", app: "a14",
-        desc: "تصميم كامل: طاولة كحلية بحافة مشربية ذهبية نجوم وأهلة + ورق كحلي بنجمة المشربية وهلالها + شكل التطبيق بأزرار على هيئة عقود القاهرة القديمة" }
+        desc: "تصميم كامل: طاولة كحلية بحافة مشربية ذهبية نجوم وأهلة + ورق كحلي بنجمة المشربية وهلالها + شكل التطبيق بأزرار على هيئة عقود القاهرة القديمة" },
+      { id: "war", name: "حرب الملوك", table: "t20", cards: "c20", app: "a15",
+        desc: "تصميم كامل: طاولة خريطة حرب خضراء فحمية بحافة برونزية محفورة دروع وسيوف ورايات + ورق فولاذي غامق بدرع وسيوف متقاطعة ذهبية + شكل التطبيق بلوحات وميداليات عسكرية برونزية" }
     ];
     function bundleActive(d){ return tableTheme === d.table && cardTheme === d.cards && appTheme === d.app; }
     function paintBundleGrid(){
@@ -10114,7 +10345,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 63;
+    var APP_VERSION = 64;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
