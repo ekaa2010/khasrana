@@ -8230,6 +8230,74 @@
       .tut-coach-text{ font-size:13.5px; line-height:1.65; }
       .tut-coach-actions{ margin-top:7px; }
       #tutLayer:has(#tutScore:not([hidden])) .tut-coach{ bottom:calc(148px + env(safe-area-inset-bottom)); }
+
+      /* ================= v78 — playtest round 2 fixes =================
+         (1) the hand fan spreads across the FULL width of its row: the
+             overlap is computed per render from the card count by
+             fitHandFan() (it sets --hfan on the hand and --cw on each
+             card), so a normal 4-card hand shows ~80% of every card
+             and the overlap only grows as the hand grows;
+         (2) the setup screen is compacted harder and the start sheet
+             is sized to the DYNAMIC viewport, so «ابدأ اللعب» sits
+             fully on screen with no inner scroll at 844 AND at shorter
+             effective heights (~700), default skin and bundles alike;
+         (3) creating / joining a room shows an instant busy state —
+             spinner + disabled button — until the lobby or an error;
+         (4) duplicate seat names get the seat's @username appended
+             wherever the room state carries one (seatDispName in JS);
+         (5) the leaderboard empty-state crown can never wrap alone. */
+
+      /* (1) fan overlap now arrives per-render via --hfan (the -0.34
+         fallback is the pre-v78 fan, kept for any un-fitted paint). */
+      .my-hand .card + .card{ margin-inline-start:calc(var(--cw) * var(--hfan, -0.34)); }
+
+      /* (2) the sheet answers to the dynamic viewport height, so
+         browser chrome shrinking the visible area shrinks the sheet
+         with it instead of pushing its bottom off screen. */
+      .start-overlay{ height:100vh; height:100dvh; }
+      #startSetup .setup-head{ padding-top:calc(5px + env(safe-area-inset-top)); padding-bottom:5px; }
+      #startSetup .view-body{ padding:4px 14px calc(6px + env(safe-area-inset-bottom)); }
+      #startSetup .start-sub{ font-size:11.5px; line-height:1.45; margin:0 0 2px; }
+      #startSetup .start-sec{ margin:4px 0 2px; font-size:11.5px; }
+      #startSetup .setup-head .start-sec{ margin:0; font-size:15.5px; }
+      #countChoices{ gap:5px; }
+      #countChoices .choice{ padding:4px 10px; column-gap:11px; }
+      #countChoices .mini-table{ width:46px; height:34px; border-radius:9px; }
+      #countChoices .choice-name{ font-size:15px; }
+      #countChoices .choice-desc{ font-size:10.5px; line-height:1.4; margin-top:0; }
+      #diffChoices{ gap:5px; }
+      #diffChoices .choice{ padding:4px 10px; padding-inline-end:72px; }
+      #diffChoices .choice-name{ font-size:14.5px; }
+      #diffChoices .choice-desc{ font-size:10.5px; line-height:1.34; margin-top:0; }
+      #diffChoices .choice::after{ top:6px; inset-inline-end:10px; font-size:11px; }
+      #targetChoices{ padding:3px; }
+      #targetChoices .choice{ padding:4px 2px; }
+      #targetChoices .choice-name{ font-size:15px; }
+      #targetChoices .choice-desc{ font-size:10px; margin-top:0; }
+      #startSetup .start-go{ margin-top:6px; padding:8px 26px; font-size:17px; }
+
+      /* (3) busy state for room create / join: a spinning ring inside
+         the pressed button (which is disabled while busy) plus a
+         status line under it. The ring takes the button's text colour
+         through currentColor so every design skins it for free. */
+      .spin{
+        display:inline-block; width:15px; height:15px; margin-inline-end:8px;
+        vertical-align:-2px; border-radius:50%;
+        border:2.5px solid currentColor; border-top-color:transparent; opacity:.9;
+        animation:spinRot .7s linear infinite;
+      }
+      @keyframes spinRot{ to{ transform:rotate(360deg); } }
+      .btn.busy{ opacity:.72; pointer-events:none; }
+      .online-busy{
+        display:flex; align-items:center; justify-content:center;
+        font-size:13.5px; font-weight:800; color:var(--gold-2); margin:10px 0 0;
+      }
+      .online-busy[hidden]{ display:none; }
+      .room-join.busy{ opacity:.72; pointer-events:none; }
+
+      /* (5) the empty leaderboard's crown stays glued to its word —
+         the same nowrap treatment the king title got in v77. */
+      .lb-nw{ white-space:nowrap; }
     </style>
     <script>
       /* Apply the saved appearance (table + card themes) before first paint,
@@ -8798,6 +8866,7 @@
               </div>
             </div>
             <button class="btn primary start-go" id="createRoomBtn" type="button">اعمل غرفة</button>
+            <p class="online-busy" id="createBusy" hidden><span class="spin" aria-hidden="true"></span>جاري إنشاء الغرفة…</p>
             </div>
 
             <button class="mode-btn online" id="openRoomsBtn" type="button" hidden>
@@ -8811,6 +8880,7 @@
               <input class="online-input code-input" id="joinCode" type="text" maxlength="4" placeholder="الكود" autocomplete="off" autocapitalize="characters" />
               <button class="btn primary" id="joinRoomBtn" type="button">دخول</button>
             </div>
+            <p class="online-busy" id="joinBusy" hidden><span class="spin" aria-hidden="true"></span>جاري الانضمام للغرفة…</p>
             <p class="online-status" id="onlineStatus"></p>
             <p class="online-err" id="onlineErr"></p>
             </div>
@@ -10832,6 +10902,7 @@
         mh.appendChild(el);
       });
       if (!myHand.length) mh.innerHTML = "<div class='fan-note'>إيدك فاضية</div>";
+      fitHandFan();
 
       renderMenu();
       updateActions(myForced);
@@ -11171,6 +11242,39 @@
     function setRoomsErr(t){ var e = $("roomsErr"); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
     function setLobbyErr(t){ var e = $("lobbyErr"); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
     function setOnlineStatus(t){ var e = $("onlineStatus"); if (e) e.textContent = t || ""; }
+    /* v78: instant in-progress feedback for create / join. The server
+       can take seconds to answer (a cold start is not the client's
+       fault, but a silent frozen screen is): the moment a create or
+       join is sent, the pressed button disables and spins with its
+       «جاري…» label and a status line appears under it. The state
+       clears the moment the lobby arrives (joined / state), an error
+       comes back, the connection fails, or the player leaves — it can
+       never outlive the wait it describes. */
+    var onlineBusyKind = null;   // "create" | "join" | null
+    function setOnlineBusy(kind){
+      onlineBusyKind = kind;
+      var cb = $("createRoomBtn");
+      if (cb){
+        var con = kind === "create";
+        cb.disabled = con;
+        cb.classList.toggle("busy", con);
+        cb.innerHTML = con ? "<span class='spin' aria-hidden='true'></span>جاري إنشاء الغرفة…" : "اعمل غرفة";
+      }
+      var cB = $("createBusy"); if (cB) cB.hidden = kind !== "create";
+      var jb = $("joinRoomBtn");
+      if (jb){
+        var jon = kind === "join";
+        jb.disabled = jon;
+        jb.classList.toggle("busy", jon);
+        jb.innerHTML = jon ? "<span class='spin' aria-hidden='true'></span>جاري الانضمام…" : "دخول";
+      }
+      var jB = $("joinBusy"); if (jB) jB.hidden = kind !== "join";
+      document.querySelectorAll(".room-join").forEach(function(b){
+        b.disabled = !!kind;
+        b.classList.toggle("busy", !!kind);
+      });
+      if (kind === "join" && roomsOpen) $("roomsStatus").textContent = "جاري الانضمام للغرفة…";
+    }
     function getOnlineName(){
       var v = $("onlineName").value.trim();
       if (v) lsSet("khasrana_name", v);   // the name is remembered between visits
@@ -11205,6 +11309,7 @@
       onlinePhase = "idle";
       refreshRoomUI();
       setOnlineStatus("");
+      setOnlineBusy(null);
       $("startMenu").classList.add("show");
       showOnlineSetup();
       setOnlineErr("مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني");
@@ -11349,6 +11454,7 @@
       lastEventKey = ""; lastTurnBannerKey = ""; shownSummaryKey = "";
       clearSelection();
       clearChat(); chatRoomCode = "";   // the room's chat dies with the room
+      setOnlineBusy(null);
       refreshRoomUI();
     }
 
@@ -11381,6 +11487,7 @@
         skipNextEvent = true;
         if (reconnecting){ stopReconnect(); hideBanner(); }
         setOnlineStatus("");
+        setOnlineBusy(null);
         showLobbyView();
         $("lobbyCode").textContent = roomCode || "----";
         refreshRoomUI();
@@ -11422,6 +11529,7 @@
       } else if (m.t === "error"){
         var txt = m.error || "حصل خطأ من السيرفر";
         setOnlineStatus("");
+        setOnlineBusy(null);
         if (!roomCode && onlinePhase === "connecting") onlinePhase = "idle";
         if (roomsOpen) setRoomsErr(txt);
         else if (!$("lobbyView").hidden) setLobbyErr(txt);
@@ -11466,7 +11574,7 @@
           paintAvatarEx(avs, s.avatar, s.photoUrl, s.name.charAt(0));
           row.appendChild(avs);
           var nm = document.createElement("span");
-          nm.textContent = s.name + (s.connected === false ? " (الاتصال قطع)" : "");
+          nm.textContent = seatDispName(m.seats, i) + (s.connected === false ? " (الاتصال قطع)" : "");
           row.appendChild(nm);
           if (s.bot){
             var bb = document.createElement("span");
@@ -11523,7 +11631,7 @@
       if (onlinePhase === "connecting") return;
       var name = getOnlineName();
       if (!name){ setOnlineErr("اكتب اسمك الأول"); return; }
-      setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
+      setOnlineErr(""); setOnlineStatus(""); setOnlineBusy("create");
       onlinePhase = "connecting";
       onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, target: onlineTarget, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
     });
@@ -11545,7 +11653,7 @@
         setOnlineErr("اكتب اسمك الأول عشان تدخل الغرفة");
         return;
       }
-      setOnlineErr(""); setOnlineStatus("بنوصل للسيرفر…");
+      setOnlineErr(""); setOnlineStatus(""); setOnlineBusy("join");
       onlinePhase = "connecting";
       var msg = { t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() };
       if (ws && ws.readyState === 1) wsSend(msg);
@@ -11677,6 +11785,7 @@
           jb.type = "button";
           jb.className = "btn primary room-join";
           jb.textContent = "انضم";
+          if (onlineBusyKind){ jb.disabled = true; jb.classList.add("busy"); }
           jb.addEventListener("click", function(){ joinListedRoom(r.code); });
           card.appendChild(jb);
         }
@@ -11684,9 +11793,11 @@
       });
     }
     function joinListedRoom(code){
+      if (onlineBusyKind) return;
       var name = getOnlineName();
       if (!name){ setRoomsErr("اكتب اسمك الأول — ارجع لشاشة الأونلاين واكتبه فوق"); return; }
       setRoomsErr("");
+      setOnlineBusy("join");
       if (ws && ws.readyState === 1) wsSend({ t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
       else onlineConnect({ t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
     }
@@ -11756,13 +11867,34 @@
     }
     function myTurnOnline(){ return !!(O && O.phase === "playing" && O.turn === mySeat); }
 
+    /* v78: the name a seat is SHOWN by — always the name the room
+       state carries for THAT seat (lobby seats / state players), never
+       the local player's own display name borrowed for another seat.
+       When two seats in the same state carry the SAME display name
+       (two different accounts can share one), the seat's distinct
+       @username is appended so the players stay tellable apart,
+       wherever the state provides a username. */
+    function seatDispName(list, i){
+      var p = list && list[i];
+      if (!p) return "لاعب";
+      var nm = p.name || "لاعب";
+      if (p.username){
+        for (var j = 0; j < list.length; j++){
+          if (j !== i && list[j] && (list[j].name || "") === (p.name || "")){
+            return nm + " (@" + p.username + ")";
+          }
+        }
+      }
+      return nm;
+    }
+
     function setSeatInfo(seat, p, abs){
       var seatEl = $("seat-" + seat);
       // Remember who sits here (uid included) so tapping his avatar or
       // name on the table opens his profile sheet.
       plSeatInfo[seat] = { uid: p.uid || null, name: p.name || "لاعب", avatar: p.avatar || null, photoUrl: p.photoUrl || null, bot: !!p.bot, fxAbs: abs, fxPos: seat, fxOnTable: true };
       seatEl.classList.toggle("pl-openable", seat !== "me");
-      $("name-" + seat).textContent = p.name + (p.bot ? " 🤖" : "");
+      $("name-" + seat).textContent = seatDispName(O.players, abs) + (p.bot ? " 🤖" : "");
       var av = seatEl.querySelector(".avatar");
       if (av){
         paintAvatarEx(av, p.avatar, p.photoUrl, seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟"));
@@ -11906,6 +12038,7 @@
         mh.appendChild(el);
       });
       if (!hand.length) mh.innerHTML = "<div class='fan-note'>إيدك فاضية</div>";
+      fitHandFan();
 
       // Turn banner — refreshed only when the turn actually changes, so a
       // server error («غير مسموح»…) stays on screen until the next state.
@@ -11934,14 +12067,14 @@
         var d = document.createElement("div");
         d.className = "score-chip" + (abs === mySeat ? " you" : " cpu");
         var who = document.createElement("span"); who.className = "who";
-        who.textContent = abs === mySeat ? "خسارتك" : "خسارة " + p.name;
+        who.textContent = abs === mySeat ? "خسارتك" : "خسارة " + seatDispName(O.players, abs);
         var pts = document.createElement("span"); pts.className = "pts";
         pts.innerHTML = (p.total || 0) + " <small>نقطة</small>";
         d.appendChild(who); d.appendChild(pts);
         chips.appendChild(d);
       });
       $("settingsLine").innerHTML = "وضع أونلاين — غرفة <b>" + escHtml(roomCode) + "</b> — اللاعبين: <b>" + roomSize + "</b>";
-      var head = "<tr><th></th>" + O.players.map(function(p){ return "<th>" + escHtml(p.name) + "</th>"; }).join("") + "</tr>";
+      var head = "<tr><th></th>" + O.players.map(function(p, i){ return "<th>" + escHtml(seatDispName(O.players, i)) + "</th>"; }).join("") + "</tr>";
       function srow(label, fn){
         return "<tr><td>" + label + "</td>" + O.players.map(function(p){ return "<td>" + fn(p) + "</td>"; }).join("") + "</tr>";
       }
@@ -11962,7 +12095,7 @@
       if (!myTurnOnline()){
         suggestMode = false;
         var tp = O.players[O.turn];
-        hint.textContent = "دور " + (tp ? tp.name : "…") + " — ورقك مقفول لحد ما ييجي دورك.";
+        hint.textContent = "دور " + (tp ? seatDispName(O.players, O.turn) : "…") + " — ورقك مقفول لحد ما ييجي دورك.";
         return;
       }
       if (suggestMode && selCard){
@@ -12112,6 +12245,44 @@
       $("pileOverlay").classList.add("show");
     }
     function closePilePanel(){ $("pileOverlay").classList.remove("show"); }
+    /* ================= v78: hand fan fit =================
+       The fan used to overlap by a fixed fraction, which left only
+       ~46–51px of each card showing in a normal hand. Now the fan is
+       fitted to the row it lives in on EVERY render: the cards spread
+       across the full available width, each card's width grows a
+       touch, and the overlap is whatever is left over — a 4-card hand
+       shows ~80% of every card, and the overlap only deepens when a
+       hand somehow holds more. The v77 tap-strip router below reads
+       the cards' layout positions, so it follows the new spread with
+       no changes. Card width is capped by viewport height too, so the
+       one-screen table keeps fitting on short screens (the caps mirror
+       the max-width / max-height media queries' hand sizes). */
+    function fitHandFan(){
+      var handEl = $("myHand");
+      if (!handEl) return;
+      var cards = handEl.querySelectorAll(".card");
+      var n = cards.length;
+      if (!n) return;
+      var avail = handEl.clientWidth - 6;
+      if (avail < 120) return;                    // hidden / not laid out yet
+      var vh = window.innerHeight || 844;
+      var maxCw = vh <= 640 ? 82 : (vh <= 740 ? 92 : 110);
+      var cw, frac;
+      if (n === 1){ cw = Math.min(maxCw, 96); frac = 0; }
+      else {
+        // Aim: visible strip ≈ 78% of the card, total span = full row.
+        cw = Math.min(maxCw, avail / (1 + 0.78 * (n - 1)));
+        if (cw < 58) cw = 58;
+        var strip = (avail - cw) / (n - 1);
+        if (strip > cw) strip = cw;               // cards would gap — let them touch
+        if (strip < cw * 0.42) strip = cw * 0.42; // very full hand: keep a tappable strip
+        frac = -((cw - strip) / cw);
+      }
+      handEl.style.setProperty("--hfan", frac.toFixed(3));
+      for (var i = 0; i < n; i++) cards[i].style.setProperty("--cw", cw.toFixed(1) + "px");
+    }
+    window.addEventListener("resize", function(){ fitHandFan(); });
+
     /* ================= v77: hand tap targets =================
        The fan's VISUALS are unchanged — cards still overlap and lean
        exactly as before. What changes is hit-testing: each card owns
@@ -13021,7 +13192,7 @@
       else banner(VOICE_ERR, "forced-b");
     }
     function voiceSeatName(seat){
-      if (O && O.players && O.players[seat] && O.players[seat].name) return O.players[seat].name;
+      if (O && O.players && O.players[seat] && O.players[seat].name) return seatDispName(O.players, seat);
       if (lobbyData && lobbyData.seats && lobbyData.seats[seat] && lobbyData.seats[seat].name) return lobbyData.seats[seat].name;
       return "لاعب";
     }
@@ -13490,12 +13661,12 @@
       }
       var notes = "";
       if (rs.leftoverCount > 0 && typeof rs.leftoverTo === "number" && rs.leftoverTo >= 0 && O.players[rs.leftoverTo]){
-        notes += "<p style='font-weight:700;line-height:1.8'>الورق اللي فضل على الأرض (" + rs.leftoverCount + ") راح لآخر واحد أكل: " + escHtml(O.players[rs.leftoverTo].name) + ".</p>";
+        notes += "<p style='font-weight:700;line-height:1.8'>الورق اللي فضل على الأرض (" + rs.leftoverCount + ") راح لآخر واحد أكل: " + escHtml(seatDispName(O.players, rs.leftoverTo)) + ".</p>";
       }
       if (rs.komiCarried){
         notes += "<p style='font-weight:700;line-height:1.8'>🔥 الكومي المحروق فضل على الأرض — الفخ هينتقل للراوند الجاي: أول ورقة تتلعب هتاخده بصرة إجباري.</p>";
       }
-      var head = "<tr><th></th>" + O.players.map(function(p){ return "<th>" + escHtml(p.name) + "</th>"; }).join("") + "</tr>";
+      var head = "<tr><th></th>" + O.players.map(function(p, i){ return "<th>" + escHtml(seatDispName(O.players, i)) + "</th>"; }).join("") + "</tr>";
       function mrow(label, arr, extra){
         return "<tr><td>" + label + "</td>" + O.players.map(function(p, i){
           return "<td class='num'>" + (arr && typeof arr[i] !== "undefined" ? arr[i] : 0) + (extra ? extra(i) : "") + "</td>";
@@ -13514,13 +13685,13 @@
           html += "<p class='winner-line win-celebrate'>🏆 <span class='win-name'>كسبت الماتش!</span> انت الأقل خسارة — الباقيين لبسوا الخسارة الكبيرة.</p>";
         } else {
           var wName = typeof rs.winner === "number"
-            ? (O.players[rs.winner] ? O.players[rs.winner].name : "")
+            ? (O.players[rs.winner] ? seatDispName(O.players, rs.winner) : "")
             : (rs.winner || "");
           if (wName) html += "<p class='winner-line win-celebrate'><span class='win-name'>" + escHtml(wName) + "</span> كسب الماتش بأقل خسارة. المرة الجاية اعمل الفخ صح!</p>";
         }
       } else if (rs.totals && rs.totals.length){
         var minT = Math.min.apply(null, rs.totals);
-        var leaders = O.players.filter(function(p, i){ return rs.totals[i] === minT; }).map(function(p){ return escHtml(p.name); }).join(" و ");
+        var leaders = O.players.filter(function(p, i){ return rs.totals[i] === minT; }).map(function(p, i, arr){ return escHtml(seatDispName(O.players, O.players.indexOf(p))); }).join(" و ");
         html += "<p style='font-weight:700'>الأقل خسارة لحد دلوقتي: <b>" + leaders + "</b> — واللي يوصل " + roomTarget + " يخسر.</p>";
       }
       showModal(matchOver ? "نهاية الماتش!" : "نهاية الجولة " + (rs.round || m.round), html, matchOver ? "ماتش جديد" : "الجولة اللي بعدها", matchOver,
@@ -14967,10 +15138,13 @@
       list.innerHTML = "";
       lbPaintPodium(sorted);
       sorted.slice(3, 50).forEach(function(e, i){ list.appendChild(lbRowEl(e, i + 4)); });
-      st.textContent = sorted.length ? "" :
-        lbTab === "rate" ? "مفيش لاعب كمّل ٥٠ ماتش لحد دلوقتي — لسان نسبة الفوز بيفتح من ٥٠ ماتش" :
-        lbTab === "friends" ? "لسه مفيش ترتيب بينك وبين أصدقائك — العبوا ماتشات عشان تظهروا هنا" :
-        "لسه مفيش لاعبين لعبوا ماتشات — كن أول واحد يتصدّر الليدربورد 👑";
+      if (sorted.length) st.textContent = "";
+      else if (lbTab === "rate") st.textContent = "مفيش لاعب كمّل ٥٠ ماتش لحد دلوقتي — لسان نسبة الفوز بيفتح من ٥٠ ماتش";
+      else if (lbTab === "friends") st.textContent = "لسه مفيش ترتيب بينك وبين أصدقائك — العبوا ماتشات عشان تظهروا هنا";
+      // v78: the crown rides inside a nowrap span with its word, so it
+      // can never be left alone on a line of its own (the v77 title fix,
+      // applied to the empty state).
+      else st.innerHTML = "لسه مفيش لاعبين لعبوا ماتشات — كن أول واحد يتصدّر <span class='lb-nw'>الليدربورد 👑</span>";
       lbPaintMe();
     }
     $("leaderBackBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); $("leaderOverlay").classList.remove("show"); });
@@ -16182,7 +16356,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 77;
+    var APP_VERSION = 78;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
