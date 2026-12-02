@@ -7554,6 +7554,484 @@
         background:#ffd21f; border:2.5px solid #0d0d10; box-shadow:0 0 0 1.5px #ffffff, 0 2px 6px rgba(0,0,0,.55);
       }
 
+      /* ===== v75 FORM LAYER — buttons born from each design =====
+         The default Royal Emerald and the batch-1 designs (a13–a16)
+         get the standard v74 set for a17–a20: the tall twin play
+         cards become TWO WIDE HORIZONTAL BUTTONS STACKED one above
+         the other in each design's native form, and the whole
+         control set changes FORM — silhouette, border construction
+         and ornament born from the design's own language, not the
+         default shape recoloured. The same pass restyles the
+         in-match ☰ menu (#menuPanel) into the new layout language
+         for EVERY design (default + all eight bundles) and sweeps
+         the last old-style surfaces (banner, emote strip, fx picker,
+         start close) into the system. Functions, labels, tap
+         targets and behaviour are untouched throughout; only form
+         and proportion change. The v74 four designs' shipped rules
+         above are not modified — the menu/sweep rules for a17–a20
+         below only ADD their shipped native forms onto surfaces
+         their form layer never reached. */
+
+      /* ---------- Stacked-wide play buttons (a1 + a13–a16) ---------- */
+      html[data-app="a1"] .home-play-zone, html[data-app="a13"] .home-play-zone,
+      html[data-app="a14"] .home-play-zone, html[data-app="a15"] .home-play-zone,
+      html[data-app="a16"] .home-play-zone{ flex:0 0 auto; }
+      html[data-app="a1"] .home-play-cards, html[data-app="a13"] .home-play-cards,
+      html[data-app="a14"] .home-play-cards, html[data-app="a15"] .home-play-cards,
+      html[data-app="a16"] .home-play-cards{ flex:0 0 auto; flex-direction:column; height:auto; gap:10px; margin-top:106px; }
+      html[data-app="a1"] .home-circles, html[data-app="a13"] .home-circles,
+      html[data-app="a14"] .home-circles, html[data-app="a15"] .home-circles,
+      html[data-app="a16"] .home-circles{ margin-top:auto; }
+      html[data-app="a1"] .home-play, html[data-app="a13"] .home-play,
+      html[data-app="a14"] .home-play, html[data-app="a15"] .home-play,
+      html[data-app="a16"] .home-play{
+        position:relative; flex-direction:row; justify-content:flex-start; text-align:start;
+        gap:12px; min-height:68px; padding:10px 16px; font-size:17.5px;
+      }
+      html[data-app="a1"] .home-play svg, html[data-app="a13"] .home-play svg,
+      html[data-app="a14"] .home-play svg, html[data-app="a15"] .home-play svg,
+      html[data-app="a16"] .home-play svg{
+        width:46px; height:46px; padding:9px; border-radius:50%; flex:0 0 auto;
+      }
+      /* The icon sits in a struck-metal medallion, one per design */
+      html[data-app="a1"] .home-play svg{ background:radial-gradient(circle at 35% 30%, #f7e7b0, #c9a227 60%, #a37f16); border:1.5px solid #f5e3ac; box-shadow:0 3px 8px rgba(0,0,0,.45), inset 0 1px 2px rgba(255,255,255,.65); }
+      html[data-app="a1"] .home-play.cpu svg, html[data-app="a1"] .home-play.online svg{ color:#4a3506; }
+      html[data-app="a13"] .home-play svg{ background:radial-gradient(circle at 35% 30%, #faefc4, #d4af37 60%, #8a6d1f); border:1.5px solid #faefc4; box-shadow:0 0 0 1.5px rgba(18,41,92,.85), 0 3px 8px rgba(0,0,0,.5), inset 0 1px 2px rgba(255,255,255,.6); }
+      html[data-app="a13"] .home-play.cpu svg, html[data-app="a13"] .home-play.online svg{ color:#12295c; }
+      html[data-app="a14"] .home-play svg{ background:radial-gradient(circle at 35% 30%, #f7ecc8, #c9a24a 60%, #8a6d2f); border:1.5px solid #f7ecc8; box-shadow:0 3px 8px rgba(0,0,0,.45), inset 0 1px 2px rgba(255,255,255,.6); }
+      html[data-app="a14"] .home-play.cpu svg, html[data-app="a14"] .home-play.online svg{ color:#0a1730; }
+      html[data-app="a15"] .home-play svg{ background:radial-gradient(circle at 35% 30%, #f7e7bb, #c9973f 60%, #8a6a2a); border:1.5px solid #f7e7bb; box-shadow:0 3px 8px rgba(0,0,0,.5), inset 0 1px 2px rgba(255,255,255,.55); }
+      html[data-app="a15"] .home-play.cpu svg, html[data-app="a15"] .home-play.online svg{ color:#14231b; }
+      html[data-app="a16"] .home-play svg{ background:radial-gradient(circle at 35% 30%, #f7ecc8, #d9b64a 60%, #9a7a1e); border:1.5px solid #f7ecc8; box-shadow:0 0 0 2px rgba(8,61,41,.65), 0 0 0 4px rgba(217,182,74,.35), 0 3px 8px rgba(0,0,0,.45), inset 0 1px 2px rgba(255,255,255,.6); }
+      html[data-app="a16"] .home-play.cpu svg, html[data-app="a16"] .home-play.online svg{ color:#073c26; }
+
+      /* a1 play buttons — glossy emerald, gold filigree double frame,
+         a gold diamond pin */
+      html[data-app="a1"] .home-play.cpu, html[data-app="a1"] .home-play.online{
+        border-radius:20px;
+        box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1.5px rgba(245,227,172,.5), inset 0 0 0 4px rgba(4,31,19,.30);
+      }
+      html[data-app="a1"] .home-play::after{
+        content:""; position:absolute; top:-7px; inset-inline-end:14px;
+        width:15px; height:15px; border-radius:3px; transform:rotate(45deg);
+        background:linear-gradient(135deg, #f5e3ac, #c9a227 60%, #a37f16);
+        border:1px solid #f5e3ac; box-shadow:0 3px 7px rgba(0,0,0,.5), 0 0 8px rgba(201,162,39,.55);
+      }
+      /* a13 play buttons — cartouche tablets: stadium silhouette,
+         the lapis+gold double frame, an ankh seal pinned on top */
+      html[data-app="a13"] .home-play{ border-radius:999px; }
+      html[data-app="a13"] .home-play.cpu{ box-shadow:inset 0 0 0 2px rgba(18,41,92,.8), inset 0 0 0 4.5px rgba(247,224,138,.85), inset 0 1px 0 rgba(255,255,255,.55), 0 10px 22px rgba(0,0,0,.5); }
+      html[data-app="a13"] .home-play.online{ box-shadow:inset 0 0 0 2px rgba(212,175,55,.35), inset 0 0 0 4.5px rgba(10,28,66,.6), inset 0 1px 0 rgba(255,255,255,.2), 0 10px 22px rgba(0,0,0,.5); }
+      html[data-app="a13"] .home-play::after{
+        content:"☥"; position:absolute; top:-9px; inset-inline-end:14px;
+        width:19px; height:19px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        font-size:10px; line-height:1; color:#241a02;
+        background:radial-gradient(circle at 35% 30%, #faefc4, #d4af37 65%, #8a6d1f);
+        border:1px solid #faefc4; box-shadow:0 3px 8px rgba(0,0,0,.5);
+      }
+      /* a14 play buttons — arched old-Cairo doorways, a crescent
+         finial pinned on top */
+      html[data-app="a14"] .home-play.cpu, html[data-app="a14"] .home-play.online{
+        border-radius:64px 64px 18px 18px;
+        box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 0 0 1.5px rgba(232,207,133,.45), inset 0 0 0 4px rgba(4,10,26,.35), inset 0 2px 0 rgba(255,255,255,.22);
+      }
+      html[data-app="a14"] .home-play::after{
+        content:"☾"; position:absolute; top:-9px; inset-inline-end:14px;
+        width:19px; height:19px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        font-size:11px; line-height:1; color:#0a1730;
+        background:radial-gradient(circle at 35% 30%, #f7ecc8, #c9a24a 65%, #8a6d2f);
+        border:1px solid #f7ecc8; box-shadow:0 3px 8px rgba(0,0,0,.5);
+      }
+      /* a15 play buttons — bronze military plaques, a shield pin */
+      html[data-app="a15"] .home-play.cpu, html[data-app="a15"] .home-play.online{
+        border-radius:12px;
+        box-shadow:0 10px 22px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(232,196,118,.5), inset 0 0 0 3.5px rgba(8,16,9,.55), inset 0 1px 0 rgba(255,255,255,.2);
+      }
+      html[data-app="a15"] .home-play::after{
+        content:""; position:absolute; top:-9px; inset-inline-end:13px;
+        width:17px; height:19px;
+        clip-path:polygon(50% 0, 100% 14%, 100% 56%, 50% 100%, 0 56%, 0 14%);
+        background:linear-gradient(180deg, #f7e7bb, #c9973f 55%, #8a6a2a);
+        filter:drop-shadow(0 0 1.4px rgba(20,35,27,.9)) drop-shadow(0 3px 4px rgba(0,0,0,.5));
+      }
+      /* a16 play buttons — glossy lily pads, a lotus pin */
+      html[data-app="a16"] .home-play.cpu, html[data-app="a16"] .home-play.online{
+        border-radius:46px 34px 42px 30px / 34px 46px 30px 40px;
+        box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 2px 4px rgba(255,255,255,.4), inset 0 -5px 10px rgba(4,35,26,.35), inset 0 0 0 1.5px rgba(238,210,132,.45);
+      }
+      html[data-app="a16"] .home-play::after{
+        content:"❀"; position:absolute; top:-9px; inset-inline-end:14px;
+        width:19px; height:19px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        font-size:10px; line-height:1; color:#f7ecc8;
+        background:radial-gradient(circle at 35% 30%, #127a54, #083d29 70%);
+        border:1.5px solid #d9b64a; box-shadow:0 3px 8px rgba(0,0,0,.5);
+      }
+
+      /* ---------- a1 «الزمردي الملكي» — filigree form layer ----------
+         Glossy emerald controls carry a gold filigree frame: a fine
+         gold hairline and a deep emerald line inset inside every rim,
+         under a glass gloss line. */
+      html[data-app="a1"] .back-btn, html[data-app="a1"] .set-strip-btn,
+      html[data-app="a1"] .hub-tab, html[data-app="a1"] .lb-tab,
+      html[data-app="a1"] .hero-chip, html[data-app="a1"] .choice, html[data-app="a1"] .btn{
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1px rgba(201,162,39,.40), inset 0 0 0 3px rgba(4,31,19,.30), 0 4px 12px rgba(0,0,0,.38);
+      }
+      html[data-app="a1"] .btn.primary{
+        box-shadow:0 5px 18px rgba(201,162,39,.35), inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1.5px rgba(122,90,10,.45), inset 0 0 0 4px rgba(245,227,172,.35);
+      }
+      html[data-app="a1"] .back-btn::before{ content:"❖"; color:#e8cf7a; font-size:11px; margin-inline-end:6px; text-shadow:0 0 6px rgba(201,162,39,.7); }
+      html[data-app="a1"] .hub-tab.selected::before, html[data-app="a1"] .lb-tab.selected::before{ content:"❖"; font-size:9px; margin-inline-end:5px; color:#5c430a; }
+      html[data-app="a1"] .mode-btn{ border-radius:20px; box-shadow:0 10px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1.5px rgba(201,162,39,.5), inset 0 0 0 4px rgba(4,31,19,.35); }
+      html[data-app="a1"] .set-tile{ box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1.5px rgba(201,162,39,.35), inset 0 0 0 4px rgba(4,31,19,.28), 0 8px 20px rgba(0,0,0,.4); }
+      html[data-app="a1"] .choice.selected{ box-shadow:0 0 0 1.5px var(--gold), 0 0 16px rgba(201,162,39,.4), inset 0 0 0 1.5px rgba(245,227,172,.4), inset 0 1px 0 rgba(255,255,255,.3); }
+      html[data-app="a1"] .choice .dot{ border:1.5px solid #e8cf7a; box-shadow:inset 0 1px 2px rgba(255,255,255,.5); }
+      html[data-app="a1"] .home-icon-btn, html[data-app="a1"] .home-circle-ico{ box-shadow:0 0 0 2px #041f13, 0 0 0 3.5px #c9a227, 0 0 0 5.5px #8a7225, 0 8px 18px rgba(0,0,0,.5), inset 0 2px 4px rgba(255,255,255,.35); }
+      html[data-app="a1"] .room-theme-card, html[data-app="a1"] .lobby-seat, html[data-app="a1"] .set-row,
+      html[data-app="a1"] .room-card, html[data-app="a1"] .bundle-opt, html[data-app="a1"] .theme-opt, html[data-app="a1"] .fx-pick{
+        box-shadow:inset 0 0 0 1.5px rgba(201,162,39,.28), inset 0 1px 0 rgba(255,255,255,.12), 0 5px 13px rgba(0,0,0,.35);
+      }
+      html[data-app="a1"] .aw-chip{ box-shadow:inset 0 0 0 1.5px rgba(201,162,39,.3), inset 0 1px 0 rgba(255,255,255,.15); }
+      html[data-app="a1"] .online-input{ border-radius:999px; }
+      html[data-app="a1"] .home-profile{ box-shadow:inset 0 0 0 1.5px rgba(201,162,39,.35), inset 0 0 0 4px rgba(4,31,19,.25), 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14); }
+      html[data-app="a1"] .home-sub-btn{ border-radius:14px; box-shadow:inset 0 0 0 1.5px rgba(201,162,39,.3), inset 0 1px 0 rgba(255,255,255,.12), 0 4px 12px rgba(0,0,0,.35); }
+      html[data-app="a1"] .home-nav-item.active{ background:radial-gradient(ellipse 90% 100% at 50% 0%, rgba(201,162,39,.28), rgba(201,162,39,.05) 75%); border-radius:14px; }
+
+      /* ---------- a13 «الفرعوني» — cartouche & carved-stone form layer ----------
+         Small controls become cartouche tablets (stadium silhouette,
+         a gold line and a lapis line inset as the rope frame); large
+         panels become carved stone plaques (a chiselled inner shadow
+         under a gold hairline). */
+      html[data-app="a13"] .back-btn, html[data-app="a13"] .set-strip-btn,
+      html[data-app="a13"] .hub-tab, html[data-app="a13"] .lb-tab,
+      html[data-app="a13"] .hero-chip, html[data-app="a13"] .choice, html[data-app="a13"] .btn{
+        border-radius:999px;
+        box-shadow:inset 0 0 0 1.5px rgba(238,214,136,.55), inset 0 0 0 3.5px rgba(10,28,66,.55), inset 0 1px 0 rgba(255,255,255,.22), 0 4px 12px rgba(0,0,0,.45);
+      }
+      html[data-app="a13"] .btn.primary{
+        box-shadow:0 5px 18px rgba(212,175,55,.35), inset 0 0 0 2px rgba(18,41,92,.75), inset 0 0 0 4.5px rgba(247,224,138,.8), inset 0 1px 0 rgba(255,255,255,.55);
+      }
+      html[data-app="a13"] .back-btn::before{ content:"☥"; color:#eed688; font-size:12px; margin-inline-end:6px; text-shadow:0 0 6px rgba(238,214,136,.7); }
+      html[data-app="a13"] .hub-tab.selected::before, html[data-app="a13"] .lb-tab.selected::before{ content:"☥"; font-size:10px; margin-inline-end:5px; color:#241a02; }
+      html[data-app="a13"] .mode-btn{ border-radius:999px; box-shadow:0 10px 24px rgba(0,0,0,.5), inset 0 0 0 2px rgba(238,214,136,.5), inset 0 0 0 5px rgba(10,28,66,.5), inset 0 1px 0 rgba(255,255,255,.25); }
+      html[data-app="a13"] .set-tile, html[data-app="a13"] .room-theme-card, html[data-app="a13"] .lobby-seat,
+      html[data-app="a13"] .set-row, html[data-app="a13"] .room-card, html[data-app="a13"] .bundle-opt,
+      html[data-app="a13"] .theme-opt, html[data-app="a13"] .fx-pick{
+        border-radius:10px;
+        box-shadow:inset 0 0 0 1.5px rgba(238,214,136,.35), inset 0 2px 5px rgba(0,0,0,.45), inset 0 -1px 0 rgba(238,214,136,.18), 0 5px 13px rgba(0,0,0,.4);
+      }
+      html[data-app="a13"] .choice.selected{ box-shadow:0 0 0 1.5px var(--gold), 0 0 16px rgba(212,175,55,.4), inset 0 0 0 1.5px rgba(238,214,136,.5), inset 0 0 0 4px rgba(10,28,66,.45); }
+      html[data-app="a13"] .choice .dot{ border:1.5px solid #eed688; box-shadow:inset 0 1px 2px rgba(255,255,255,.5); }
+      html[data-app="a13"] .home-icon-btn, html[data-app="a13"] .home-circle-ico{ box-shadow:0 0 0 2px #050f26, 0 0 0 3.5px #f0d67c, 0 0 0 5.5px #7c5f14, 0 8px 18px rgba(0,0,0,.55), inset 0 2px 4px rgba(255,255,255,.3); }
+      html[data-app="a13"] .aw-chip{ border-radius:999px; box-shadow:inset 0 0 0 1.5px rgba(238,214,136,.4), inset 0 1px 0 rgba(255,255,255,.12); }
+      html[data-app="a13"] .online-input{ border-radius:999px; }
+      html[data-app="a13"] .home-profile{
+        border-radius:999px;
+        box-shadow:inset 0 0 0 1.5px rgba(238,214,136,.5), inset 0 0 0 4px rgba(10,28,66,.45), 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14);
+      }
+      html[data-app="a13"] .home-sub-btn{ border-radius:999px; box-shadow:inset 0 0 0 1.5px rgba(238,214,136,.4), inset 0 1px 0 rgba(255,255,255,.1), 0 4px 12px rgba(0,0,0,.35); }
+      html[data-app="a13"] .home-nav-item.active{ background:linear-gradient(180deg, rgba(212,175,55,.22), rgba(212,175,55,.05)); border-radius:12px; }
+
+      /* ---------- a14 «ليالي القاهرة» — arched-doorway form layer ----------
+         Every control is crowned with the old-Cairo arch: tall round
+         top corners over small square feet, a khatam-star hairline
+         inset inside the rim. */
+      html[data-app="a14"] .back-btn, html[data-app="a14"] .set-strip-btn,
+      html[data-app="a14"] .hub-tab, html[data-app="a14"] .lb-tab,
+      html[data-app="a14"] .hero-chip, html[data-app="a14"] .choice, html[data-app="a14"] .btn{
+        border-radius:20px 20px 9px 9px;
+        box-shadow:inset 0 0 0 1.5px rgba(232,207,133,.4), inset 0 2px 3px rgba(255,255,255,.18), inset 0 0 0 4px rgba(4,10,26,.3), 0 4px 12px rgba(0,0,0,.42);
+      }
+      html[data-app="a14"] .btn.primary{
+        box-shadow:0 5px 18px rgba(201,162,74,.35), inset 0 0 0 1.5px rgba(247,236,200,.55), inset 0 0 0 4px rgba(138,109,47,.4), inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      html[data-app="a14"] .back-btn::before{ content:"✦"; color:#e8cf85; font-size:11px; margin-inline-end:6px; text-shadow:0 0 6px rgba(232,207,133,.7); }
+      html[data-app="a14"] .hub-tab.selected::before, html[data-app="a14"] .lb-tab.selected::before{ content:"✦"; font-size:9px; margin-inline-end:5px; color:#3a2a08; }
+      html[data-app="a14"] .mode-btn{ border-radius:80px 80px 16px 16px; box-shadow:0 10px 24px rgba(0,0,0,.5), inset 0 0 0 1.5px rgba(232,207,133,.5), inset 0 0 0 4px rgba(4,10,26,.35), inset 0 2px 0 rgba(255,255,255,.22); }
+      html[data-app="a14"] .set-tile{ border-radius:30px 30px 14px 14px; box-shadow:inset 0 0 0 1.5px rgba(232,207,133,.3), inset 0 2px 0 rgba(255,255,255,.14), 0 8px 20px rgba(0,0,0,.4); }
+      html[data-app="a14"] .room-theme-card, html[data-app="a14"] .lobby-seat, html[data-app="a14"] .set-row,
+      html[data-app="a14"] .room-card, html[data-app="a14"] .bundle-opt, html[data-app="a14"] .theme-opt, html[data-app="a14"] .fx-pick{
+        border-radius:22px 22px 12px 12px;
+        box-shadow:inset 0 0 0 1.5px rgba(232,207,133,.28), inset 0 1px 0 rgba(255,255,255,.12), 0 5px 13px rgba(0,0,0,.38);
+      }
+      html[data-app="a14"] .choice.selected{ box-shadow:0 0 0 1.5px var(--gold), 0 0 16px rgba(201,162,74,.4), inset 0 0 0 1.5px rgba(232,207,133,.5); }
+      html[data-app="a14"] .choice .dot{ border:1.5px solid #e8cf85; box-shadow:0 0 5px rgba(232,207,133,.5); }
+      html[data-app="a14"] .home-icon-btn, html[data-app="a14"] .home-circle-ico{ box-shadow:0 0 0 2px #040a1a, 0 0 0 3.5px #e8cf85, 0 0 0 5.5px #8a6d2f, 0 8px 18px rgba(0,0,0,.55), inset 0 2px 4px rgba(255,255,255,.3); }
+      html[data-app="a14"] .aw-chip{ border-radius:14px 14px 7px 7px; box-shadow:inset 0 0 0 1.5px rgba(232,207,133,.35); }
+      html[data-app="a14"] .online-input{ border-radius:16px 16px 10px 10px; }
+      html[data-app="a14"] .home-profile{ border-radius:24px 24px 12px 12px; box-shadow:inset 0 0 0 1.5px rgba(232,207,133,.4), inset 0 0 0 4px rgba(4,10,26,.3), 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }
+      html[data-app="a14"] .home-sub-btn{ border-radius:18px 18px 10px 10px; box-shadow:inset 0 0 0 1.5px rgba(232,207,133,.35), inset 0 1px 0 rgba(255,255,255,.1), 0 4px 12px rgba(0,0,0,.35); }
+      html[data-app="a14"] .home-nav-item.active{ background:linear-gradient(180deg, rgba(201,162,74,.22), rgba(201,162,74,.05)); border-radius:16px 16px 8px 8px; }
+
+      /* ---------- a15 «حرب الملوك» — bronze-plaque form layer ----------
+         Squared military plaques: small corners, a bronze hairline
+         and a dark line inset as the riveted edge, shield detailing. */
+      html[data-app="a15"] .back-btn, html[data-app="a15"] .set-strip-btn,
+      html[data-app="a15"] .hub-tab, html[data-app="a15"] .lb-tab,
+      html[data-app="a15"] .hero-chip, html[data-app="a15"] .choice, html[data-app="a15"] .btn{
+        border-radius:9px;
+        box-shadow:inset 0 0 0 1.5px rgba(232,196,118,.45), inset 0 0 0 3.5px rgba(8,16,9,.5), inset 0 1px 0 rgba(255,255,255,.16), 0 4px 12px rgba(0,0,0,.45);
+      }
+      html[data-app="a15"] .btn.primary{
+        box-shadow:0 5px 18px rgba(201,151,63,.35), inset 0 0 0 1.5px rgba(247,231,187,.55), inset 0 0 0 4px rgba(138,106,42,.45), inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      html[data-app="a15"] .back-btn::before{ content:"♜"; color:#e8c476; font-size:12px; margin-inline-end:6px; text-shadow:0 0 6px rgba(232,196,118,.6); }
+      html[data-app="a15"] .hub-tab.selected::before, html[data-app="a15"] .lb-tab.selected::before{ content:"♜"; font-size:10px; margin-inline-end:5px; color:#2a1e05; }
+      html[data-app="a15"] .mode-btn{ position:relative; border-radius:12px; box-shadow:0 10px 24px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(232,196,118,.5), inset 0 0 0 4px rgba(8,16,9,.5), inset 0 1px 0 rgba(255,255,255,.18); }
+      html[data-app="a15"] .mode-btn::before, html[data-app="a15"] .mode-btn::after{
+        content:""; position:absolute; top:8px; width:7px; height:7px; border-radius:50%; pointer-events:none;
+        background:radial-gradient(circle at 35% 30%, #f7e7bb, #c9973f 60%, #8a6a2a);
+        box-shadow:inset 0 -1px 1px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.5);
+      }
+      html[data-app="a15"] .mode-btn::before{ inset-inline-start:9px; }
+      html[data-app="a15"] .mode-btn::after{ inset-inline-end:9px; }
+      html[data-app="a15"] .set-tile{ border-radius:12px; box-shadow:inset 0 0 0 1.5px rgba(232,196,118,.35), inset 0 0 0 3.5px rgba(8,16,9,.35), 0 8px 20px rgba(0,0,0,.45); }
+      html[data-app="a15"] .room-theme-card, html[data-app="a15"] .lobby-seat, html[data-app="a15"] .set-row,
+      html[data-app="a15"] .room-card, html[data-app="a15"] .bundle-opt, html[data-app="a15"] .theme-opt, html[data-app="a15"] .fx-pick{
+        border-radius:10px;
+        box-shadow:inset 0 0 0 1.5px rgba(232,196,118,.3), inset 0 1px 0 rgba(255,255,255,.1), 0 5px 13px rgba(0,0,0,.42);
+      }
+      html[data-app="a15"] .choice.selected{ box-shadow:0 0 0 1.5px var(--gold), 0 0 16px rgba(201,151,63,.4), inset 0 0 0 1.5px rgba(232,196,118,.5); }
+      html[data-app="a15"] .choice .dot{ border:1.5px solid #e8c476; border-radius:3px; box-shadow:inset 0 1px 1px rgba(0,0,0,.4); }
+      html[data-app="a15"] .home-icon-btn, html[data-app="a15"] .home-circle-ico{ box-shadow:0 0 0 2px #081009, 0 0 0 3.5px #e8c476, 0 0 0 5.5px #8a6a2a, 0 8px 18px rgba(0,0,0,.55), inset 0 2px 4px rgba(255,255,255,.25); }
+      html[data-app="a15"] .aw-chip{ border-radius:8px; box-shadow:inset 0 0 0 1.5px rgba(232,196,118,.35); }
+      html[data-app="a15"] .online-input{ border-radius:9px; }
+      html[data-app="a15"] .home-profile{ border-radius:10px; box-shadow:inset 0 0 0 1.5px rgba(232,196,118,.4), inset 0 0 0 4px rgba(8,16,9,.4), 0 8px 22px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); }
+      html[data-app="a15"] .home-sub-btn{ border-radius:9px; box-shadow:inset 0 0 0 1.5px rgba(232,196,118,.35), inset 0 1px 0 rgba(255,255,255,.1), 0 4px 12px rgba(0,0,0,.4); }
+      html[data-app="a15"] .home-nav-item.active{ background:linear-gradient(180deg, rgba(201,151,63,.22), rgba(201,151,63,.05)); border-radius:9px; }
+
+      /* ---------- a16 «الضفدع الأمير» — lily-pad form layer ----------
+         Glossy pond forms: asymmetric lily-pad corners, a wet gloss
+         line over a deep-water shade, ripple rings on the round
+         medallions, lotus detailing. */
+      html[data-app="a16"] .back-btn, html[data-app="a16"] .set-strip-btn,
+      html[data-app="a16"] .hub-tab, html[data-app="a16"] .lb-tab,
+      html[data-app="a16"] .hero-chip, html[data-app="a16"] .choice, html[data-app="a16"] .btn{
+        border-radius:22px 16px 20px 14px / 16px 22px 14px 20px;
+        box-shadow:inset 0 2px 3px rgba(255,255,255,.3), inset 0 -3px 6px rgba(4,35,26,.4), inset 0 0 0 1px rgba(238,210,132,.35), 0 4px 12px rgba(0,0,0,.4);
+      }
+      html[data-app="a16"] .btn.primary{
+        box-shadow:0 5px 18px rgba(217,182,74,.35), inset 0 2px 3px rgba(255,255,255,.5), inset 0 0 0 1.5px rgba(247,236,200,.55), inset 0 0 0 4px rgba(154,122,30,.35);
+      }
+      html[data-app="a16"] .back-btn::before{ content:"❀"; color:#eed284; font-size:11px; margin-inline-end:6px; text-shadow:0 0 6px rgba(238,210,132,.7); }
+      html[data-app="a16"] .hub-tab.selected::before, html[data-app="a16"] .lb-tab.selected::before{ content:"❀"; font-size:9px; margin-inline-end:5px; color:#4a3506; }
+      html[data-app="a16"] .back-btn.icon-only{ border-radius:50%; }
+      html[data-app="a16"] .mode-btn{ border-radius:34px 24px 30px 22px / 24px 34px 22px 30px; box-shadow:0 10px 24px rgba(0,0,0,.5), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -6px 12px rgba(4,35,26,.35), inset 0 0 0 1.5px rgba(238,210,132,.4); }
+      html[data-app="a16"] .set-tile{ border-radius:26px 20px 24px 18px / 20px 26px 18px 24px; box-shadow:inset 0 2px 4px rgba(255,255,255,.22), inset 0 0 0 1px rgba(238,210,132,.3), 0 8px 20px rgba(0,0,0,.4); }
+      html[data-app="a16"] .room-theme-card, html[data-app="a16"] .lobby-seat, html[data-app="a16"] .set-row,
+      html[data-app="a16"] .room-card, html[data-app="a16"] .bundle-opt, html[data-app="a16"] .theme-opt, html[data-app="a16"] .fx-pick{
+        border-radius:20px 15px 18px 13px / 15px 20px 13px 18px;
+        box-shadow:inset 0 1px 3px rgba(255,255,255,.18), inset 0 0 0 1px rgba(238,210,132,.25), 0 5px 13px rgba(0,0,0,.38);
+      }
+      html[data-app="a16"] .choice.selected{ box-shadow:0 0 0 1.5px var(--gold), 0 0 16px rgba(217,182,74,.4), inset 0 2px 3px rgba(255,255,255,.35); }
+      html[data-app="a16"] .choice .dot{ border:1.5px solid #eed284; box-shadow:0 0 0 2px rgba(18,122,84,.35), inset 0 1px 2px rgba(255,255,255,.5); }
+      html[data-app="a16"] .home-icon-btn, html[data-app="a16"] .home-circle-ico{ box-shadow:0 0 0 2px #04231a, 0 0 0 3.5px rgba(238,210,132,.85), 0 0 0 5px rgba(18,122,84,.55), 0 0 0 6.5px rgba(238,210,132,.35), 0 8px 18px rgba(0,0,0,.5), inset 0 2px 4px rgba(255,255,255,.3); }
+      html[data-app="a16"] .aw-chip{ border-radius:16px 12px 15px 11px / 12px 16px 11px 15px; box-shadow:inset 0 0 0 1.5px rgba(238,210,132,.35), inset 0 1px 2px rgba(255,255,255,.25); }
+      html[data-app="a16"] .online-input{ border-radius:18px 14px 16px 12px / 14px 18px 12px 16px; }
+      html[data-app="a16"] .home-profile{ border-radius:24px 18px 22px 16px / 18px 24px 16px 22px; box-shadow:inset 0 0 0 1.5px rgba(238,210,132,.4), inset 0 2px 3px rgba(255,255,255,.2), 0 8px 22px rgba(0,0,0,.45); }
+      html[data-app="a16"] .home-sub-btn{ border-radius:18px 14px 17px 13px / 14px 18px 13px 17px; box-shadow:inset 0 0 0 1.5px rgba(238,210,132,.35), inset 0 1px 2px rgba(255,255,255,.15), 0 4px 12px rgba(0,0,0,.35); }
+      html[data-app="a16"] .home-nav-item.active{ background:radial-gradient(ellipse 90% 100% at 50% 0%, rgba(18,122,84,.4), rgba(18,122,84,.08) 75%); border-radius:16px 12px 15px 11px / 12px 16px 11px 15px; }
+
+      /* Pinned ornaments on the big medallions (account hero, settings
+         strip, #1 podium) for the default + batch-1 designs: a small
+         badge seated on the frame's top, in each design's emblem. */
+      html[data-app="a13"] .acct-hero .acct-av::after, html[data-app="a13"] .set-strip .acct-av::after, html[data-app="a13"] .pod-1 .pod-av::after,
+      html[data-app="a14"] .acct-hero .acct-av::after, html[data-app="a14"] .set-strip .acct-av::after, html[data-app="a14"] .pod-1 .pod-av::after,
+      html[data-app="a16"] .acct-hero .acct-av::after, html[data-app="a16"] .set-strip .acct-av::after, html[data-app="a16"] .pod-1 .pod-av::after{
+        inset:auto; top:-2px; left:50%; transform:translateX(-50%);
+        width:17px; height:17px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:9.5px; line-height:1; pointer-events:none;
+        box-shadow:0 2px 6px rgba(0,0,0,.55), inset 0 1px 1px rgba(255,255,255,.6);
+      }
+      html[data-app="a13"] .acct-hero .acct-av::after, html[data-app="a13"] .set-strip .acct-av::after, html[data-app="a13"] .pod-1 .pod-av::after{
+        content:"☥"; color:#241a02; background:radial-gradient(circle at 35% 30%, #faefc4, #d4af37 65%, #8a6d1f); border:1px solid #faefc4;
+      }
+      html[data-app="a14"] .acct-hero .acct-av::after, html[data-app="a14"] .set-strip .acct-av::after, html[data-app="a14"] .pod-1 .pod-av::after{
+        content:"☾"; color:#0a1730; background:radial-gradient(circle at 35% 30%, #f7ecc8, #c9a24a 65%, #8a6d2f); border:1px solid #f7ecc8;
+      }
+      html[data-app="a16"] .acct-hero .acct-av::after, html[data-app="a16"] .set-strip .acct-av::after, html[data-app="a16"] .pod-1 .pod-av::after{
+        content:"♛"; color:#073c26; background:radial-gradient(circle at 35% 30%, #f7ecc8, #d9b64a 60%, #9a7a1e); border:1.5px solid #f7ecc8;
+      }
+      html[data-app="a1"] .acct-hero .acct-av::after, html[data-app="a1"] .set-strip .acct-av::after, html[data-app="a1"] .pod-1 .pod-av::after{
+        content:""; inset:auto; top:0; left:50%; transform:translateX(-50%) rotate(45deg);
+        width:11px; height:11px; border-radius:2.5px; pointer-events:none;
+        background:linear-gradient(135deg, #f5e3ac, #c9a227 60%, #a37f16);
+        border:1px solid #f5e3ac; box-shadow:0 2px 6px rgba(0,0,0,.55), 0 0 7px rgba(201,162,39,.5);
+      }
+      html[data-app="a15"] .acct-hero .acct-av::after, html[data-app="a15"] .set-strip .acct-av::after, html[data-app="a15"] .pod-1 .pod-av::after{
+        content:""; inset:auto; top:-3px; left:50%; transform:translateX(-50%);
+        width:15px; height:17px; pointer-events:none;
+        clip-path:polygon(50% 0, 100% 14%, 100% 56%, 50% 100%, 0 56%, 0 14%);
+        background:linear-gradient(180deg, #f7e7bb, #c9973f 55%, #8a6a2a);
+        filter:drop-shadow(0 0 1.3px rgba(20,35,27,.9)) drop-shadow(0 2px 3px rgba(0,0,0,.5));
+      }
+
+      /* ===== v75 IN-MATCH MENU — the ☰ panel joins the new system =====
+         #menuPanel recomposed in the Settings dashboard's language:
+         the sheet becomes a deep glass panel in the active design's
+         own depths, the score chips become hero stat chips, the
+         round-stats table becomes a framed panel, the four actions
+         become a 2×2 button grid, the appearance pickers take the
+         exact tile treatment the Settings page uses, and the log +
+         rules become framed glass panels. All values ride the app
+         variables, so every design wears it; the per-design forms
+         follow below. Every id, function and behaviour is unchanged. */
+      #menuPanel .mp-sheet{
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 18px 44px rgba(0,0,0,.55);
+        padding:18px 16px;
+      }
+      #menuPanel .score-chip{
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-hi), var(--ui-deep-a));
+        border:1.5px solid var(--panel-line); border-radius:999px;
+        padding:6px 16px; box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 5px 14px rgba(0,0,0,.35);
+      }
+      #menuPanel .score-chip .pts{ font-size:19px; }
+      #menuPanel .mp-stats{
+        border-collapse:separate; border-spacing:0; overflow:hidden;
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.28));
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 8px 20px rgba(0,0,0,.35);
+      }
+      #menuPanel .mp-stats th, #menuPanel .mp-stats td{ padding:9px 8px; border-bottom:1px solid var(--panel-line); }
+      #menuPanel .mp-stats tr:last-child td, #menuPanel .mp-stats tr:last-child th{ border-bottom:none; }
+      #menuPanel .mp-row{ gap:9px; margin:12px 0; }
+      #menuPanel .mp-row .btn{ flex:1 1 40%; min-height:52px; font-size:15px; }
+      #menuPanel .appearance{ border-top:1.5px solid var(--panel-line); margin-top:16px; padding-top:14px; }
+      #menuPanel .appearance h3{ font-size:16px; text-align:start; margin:0 0 4px; }
+      #menuPanel .ap-sub{ font-size:13.5px; color:var(--gold-3); margin:13px 0 8px; }
+      /* The menu's pickers take the Settings page's tile treatment
+         verbatim (glossy tiles, double-frame pick, big ✓) */
+      #menuPanel .theme-opt{
+        background:linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.02) 55%, rgba(0,0,0,.26));
+        border:1.5px solid var(--panel-line); border-radius:14px;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.11), 0 5px 12px rgba(0,0,0,.38);
+        padding:9px 4px 8px;
+      }
+      #menuPanel .theme-opt.selected{
+        border-color:var(--gold-2);
+        background:linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.03) 55%, rgba(0,0,0,.20));
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,.16),
+          0 0 0 2px var(--gold),
+          0 0 0 4px rgba(0,0,0,.55),
+          0 0 0 5.5px var(--gold-3),
+          0 9px 20px rgba(0,0,0,.5);
+      }
+      #menuPanel .theme-opt.selected::after{
+        width:23px; height:23px; top:-9px; inset-inline-end:-7px;
+        font-size:13px; line-height:23px;
+        border:2px solid var(--gold-3);
+        box-shadow:0 3px 9px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.55);
+      }
+      #menuPanel .theme-name{ font-size:11px; }
+      #menuPanel .sw-table{ height:42px; border-radius:8px; }
+      #menuPanel .theme-opt .card.back{ --cw:44px; }
+      #menuPanel .log{
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        padding:13px 16px; box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 8px 20px rgba(0,0,0,.35);
+      }
+      #menuPanel .log h3{ font-size:15px; margin:0 0 7px; }
+      #menuPanel details.rules{
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        padding:6px 16px 12px; box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 8px 20px rgba(0,0,0,.35);
+      }
+      #menuPanel details.rules summary{ padding:12px 0 6px; font-size:15.5px; }
+
+      /* The menu's frames take each design's native construction */
+      html[data-app="a1"] #menuPanel .mp-stats, html[data-app="a1"] #menuPanel .log, html[data-app="a1"] #menuPanel details.rules{
+        box-shadow:inset 0 0 0 1.5px rgba(201,162,39,.3), inset 0 0 0 4px rgba(4,31,19,.25), inset 0 1px 0 rgba(255,255,255,.1), 0 8px 20px rgba(0,0,0,.4);
+      }
+      html[data-app="a1"] #menuPanel details.rules summary::before{ content:"❖"; color:#e8cf7a; font-size:11px; margin-inline-end:7px; }
+      html[data-app="a13"] #menuPanel .mp-stats, html[data-app="a13"] #menuPanel .log, html[data-app="a13"] #menuPanel details.rules{
+        border-radius:10px;
+        box-shadow:inset 0 0 0 1.5px rgba(238,214,136,.35), inset 0 2px 5px rgba(0,0,0,.45), inset 0 -1px 0 rgba(238,214,136,.18), 0 8px 20px rgba(0,0,0,.4);
+      }
+      html[data-app="a13"] #menuPanel details.rules summary::before{ content:"☥"; color:#eed688; font-size:12px; margin-inline-end:7px; }
+      html[data-app="a14"] #menuPanel .mp-stats, html[data-app="a14"] #menuPanel .log, html[data-app="a14"] #menuPanel details.rules{
+        border-radius:22px 22px 12px 12px;
+        box-shadow:inset 0 0 0 1.5px rgba(232,207,133,.3), inset 0 1px 0 rgba(255,255,255,.12), 0 8px 20px rgba(0,0,0,.4);
+      }
+      html[data-app="a14"] #menuPanel details.rules summary::before{ content:"✦"; color:#e8cf85; font-size:11px; margin-inline-end:7px; }
+      html[data-app="a15"] #menuPanel .mp-stats, html[data-app="a15"] #menuPanel .log, html[data-app="a15"] #menuPanel details.rules{
+        border-radius:10px;
+        box-shadow:inset 0 0 0 1.5px rgba(232,196,118,.35), inset 0 0 0 3.5px rgba(8,16,9,.4), 0 8px 20px rgba(0,0,0,.45);
+      }
+      html[data-app="a15"] #menuPanel details.rules summary::before{ content:"♜"; color:#e8c476; font-size:12px; margin-inline-end:7px; }
+      html[data-app="a16"] #menuPanel .mp-stats, html[data-app="a16"] #menuPanel .log, html[data-app="a16"] #menuPanel details.rules{
+        border-radius:20px 15px 18px 13px / 15px 20px 13px 18px;
+        box-shadow:inset 0 1px 3px rgba(255,255,255,.18), inset 0 0 0 1px rgba(238,210,132,.28), 0 8px 20px rgba(0,0,0,.4);
+      }
+      html[data-app="a16"] #menuPanel details.rules summary::before{ content:"❀"; color:#eed284; font-size:11px; margin-inline-end:7px; }
+      /* The v74 four: their shipped native forms, extended onto the
+         menu's own surfaces (buttons, pickers, frames) */
+      html[data-app="a17"] #menuPanel .btn, html[data-app="a17"] #menuPanel .theme-opt, html[data-app="a17"] #menuPanel .score-chip{
+        border-radius:999px;
+        box-shadow:inset 0 2px 3px rgba(255,255,255,.40), inset 0 -3px 6px rgba(90,4,36,.35), inset 0 0 0 1px rgba(238,214,136,.35), 0 4px 12px rgba(0,0,0,.4);
+      }
+      html[data-app="a17"] #menuPanel details.rules summary::before{ content:"♥"; color:#ff9ec2; font-size:11px; margin-inline-end:7px; }
+      html[data-app="a18"] #menuPanel .btn, html[data-app="a18"] #menuPanel .theme-opt, html[data-app="a18"] #menuPanel .score-chip,
+      html[data-app="a18"] #menuPanel .mp-stats, html[data-app="a18"] #menuPanel .log, html[data-app="a18"] #menuPanel details.rules{
+        outline:1.5px dashed rgba(250,236,200,.5); outline-offset:-5px;
+      }
+      html[data-app="a18"] #menuPanel .btn, html[data-app="a18"] #menuPanel .theme-opt{ border-radius:12px; }
+      html[data-app="a18"] #menuPanel details.rules summary::before{ content:"◆"; color:#7fd4de; font-size:10px; margin-inline-end:7px; }
+      html[data-app="a19"] #menuPanel .btn, html[data-app="a19"] #menuPanel .theme-opt, html[data-app="a19"] #menuPanel .score-chip{
+        border-radius:16px;
+        box-shadow:inset 0 0 0 1.5px rgba(246,227,215,.55), inset 0 0 0 3.5px rgba(52,16,46,.55), inset 0 1px 2px rgba(255,255,255,.35), 0 4px 12px rgba(0,0,0,.45);
+      }
+      html[data-app="a19"] #menuPanel .mp-stats, html[data-app="a19"] #menuPanel .log, html[data-app="a19"] #menuPanel details.rules{
+        border-radius:16px; box-shadow:inset 0 0 0 1.5px rgba(246,227,215,.3), 0 5px 13px rgba(0,0,0,.4);
+      }
+      html[data-app="a19"] #menuPanel details.rules summary::before{ content:"♛"; color:#eec0ae; font-size:12px; margin-inline-end:7px; }
+      html[data-app="a20"] #menuPanel .btn, html[data-app="a20"] #menuPanel .theme-opt, html[data-app="a20"] #menuPanel .score-chip{
+        border:2.5px solid #0d0d10; border-radius:14px;
+        box-shadow:0 0 0 2px #ffffff, 3px 3px 0 rgba(0,0,0,.55);
+      }
+      html[data-app="a20"] #menuPanel .mp-stats, html[data-app="a20"] #menuPanel .log, html[data-app="a20"] #menuPanel details.rules{
+        border:2.5px solid #0d0d10; border-radius:14px; box-shadow:0 0 0 1.5px #ffffff, 4px 4px 0 rgba(0,0,0,.45);
+      }
+      html[data-app="a20"] #menuPanel details.rules summary::before{ content:"★"; color:#ffd21f; font-size:11px; margin-inline-end:7px; }
+
+      /* ===== v75 SWEEP — the last old-style surfaces join the system =====
+         Variable-driven, so the ACTIVE design wears each one: the
+         in-match banner (forced-Basra / burnt-Komi / «غير مسموح» /
+         reconnect notices), the action bar's frame, the emote strip
+         and its quote chips, the fx picker tiles under the v74 four,
+         the invite banner's corners and the start sheet's close. */
+      .banner{ border-radius:var(--panel-radius); }
+      .banner.info{
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        border:1.5px solid var(--panel-line); color:var(--gold-3);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 6px 16px rgba(0,0,0,.35);
+      }
+      .actions{ border:1.5px solid var(--panel-line); border-radius:var(--panel-radius); }
+      .emote-strip{
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        border-radius:var(--panel-radius);
+      }
+      .es-quote{ border-color:var(--panel-line); }
+      .invite-banner{ border-radius:var(--panel-radius); }
+      .start-close{
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        border:1.5px solid var(--panel-line); color:var(--gold-2);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px rgba(0,0,0,.5);
+      }
+      html[data-app="a17"] .fx-pick{ border-radius:999px; box-shadow:inset 0 2px 3px rgba(255,255,255,.35), inset 0 0 0 1px rgba(238,214,136,.3), 0 4px 10px rgba(0,0,0,.35); }
+      html[data-app="a18"] .fx-pick{ border-radius:12px; outline:1.5px dashed rgba(250,236,200,.5); outline-offset:-5px; }
+      html[data-app="a19"] .fx-pick{ border-radius:16px; box-shadow:inset 0 0 0 1.5px rgba(246,227,215,.4), inset 0 0 0 3.5px rgba(52,16,46,.4), 0 4px 10px rgba(0,0,0,.4); }
+      html[data-app="a20"] .fx-pick{ border:2.5px solid #0d0d10; border-radius:14px; box-shadow:0 0 0 1.5px #ffffff, 3px 3px 0 rgba(0,0,0,.5); }
+      html[data-app="a17"] .modal .btn, html[data-app="a17"] .actions .btn{ border-radius:999px; box-shadow:inset 0 2px 3px rgba(255,255,255,.40), inset 0 -3px 6px rgba(90,4,36,.35), inset 0 0 0 1px rgba(238,214,136,.35), 0 4px 12px rgba(0,0,0,.4); }
+      html[data-app="a18"] .modal .btn, html[data-app="a18"] .actions .btn{ border-radius:12px; outline:1.5px dashed rgba(250,236,200,.5); outline-offset:-5px; }
+      html[data-app="a19"] .modal .btn, html[data-app="a19"] .actions .btn{ border-radius:16px; box-shadow:inset 0 0 0 1.5px rgba(246,227,215,.55), inset 0 0 0 3.5px rgba(52,16,46,.55), inset 0 1px 2px rgba(255,255,255,.35), 0 4px 12px rgba(0,0,0,.45); }
+      html[data-app="a20"] .modal .btn, html[data-app="a20"] .actions .btn{ border:2.5px solid #0d0d10; border-radius:14px; box-shadow:0 0 0 2px #ffffff, 3px 3px 0 rgba(0,0,0,.55); }
+      /* The who's-speaking ring is a voice-state signal, not a style:
+         it keeps the last word over every design's lobby-seat form. */
+      html[data-app] .lobby-seat.speaking{ box-shadow:0 0 0 2px #43d17c, 0 0 16px rgba(67,209,124,.45); }
+
       /* ===== /FULL APP SKINS (v73 batch 1 + v74 batch 2) ===== */
     </style>
     <script>
@@ -15331,7 +15809,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 74;
+    var APP_VERSION = 75;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
