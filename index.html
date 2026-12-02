@@ -8086,10 +8086,12 @@
       /* ---------- v76: interactive tutorial («اتعلّم اللعب») ----------
          A coach layer over the REAL table: the layer itself never
          intercepts touches (the learner plays the actual hand/floor
-         cards through it); only the top bar, the coach bubble and the
-         lesson-7 scoreboard take pointer events. Everything rides the
-         app variables, so the active design skins the tutorial like
-         every other surface. */
+         cards through it); only the top bar's buttons, the coach
+         bubble's own advance button and the lesson-7 scoreboard take
+         pointer events — the bubble's box is click-through (v79), so
+         a long coach text can never swallow a play aimed at a card
+         beneath it. Everything rides the app variables, so the active
+         design skins the tutorial like every other surface. */
       #tutLayer{ position:fixed; inset:0; z-index:65; pointer-events:none; }
       #tutLayer[hidden]{ display:none; }
       .tut-top{
@@ -8111,7 +8113,14 @@
       .tut-chip-btn:active{ transform:scale(.96); }
       .tut-coach{
         position:absolute; inset-inline:12px; top:calc(54px + env(safe-area-inset-top));
-        pointer-events:auto;
+        /* v79: the bubble itself is CLICK-THROUGH — docked over the felt
+           it can overlap the learner's hand fan (long coach texts, the
+           burned-Komi beat worst of all), and as a pointer-events:auto
+           box it swallowed the double-taps meant for the cards beneath
+           it, stalling the lesson: the cards never received the play.
+           Only its advance button takes taps now, so the learner's
+           plays reach the real hand exactly like a real game. */
+        pointer-events:none;
         background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
         border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
         box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 14px 34px rgba(0,0,0,.55);
@@ -8121,7 +8130,7 @@
       .tut-coach-face{ font-size:19px; line-height:1; }
       .tut-coach-text{ margin:0; font-size:14.5px; line-height:1.75; font-weight:700; color:#eef2ee; }
       .tut-coach-actions{ display:flex; margin-top:9px; }
-      .tut-coach-actions .btn{ min-height:41px; padding:6px 24px; font-size:14.5px; }
+      .tut-coach-actions .btn{ min-height:41px; padding:6px 24px; font-size:14.5px; pointer-events:auto; }
       .tut-coach-actions .btn[hidden]{ display:none; }
       .card.tut-hl{
         box-shadow:0 0 0 2.5px var(--gold-2), 0 0 17px rgba(232,207,122,.8) !important;
@@ -11219,6 +11228,17 @@
     var roomTarget = 100;              // the current room's target, from the lobby/state payloads — a server that sends none (older build) means 100
     var turnTimerInt = null, turnDeadline = 0, turnTotalMs = 0;   // turn-countdown state (online)
     var reconnectTimer = null, reconnecting = false, reconnectTries = 0;
+    /* v79 seat recovery: a page load with a saved room (khasrana_room)
+       auto-rejoins it with the seat token — the restore runs through
+       the SAME {t:"rejoin"} message as a mid-match drop, only the
+       entry point differs. restoringRoom marks an in-flight restore
+       (boot or a manual code routed to the token); the saved room is
+       dropped ONLY when the server answers the rejoin with an error
+       (room gone / token dead / match over) or the player leaves on
+       purpose — a silent socket just retries, Render's cold start
+       included. */
+    var restoringRoom = false, restoreTimer = null, restoreTries = 0, restoreSaved = null;
+    var frInviteAfterJoin = null;   // v79: friend uid parked by the friends-row «العب» (create a room, then invite him the moment «joined» lands)
     var lastEventKey = "", lastTurnBannerKey = "", shownSummaryKey = "";
     var onlineOppBasras = 0;           // awards: Basras opponents eat in the current online match
     var onlineStatsKey = "";           // awards: the online match already counted into the stats
@@ -11295,6 +11315,7 @@
       ws.onerror = function(){ /* onclose follows and handles it */ };
       ws.onclose = function(){
         if (wsIntentionalClose) return;
+        if (restoringRoom){ scheduleRestoreRetry(); return; }
         if (roomCode && roomToken && onlinePhase !== "idle") startReconnect();
         else if (onlinePhase === "connecting") onlineConnectFailed();
       };
@@ -11302,6 +11323,8 @@
     /* The server could not be reached at all (first connect): a clear error
        and back to the online screen. */
     function onlineConnectFailed(){
+      if (restoringRoom){ scheduleRestoreRetry(); return; }
+      frInviteAfterJoin = null;   // a parked «العب» create+invite dies with the failed create
       voiceTeardown();
       closeRoomsList();
       stopTurnTimer();
@@ -11343,6 +11366,68 @@
     function stopReconnect(){
       reconnecting = false;
       if (reconnectTimer){ clearInterval(reconnectTimer); reconnectTimer = null; }
+    }
+    /* ---------- v79: seat recovery (load-time + manual-code rejoin) ----------
+       The saved room is written on every «joined» (guest or signed-in —
+       localStorage, never session storage) and read back here. A token
+       rejoin is the server's existing contract: {t:"rejoin", code,
+       token} — the answer is the ordinary joined/lobby/state flow, or
+       an error when the seat is truly gone. */
+    function savedRoomGet(){
+      var saved = null;
+      try { saved = JSON.parse(lsGet("khasrana_room") || "null"); } catch(e){}
+      if (saved && saved.code && saved.token) return { code: String(saved.code), token: String(saved.token) };
+      return null;
+    }
+    function doRejoin(saved){
+      restoreSaved = saved;
+      restoringRoom = true;
+      restoreTries = 0;
+      if (restoreTimer){ clearTimeout(restoreTimer); restoreTimer = null; }
+      setOnlineErr(""); setOnlineBusy("join");
+      setOnlineStatus("بنرجعك للماتش…");
+      onlinePhase = "connecting";
+      onlineConnect({ t: "rejoin", code: saved.code, token: saved.token });
+    }
+    function stopRestore(){
+      restoringRoom = false;
+      restoreSaved = null;
+      if (restoreTimer){ clearTimeout(restoreTimer); restoreTimer = null; }
+    }
+    /* The socket died (or never opened) WITHOUT the server judging the
+       seat: keep the saved room and try again — a sleeping free-tier
+       server can take the better part of a minute to wake. Only an
+       explicit error from the server (handled in onlineOnMessage)
+       ends a restore for good. */
+    function scheduleRestoreRetry(){
+      if (!restoringRoom || restoreTimer) return;
+      restoreTries++;
+      if (restoreTries > 25){
+        stopRestore();
+        onlinePhase = "idle";
+        setOnlineBusy(null);
+        setOnlineStatus("");
+        setOnlineErr("السيرفر مش بيرد دلوقتي — غرفتك محفوظة، ادخل أونلاين وجرّب تاني كمان شوية");
+        return;
+      }
+      restoreTimer = setTimeout(function(){
+        restoreTimer = null;
+        if (!restoringRoom || !restoreSaved) return;
+        if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+        onlineConnect({ t: "rejoin", code: restoreSaved.code, token: restoreSaved.token });
+      }, 3000);
+    }
+    /* The player backed out of the restoring screen on purpose: stop
+       trying for THIS session. The saved room stays — only a server
+       refusal or a deliberate in-room leave clears it. */
+    function cancelRestore(){
+      if (!restoringRoom) return;
+      stopRestore();
+      wsIntentionalClose = true;
+      if (ws){ try { ws.close(); } catch(e){} ws = null; }
+      onlinePhase = "idle";
+      setOnlineBusy(null);
+      setOnlineStatus("");
     }
     /* ---------- Room theme sync (host's table + cards for everyone) ----------
        The host's theme rides in the create message and in every lobby/state
@@ -11437,6 +11522,8 @@
       voiceTeardown();   // voice dies with the room: peers closed, mic stopped
       if (typeof rtSetPresence === "function") rtSetPresence("online", "");
       stopReconnect();
+      stopRestore();   // v79: a deliberate leave ends any restore too — and drops the saved room below
+      frInviteAfterJoin = null;
       stopTurnTimer();
       closeRoomsList();
       roomTheme = null;   // back to my own saved theme the moment I leave
@@ -11486,9 +11573,16 @@
         if (typeof rtSetPresence === "function") rtSetPresence("in-room", roomCode);
         skipNextEvent = true;
         if (reconnecting){ stopReconnect(); hideBanner(); }
+        if (restoringRoom) stopRestore();   // v79: the seat is ours again — the restore is complete
         setOnlineStatus("");
         setOnlineBusy(null);
         showLobbyView();
+        // v79: a friends-row «العب» parked an invite for this room —
+        // the room exists now, so the invite goes out.
+        if (frInviteAfterJoin){
+          var fu = frInviteAfterJoin; frInviteAfterJoin = null;
+          if (typeof rtSendInvite === "function"){ frInvitedSent[fu] = true; rtSendInvite(fu, null); }
+        }
         $("lobbyCode").textContent = roomCode || "----";
         refreshRoomUI();
       } else if (m.t === "lobby"){
@@ -11520,6 +11614,7 @@
         if (typeof rtSetPresence === "function") rtSetPresence("in-room", roomCode);
         refreshRoomUI();
         if (reconnecting){ stopReconnect(); }
+        if (restoringRoom) stopRestore();   // v79: a state can be the rejoin's first answer too
         $("startMenu").classList.remove("show");
         renderOnline();
         trackMyCap(m, prevOFloor);
@@ -11528,6 +11623,23 @@
         else { hideModal(); shownSummaryKey = ""; }
       } else if (m.t === "error"){
         var txt = m.error || "حصل خطأ من السيرفر";
+        if (restoringRoom){
+          // v79: the server JUDGED the rejoin and refused it — the room
+          // is gone, the token is dead, or the match is over. Only now
+          // is the saved room dropped; the player lands on the online
+          // screen with the server's own reason in front of him.
+          stopRestore();
+          lsDel("khasrana_room");
+          onlinePhase = "idle";
+          frInviteAfterJoin = null;
+          setOnlineStatus("");
+          setOnlineBusy(null);
+          $("startMenu").classList.add("show");
+          showOnlineSetup();
+          setOnlineErr(txt);
+          return;
+        }
+        if (onlinePhase === "connecting") frInviteAfterJoin = null;   // a refused create/join kills a parked «العب» invite too
         setOnlineStatus("");
         setOnlineBusy(null);
         if (!roomCode && onlinePhase === "connecting") onlinePhase = "idle";
@@ -11641,6 +11753,16 @@
        (an invite can arrive from any screen). */
     function joinRoomByCode(code){
       if (onlinePhase === "connecting") return;
+      // v79: typing the code of a room I still hold a seat token for is
+      // a REJOIN, not a fresh join — a fresh join of a started match is
+      // refused («الماتش بدأ»), the token walks straight back in.
+      var savedMine = savedRoomGet();
+      if (savedMine && savedMine.code === code){
+        $("startMenu").classList.add("show");
+        showOnlineSetup();
+        doRejoin(savedMine);
+        return;
+      }
       var name = getOnlineName();
       if (!name && typeof acctProfile !== "undefined" && acctProfile && acctProfile.display_name){
         var inp = $("onlineName");
@@ -11794,6 +11916,15 @@
     }
     function joinListedRoom(code){
       if (onlineBusyKind) return;
+      // v79: my own room in the list + my saved token = a rejoin.
+      var savedMine = savedRoomGet();
+      if (savedMine && savedMine.code === code){
+        closeRoomsList();
+        $("startMenu").classList.add("show");
+        showOnlineSetup();
+        doRejoin(savedMine);
+        return;
+      }
       var name = getOnlineName();
       if (!name){ setRoomsErr("اكتب اسمك الأول — ارجع لشاشة الأونلاين واكتبه فوق"); return; }
       setRoomsErr("");
@@ -13710,6 +13841,7 @@
       $("lobbyView").hidden = true;
     }
     function showStartHome(){
+      cancelRestore();   // v79: heading home on purpose stops an in-flight seat restore (the saved room itself stays)
       hideStartScreens();
       $("startHome").hidden = false;
       $("startMenu").classList.add("home-mode");
@@ -13946,7 +14078,9 @@
     $("homeMatchesBtn").addEventListener("click", homeOpenMatches);
     $("homeNotifInvites").addEventListener("click", function(){
       ensureAudio(); playCardSound();
-      try { if (typeof frPendingInvite !== "undefined" && frPendingInvite){ frJoinInvite(); return; } } catch(e){}
+      // v79: a pending invite re-opens its banner (انضم / تجاهل) instead
+      // of joining sight-unseen — the button is the invites inbox.
+      try { if (typeof frPendingInvite !== "undefined" && frPendingInvite && typeof frShowInviteBanner === "function"){ frShowInviteBanner(); return; } } catch(e){}
       homeToast("مفيش دعوات غرف دلوقتي");
     });
     $("homePrizesBtn").addEventListener("click", function(){
@@ -16356,7 +16490,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 78;
+    var APP_VERSION = 79;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -16942,6 +17076,8 @@
     var rtWs = null, rtRef = 0, rtHbTimer = null, rtRcTimer = null, rtWanted = false;
     var rtJoined = {};         // topic -> join_ref, once its phx_reply said ok
     var rtJoinWaiters = {};    // ref -> callback(ok)
+    var rtJoining = {};        // topic -> ref, a join sent but not yet answered (v79: the heartbeat watchdog must not double-join)
+    var rtReplyWaiters = {};   // ref -> callback(ok) for ACKED broadcasts (v79: an invite send is only "sent" when the server acks it)
 
     function rtNextRef(){ rtRef += 1; return String(rtRef); }
     function rtSendRaw(obj){
@@ -16973,7 +17109,20 @@
     function rtJoin(topic, config, cb){
       var ref = rtNextRef();
       if (cb) rtJoinWaiters[ref] = cb;
+      rtJoining[topic] = ref;
       rtSendRaw({ topic: topic, event: "phx_join", payload: { config: config }, ref: ref, join_ref: ref });
+    }
+    /* Wait (bounded) for the server's phx_reply to one specific ref —
+       used to ACK an invite broadcast: with the channel joined with
+       broadcast ack on, the server answers the broadcast's own ref,
+       so "sent" finally means "the server took it", not "we threw it
+       at a socket and hoped". */
+    function rtAwaitReply(ref, ms, cb){
+      var done = false;
+      rtReplyWaiters[ref] = function(ok){ if (!done){ done = true; cb(ok); } };
+      setTimeout(function(){
+        if (!done){ done = true; delete rtReplyWaiters[ref]; cb(false); }
+      }, ms);
     }
     function rtScheduleReconnect(){
       if (!rtWanted || rtRcTimer) return;
@@ -16993,11 +17142,11 @@
           rtJoin("realtime:lobby",
             { presence: { key: acctSession.uid }, broadcast: { ack: false, self: false } },
             function(ok){ if (ok) rtTrack(); });
-          rtJoin("realtime:user:" + acctSession.uid,
-            { broadcast: { ack: false, self: false } }, null);
+          rtJoinUserChannel();
           if (rtHbTimer) clearInterval(rtHbTimer);
           rtHbTimer = setInterval(function(){
             rtSendRaw({ topic: "phoenix", event: "heartbeat", payload: {}, ref: rtNextRef() });
+            rtWatchdogJoins();
           }, 25000);
         } catch(e){}
       };
@@ -17007,12 +17156,36 @@
       ws.onerror = function(){ /* onclose follows and handles it */ };
       ws.onclose = function(){
         if (rtWs === ws) rtWs = null;
-        rtJoined = {}; rtJoinWaiters = {};
+        rtJoined = {}; rtJoinWaiters = {}; rtJoining = {}; rtReplyWaiters = {};
         if (rtHbTimer){ clearInterval(rtHbTimer); rtHbTimer = null; }
         presMap = {};
         frOnPresenceChange();
         rtScheduleReconnect();
       };
+    }
+    /* v79: my own invite channel, joined with a RETRY — a silently
+       refused or dropped join here is exactly how a signed-in player
+       ends up receiving nothing while everything else looks fine.
+       The heartbeat watchdog below re-joins it (and the lobby) if a
+       join ever goes missing while the socket itself stays open. */
+    function rtJoinUserChannel(){
+      if (!acctSession) return;
+      var topic = "realtime:user:" + acctSession.uid;
+      if (rtJoined[topic] || rtJoining[topic]) return;
+      rtJoin(topic, { broadcast: { ack: false, self: false } }, function(ok){
+        if (!ok) setTimeout(function(){
+          if (rtWs && rtWs.readyState === 1 && acctSession && !rtJoined[topic]) rtJoin(topic, { broadcast: { ack: false, self: false } }, null);
+        }, 3000);
+      });
+    }
+    function rtWatchdogJoins(){
+      if (!rtWs || rtWs.readyState !== 1 || !acctSession) return;
+      if (!rtJoined["realtime:lobby"] && !rtJoining["realtime:lobby"]){
+        rtJoin("realtime:lobby",
+          { presence: { key: acctSession.uid }, broadcast: { ack: false, self: false } },
+          function(ok){ if (ok) rtTrack(); });
+      }
+      rtJoinUserChannel();
     }
     function rtStart(){
       if (!acctSession || !acctProfile) return;
@@ -17023,7 +17196,7 @@
       rtWanted = false;
       if (rtRcTimer){ clearTimeout(rtRcTimer); rtRcTimer = null; }
       if (rtHbTimer){ clearInterval(rtHbTimer); rtHbTimer = null; }
-      rtJoined = {}; rtJoinWaiters = {};
+      rtJoined = {}; rtJoinWaiters = {}; rtJoining = {}; rtReplyWaiters = {};
       presMap = {}; presStatus = "online"; presRoom = "";
       if (rtWs){ var w = rtWs; rtWs = null; try { w.onclose = null; w.close(); } catch(e){} }
       try { frOnPresenceChange(); } catch(e){}
@@ -17033,8 +17206,15 @@
       if (m.event === "phx_reply"){
         var cb = m.ref ? rtJoinWaiters[m.ref] : null;
         if (m.ref) delete rtJoinWaiters[m.ref];
+        if (m.topic) delete rtJoining[m.topic];
         if (m.payload && m.payload.status === "ok") rtJoined[m.topic] = m.join_ref || m.ref;
         if (cb) cb(!!(m.payload && m.payload.status === "ok"));
+        // An ACKED broadcast (the invite send) is answered on its own ref.
+        if (m.ref && rtReplyWaiters[m.ref]){
+          var rw = rtReplyWaiters[m.ref];
+          delete rtReplyWaiters[m.ref];
+          rw(!!(m.payload && m.payload.status === "ok"));
+        }
         return;
       }
       if (m.topic === "realtime:lobby" && m.event === "presence_state"){
@@ -17073,30 +17253,57 @@
       }
     }
     /* Send an invite: join the FRIEND's user channel on my socket,
-       broadcast `room-invite` on it, then leave the topic again. */
+       broadcast `room-invite` on it, then leave the topic again.
+       v79: the join now asks for broadcast ACKs and the send waits
+       (bounded) for the server's answer on the broadcast's own ref —
+       before, the send was fire-and-forget: a refused join or a
+       rejected broadcast looked exactly like success («اتبعتت ✓»)
+       while the friend received nothing at all. A failed send now
+       restores the button and says so; a confirmed send starts a
+       short cooldown after which the button is usable again — it is
+       never left dead for the rest of the session. */
     function rtSendInvite(friendUid, btn){
+      var label = (btn && btn.dataset && btn.dataset.label) || "دعوة";
       function fail(){
-        if (btn){ btn.disabled = false; btn.textContent = "دعوة"; }
+        if (btn){ btn.disabled = false; btn.textContent = label; }
+        else if (typeof showAwardToast === "function") showAwardToast("مش قادر أبعت الدعوة دلوقتي — ادعُ صاحبك من جوه الغرفة");
         frInvitedSent[friendUid] = false;
         frInviteStatus("مش قادر أبعت الدعوة دلوقتي — اتأكد من النت وجرّب تاني");
       }
-      if (!rtWs || rtWs.readyState !== 1){ fail(); return; }
+      if (!rtWs || rtWs.readyState !== 1 || !acctSession || !acctProfile){ fail(); return; }
       var topic = "realtime:user:" + friendUid;
       var doSend = function(){
+        var bref = rtNextRef();
+        rtAwaitReply(bref, 4000, function(ok){
+          if (!ok){ fail(); return; }
+          if (btn) btn.textContent = "اتبعتت ✓";
+          else if (typeof showAwardToast === "function") showAwardToast("بعتنا الدعوة لصاحبك 🎮");
+          frInviteCooldown(friendUid, btn, label);
+          setTimeout(function(){
+            rtSendRaw({ topic: topic, event: "phx_leave", payload: {}, ref: rtNextRef(), join_ref: rtJoined[topic] });
+            delete rtJoined[topic];
+          }, 600);
+        });
         rtSendRaw({
           topic: topic, event: "broadcast",
           payload: { type: "broadcast", event: "room-invite",
             payload: { fromUid: acctSession.uid, fromName: acctProfile.display_name || ("@" + (acctProfile.username || "")), code: roomCode } },
-          ref: rtNextRef(), join_ref: rtJoined[topic]
+          ref: bref, join_ref: rtJoined[topic]
         });
-        if (btn) btn.textContent = "اتبعتت ✓";
-        setTimeout(function(){
-          rtSendRaw({ topic: topic, event: "phx_leave", payload: {}, ref: rtNextRef(), join_ref: rtJoined[topic] });
-          delete rtJoined[topic];
-        }, 600);
       };
       if (rtJoined[topic]) doSend();
-      else rtJoin(topic, { broadcast: { ack: false, self: false } }, function(ok){ if (ok) doSend(); else fail(); });
+      else rtJoin(topic, { broadcast: { ack: true, self: false } }, function(ok){ if (ok) doSend(); else fail(); });
+    }
+    /* After a confirmed send the invite button rests a few seconds,
+       then comes back — the picker re-renders itself if it is open,
+       a friends-row button is restored in place. */
+    function frInviteCooldown(friendUid, btn, label){
+      setTimeout(function(){
+        frInvitedSent[friendUid] = false;
+        if (btn && btn.isConnected){ btn.disabled = false; btn.textContent = label; }
+        var io = $("inviteOverlay");
+        if (io && io.classList.contains("show")) frRenderInviteList();
+      }, 6000);
     }
 
     /* ---------- Friends data (REST via sb) ---------- */
@@ -17108,7 +17315,7 @@
       frFriends = []; frRequests = []; frOutgoing = {};
       frSearchHit = null; frLoadedOnce = false; frPendingCount = -1;
       frUpdateBadge();
-      frHideInviteBanner();
+      frHideInviteBanner(true);
       var io = $("inviteOverlay"); if (io) io.classList.remove("show");
     }
     function frUpdateBadge(){
@@ -17238,12 +17445,16 @@
       var fl = $("frList"); fl.innerHTML = "";
       frFriends.forEach(function(f){
         var act = document.createElement("div"); act.className = "fr-act";
-        // v71: the gold «العب» invite button at the row end — while I
-        // sit in a room lobby it sends the room invite through the
-        // exact same rtSendInvite path as the lobby picker; anywhere
-        // else it points the player at making a room first.
+        // The gold «العب» invite button at the row end — while I sit
+        // in a room lobby it sends the room invite through the exact
+        // same rtSendInvite path as the lobby picker. v79: anywhere
+        // else it no longer dead-ends at a toast — it CREATES the
+        // room and sends this friend the invite the moment the room
+        // exists (frCreateRoomAndInvite), so the row action works
+        // end-to-end from the friends list.
         var play = document.createElement("button");
         play.type = "button"; play.className = "btn primary fr-play-btn"; play.textContent = "العب";
+        play.dataset.label = "العب";   // v79: restored after a send/cooldown (rtSendInvite)
         (function(fid, btn){
           btn.addEventListener("click", function(){
             ensureAudio(); playCardSound();
@@ -17251,6 +17462,8 @@
               btn.disabled = true; btn.textContent = "بيتبعت…";
               frInvitedSent[fid] = true;
               rtSendInvite(fid, btn);
+            } else if (typeof frCreateRoomAndInvite === "function"){
+              frCreateRoomAndInvite(fid, btn);
             } else {
               showAwardToast("اعمل غرفة أونلاين الأول، وبعدين ادعُ صاحبك من هنا 🎮");
             }
@@ -17406,6 +17619,7 @@
         any = true;
         var act = document.createElement("div"); act.className = "fr-act";
         var b = document.createElement("button"); b.type = "button"; b.className = "btn primary";
+        b.dataset.label = "دعوة";   // v79: the label a failed/cooled-down send restores (rtSendInvite)
         if (frInvitedSent[f.profile.id]){ b.textContent = "اتبعتت ✓"; b.disabled = true; }
         else {
           b.textContent = "دعوة";
@@ -17432,23 +17646,33 @@
         if (roomCode && roomCode === code) return;   // already in that room
         var fromName = String(inv.fromName || "صاحبك").slice(0, 40);
         frPendingInvite = { code: code, fromName: fromName };
-        $("inviteBannerTxt").textContent = fromName + " بيدعوك لغرفته " + code;
-        $("inviteBanner").hidden = false;
-        if (typeof homeSyncBadges === "function") homeSyncBadges();
+        frShowInviteBanner();
         ensureAudio(); playCardSound();
-        if (frInviteTimer) clearTimeout(frInviteTimer);
-        frInviteTimer = setTimeout(frHideInviteBanner, 30000);
       } catch(e){}
     }
-    function frHideInviteBanner(){
+    /* v79: hiding the banner and FORGETTING the invite are two
+       different things now. The 30s auto-hide only takes the banner
+       off screen — the invite itself (and its home-screen count)
+       stays until the player joins it or dismisses it, and the
+       «دعوات الغرف الواردة» button brings the banner back. Only an
+       explicit dismiss / join / sign-out clears it. */
+    function frHideInviteBanner(clear){
       var b = $("inviteBanner"); if (b) b.hidden = true;
-      frPendingInvite = null;
       if (frInviteTimer){ clearTimeout(frInviteTimer); frInviteTimer = null; }
+      if (clear) frPendingInvite = null;
       if (typeof homeSyncBadges === "function") homeSyncBadges();
+    }
+    function frShowInviteBanner(){
+      if (!frPendingInvite) return;
+      $("inviteBannerTxt").textContent = frPendingInvite.fromName + " بيدعوك لغرفته " + frPendingInvite.code;
+      $("inviteBanner").hidden = false;
+      if (typeof homeSyncBadges === "function") homeSyncBadges();
+      if (frInviteTimer) clearTimeout(frInviteTimer);
+      frInviteTimer = setTimeout(function(){ frHideInviteBanner(false); }, 30000);
     }
     function frJoinInvite(){
       var inv = frPendingInvite;
-      frHideInviteBanner();
+      frHideInviteBanner(true);
       if (!inv) return;
       var code = inv.code;
       var proceed = function(){
@@ -17465,6 +17689,46 @@
         $("homeConfirm").classList.add("show");
       } else proceed();
     }
+    /* v79: the friends-row «العب» when I am NOT in a room — create the
+       room with the create screen's current picks, park the friend's
+       uid, and let the «joined» handler fire the invite the moment
+       the room exists. The park is dropped if the create fails, is
+       refused, or the room is left, so it can never invite anyone
+       into a later, unrelated room. */
+    function frCreateRoomAndInvite(uid, btn){
+      if (!acctSession || !acctProfile){
+        showAwardToast("سجّل دخولك الأول عشان تدعو أصحابك 🎮");
+        return;
+      }
+      if (onlinePhase === "connecting" || roomCode) return;
+      var name = getOnlineName();
+      if (!name && acctProfile.display_name){
+        var inp = $("onlineName");
+        if (inp) inp.value = acctProfile.display_name;
+        name = getOnlineName();
+      }
+      if (!name){
+        $("startMenu").classList.add("show");
+        showOnlineSetup();
+        setOnlineErr("اكتب اسمك الأول عشان تعمل الغرفة");
+        return;
+      }
+      frInviteAfterJoin = uid;
+      if (btn){ btn.disabled = true; btn.textContent = "بنجهّز الغرفة…"; }
+      $("acctOverlay").classList.remove("show");
+      $("startMenu").classList.add("show");
+      showOnlineSetup();
+      setOnlineErr(""); setOnlineStatus(""); setOnlineBusy("create");
+      onlinePhase = "connecting";
+      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, target: onlineTarget, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
+      // The row button lives in the (now closed) account panel; if the
+      // create never lands, the error paths clear the park — re-enable
+      // the button whenever the friends list is rendered again. As a
+      // floor, restore it here after a while if we never left «connecting».
+      setTimeout(function(){
+        if (btn && btn.isConnected && !roomCode){ btn.disabled = false; btn.textContent = btn.dataset.label || "العب"; }
+      }, 20000);
+    }
     $("lobbyInviteBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
       frOpenInvitePicker();
@@ -17472,7 +17736,7 @@
     $("inviteBackBtn").addEventListener("click", function(){ $("inviteOverlay").classList.remove("show"); });
     $("inviteOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
     $("inviteJoinBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); frJoinInvite(); });
-    $("inviteDismissBtn").addEventListener("click", frHideInviteBanner);
+    $("inviteDismissBtn").addEventListener("click", function(){ frHideInviteBanner(true); });
 
     /* ================= Player profiles (ملف أي لاعب) =================
        One sheet for ANY other player, opened from three places:
@@ -18263,7 +18527,7 @@
         if ($("tutOfferOverlay").classList.contains("show")){ $("tutOfferLater").click(); return true; }
         if (typeof tut !== "undefined" && tut && tut.active){ tutExit(); return true; }
         var ib = $("inviteBanner");
-        if (ib && !ib.hidden){ frHideInviteBanner(); return true; }
+        if (ib && !ib.hidden){ frHideInviteBanner(true); return true; }
         if ($("settingsOverlay").classList.contains("show")){ closeSettings(); return true; }
         if ($("playerOverlay").classList.contains("show")){ plClose(); return true; }
         if ($("inviteOverlay").classList.contains("show")){ $("inviteOverlay").classList.remove("show"); return true; }
@@ -18704,6 +18968,33 @@
     });
     $("tutDonePlay").addEventListener("click", function(){ ensureAudio(); playCardSound(); tutGoHome(); });
     $("tutDoneHome").addEventListener("click", function(){ ensureAudio(); playCardSound(); tutGoHome(); });
+
+    /* v79 seat recovery: if a saved room survives from a closed tab /
+       a refresh, walk straight back into the seat the moment the home
+       screen is up and clear — «بنرجعك للماتش…» on the online screen
+       while the token rejoin runs. Nothing saved (or a room already
+       joined this session) and the poll simply retires. */
+    (function(){
+      var tries = 0;
+      var iv = setInterval(function(){
+        if (restoringRoom || roomCode || onlinePhase !== "idle"){ clearInterval(iv); return; }
+        var saved = savedRoomGet();
+        if (!saved){ clearInterval(iv); return; }
+        if ($("tutOfferOverlay").classList.contains("show")) return;   // let the first-run offer settle first
+        tries++;
+        if (tries > 24){ clearInterval(iv); return; }
+        var sm = $("startMenu");
+        if (!sm || !sm.classList.contains("show") || $("startHome").hidden) return;
+        if (document.querySelector(".page.show")) return;
+        if ($("updateOverlay").classList.contains("show") || $("updOkOverlay").classList.contains("show") || $("overlay").classList.contains("show")) return;
+        var ps = $("updProgressScreen"), us = $("updatedScreen");
+        if ((ps && ps.classList.contains("show")) || (us && us.classList.contains("show"))) return;
+        clearInterval(iv);
+        $("startMenu").classList.add("show");
+        showOnlineSetup();
+        doRejoin(saved);
+      }, 700);
+    })();
 
     /* First-run welcome offer: poll briefly after boot until the home
        screen is up with nothing over it, then offer the tutorial once.

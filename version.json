@@ -1,8 +1,8 @@
 {
-  "version": 78,
+  "version": 79,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 685368,
-  "apkSha256": "c8d0f3fafa65ffcf46acf3f0a4817d6e3c48f0d1a1ed0585340727a7aa142396",
-  "changelog": "إصلاحات الجولة التانية: مروحة ورق أوسع ولمس أدق، زرار البدء ثابت في مكانه، وحالة تحميل فورية عند إنشاء الغرف"
+  "apkBytes": 689464,
+  "apkSha256": "430b7a8e482fbd695651c3e5f0d4ac5ed5ddb1697daa5dc5dbfec9091a56ed76",
+  "changelog": "جولة الاستقرار الأولى: رجوع تلقائي لماتشك لو النت قطع أو عملت ريفريش، دعوات الغرف بقت توصل، وإصلاح درس الكومي المحروق"
 }
