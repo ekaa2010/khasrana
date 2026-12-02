@@ -31,13 +31,18 @@
         --danger:#e4573d;
         --panel:#10151a;
         --panel-line:rgba(201,162,39,.35);
-        /* ===== APP appearance (مظهر التطبيق) — UI chrome only: primary
-           gradient stops, deep sheet backgrounds and the page tint. The
-           html[data-app] blocks in the THEMES section override these per
-           chosen app style; the table felt / card themes are separate. */
+        /* ===== APP appearance — UI chrome only: primary gradient
+           stops, deep sheet backgrounds and the page tint. The
+           html[data-app] blocks in the THEMES section override these
+           per app skin (the new default a1, or a complete design's
+           skin); the table felt / card themes are separate.
+           v70: the defaults below ARE the new default design —
+           «الزمردي الملكي، الجيل الجديد»: deeper emerald sheets and
+           a subtle gold arabesque filigree woven through them. */
         --pri-a:#f0d98c; --pri-b:#c9a227; --pri-c:#a37f16;
-        --ui-deep-hi:#2c7a52; --ui-deep-a:#0d3a29; --ui-deep-b:#062418;
-        --bg-tint:rgba(38,52,46,.55);
+        --ui-deep-hi:#2f9e63; --ui-deep-a:#0b3d27; --ui-deep-b:#041f13;
+        --bg-tint:rgba(14,58,38,.55);
+        --filigree:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23e8cf7a' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M28 5 L34 22 L51 28 L34 34 L28 51 L22 34 L5 28 L22 22 Z'/%3E%3Ccircle cx='28' cy='28' r='3.6'/%3E%3Cpath d='M2 10 L10 2 M54 10 L46 2 M2 46 L10 54 M54 46 L46 54'/%3E%3C/g%3E%3C/svg%3E");
         /* ===== DESIGN SHAPE (v42) — the shape language a theme may
            override: button / panel / choice corner radii, the panel
            border width + style, the card corner factor, the felt
@@ -56,7 +61,7 @@
         --felt-pattern:none;
         --felt-ornament:"";
         --felt-ornament-size:170px;
-        --ui-pattern:none;
+        --ui-pattern:var(--filigree);
         /* ===== TABLE surface + CARD FACE (defaults = theme 1) — the theme
            blocks further down override these per chosen style ===== */
         --felt-a:#1e8a5b; --felt-b:#146845; --felt-c:#0b4a30; --felt-d:#073a26;
@@ -739,7 +744,13 @@
          each sub-screen (setup / online / rooms / lobby) is a sliding
          .start-view page stacked inside it — no floating card. */
       .start-sheet{
-        position:relative; max-width:560px; width:100%; height:100dvh; margin:0 auto; padding:0;
+        /* v70 home dead-space fix: the sheet is stretched by the fixed
+           overlay's own inset (top+bottom anchored) instead of a
+           100dvh height — in the app WebView dvh could come up shorter
+           than the real visible area, leaving a dead black band under
+           the home screen's bottom navigation. Inset-stretching always
+           fills the screen exactly, in every mode. */
+        position:absolute; inset:0; max-width:560px; width:100%; margin:0 auto; padding:0;
         border:none; border-radius:0; box-shadow:none; overflow:hidden;
         background:
           radial-gradient(120% 52% at 50% -8%, rgba(30,138,91,.34), rgba(30,138,91,0) 60%),
@@ -904,22 +915,29 @@
       /* THE back button — one shape for every page and sheet in the
          game (settings, account, friends, matches, awards, rules, the
          setup screens, rooms, lobby, ☰ menu, chat, player profile,
-         invite picker): a 46px gold-rimmed circle with the RTL back
-         arrow, always in the page bar's top corner, always doing the
-         same thing — close this page and return to the one before it.
-         window.__khasranaBack (the Android hardware back) mirrors the
-         on-screen button exactly on every page. No page may restyle
-         or resize it. */
+         invite picker): since v70 a labelled PILL — the word «رجوع»
+         with a small RTL back arrow beside it — gold-rimmed and
+         skin-tinted through the app variables, always in the page
+         bar's top corner, always doing the same thing — close this
+         page and return to the one before it. window.__khasranaBack
+         (the Android hardware back) mirrors the on-screen button
+         exactly on every page. No page may restyle or resize it.
+         (.icon-only keeps the old round shape for the one control
+         that shares the class but is not a back button: the
+         open-rooms list's refresh ↻.) */
       .back-btn{
         font-family:inherit; cursor:pointer; flex:0 0 auto;
-        width:46px; height:46px; min-height:46px; border-radius:50%;
+        width:auto; height:40px; min-height:40px; padding:0 16px; border-radius:999px;
         border:1.5px solid var(--gold); color:var(--gold-2);
         background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.14), rgba(0,0,0,.5));
         box-shadow:inset 0 1px 0 rgba(255,255,255,.15), 0 3px 9px rgba(0,0,0,.42);
-        font-size:20px; line-height:1;
-        display:flex; align-items:center; justify-content:center;
+        font-size:15px; font-weight:900; line-height:1;
+        display:flex; align-items:center; justify-content:center; gap:7px;
+        white-space:nowrap;
       }
+      .back-btn .bb-arrow{ font-size:17px; line-height:1; font-weight:900; }
       .back-btn:active{ transform:scale(.95); }
+      .back-btn.icon-only{ width:40px; padding:0; border-radius:50%; font-size:17px; }
 
       /* ================= THEMES =================
          Table themes: felt surface + table edge + trim/accent (the --gold
@@ -1391,25 +1409,19 @@
          felt. */
       .sw-table.tt-25{ border:3px solid #ffffff; box-shadow:inset 0 0 0 2px #0c0c10, inset 0 0 0 5px #f97316, inset 0 0 0 7px #26262c, inset 0 0 12px rgba(0,0,0,.5); }
 
-      /* ===== APP SHAPE PERSONALITIES (v43) — «نطوّر كله»: the full-design
-         treatment full-design sets get (shape variables, not just
-         colors) now extends to the six classic app styles. Each block
-         below only restates the DESIGN
-         SHAPE variables (button / panel / choice radii, panel border,
-         card corner factor) plus a faint woven pattern layer
-         (--ui-pattern, consumed by .modal + .mp-sheet) — every style's
-         COLORS stay exactly as its block further down defines them.
-         These blocks sit BEFORE the card-theme blocks on purpose: the
-         Pharaonic card set (c18) sets its own --card-radius-k later in
-         the file, so it keeps its corners whichever app style is
-         active; with any other card style the app style's corner
-         factor applies. ===== */
-      html[data-app="a1"]{ --btn-radius:999px; --panel-radius:22px; --panel-border-w:2px; --choice-radius:14px; --ui-border-style:solid; --card-radius-k:.11; --ui-pattern:repeating-linear-gradient(45deg, rgba(201,162,39,.045) 0 2px, transparent 2px 24px), repeating-linear-gradient(-45deg, rgba(201,162,39,.045) 0 2px, transparent 2px 24px); }
-      html[data-app="a2"]{ --btn-radius:14px; --panel-radius:16px; --panel-border-w:2px; --choice-radius:12px; --ui-border-style:solid; --card-radius-k:.09; --ui-pattern:repeating-linear-gradient(115deg, rgba(169,200,238,.05) 0 14px, transparent 14px 40px); }
-      html[data-app="a3"]{ --btn-radius:999px; --panel-radius:26px; --panel-border-w:2px; --choice-radius:18px; --ui-border-style:solid; --card-radius-k:.13; --ui-pattern:repeating-linear-gradient(45deg, rgba(237,169,184,.045) 0 2px, transparent 2px 20px), repeating-linear-gradient(-45deg, rgba(237,169,184,.045) 0 2px, transparent 2px 20px); }
-      html[data-app="a4"]{ --btn-radius:18px; --panel-radius:20px; --panel-border-w:2px; --choice-radius:16px; --ui-border-style:solid; --card-radius-k:.12; --ui-pattern:repeating-linear-gradient(60deg, rgba(205,188,242,.05) 0 2px, transparent 2px 22px), repeating-linear-gradient(-60deg, rgba(205,188,242,.05) 0 2px, transparent 2px 22px); }
-      html[data-app="a5"]{ --btn-radius:6px; --panel-radius:10px; --panel-border-w:3px; --choice-radius:6px; --ui-border-style:double; --card-radius-k:.06; --ui-pattern:repeating-linear-gradient(45deg, rgba(217,182,74,.06) 0 2px, transparent 2px 18px), repeating-linear-gradient(-45deg, rgba(217,182,74,.06) 0 2px, transparent 2px 18px); }
-      html[data-app="a6"]{ --btn-radius:10px; --panel-radius:14px; --panel-border-w:2px; --choice-radius:10px; --ui-border-style:solid; --card-radius-k:.08; --ui-pattern:repeating-linear-gradient(0deg, rgba(216,212,136,.05) 0 2px, transparent 2px 16px); }
+      /* ===== APP SHAPE PERSONALITY (v43, a1 refreshed v70) =====
+         The default skin's DESIGN SHAPE variables (button / panel /
+         choice radii, panel border, card corner factor) plus its
+         pattern layer (--ui-pattern, consumed by .modal + .mp-sheet):
+         since v70 the pattern is the gold arabesque filigree. The
+         block sits BEFORE the card-theme blocks on purpose: the
+         Pharaonic card set (c18) sets its own --card-radius-k later
+         in the file, so it keeps its corners whichever app skin is
+         active; with any other card style the app skin's corner
+         factor applies. (The retired standalone styles' shape blocks
+         left with them in v70; the bundle skins a13–a20 carry their
+         shape variables in their own blocks further down.) */
+      html[data-app="a1"]{ --btn-radius:999px; --panel-radius:22px; --panel-border-w:2px; --choice-radius:14px; --ui-border-style:solid; --card-radius-k:.11; --ui-pattern:var(--filigree); }
 
       html[data-cards="c1"], .ct-1{ --face-bg:linear-gradient(170deg,#ffffff,#fdfcf7 70%,#f4f1e6); --face-ink:#23202b; --face-red:#c1272d; --face-line:#ddd6c2; --face-ring:#fffdf6; --card-back-bg:radial-gradient(120% 90% at 50% 0%, #116149 0%, #0a4230 45%, #062a1f 100%); --card-back-frame:#d9b64a; --card-back-frame-soft:rgba(217,182,74,.55); --card-back-logo:#ecd284; }
       html[data-cards="c2"], .ct-2{ --face-bg:linear-gradient(170deg,#2c2c33,#17171c 70%,#0b0b0f); --face-ink:#e3c566; --face-red:#e08a3c; --face-line:#45402a; --face-ring:#0b0b0f; --card-back-bg:repeating-linear-gradient(45deg, rgba(217,182,74,.15) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, rgba(217,182,74,.15) 0 2px, transparent 2px 16px), radial-gradient(120% 90% at 50% 0%, #2b2b31 0%, #151519 50%, #060607 100%); --card-back-frame:#d9b64a; --card-back-frame-soft:rgba(217,182,74,.55); --card-back-logo:#ecd284; }
@@ -1713,19 +1725,20 @@
       }
       html[data-cards="c25"] .start-logo-card .back-en{ color:#2ee6d6; }
 
-      /* ================= APP THEMES (مظهر التطبيق) =================
-         The app-wide look, chosen on the settings page: accent family
-         (--gold…), the primary-button gradient (--pri…), the deep sheet
-         backgrounds (--ui-deep…) and the page tint. These blocks come
-         AFTER the table/card theme blocks on purpose: the app style owns
-         the UI chrome, while --felt/--edge (table) and --face/--card-back
-         (cards) stay with their own pickers, untouched. */
-      html[data-app="a1"]{ --gold:#c9a227; --gold-2:#e8cf7a; --gold-3:#f5e3ac; --gold-dim:#8a7225; --panel-line:rgba(201,162,39,.35); --pri-a:#f0d98c; --pri-b:#c9a227; --pri-c:#a37f16; --ui-deep-hi:#2c7a52; --ui-deep-a:#0d3a29; --ui-deep-b:#062418; --bg-tint:rgba(38,52,46,.55); }
-      html[data-app="a2"]{ --gold:#5b8fd6; --gold-2:#a9c8ee; --gold-3:#dcebfb; --gold-dim:#3d639c; --panel-line:rgba(91,143,214,.35); --pri-a:#c4dcf7; --pri-b:#5b8fd6; --pri-c:#3d639c; --ui-deep-hi:#2c5a8a; --ui-deep-a:#122c50; --ui-deep-b:#0a1e38; --bg-tint:rgba(30,48,74,.55); }
-      html[data-app="a3"]{ --gold:#b04a5e; --gold-2:#eda9b8; --gold-3:#f8dde3; --gold-dim:#7e3547; --panel-line:rgba(176,74,94,.35); --pri-a:#f3c1cd; --pri-b:#b04a5e; --pri-c:#7e3547; --ui-deep-hi:#7c2f42; --ui-deep-a:#40101e; --ui-deep-b:#26060f; --bg-tint:rgba(74,30,44,.55); }
-      html[data-app="a4"]{ --gold:#9a7bd0; --gold-2:#cdbcf2; --gold-3:#efe8fa; --gold-dim:#6f5ba3; --panel-line:rgba(154,123,208,.35); --pri-a:#e2d4f7; --pri-b:#9a7bd0; --pri-c:#6f5ba3; --ui-deep-hi:#553d85; --ui-deep-a:#2c1c49; --ui-deep-b:#1d1233; --bg-tint:rgba(56,42,92,.55); }
-      html[data-app="a5"]{ --gold:#d9b64a; --gold-2:#ecd284; --gold-3:#f7e7ae; --gold-dim:#9a7a1e; --panel-line:rgba(217,182,74,.35); --pri-a:#ffe9a8; --pri-b:#d9b64a; --pri-c:#9a7a1e; --ui-deep-hi:#4a3d14; --ui-deep-a:#1a1608; --ui-deep-b:#0a0803; --bg-tint:rgba(52,46,26,.55); }
-      html[data-app="a6"]{ --gold:#9c9a3f; --gold-2:#d8d488; --gold-3:#f2f0cd; --gold-dim:#6f6d2a; --panel-line:rgba(156,154,63,.35); --pri-a:#e8e49a; --pri-b:#9c9a3f; --pri-c:#6f6d2a; --ui-deep-hi:#5c5a26; --ui-deep-a:#2e2c10; --ui-deep-b:#1a1908; --bg-tint:rgba(62,60,30,.55); }
+      /* ================= APP SKINS =================
+         The app-wide look: accent family (--gold…), the primary-button
+         gradient (--pri…), the deep sheet backgrounds (--ui-deep…) and
+         the page tint. These blocks come AFTER the table/card theme
+         blocks on purpose: the app skin owns the UI chrome, while
+         --felt/--edge (table) and --face/--card-back (cards) stay with
+         their own pickers, untouched.
+         v70: there is no standalone app-style picker anymore — the app
+         skin is either the NEW DEFAULT (a1, «الزمردي الملكي — الجيل
+         الجديد», skinned in full further below) or the skin of the
+         active «تصميمات كاملة» bundle (a13–a20). The old standalone
+         styles a2–a6 were retired: a saved pick of one falls back to
+         a1 in the <head> bootstrap and in validTheme(). */
+      html[data-app="a1"]{ --gold:#c9a227; --gold-2:#e8cf7a; --gold-3:#f5e3ac; --gold-dim:#8a7225; --panel-line:rgba(201,162,39,.45); --pri-a:#f0d98c; --pri-b:#c9a227; --pri-c:#a37f16; --ui-deep-hi:#2f9e63; --ui-deep-a:#0b3d27; --ui-deep-b:#041f13; --bg-tint:rgba(14,58,38,.55); --ui-pattern:var(--filigree); }
       /* a13 «الفرعوني» (v60) — Pharaonic Royal app style, free for
          everyone: polished gold + lapis inlay over deep lapis sheets.
          Beyond the color family it carries the cartouche treatment in
@@ -2971,6 +2984,335 @@
         filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));
       }
 
+      /* ===== NEW DEFAULT SKIN (v70, a1) — «الزمردي الملكي: الجيل الجديد» =====
+         The app's default look when NO complete design is active,
+         rebuilt from the approved mockups: a deep dark emerald ground
+         woven with a subtle glowing gold arabesque filigree (the
+         --filigree tile), glassy emerald panels with polished gold
+         trim and small gold corner ornaments, glossy emerald buttons
+         with gold borders (primary actions in polished gold),
+         selected states that glow gold, and headings in polished
+         gold. It skins EVERY app surface — splash, home, settings,
+         leaderboard, prizes, matches, friends, account, rules, the
+         local setup, the online hub, open rooms, the lobby, dialogs
+         and the bottom navigation — exactly like a bundle skin does,
+         through the same html[data-app="a1"] scoping, so activating
+         any bundle replaces it wholesale and clearing the bundle
+         falls back to it. The table felt and the cards in play stay
+         with their own themes, untouched. */
+      html[data-app="a1"] body{
+        background:
+          var(--filigree),
+          radial-gradient(60rem 30rem at 50% -6%, rgba(47,158,99,.28) 0%, transparent 55%),
+          radial-gradient(80rem 50rem at 50% 115%, rgba(201,162,39,.10) 0%, transparent 60%),
+          linear-gradient(180deg, #07271a, #041a10 55%, #02120a);
+      }
+      html[data-app="a1"] .page,
+      html[data-app="a1"] .start-view{
+        background:
+          radial-gradient(60rem 30rem at 50% -6%, rgba(47,158,99,.30) 0%, transparent 55%),
+          var(--filigree),
+          radial-gradient(80rem 50rem at 50% 115%, rgba(201,162,39,.10) 0%, transparent 60%),
+          linear-gradient(180deg, #07271a, #041a10 55%, #02120a);
+      }
+      html[data-app="a1"] .start-sheet{
+        background:
+          radial-gradient(120% 52% at 50% -8%, rgba(47,158,99,.38), rgba(47,158,99,0) 60%),
+          var(--filigree),
+          radial-gradient(90% 38% at 50% 112%, rgba(201,162,39,.16), rgba(201,162,39,0) 62%),
+          linear-gradient(180deg, #082a1c, #041a10 55%, #02120a);
+      }
+      html[data-app="a1"] .splash, html[data-app="a1"] .upd-screen{
+        background:
+          radial-gradient(90% 60% at 50% 0%, rgba(47,158,99,.30), rgba(47,158,99,0) 60%),
+          var(--filigree),
+          linear-gradient(180deg, #07271a, #02120a);
+      }
+      /* App bars: deep emerald glass with a polished-gold hairline */
+      html[data-app="a1"] .page-bar, html[data-app="a1"] .setup-head{
+        background:linear-gradient(180deg, rgba(47,158,99,.16), rgba(0,0,0,.28)), rgba(3,20,12,.97);
+        border-bottom:1px solid rgba(201,162,39,.55);
+        box-shadow:0 6px 18px rgba(0,0,0,.45);
+      }
+      html[data-app="a1"] .page-title{ color:var(--gold-2); }
+      /* The «رجوع» pill in the new default: glossy emerald, gold trim */
+      html[data-app="a1"] .back-btn{
+        background:linear-gradient(180deg, #1d7a4b, #0b3d27 60%, #062418);
+        border-color:var(--gold-2); color:var(--gold-3);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(201,162,39,.25), 0 4px 12px rgba(0,0,0,.5);
+        text-shadow:0 1px 2px rgba(0,0,0,.45);
+      }
+      /* Buttons: glossy emerald with gold borders; primaries in gold */
+      html[data-app="a1"] .btn{
+        background:linear-gradient(180deg, rgba(47,158,99,.34), rgba(11,61,39,.34));
+        border-color:rgba(201,162,39,.65); color:var(--gold-3);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 4px 12px rgba(0,0,0,.35);
+      }
+      html[data-app="a1"] .btn:hover{ background:linear-gradient(180deg, rgba(47,158,99,.48), rgba(11,61,39,.45)); }
+      html[data-app="a1"] .btn.primary{
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 58%, var(--pri-c));
+        color:#241a02; border-color:var(--gold-3);
+        box-shadow:0 6px 20px rgba(201,162,39,.35), inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(122,90,10,.35);
+      }
+      html[data-app="a1"] .menu-btn{
+        background:linear-gradient(180deg, #1d7a4b, #0b3d27 65%, #062418);
+        border:1.5px solid rgba(201,162,39,.7); color:var(--gold-3);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 4px 14px rgba(0,0,0,.55);
+      }
+      /* Panels & dialogs: glassy emerald, polished gold trim, an inner
+         gold hairline ring and a soft emerald glow underneath */
+      html[data-app="a1"] .modal{
+        background:
+          var(--filigree),
+          linear-gradient(170deg, rgba(47,158,99,.20), rgba(255,255,255,.02) 42%, rgba(0,0,0,.30)),
+          linear-gradient(180deg, #0d4530, #041f13);
+        border-color:var(--gold-2);
+        box-shadow:inset 0 0 0 1px rgba(201,162,39,.35), inset 0 1px 0 rgba(255,255,255,.14), 0 24px 60px rgba(0,0,0,.7), 0 0 34px rgba(47,158,99,.16);
+      }
+      html[data-app="a1"] .chat-panel{
+        background:
+          var(--filigree),
+          linear-gradient(180deg, #0d4530, #041f13);
+        border-color:var(--gold-2);
+      }
+      html[data-app="a1"] .chat-msg{ background:rgba(47,158,99,.14); border-color:rgba(201,162,39,.30); }
+      /* Choices & pickers: glassy emerald tiles; the pick glows gold */
+      html[data-app="a1"] .choice{
+        background:linear-gradient(180deg, rgba(47,158,99,.16), rgba(0,0,0,.26));
+        border-color:rgba(201,162,39,.35);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 5px 13px rgba(0,0,0,.35);
+      }
+      html[data-app="a1"] .choice.selected{
+        border-color:var(--gold);
+        background:linear-gradient(180deg, rgba(201,162,39,.30), rgba(47,158,99,.14));
+        box-shadow:0 0 0 1px var(--gold), 0 0 18px rgba(201,162,39,.38), 0 8px 20px rgba(0,0,0,.4);
+      }
+      html[data-app="a1"] .theme-opt, html[data-app="a1"] .bundle-opt{
+        background:linear-gradient(180deg, rgba(47,158,99,.15), rgba(0,0,0,.26));
+        border-color:rgba(201,162,39,.32);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 5px 12px rgba(0,0,0,.35);
+      }
+      html[data-app="a1"] .theme-opt.selected, html[data-app="a1"] .bundle-opt.selected{
+        border-color:var(--gold);
+        background:linear-gradient(180deg, rgba(201,162,39,.26), rgba(47,158,99,.10));
+        box-shadow:0 0 0 1px var(--gold), 0 0 16px rgba(201,162,39,.35);
+      }
+      html[data-app="a1"] .ap-arrow{
+        background:linear-gradient(180deg, rgba(47,158,99,.4), rgba(11,61,39,.5));
+        border-color:var(--gold); color:var(--gold-2);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 3px 8px rgba(0,0,0,.4);
+      }
+      html[data-app="a1"] .acct-chip{
+        background:linear-gradient(180deg, rgba(47,158,99,.3), rgba(11,61,39,.3));
+        border-color:rgba(201,162,39,.6); color:var(--gold-3);
+      }
+      /* Inputs: deep emerald glass, gold focus */
+      html[data-app="a1"] .online-input{
+        background:rgba(2,16,9,.55); border-color:rgba(201,162,39,.4);
+        box-shadow:inset 0 2px 7px rgba(0,0,0,.5);
+      }
+      html[data-app="a1"] .online-input:focus{ border-color:var(--gold-2); box-shadow:inset 0 2px 7px rgba(0,0,0,.5), 0 0 12px rgba(201,162,39,.3); }
+      /* Online hub & rooms: avatar picks and seat rows join the skin */
+      html[data-app="a1"] .avatar-pick.selected{ background:rgba(201,162,39,.16); box-shadow:inset 0 0 0 1.5px rgba(201,162,39,.55); }
+      html[data-app="a1"] .mode-btn{
+        background:linear-gradient(180deg, rgba(47,158,99,.30), rgba(11,61,39,.22));
+        border-color:var(--gold);
+        box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(201,162,39,.22);
+      }
+      html[data-app="a1"] .mode-btn.online .mode-name{ color:var(--gold-3); }
+      html[data-app="a1"] .lobby-seat{
+        background:linear-gradient(180deg, rgba(47,158,99,.15), rgba(0,0,0,.24));
+        border-color:rgba(201,162,39,.35);
+      }
+      html[data-app="a1"] .lobby-code{ text-shadow:0 0 22px rgba(201,162,39,.45), 0 4px 18px rgba(0,0,0,.5); }
+      /* Flow panels (online create / join, v70): glassy emerald cards
+         with a gold hairline along the top edge */
+      .flow-panel{
+        position:relative; text-align:center;
+        margin:16px 0 0; padding:4px 13px 15px;
+        border:1.5px solid var(--panel-line); border-radius:18px;
+        background:linear-gradient(165deg, rgba(255,255,255,.05), rgba(0,0,0,.22));
+        box-shadow:0 10px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.07);
+      }
+      .flow-panel > .start-sec:first-child{ margin-top:11px; }
+      html[data-app="a1"] .flow-panel{
+        background:
+          var(--filigree),
+          linear-gradient(165deg, rgba(47,158,99,.20), rgba(255,255,255,.02) 45%, rgba(0,0,0,.26)),
+          linear-gradient(180deg, #0b3d27, #041f13);
+        border-color:rgba(201,162,39,.55);
+        box-shadow:inset 0 0 0 1px rgba(201,162,39,.22), 0 12px 26px rgba(0,0,0,.45);
+      }
+      /* The create-room theme pickers as two preview cards with gold
+         steppers (v70) — same ids and wiring as the old compact rows */
+      .room-theme-cards{ display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:2px; }
+      .room-theme-card{
+        border:1.5px solid var(--panel-line); border-radius:14px; padding:9px 8px 8px;
+        background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.22));
+        display:flex; flex-direction:column; align-items:center; gap:7px;
+      }
+      html[data-app="a1"] .room-theme-card{
+        background:linear-gradient(180deg, rgba(47,158,99,.18), rgba(0,0,0,.26));
+        border-color:rgba(201,162,39,.45);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+      }
+      .room-theme-card .rtc-label{ font-size:12.5px; font-weight:900; color:var(--gold-2); }
+      .room-theme-card .rtc-prev{ min-height:44px; display:flex; align-items:center; justify-content:center; }
+      .room-theme-card .rtc-prev .sw-table{ width:74px; height:42px; }
+      .room-theme-card .rtc-prev .mini-pair .card{ --cw:30px; animation:none; }
+      .room-theme-card .rtc-step{ display:flex; align-items:center; gap:7px; width:100%; }
+      .room-theme-card .rtc-step .theme-name{ flex:1; font-size:12px; }
+      .room-theme-card .rtc-step .ap-arrow{ width:32px; height:32px; min-height:32px; font-size:16px; }
+      /* Settings: the complete-designs showcase card (v70) — the hero
+         of the rearranged settings page, above the bundle thumbnails */
+      .bundle-show{
+        position:relative; display:flex; align-items:center; gap:13px; text-align:start;
+        border:1.5px solid var(--gold); border-radius:16px; padding:12px 13px; margin-bottom:11px;
+        background:linear-gradient(160deg, rgba(201,162,39,.20), rgba(255,255,255,.03) 55%, rgba(0,0,0,.25));
+        box-shadow:0 0 0 1px rgba(201,162,39,.35), 0 10px 24px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.14);
+      }
+      .bundle-show .bs-prev{ display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+      .bundle-show .bs-prev .sw-table{ width:64px; height:38px; }
+      .bundle-show .bs-prev .card.back{ --cw:32px; animation:none; }
+      .bundle-show .bs-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+      .bundle-show .bs-kicker{ display:block; font-size:10.5px; font-weight:900; color:var(--gold-2); letter-spacing:.04em; }
+      .bundle-show .bs-name{ display:block; font-size:17px; font-weight:900; color:var(--gold-3); line-height:1.35; }
+      .bundle-show .bs-desc{ display:block; font-size:11.5px; font-weight:700; color:#b9c6bc; line-height:1.55; margin-top:1px; }
+      html[data-app="a1"] .bundle-show{
+        background:
+          var(--filigree),
+          linear-gradient(160deg, rgba(201,162,39,.22), rgba(47,158,99,.10) 55%, rgba(0,0,0,.28)),
+          linear-gradient(180deg, #0b3d27, #041f13);
+      }
+      /* Home: the centre game card becomes a royal-framed emerald
+         panel — double gold frame, filigree woven in, and a small
+         gold diamond ornament on its top corners */
+      html[data-app="a1"] .home-game-card{
+        background:
+          var(--filigree),
+          linear-gradient(180deg, rgba(47,158,99,.20), rgba(0,0,0,.30) 70%),
+          linear-gradient(180deg, #0c3a26, #051b10);
+        border:2px solid var(--gold);
+        box-shadow:inset 0 0 0 2px rgba(0,0,0,.45), inset 0 0 0 3.5px rgba(201,162,39,.45), inset 0 1px 0 rgba(255,255,255,.12), 0 18px 38px rgba(0,0,0,.55), 0 0 30px rgba(47,158,99,.14);
+      }
+      html[data-app="a1"] .home-game-card::before,
+      html[data-app="a1"] .home-game-card::after{
+        content:""; position:absolute; top:9px; width:9px; height:9px; z-index:3; pointer-events:none;
+        background:linear-gradient(135deg, var(--gold-3), var(--gold) 60%, var(--gold-dim));
+        transform:rotate(45deg); border-radius:2px;
+        box-shadow:0 0 8px rgba(201,162,39,.6);
+      }
+      html[data-app="a1"] .home-game-card::before{ inset-inline-start:11px; }
+      html[data-app="a1"] .home-game-card::after{ inset-inline-end:11px; }
+      html[data-app="a1"] .home-game-title{
+        color:var(--gold-2);
+        text-shadow:0 0 24px rgba(201,162,39,.45), 0 3px 14px rgba(0,0,0,.65);
+      }
+      html[data-app="a1"] .home-play.cpu{
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 58%, var(--pri-c));
+        color:#241a02; border:1.5px solid var(--gold-3); text-shadow:none;
+        box-shadow:0 8px 20px rgba(201,162,39,.30), inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(122,90,10,.3);
+      }
+      html[data-app="a1"] .home-play.cpu svg{ color:#5c430a; }
+      html[data-app="a1"] .home-play.online{
+        background:linear-gradient(180deg, #1d7a4b, #0b3d27 60%, #062418);
+        color:var(--gold-3); border:1.5px solid var(--gold);
+        box-shadow:0 8px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(201,162,39,.25);
+      }
+      html[data-app="a1"] .home-play.online svg{ color:var(--gold-2); }
+      html[data-app="a1"] .home-sub-btn{
+        background:linear-gradient(180deg, rgba(47,158,99,.22), rgba(0,0,0,.26));
+        border-color:rgba(201,162,39,.5); color:var(--gold-3);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+      }
+      html[data-app="a1"] .home-profile{
+        background:linear-gradient(180deg, rgba(47,158,99,.22), rgba(0,0,0,.26));
+        border-color:rgba(201,162,39,.65);
+        box-shadow:inset 0 0 0 1px rgba(201,162,39,.20), 0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+      }
+      html[data-app="a1"] .home-icon-btn{
+        background:radial-gradient(circle at 32% 26%, #1d7a4b, #062418 78%);
+        border-color:rgba(201,162,39,.7);
+      }
+      html[data-app="a1"] .home-circle-ico{
+        box-shadow:0 0 0 2px rgba(0,0,0,.4), 0 0 0 3.5px rgba(201,162,39,.35), 0 8px 20px rgba(0,0,0,.55), inset 0 2px 5px rgba(255,255,255,.25), inset 0 -6px 12px rgba(0,0,0,.45);
+      }
+      html[data-app="a1"] .home-nav{
+        background:linear-gradient(180deg, rgba(47,158,99,.14), rgba(0,0,0,.4)), rgba(3,20,12,.92);
+        border-top:1.5px solid rgba(201,162,39,.55);
+        box-shadow:0 -8px 22px rgba(0,0,0,.4);
+      }
+      /* Leaderboard: glassy emerald rows; the champion glows gold */
+      html[data-app="a1"] .lb-tab{
+        background:linear-gradient(180deg, rgba(47,158,99,.18), rgba(0,0,0,.26));
+        border-color:rgba(201,162,39,.4); box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+      }
+      html[data-app="a1"] .lb-tab.selected{
+        box-shadow:0 4px 16px rgba(201,162,39,.4), 0 0 14px rgba(201,162,39,.3), inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      html[data-app="a1"] .lb-row{
+        background:linear-gradient(165deg, rgba(47,158,99,.16), rgba(0,0,0,.26));
+        border-color:rgba(201,162,39,.28);
+      }
+      html[data-app="a1"] .lb-row.top1{
+        background:linear-gradient(180deg, rgba(217,182,74,.30), rgba(47,158,99,.10));
+        box-shadow:0 0 0 1px var(--gold), 0 0 20px rgba(217,182,74,.30), 0 8px 22px rgba(0,0,0,.35);
+      }
+      html[data-app="a1"] .lb-me{
+        background:linear-gradient(180deg, rgba(47,158,99,.20), rgba(0,0,0,.35)), rgba(3,20,12,.97);
+        box-shadow:0 -8px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(201,162,39,.3);
+      }
+      /* Prizes, matches, account, friends: the same glassy emerald */
+      html[data-app="a1"] .aw-chip, html[data-app="a1"] .mstat, html[data-app="a1"] .mlevel{
+        background:linear-gradient(180deg, rgba(47,158,99,.16), rgba(0,0,0,.26));
+        border-color:rgba(201,162,39,.4);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+      }
+      html[data-app="a1"] .aw-card, html[data-app="a1"] .match-item, html[data-app="a1"] .fr-row{
+        background:linear-gradient(165deg, rgba(47,158,99,.15), rgba(0,0,0,.26));
+        border-color:rgba(201,162,39,.32);
+      }
+      html[data-app="a1"] .aw-card.unlocked{
+        box-shadow:0 0 0 1px var(--gold), 0 0 18px rgba(217,182,74,.28), 0 6px 22px rgba(0,0,0,.35);
+      }
+      html[data-app="a1"] .acct-card{
+        background:linear-gradient(155deg, rgba(47,158,99,.22), rgba(255,255,255,.02) 48%, rgba(0,0,0,.30));
+        border:1px solid rgba(201,162,39,.55); border-radius:18px;
+        box-shadow:inset 0 0 0 1px rgba(201,162,39,.18), inset 0 1px 0 rgba(255,255,255,.12), 0 9px 22px rgba(0,0,0,.42);
+      }
+      html[data-app="a1"] .acct-act-row{
+        background:linear-gradient(180deg, rgba(47,158,99,.18), rgba(0,0,0,.26));
+        border-color:rgba(201,162,39,.4);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 5px 13px rgba(0,0,0,.35);
+      }
+      /* Rules: every rule on its own glassy panel, opened by a small
+         gold medallion bullet */
+      html[data-app="a1"] .rules-short{ list-style:none; padding:0; margin:0; }
+      html[data-app="a1"] .rules-short li{
+        position:relative; margin-bottom:9px; padding:11px 40px 11px 13px;
+        background:linear-gradient(165deg, rgba(47,158,99,.16), rgba(0,0,0,.26));
+        border:1px solid rgba(201,162,39,.38); border-radius:14px;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 5px 13px rgba(0,0,0,.3);
+      }
+      html[data-app="a1"] .rules-short li::before{
+        content:"✦"; position:absolute; top:11px; inset-inline-start:11px;
+        width:21px; height:21px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:11px; line-height:1; color:#241a02;
+        background:radial-gradient(circle at 35% 30%, var(--gold-3), var(--gold) 65%, var(--gold-dim));
+        border:1px solid var(--gold-3);
+        box-shadow:0 2px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      /* The in-game sticky action bar + captured chips take the deep
+         emerald glass too (the felt and cards stay with their themes) */
+      html[data-app="a1"] .actions{
+        background:rgba(3,20,12,.94); border-color:rgba(201,162,39,.55);
+      }
+      html[data-app="a1"] .seat-pile{
+        background:linear-gradient(180deg, rgba(47,158,99,.35), rgba(4,31,19,.9));
+        border-color:rgba(201,162,39,.5);
+      }
+
       /* ---------- Complete designs (تصميمات كاملة, v62) ----------
          One-tap bundles on the settings page: a single tile applies a
          table style + a card style + an app style together (through
@@ -4071,6 +4413,11 @@
       .start-sheet > .start-sub{ display:none !important; }
       .start-overlay.home-mode .start-close{ display:none !important; }
 
+      /* v70: #startHome must pass the sheet's full height down to
+         .home-wrap — without an explicit height here, the wrap's
+         height:100% collapsed to content height and the bottom nav
+         floated mid-screen with dead black space beneath it. */
+      #startHome{ height:100%; }
       .home-wrap{ height:100%; display:flex; flex-direction:column; padding:calc(10px + env(safe-area-inset-top)) 16px 0; max-width:520px; margin:0 auto; width:100%; position:relative; }
       .home-top{ display:flex; align-items:center; justify-content:space-between; }
       .home-icon-btn{
@@ -4190,7 +4537,10 @@
       .home-sub-btn:active{ transform:scale(.97); }
 
       .home-nav{
-        margin-top:13px; margin-inline:-16px; display:flex;
+        /* v70: anchored to the very bottom of the home column — the
+           game card above flexes, the nav never floats mid-screen and
+           no dead gap can open beneath it. */
+        margin-top:auto; margin-inline:-16px; display:flex;
         border-top:1px solid rgba(201,162,39,.25); background:rgba(0,0,0,.35);
         padding:7px 10px calc(7px + env(safe-area-inset-bottom));
       }
@@ -4444,10 +4794,15 @@
            valid now; anything else (a removed theme included) falls
            back to the default BEFORE first paint, so there is no flash
            of a dead style, and the fallback is written back so the
-           removed ID never lingers in storage. */
+           removed ID never lingers in storage.
+           v70: the standalone app styles (a2–a6) are retired too —
+           «مظهر التطبيق» is gone, so the only surviving app picks are
+           the new default (a1) and the complete designs' skins
+           (a13–a20). Any older saved value falls back to a1 here,
+           before first paint, exactly like a pruned table pick. */
         if (!/^t(1|2|3|4|5|6|7|8|10|11|18|19|20|21|22|23|24|25)$/.test(_tt || "")) _tt = "t1";
         if (!/^c(1|2|3|4|5|6|11|18|19|20|21|22|23|24|25)$/.test(_ct || "")) _ct = "c1";
-        if (!/^a(1|2|3|4|5|6|13|14|15|16|17|18|19|20)$/.test(_at || "")) _at = "a1";
+        if (!/^a(1|13|14|15|16|17|18|19|20)$/.test(_at || "")) _at = "a1";
         try {
           if (localStorage.getItem("khasrana_table_theme") !== _tt) localStorage.setItem("khasrana_table_theme", _tt);
           if (localStorage.getItem("khasrana_card_theme") !== _ct) localStorage.setItem("khasrana_card_theme", _ct);
@@ -4651,7 +5006,7 @@
           <!-- Screen 2 (setup): the existing player-count + difficulty choices -->
           <div class="start-view" id="startSetup" hidden>
             <div class="setup-head">
-              <button class="back-btn" id="backHomeBtn" type="button" aria-label="رجوع لاختيار طريقة اللعب">→</button>
+              <button class="back-btn" id="backHomeBtn" type="button" aria-label="رجوع لاختيار طريقة اللعب"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
               <div class="start-sec">العب مع الكمبيوتر — ظبّط جيمك</div>
             </div>
             <div class="view-body">
@@ -4724,7 +5079,7 @@
           <!-- Screen 3 (online setup): name + create a room / join a room -->
           <div class="start-view" id="onlineSetup" hidden>
             <div class="setup-head">
-              <button class="back-btn" id="onlineBackBtn" type="button" aria-label="رجوع لاختيار طريقة اللعب">→</button>
+              <button class="back-btn" id="onlineBackBtn" type="button" aria-label="رجوع لاختيار طريقة اللعب"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
               <div class="start-sec">العب أونلاين — غرف خاصة بكود</div>
             </div>
             <div class="view-body">
@@ -4738,12 +5093,14 @@
             <p class="start-sub">اختار الشخصية اللي هتظهر بيها عند كل اللي في الغرفة.</p>
             <div class="avatar-picker" id="avatarPicker" role="group" aria-label="اختار شخصيتك"></div>
 
-            <button class="mode-btn online" id="openRoomsBtn" type="button" style="margin-top:16px">
-              <span class="mode-name">🚪 الغرف المفتوحة</span>
-              <span class="mode-desc">شوف الغرف العامة اللي مستنية لاعبين وادخل أي واحدة على طول — من غير كود</span>
-            </button>
-
-            <div class="start-sec">اعمل غرفة جديدة</div>
+            <!-- v70 arrangement: one «إنشاء غرفة» panel (player count,
+                 visibility, the two theme preview cards, turn time,
+                 match target, then the one big create button), then the
+                 wide open-rooms panel-button, then the join-by-code
+                 panel. Every control keeps its id and wiring. -->
+            <div class="flow-panel">
+            <div class="start-sec">إنشاء غرفة</div>
+            <div class="start-sec" style="margin-top:10px">عدد اللاعبين</div>
             <div class="choice-row" id="onlineCountChoices" role="group" aria-label="عدد اللاعبين في الغرفة">
               <button type="button" class="choice online-count-choice selected" data-count="2">
                 <span class="choice-name">زوجي</span>
@@ -4771,18 +5128,24 @@
             </div>
             <div class="start-sec">ثيم الغرفة</div>
             <p class="start-sub">الثيم اللي تختاره هنا هو اللي هيتطبق على كل اللي يدخلوا الغرفة.</p>
-            <div class="ap-compact" style="margin-top:2px;border-top:none;padding-top:0" aria-label="ثيم الغرفة">
-              <div class="ap-row">
-                <span class="ap-label">الطاولة</span>
-                <button class="ap-arrow" id="roomTblPrev" type="button" aria-label="ستايل طاولة الغرفة السابق">‹</button>
-                <span class="ap-cur"><span class="sw-table tt-1" id="roomTblSwatch"></span><span class="theme-name" id="roomTblName">زمردي ملكي</span></span>
-                <button class="ap-arrow" id="roomTblNext" type="button" aria-label="ستايل طاولة الغرفة التالي">›</button>
+            <div class="room-theme-cards" aria-label="ثيم الغرفة">
+              <div class="room-theme-card">
+                <span class="rtc-label">الطاولة</span>
+                <span class="rtc-prev"><span class="sw-table tt-1" id="roomTblSwatch"></span></span>
+                <span class="rtc-step">
+                  <button class="ap-arrow" id="roomTblPrev" type="button" aria-label="ستايل طاولة الغرفة السابق">‹</button>
+                  <span class="theme-name" id="roomTblName">زمردي ملكي</span>
+                  <button class="ap-arrow" id="roomTblNext" type="button" aria-label="ستايل طاولة الغرفة التالي">›</button>
+                </span>
               </div>
-              <div class="ap-row">
-                <span class="ap-label">الورق</span>
-                <button class="ap-arrow" id="roomCrdPrev" type="button" aria-label="ستايل ورق الغرفة السابق">‹</button>
-                <span class="ap-cur"><span id="roomCrdSwatch"></span><span class="theme-name" id="roomCrdName">زمردي ملكي ذهبي</span></span>
-                <button class="ap-arrow" id="roomCrdNext" type="button" aria-label="ستايل ورق الغرفة التالي">›</button>
+              <div class="room-theme-card">
+                <span class="rtc-label">الورق</span>
+                <span class="rtc-prev"><span id="roomCrdSwatch"></span></span>
+                <span class="rtc-step">
+                  <button class="ap-arrow" id="roomCrdPrev" type="button" aria-label="ستايل ورق الغرفة السابق">‹</button>
+                  <span class="theme-name" id="roomCrdName">زمردي ملكي ذهبي</span>
+                  <button class="ap-arrow" id="roomCrdNext" type="button" aria-label="ستايل ورق الغرفة التالي">›</button>
+                </span>
               </div>
             </div>
             <div class="start-sec">وقت الدور</div>
@@ -4823,7 +5186,14 @@
               </button>
             </div>
             <button class="btn primary start-go" id="createRoomBtn" type="button">اعمل غرفة</button>
+            </div>
 
+            <button class="mode-btn online" id="openRoomsBtn" type="button" style="margin-top:16px">
+              <span class="mode-name">🚪 الغرف المفتوحة</span>
+              <span class="mode-desc">ادخل أي غرفة عامة على طول</span>
+            </button>
+
+            <div class="flow-panel">
             <div class="start-sec">ادخل غرفة بكود</div>
             <div class="join-row">
               <input class="online-input code-input" id="joinCode" type="text" maxlength="4" placeholder="الكود" autocomplete="off" autocapitalize="characters" />
@@ -4832,14 +5202,15 @@
             <p class="online-status" id="onlineStatus"></p>
             <p class="online-err" id="onlineErr"></p>
             </div>
+            </div>
           </div>
 
           <!-- Screen 5 (open rooms): public rooms anyone can join -->
           <div class="start-view" id="roomsView" hidden>
             <div class="setup-head">
-              <button class="back-btn" id="roomsBackBtn" type="button" aria-label="رجوع لشاشة الأونلاين">→</button>
+              <button class="back-btn" id="roomsBackBtn" type="button" aria-label="رجوع لشاشة الأونلاين"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
               <div class="start-sec">الغرف المفتوحة</div>
-              <button class="back-btn rooms-refresh" id="roomsRefreshBtn" type="button" aria-label="تحديث قائمة الغرف">↻</button>
+              <button class="back-btn icon-only rooms-refresh" id="roomsRefreshBtn" type="button" aria-label="تحديث قائمة الغرف">↻</button>
             </div>
             <div class="view-body">
             <p class="start-sub">دوس «ادخل» على أي غرفة وهتلاقي نفسك في اللوبي على طول. القائمة بتتحدث لوحدها كل شوية.</p>
@@ -4852,7 +5223,7 @@
           <!-- Screen 4 (lobby): room code + seats, host starts when full -->
           <div class="start-view" id="lobbyView" hidden>
             <div class="setup-head">
-              <button class="back-btn" id="lobbyBackBtn" type="button" aria-label="خروج من الغرفة">→</button>
+              <button class="back-btn" id="lobbyBackBtn" type="button" aria-label="خروج من الغرفة"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
               <div class="start-sec">لوبي الغرفة</div>
             </div>
             <div class="view-body">
@@ -4995,7 +5366,7 @@
     <!-- Menu panel: match score, settings, round stats, log and rules -->
     <div class="page" id="menuPanel">
       <div class="page-bar">
-        <button class="back-btn" id="menuBackBtn" type="button" aria-label="رجوع">→</button>
+        <button class="back-btn" id="menuBackBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
         <h2 class="page-title">خسرانة</h2>
       </div>
       <div class="page-body">
@@ -5046,13 +5417,16 @@
       </div>
     </div>
 
-    <!-- Settings page: opened from the home ⚙ — account summary, app
-         appearance, game appearance (the same table/card pickers as the
-         ☰ menu), sound, play defaults, and a privacy / about / logout
-         footer. Everything here drives the existing systems. -->
+    <!-- Settings page: opened from the home ⚙ — account card first,
+         then the «تصميمات كاملة» hero (the active design's showcase +
+         the bundle thumbnails; since v70 this is the ONLY way the app
+         skin changes — the standalone «مظهر التطبيق» section is gone),
+         game appearance (the same table/card pickers as the ☰ menu),
+         sound, play defaults, and a privacy / about / logout footer.
+         Everything here drives the existing systems. -->
     <div class="page" id="settingsOverlay">
       <div class="page-bar">
-        <button class="back-btn" id="settingsBackBtn" type="button" aria-label="رجوع">→</button>
+        <button class="back-btn" id="settingsBackBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
         <h2 class="page-title">الإعدادات</h2>
       </div>
       <div class="page-body">
@@ -5075,13 +5449,9 @@
 
         <section class="set-sec" aria-label="تصميمات كاملة">
           <h3>👑 تصميمات كاملة</h3>
-          <p class="bundle-note">تصميم واحد جاهز يظبط الطاولة والورق وشكل التطبيق مع بعض بضغطة واحدة.</p>
+          <p class="bundle-note">تصميم واحد جاهز يظبط الطاولة والورق وشكل التطبيق مع بعض بضغطة واحدة — وهو الطريقة الوحيدة لتغيير شكل التطبيق: من غير تصميم مفعّل، التطبيق شغال بالتصميم الأصلي الجديد.</p>
+          <div class="bundle-show" id="bundleShowcase" aria-label="التصميم النشط حالياً"></div>
           <div class="bundle-grid" id="bundleGrid" role="group" aria-label="تصميمات كاملة"></div>
-        </section>
-
-        <section class="set-sec" aria-label="مظهر التطبيق">
-          <h3>🎨 مظهر التطبيق</h3>
-          <div class="app-theme-grid" id="appThemeGrid" role="group" aria-label="شكل التطبيق"></div>
         </section>
 
         <section class="set-sec" aria-label="مظهر اللعب">
@@ -5294,7 +5664,7 @@
          before and this panel just shows an error. -->
     <div class="page" id="acctOverlay" style="z-index:84">
       <div class="page-bar">
-        <button class="back-btn" id="acctBackBtn" type="button" aria-label="رجوع">→</button>
+        <button class="back-btn" id="acctBackBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
         <h2 class="page-title" id="acctTitle">حسابي</h2>
       </div>
       <div class="page-body">
@@ -5413,7 +5783,7 @@
          module. -->
     <div class="page" id="playerOverlay" style="z-index:93">
       <div class="page-bar">
-        <button class="back-btn" id="playerBackBtn" type="button" aria-label="رجوع">→</button>
+        <button class="back-btn" id="playerBackBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
         <h2 class="page-title">ملف اللاعب</h2>
       </div>
       <div class="page-body">
@@ -5453,7 +5823,7 @@
     <!-- Invite picker: my online friends who are not in this room -->
     <div class="page" id="inviteOverlay" style="z-index:88">
       <div class="page-bar">
-        <button class="back-btn" id="inviteBackBtn" type="button" aria-label="رجوع">→</button>
+        <button class="back-btn" id="inviteBackBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
         <h2 class="page-title" id="inviteTitle">ادعُ صديق لغرفتك</h2>
       </div>
       <div class="page-body">
@@ -5476,7 +5846,7 @@
          the full rules live in the ☰ menu. -->
     <div class="page" id="rulesOverlay" style="z-index:86">
       <div class="page-bar">
-        <button class="back-btn" id="rulesBackBtn" type="button" aria-label="رجوع">→</button>
+        <button class="back-btn" id="rulesBackBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
         <h2 class="page-title">القواعد باختصار</h2>
       </div>
       <div class="page-body">
@@ -5500,7 +5870,7 @@
          list is painted by paintPrizes() in the awards module. -->
     <div class="page" id="prizesOverlay" style="z-index:87">
       <div class="page-bar">
-        <button class="back-btn" id="prizesBackBtn" type="button" aria-label="رجوع">→</button>
+        <button class="back-btn" id="prizesBackBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
         <h2 class="page-title">الجوائز 🏆</h2>
       </div>
       <div class="page-body">
@@ -5517,7 +5887,7 @@
          bottom. Painted by lbRender() in the leaderboard module. -->
     <div class="page" id="leaderOverlay" style="z-index:85">
       <div class="page-bar">
-        <button class="back-btn" id="leaderBackBtn" type="button" aria-label="رجوع">→</button>
+        <button class="back-btn" id="leaderBackBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
         <h2 class="page-title">الليدربورد 🏆</h2>
       </div>
       <div class="page-body">
@@ -5540,7 +5910,7 @@
       <div class="chat-panel" role="dialog" aria-modal="true" aria-label="شات الغرفة">
         <div class="chat-head">
           <span class="chat-title">💬 شات الغرفة</span>
-          <button class="back-btn" id="chatCloseBtn" type="button" aria-label="رجوع">→</button>
+          <button class="back-btn" id="chatCloseBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
         </div>
         <div class="chat-msgs" id="chatMsgs">
           <div class="chat-empty" id="chatEmpty">لسه مفيش رسايل في الغرفة دي — ابدأ انت الكلام 👋</div>
@@ -9951,6 +10321,7 @@
       lsSet("khasrana_table_theme", tableTheme);
       applyThemes();
       pushThemeToRoom();   // no-op unless I am the host inside an online room
+      syncBundleAppSkin();   // v70: the app skin follows the bundle state
     }
     function setCardTheme(id){
       var entryC = null;
@@ -9960,6 +10331,7 @@
       lsSet("khasrana_card_theme", cardTheme);
       applyThemes();
       pushThemeToRoom();   // no-op unless I am the host inside an online room
+      syncBundleAppSkin();   // v70: the app skin follows the bundle state
     }
     function buildThemeGrids(){
       // The same two grids live in the ☰ menu AND on the settings page —
@@ -9989,20 +10361,21 @@
         });
       });
     }
-    /* ================= App appearance (مظهر التطبيق) =================
-       The app-wide style: six ready looks that recolor the whole UI
-       (home screen, buttons, panels, menus) through the data-app
-       attribute — completely separate from the table/card themes above,
-       which keep governing the felt and the cards in play. Saved per
+    /* ================= App skin =================
+       The app-wide skin, applied through the data-app attribute —
+       completely separate from the table/card themes above, which
+       keep governing the felt and the cards in play. Saved per
        device, applied before first paint by the <head> script, and
-       synced into the account settings like the other picks. */
+       synced into the account settings like the other picks.
+       v70: the standalone «مظهر التطبيق» picker is GONE — this
+       catalog now holds only the new default (a1) and the eight
+       complete designs' skins (a13–a20), which are applied solely
+       through «تصميمات كاملة». The retired standalone styles
+       (a2–a6, and a7–a12 before them) fall back to a1 through
+       validTheme() — here, in the <head> bootstrap, and when an old
+       account settings payload is applied — with no errors. */
     var APP_THEMES = [
-      { id: "a1", name: "زمردي ملكي", dots: ["#0d3a29", "#c9a227", "#e8cf7a"] },
-      { id: "a2", name: "أزرق ملكي", dots: ["#122c50", "#5b8fd6", "#a9c8ee"] },
-      { id: "a3", name: "عنابي ملكي", dots: ["#40101e", "#b04a5e", "#eda9b8"] },
-      { id: "a4", name: "بنفسجي ملكي", dots: ["#2c1c49", "#9a7bd0", "#cdbcf2"] },
-      { id: "a5", name: "أسود وذهبي", dots: ["#1a1608", "#d9b64a", "#ecd284"] },
-      { id: "a6", name: "زيتي ذهبي", dots: ["#2e2c10", "#9c9a3f", "#d8d488"] },
+      { id: "a1", name: "الزمردي الملكي — الجيل الجديد", dots: ["#0b3d27", "#c9a227", "#e8cf7a"] },   // the new default skin (v70)
       { id: "a13", name: "الفرعوني", dots: ["#0a1c42", "#d4af37", "#eed688"] },   // Pharaonic Royal (v60) — free for everyone, no lock
       { id: "a14", name: "ليالي القاهرة", dots: ["#0a1730", "#c9a24a", "#e8cf85"] },   // Cairo Nights (v63) — free for everyone, no lock
       { id: "a15", name: "حرب الملوك", dots: ["#14231b", "#c9973f", "#e8c476"] },   // War of Kings (v64) — free for everyone, no lock
@@ -10012,9 +10385,13 @@
       { id: "a19", name: "تاج الملكة", dots: ["#2a0a30", "#b76e79", "#f6e3d7"] },   // Queen's Crown (v68) — free for everyone, no lock
       { id: "a20", name: "شبابي الشارع", dots: ["#17171c", "#ffb300", "#14c8b8"] }   // Street Style (v69) — free for everyone, no lock
       // v61 prune: the pastel trio (a7–a9) and the rank sets (a10–a12) left this
-      // catalog too; a removed pick falls back to a1 through validTheme().
+      // catalog too; v70 retired the standalone styles (a2–a6) the same way —
+      // any removed pick falls back to a1 through validTheme().
     ];
     var appTheme = validTheme(APP_THEMES, lsGet("khasrana_app_theme"));
+    /* v70: the settings «مظهر التطبيق» grid no longer exists, so this
+       painter (still called by setAppTheme and the account repaint)
+       simply no-ops — the bundle grid + showcase carry the state. */
     function paintAppThemeGrid(){
       var box = $("appThemeGrid"); if (!box) return;
       box.querySelectorAll(".theme-opt").forEach(function(b){
@@ -10039,18 +10416,6 @@
       document.documentElement.setAttribute("data-app", appTheme);
       paintAppThemeGrid();
       paintBundleGrid();
-    }
-    function buildAppThemeGrid(){
-      var box = $("appThemeGrid"); if (!box) return;
-      APP_THEMES.forEach(function(t){
-        var b = document.createElement("button");
-        b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
-        b.setAttribute("aria-label", "مظهر التطبيق: " + t.name);
-        b.innerHTML = "<span class='app-dots'>" + t.dots.map(function(c){ return "<i style='background:" + c + "'></i>"; }).join("") + "</span><span class='theme-name'>" + t.name + "</span>" +
-          ((t.lock || t.rankLock) ? "<span class='theme-lock'>" + themeLockText(t) + "</span>" : "");
-        b.addEventListener("click", function(){ setAppTheme(t.id); playCardSound(); });
-        box.appendChild(b);
-      });
     }
     /* ================= Complete designs (تصميمات كاملة, v62) =================
        A complete design is ONE pick that applies a table style, a card
@@ -10082,6 +10447,25 @@
         desc: "تصميم كامل: طاولة أسفلت بحافة جرافيتي ملونة نجوم ورش ألوان برتقالي وفيروزي وأصفر + ورق غامق بنجمة جرافيتي وبراندنج بخط الرش + شكل التطبيق بأشكال سميكة بألوان الشارع وإطارات ملصقات للأفاتارات" }
     ];
     function bundleActive(d){ return tableTheme === d.table && cardTheme === d.cards && appTheme === d.app; }
+    /* v70: with the standalone app-style picker gone, the app skin is
+       DERIVED from the bundle state — it is the active bundle's skin
+       while a bundle's table+cards are both picked, and the new
+       default (a1) otherwise. Called at the end of setTableTheme /
+       setCardTheme and once at boot, so changing a single pick after
+       applying a bundle not only clears the bundle's active state
+       (the v62 behaviour) but also returns the app itself to the new
+       default skin — there is no other app picker left to do it.
+       applyBundle() is unaffected: its three setters run in order and
+       the final setAppTheme(d.app) lands exactly where this sync
+       points anyway. The account-settings apply keeps the last word
+       too: it calls setAppTheme(st.appTheme) AFTER the other two
+       setters, exactly as before. */
+    function syncBundleAppSkin(){
+      var match = null;
+      COMPLETE_DESIGNS.forEach(function(d){ if (d.table === tableTheme && d.cards === cardTheme) match = d; });
+      if (match){ if (appTheme !== match.app) setAppTheme(match.app); }
+      else if (appTheme !== "a1") setAppTheme("a1");
+    }
     function paintBundleGrid(){
       var box = $("bundleGrid"); if (!box) return;
       box.querySelectorAll(".bundle-opt").forEach(function(b){
@@ -10089,6 +10473,31 @@
         COMPLETE_DESIGNS.forEach(function(x){ if (x.id === b.getAttribute("data-bundle")) d = x; });
         b.classList.toggle("selected", !!(d && bundleActive(d)));
       });
+      paintBundleShowcase();
+    }
+    /* The settings hero (v70): a large showcase of the design that is
+       active RIGHT NOW — the matching bundle while one is fully
+       applied, otherwise the new default design with the player's own
+       current table/card picks as its previews. Repainted from
+       paintBundleGrid(), so every apply / single-pick change updates
+       it through the exact same path as the thumbnails below it. */
+    function paintBundleShowcase(){
+      var show = $("bundleShowcase"); if (!show) return;
+      var active = null;
+      COMPLETE_DESIGNS.forEach(function(d){ if (bundleActive(d)) active = d; });
+      if (active){
+        show.innerHTML =
+          "<span class='bs-prev'><span class='sw-table tt-" + active.table.slice(1) + "'></span>" + miniBackHTML("ct-" + active.cards.slice(1)) + "</span>" +
+          "<span class='bs-txt'><span class='bs-kicker'>التصميم النشط حالياً ✓</span>" +
+          "<span class='bs-name'>" + active.name + "</span>" +
+          "<span class='bs-desc'>" + active.desc + "</span></span>";
+      } else {
+        show.innerHTML =
+          "<span class='bs-prev'><span class='sw-table tt-" + tableTheme.slice(1) + "'></span>" + miniBackHTML("ct-" + cardTheme.slice(1)) + "</span>" +
+          "<span class='bs-txt'><span class='bs-kicker'>التصميم النشط حالياً</span>" +
+          "<span class='bs-name'>الزمردي الملكي — الجيل الجديد</span>" +
+          "<span class='bs-desc'>التصميم الأصلي الجديد للتطبيق — زمردي غامق بزخارف عربية ذهبية. اختر أي تصميم كامل من تحت عشان تطبّقه كله بضغطة واحدة.</span></span>";
+      }
     }
     function applyBundle(d){
       setTableTheme(d.table);
@@ -10132,9 +10541,9 @@
     $("roomCrdNext").addEventListener("click", function(){ roomPickCards = cycleTheme(CARD_THEMES, roomThemePick().cards, 1); refreshRoomThemePickers(); playCardSound(); });
     buildThemeGrids();
     applyThemes();
-    buildAppThemeGrid();
     buildBundleGrid();
     setAppTheme(appTheme);
+    syncBundleAppSkin();   // v70: reconcile a stranded bundle skin at boot
     paintBundleGrid();
     refreshRoomThemePickers();
 
@@ -11671,7 +12080,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 69;
+    var APP_VERSION = 70;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
