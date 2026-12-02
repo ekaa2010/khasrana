@@ -1,1 +1,8 @@
-{"apkBytes":632120,"apkSha256":"0f1fcf62921337cd2befc9e2092c0bb86225ff8b48bbecf0b513b0d429e494a8","apkUrl":"https://ekaa2010.github.io/khasrana/khasrana.apk","apk_url":"https://ekaa2010.github.io/khasrana/khasrana.apk","changelog":"تحديث الأساس: شكل جديد فاخر للتطبيق كله — زمردي ملكي أعمق وزخارف دهب على كل الشاشات والأزرار، زرار «رجوع» بدل السهم، الإعدادات وشاشة الأونلاين بترتيب أنيق جديد، وفراغ الشاشة الرئيسية اتصلّح","notes":"تحديث الأساس - الشكل الأصلي الجديد لكل التطبيق","version":70}
+{
+  "version": 71,
+  "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
+  "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
+  "apkBytes": 644408,
+  "apkSha256": "1b4037b93f75fcf4495b640f3743c1e69f41e5cfb68b7669b24d6136d67a372d",
+  "changelog": "التموضع الجديد: شكل أبليكيشن جديد من أول الدخول لحد الغرف — الرئيسية بكارتين لعب طوال، الإعدادات داشبورد، الليدربورد منصة تتويج، الماتشات خط زمني، الأونلاين تبويبات، والغرف المفتوحة شبكة كروت. والبداية نفسها بتتلبس بالتصميم اللي تختاره"
+}

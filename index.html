@@ -4781,6 +4781,476 @@
       @media (prefers-reduced-motion: reduce){
         *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
       }
+
+      /* ================================================================
+         v71 — «التموضع الجديد» (THE NEW LAYOUT)
+         A pure arrangement layer over the existing skin system: every
+         rule below is written against the app variables (--gold,
+         --pri-*, --ui-deep-*, --panel-line, --ui-pattern…), so the
+         new-default Royal Emerald AND all 8 complete designs skin the
+         new composition exactly as they skinned the old one — the
+         bundles' own higher-specificity rules keep winning wherever
+         they speak. Nothing here touches the game table.
+         ================================================================ */
+
+      /* ---------- 1 · Entry / splash ---------- */
+      /* The splash ground follows the active design's deep palette +
+         pattern (near-black emerald for the default, exactly the
+         approved screenshot composition). */
+      .splash{
+        background:
+          radial-gradient(60rem 30rem at 50% -6%, var(--bg-tint) 0%, transparent 55%),
+          var(--ui-pattern),
+          linear-gradient(180deg, var(--ui-deep-b), #000 65%);
+      }
+      /* Per-design emblem artwork (the <use> instances in the splash
+         and the sign-in hero): hidden by default — the classic gold
+         crown shows — and exactly one is revealed per active design
+         while the default crown steps aside (splash + entry only;
+         the update screens keep their crown). */
+      .splash-emblem{ display:none; width:min(250px, 64vw); height:auto; margin:0 auto 4px; filter:drop-shadow(0 8px 24px rgba(0,0,0,.45)); }
+      #acctOut .splash-emblem{ width:min(190px, 52vw); }
+      .splash-fan{ position:relative; width:225px; height:112px; margin:16px auto 0; }
+      .splash-fan .fan-card{ --cw:74px; }
+      .splash-ver, .entry-ver{ margin-top:12px; font-size:12px; font-weight:800; color:#8fa398; letter-spacing:.05em; text-align:center; }
+
+      /* The sign-in surface (حسابي while logged out) wears the same
+         entry composition: motif + crown, huge gold title, KHASRANA,
+         three large card backs, the two wide buttons, version line. */
+      .entry-hero{ text-align:center; margin:2px 0 10px; }
+      .entry-motif{ display:none; }
+      .entry-crown{ width:min(178px, 50vw); margin:0 auto; }
+      .entry-name{ font-family:"Amiri", serif; font-size:50px; line-height:1.25; color:var(--gold-2); text-shadow:0 3px 16px rgba(0,0,0,.55); }
+      .entry-en{ color:var(--gold-2); font-weight:800; font-size:13px; letter-spacing:.55em; margin-inline-start:.55em; margin-top:2px; }
+      .entry-backs{ position:relative; width:240px; height:122px; margin:12px auto 2px; }
+      .entry-backs .fan-card{ --cw:82px; }
+      #acctOut .google-btn{
+        width:100%; min-height:52px; display:flex; align-items:center; justify-content:center; gap:9px;
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 60%, var(--pri-c));
+        color:#241a02; border:1.5px solid var(--gold-3); font-size:16.5px; font-weight:900;
+        box-shadow:0 8px 20px var(--panel-line), inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      #acctOut .google-btn:hover{ background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 60%, var(--pri-c)); filter:brightness(1.06); }
+      .entry-guest{
+        width:100%; min-height:52px;
+        background:linear-gradient(180deg, var(--ui-deep-hi), var(--ui-deep-a) 60%, var(--ui-deep-b));
+        color:var(--gold-3); border:1.5px solid var(--gold); font-size:16.5px;
+        box-shadow:0 8px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
+      }
+
+      /* — The splash/entry emblem in each complete design's own
+         language: crown gradient stops, stroke, suit glyphs and gems
+         redrawn per design, a motif over the crown, and the title's
+         own colour treatment. (a1 = the new default: unchanged from
+         the approved screenshot — plain gold crown, bold white name.) */
+      html[data-app="a13"] #splash .splash-crown, html[data-app="a13"] #acctOut .entry-crown{ display:none; }
+      html[data-app="a14"] #splash .splash-crown, html[data-app="a14"] #acctOut .entry-crown{ display:none; }
+      html[data-app="a15"] #splash .splash-crown, html[data-app="a15"] #acctOut .entry-crown{ display:none; }
+      html[data-app="a16"] #splash .splash-crown, html[data-app="a16"] #acctOut .entry-crown{ display:none; }
+      html[data-app="a17"] #splash .splash-crown, html[data-app="a17"] #acctOut .entry-crown{ display:none; }
+      html[data-app="a18"] #splash .splash-crown, html[data-app="a18"] #acctOut .entry-crown{ display:none; }
+      html[data-app="a19"] #splash .splash-crown, html[data-app="a19"] #acctOut .entry-crown{ display:none; }
+      html[data-app="a20"] #splash .splash-crown, html[data-app="a20"] #acctOut .entry-crown{ display:none; }
+      html[data-app="a13"] .emb-a13{ display:block; }
+      html[data-app="a14"] .emb-a14{ display:block; }
+      html[data-app="a15"] .emb-a15{ display:block; }
+      html[data-app="a16"] .emb-a16{ display:block; }
+      html[data-app="a17"] .emb-a17{ display:block; }
+      html[data-app="a18"] .emb-a18{ display:block; }
+      html[data-app="a19"] .emb-a19{ display:block; }
+      html[data-app="a20"] .emb-a20{ display:block; }
+
+      html[data-app="a13"] .splash-crown .sg1{ stop-color:#f9e7a0; } html[data-app="a13"] .splash-crown .sg2{ stop-color:#d4af37; } html[data-app="a13"] .splash-crown .sg3{ stop-color:#27508f; }
+      html[data-app="a13"] .splash-crown .crown-body, html[data-app="a13"] .splash-crown .crown-band{ stroke:#7a5c14; }
+      html[data-app="a13"] .splash-crown .crown-suit{ fill:#eed688; } html[data-app="a13"] .splash-crown .crown-gem{ fill:#1d3f83; } html[data-app="a13"] .splash-crown .crown-gem.gem-c{ fill:#d4af37; }
+      html[data-app="a13"] .splash-name{ color:#faefc4; font-family:"Amiri", serif; text-shadow:0 0 26px rgba(212,175,55,.5), 0 3px 0 #0a1c42; }
+
+      html[data-app="a14"] .splash-crown .sg1{ stop-color:#f7ecc8; } html[data-app="a14"] .splash-crown .sg2{ stop-color:#c9a24a; } html[data-app="a14"] .splash-crown .sg3{ stop-color:#8a6d2f; }
+      html[data-app="a14"] .splash-crown .crown-body, html[data-app="a14"] .splash-crown .crown-band{ stroke:#6e5620; }
+      html[data-app="a14"] .splash-crown .crown-suit{ fill:#e8cf85; } html[data-app="a14"] .splash-crown .crown-gem{ fill:#1e3565; } html[data-app="a14"] .splash-crown .crown-gem.gem-c{ fill:#c9a24a; }
+      html[data-app="a14"] .splash-name{ color:#f7ecc8; text-shadow:0 0 24px rgba(201,162,74,.45), 0 3px 0 #040a1a; }
+
+      html[data-app="a15"] .splash-crown .sg1{ stop-color:#f0d9a0; } html[data-app="a15"] .splash-crown .sg2{ stop-color:#c9973f; } html[data-app="a15"] .splash-crown .sg3{ stop-color:#6b4a26; }
+      html[data-app="a15"] .splash-crown .crown-body, html[data-app="a15"] .splash-crown .crown-band{ stroke:#4a3418; }
+      html[data-app="a15"] .splash-crown .crown-suit{ fill:#e8c476; } html[data-app="a15"] .splash-crown .crown-gem{ fill:#5a1f1f; } html[data-app="a15"] .splash-crown .crown-gem.gem-c{ fill:#8a1f1f; }
+      html[data-app="a15"] .splash-name{ color:#f7e7bb; text-shadow:0 0 22px rgba(201,151,63,.4), 0 3px 0 #081009; }
+
+      html[data-app="a16"] .splash-crown .sg1{ stop-color:#f2dc8e; } html[data-app="a16"] .splash-crown .sg2{ stop-color:#d9b64a; } html[data-app="a16"] .splash-crown .sg3{ stop-color:#127a54; }
+      html[data-app="a16"] .splash-crown .crown-body, html[data-app="a16"] .splash-crown .crown-band{ stroke:#7a5c14; }
+      html[data-app="a16"] .splash-crown .crown-suit{ fill:#8be0b0; } html[data-app="a16"] .splash-crown .crown-gem{ fill:#0b5a3a; } html[data-app="a16"] .splash-crown .crown-gem.gem-c{ fill:#d9b64a; }
+      html[data-app="a16"] .splash-name{ color:#f7ecc8; text-shadow:0 0 24px rgba(18,122,84,.55), 0 3px 0 #04231a; }
+
+      html[data-app="a17"] .splash-crown .sg1{ stop-color:#ffe9f2; } html[data-app="a17"] .splash-crown .sg2{ stop-color:#ff9ec2; } html[data-app="a17"] .splash-crown .sg3{ stop-color:#e7548f; }
+      html[data-app="a17"] .splash-crown .crown-body, html[data-app="a17"] .splash-crown .crown-band{ stroke:#a31247; }
+      html[data-app="a17"] .splash-crown .crown-suit{ fill:#ffd3e4; } html[data-app="a17"] .splash-crown .crown-gem{ fill:#e7548f; } html[data-app="a17"] .splash-crown .crown-gem.gem-c{ fill:#fff0f5; }
+      html[data-app="a17"] .splash-name{ color:#ffe3ee; text-shadow:0 0 24px rgba(231,84,143,.55), 0 3px 0 #2a0415; }
+
+      html[data-app="a18"] .splash-crown .sg1{ stop-color:#faecc8; } html[data-app="a18"] .splash-crown .sg2{ stop-color:#d9a441; } html[data-app="a18"] .splash-crown .sg3{ stop-color:#c1502e; }
+      html[data-app="a18"] .splash-crown .crown-body, html[data-app="a18"] .splash-crown .crown-band{ stroke:#8a5a1e; }
+      html[data-app="a18"] .splash-crown .crown-suit{ fill:#f0cd85; } html[data-app="a18"] .splash-crown .crown-gem{ fill:#1f7a8c; } html[data-app="a18"] .splash-crown .crown-gem.gem-c{ fill:#c1502e; }
+      html[data-app="a18"] .splash-name{ color:#faecc8; text-shadow:0 0 24px rgba(217,164,65,.5), 0 3px 0 #241305; }
+
+      html[data-app="a19"] .splash-crown .sg1{ stop-color:#fdf3e3; } html[data-app="a19"] .splash-crown .sg2{ stop-color:#eec0ae; } html[data-app="a19"] .splash-crown .sg3{ stop-color:#cf8f7d; }
+      html[data-app="a19"] .splash-crown .crown-body, html[data-app="a19"] .splash-crown .crown-band{ stroke:#9c6355; }
+      html[data-app="a19"] .splash-crown .crown-suit{ fill:#f7dcc9; } html[data-app="a19"] .splash-crown .crown-gem{ fill:#5a2447; } html[data-app="a19"] .splash-crown .crown-gem.gem-c{ fill:#eec0ae; }
+      html[data-app="a19"] .splash-name{ color:#fbe9dc; font-family:"Amiri", serif; text-shadow:0 0 24px rgba(207,143,125,.55), 0 3px 0 #20081f; }
+
+      html[data-app="a20"] .splash-crown .sg1{ stop-color:#fff3b0; } html[data-app="a20"] .splash-crown .sg2{ stop-color:#ffd21f; } html[data-app="a20"] .splash-crown .sg3{ stop-color:#f97316; }
+      html[data-app="a20"] .splash-crown .crown-body, html[data-app="a20"] .splash-crown .crown-band{ stroke:#7a3c00; }
+      html[data-app="a20"] .splash-crown .crown-suit{ fill:#ffd21f; } html[data-app="a20"] .splash-crown .crown-gem{ fill:#17171c; } html[data-app="a20"] .splash-crown .crown-gem.gem-c{ fill:#f97316; }
+      html[data-app="a20"] .splash-name{ color:#ffd21f; text-shadow:3px 3px 0 #f97316, 0 0 22px rgba(255,179,0,.35); }
+
+      /* ---------- 2 · Home ---------- */
+      .home-top{ gap:8px; }
+      .home-profile{ margin-top:0; flex:1; width:auto; min-width:0; padding:5px 8px; }
+      .home-top .home-av{ width:44px; height:44px; font-size:16px; }
+      .home-top .home-pname{ font-size:15px; }
+      .home-top .home-progress{ max-width:110px; }
+      .home-top .home-plus{ width:30px; height:30px; font-size:19px; }
+      .home-notifs{ gap:7px; }
+      .home-top .home-icon-btn{ width:40px; height:40px; min-height:40px; flex:0 0 auto; }
+      .home-play-zone{ position:relative; flex:1; min-height:0; display:flex; flex-direction:column; margin-top:4px; }
+      .home-play-cards{ flex:1; min-height:0; display:flex; gap:10px; margin-top:54px; }
+      .home-play{
+        flex-direction:column; justify-content:center; gap:14px;
+        font-size:19px; line-height:1.4; padding:22px 8px 16px; border-radius:18px;
+      }
+      .home-play svg{ width:42px; height:42px; }
+      .home-fan{
+        position:absolute; top:-2px; left:50%; transform:translateX(-50%);
+        width:230px; height:104px; margin:0; z-index:3; pointer-events:none; flex:none;
+      }
+      .home-fan .fan-card{ --cw:66px; }
+      .home-fan .fan-frame{ width:208px; height:72px; }
+      .home-rows{ display:flex; flex-direction:column; gap:9px; margin-top:12px; }
+      .home-rows .home-sub-btn{
+        width:100%; min-height:48px; font-size:15.5px; border-radius:12px;
+        justify-content:flex-start; padding:8px 16px;
+      }
+      .home-rows .home-sub-btn svg{ width:19px; height:19px; }
+
+      /* ---------- 3 · Settings dashboard ---------- */
+      .set-strip{
+        display:flex; align-items:center; gap:11px; padding:10px 12px;
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        background:linear-gradient(165deg, rgba(255,255,255,.06), rgba(0,0,0,.25));
+        box-shadow:0 8px 20px rgba(0,0,0,.3);
+      }
+      .set-strip .acct-av{ width:46px; height:46px; font-size:17px; flex:0 0 auto; }
+      .set-strip .acct-card-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; align-items:flex-start; }
+      .set-strip-btn{ flex:0 0 auto; margin:0; padding:7px 13px; font-size:12.5px; min-height:38px; }
+      .set-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+      .set-tile{
+        font-family:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:8px;
+        padding:18px 8px 14px; border-radius:var(--panel-radius);
+        border:1.5px var(--ui-border-style) var(--panel-line);
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        color:var(--gold-3);
+        box-shadow:0 8px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+        transition:transform .08s ease, border-color .15s, box-shadow .15s;
+      }
+      .set-tile:active{ transform:scale(.97); }
+      .set-tile.active{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 10px 24px rgba(0,0,0,.45); }
+      .set-tile-ico{ font-size:30px; line-height:1; }
+      .set-tile-name{ font-size:15.5px; font-weight:900; }
+      #settingsOverlay .bundle-show{ margin-top:14px; }
+      .set-panel[hidden]{ display:none; }
+
+      /* ---------- 4 · Leaderboard: segmented bar + podium ---------- */
+      .lb-tabs{
+        flex-wrap:nowrap; gap:0; padding:4px; max-width:560px; margin:0 auto 8px;
+        border:1.5px solid var(--gold-dim); border-radius:999px; background:rgba(0,0,0,.4);
+      }
+      .lb-tab{ flex:1; border-color:transparent; background:transparent; border-radius:999px; padding:7px 1px; min-height:38px; font-size:12px; white-space:nowrap; box-shadow:none; }
+      .lb-tab.selected{ border-color:transparent; }
+      .lb-podium{ display:flex; align-items:flex-end; gap:8px; max-width:560px; margin:8px auto 14px; }
+      .pod-step{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; text-align:center; cursor:pointer; }
+      .pod-step.empty{ cursor:default; opacity:.72; }
+      .pod-avw{ position:relative; display:flex; flex-direction:column; align-items:center; }
+      .pod-crown{ font-size:24px; line-height:1; margin-bottom:-7px; z-index:2; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5)); }
+      .pod-av{ width:52px; height:52px; border:2px solid var(--gold-dim); }
+      .pod-1 .pod-av{ width:68px; height:68px; border-color:var(--gold); box-shadow:0 0 18px var(--panel-line); }
+      .pod-name{ margin-top:7px; max-width:100%; font-weight:900; font-size:13px; color:#fff; }
+      .pod-name .nm{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .pod-1 .pod-name{ font-size:15px; color:var(--gold-3); }
+      .pod-king{ font-size:11px; font-weight:900; color:var(--gold-2); margin-top:1px; }
+      .pod-meta{ margin-top:3px; }
+      .pod-metric{ margin-top:2px; }
+      .pod-metric b{ display:block; font-size:17px; font-weight:900; color:var(--gold-2); line-height:1.2; }
+      .pod-metric span{ font-size:10px; font-weight:800; color:#9fb0a4; }
+      .pod-1 .pod-metric b{ font-size:21px; }
+      .pod-sub{ font-size:9.5px; font-weight:700; color:#9fb0a4; line-height:1.5; }
+      .pod-block{
+        margin-top:8px; width:100%; display:flex; align-items:flex-start; justify-content:center;
+        border-radius:10px 10px 0 0; border:1.5px solid var(--panel-line); border-bottom:none;
+        background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.3));
+      }
+      .pod-block span{ font-size:19px; font-weight:900; color:var(--gold-2); padding-top:4px; }
+      .pod-1 .pod-block{ height:62px; border-color:var(--gold); background:linear-gradient(180deg, rgba(217,182,74,.35), rgba(217,182,74,.06)); box-shadow:0 0 22px rgba(217,182,74,.22); }
+      .pod-1 .pod-block span{ font-size:25px; }
+      .pod-2 .pod-block{ height:42px; }
+      .pod-3 .pod-block{ height:30px; }
+      .pod-step.me .pod-name{ color:var(--gold-2); }
+      .lb-me{ background:linear-gradient(180deg, var(--ui-deep-a), rgba(0,0,0,.45)); backdrop-filter:blur(6px); }
+
+      /* ---------- 5 · Friends ---------- */
+      .fr-hero{
+        border:1.5px solid var(--gold); border-radius:var(--panel-radius); padding:16px 14px; margin-bottom:12px;
+        background:var(--ui-pattern), linear-gradient(180deg, rgba(217,182,74,.20), rgba(217,182,74,.05));
+        box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.25);
+      }
+      .fr-hero-title{ font-size:19px; font-weight:900; color:var(--gold-3); margin-bottom:4px; }
+      .fr-hero .acct-note{ color:#eae4c8; }
+      .fr-hero .fr-search-row{ margin-top:10px; }
+      .fr-hero #frResult{ margin-top:10px; }
+      .fr-hero #frResult:empty{ margin-top:0; }
+      .fr-mycode{
+        display:flex; align-items:center; gap:9px; padding:10px 14px; margin-bottom:6px;
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        background:linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        font-weight:800; font-size:14px;
+      }
+      .fr-mycode b{ color:var(--gold-2); letter-spacing:.12em; }
+      .fr-copy{ margin-inline-start:auto; padding:4px 14px; min-height:2.2rem; font-size:12.5px; }
+      .fr-copy-note{ font-size:11.5px; color:#8be0b0; font-weight:700; }
+      .fr-row .avatar{ border:2px solid var(--gold-dim); }
+      .fr-play-btn{ padding:4px 15px; }
+      #frReqSection .acct-sep{ display:flex; align-items:center; gap:8px; }
+
+      /* ---------- 6 · Prizes ---------- */
+      .aw-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-width:560px; margin:0 auto 16px; flex-wrap:nowrap; }
+      .aw-chip{ min-width:0; padding:8px 3px; }
+      .aw-chip b{ font-size:17px; }
+      .aw-chip span{ font-size:10.5px; }
+      .aw-list{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+      @media (min-width:430px){ .aw-list{ grid-template-columns:repeat(3,1fr); } }
+      .aw-card{ flex-direction:column; align-items:center; text-align:center; gap:7px; padding:15px 10px 12px; }
+      .aw-main{ display:flex; flex-direction:column; align-items:center; width:100%; }
+      .aw-name{ justify-content:center; font-size:14px; text-align:center; }
+      .aw-desc{ font-size:11.5px; line-height:1.6; text-align:center; }
+      .aw-bar{ width:100%; }
+      .aw-card.soon{ border-style:dashed; opacity:.62; justify-content:center; }
+      .aw-showcase{ display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:560px; margin:14px auto 0; }
+      .aw-show-card{
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius); padding:13px 12px; text-align:center;
+        background:linear-gradient(165deg, rgba(255,255,255,.06), rgba(0,0,0,.25));
+      }
+      .aw-show-card.unlocked{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 8px 22px rgba(217,182,74,.2); }
+      .aw-show-card.locked{ opacity:.85; }
+      .aw-show-prev{ min-height:52px; display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
+      .aw-show-prev .sw-table{ width:84px; height:48px; }
+      .aw-show-prev .mini-pair .card{ --cw:34px; animation:none; }
+      .aw-show-name{ font-weight:900; font-size:14px; color:var(--gold-3); line-height:1.5; }
+      .aw-show-cond{ font-size:11.5px; font-weight:700; color:#b9c6bc; margin:3px 0 8px; line-height:1.6; }
+
+      /* ---------- 7 · Matches: hero ring + timeline ---------- */
+      .match-hero{
+        display:flex; align-items:center; justify-content:space-around; gap:8px; flex-wrap:wrap;
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius); padding:16px 10px 12px;
+        background:var(--ui-pattern), linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.3));
+      }
+      .mh-side{ text-align:center; min-width:72px; }
+      .mh-side b{ display:block; font-size:27px; font-weight:900; color:var(--gold-2); line-height:1.15; }
+      .mh-side span{ font-size:12px; font-weight:800; color:#b9c6bc; }
+      .mh-ring{ position:relative; width:96px; height:96px; flex:0 0 auto; }
+      .mh-ring svg{ width:96px; height:96px; transform:rotate(-90deg); display:block; }
+      .mh-ring-bg{ fill:none; stroke:rgba(255,255,255,.13); stroke-width:8; }
+      .mh-ring-fg{ fill:none; stroke:var(--gold); stroke-width:8; stroke-linecap:round; }
+      .mh-ring-txt{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+      .mh-ring-txt b{ font-size:21px; font-weight:900; color:var(--gold-2); line-height:1.1; }
+      .mh-ring-txt span{ font-size:10px; font-weight:800; color:#9fb0a4; }
+      .mh-total{ width:100%; text-align:center; font-size:12.5px; font-weight:700; color:#9fb0a4; }
+      .mh-total b{ color:var(--gold-2); }
+      #acctMatchesList{ position:relative; margin-top:16px; padding-inline-start:22px; display:flex; flex-direction:column; gap:10px; }
+      #acctMatchesList::before{
+        content:""; position:absolute; top:6px; bottom:6px; inset-inline-start:7px; width:2px; border-radius:2px;
+        background:linear-gradient(180deg, var(--gold), var(--gold-dim)); opacity:.55;
+      }
+      #acctMatchesList .match-item{ position:relative; overflow:hidden; }
+      #acctMatchesList .match-item::before{
+        content:""; position:absolute; top:15px; inset-inline-start:-21px; width:10px; height:10px; border-radius:50%;
+        background:var(--gold); border:2px solid #0a0f0c; box-shadow:0 0 8px var(--panel-line); z-index:1;
+      }
+      .match-ribbon{
+        position:absolute; top:13px; inset-inline-end:-36px; width:118px; text-align:center;
+        transform:rotate(-45deg); font-size:11px; font-weight:900; padding:3px 0; z-index:1;
+        box-shadow:0 3px 8px rgba(0,0,0,.4);
+      }
+      .match-ribbon.win{ background:linear-gradient(180deg, var(--pri-a), var(--pri-b)); color:#241a02; }
+      .match-ribbon.loss{ background:#7a3a30; color:#ffd9d0; }
+      .match-date-line{ font-size:11.5px; color:#9fb0a4; font-weight:700; margin-top:3px; }
+      .match-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+      .match-chip{
+        font-size:11.5px; font-weight:700; color:#dfe7df; padding:3px 10px; border-radius:999px;
+        background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.14);
+      }
+      .match-chip b{ color:var(--gold-2); }
+
+      /* ---------- 8 · Account hero ---------- */
+      .acct-hero{
+        display:flex; flex-direction:column; align-items:center; text-align:center;
+        padding:18px 14px 14px; margin-bottom:12px;
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        background:var(--ui-pattern), linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.28));
+      }
+      .acct-hero .acct-av{ width:104px; height:104px; font-size:34px; border:2.5px solid var(--gold); box-shadow:0 0 24px var(--panel-line); }
+      .acct-hero .acct-disp{ font-size:24px; font-weight:900; color:var(--gold-2); margin-top:10px; line-height:1.3; }
+      .acct-hero .acct-user{ color:#9fb0a4; font-weight:700; margin-top:1px; }
+      .acct-hero .prof-title{ margin-top:4px; }
+      .hero-chips{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+      .hero-chip{
+        display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px;
+        border:1.5px solid var(--panel-line); background:rgba(0,0,0,.35); font-size:12.5px; font-weight:800;
+      }
+      .hero-chip b{ color:var(--gold-2); letter-spacing:.08em; }
+      .acct-hero .prof-level-row{ width:100%; max-width:300px; justify-content:center; }
+      .acct-hero .home-progress{ max-width:none; width:100%; flex:1; }
+      #acctIn .prof-stats{ grid-template-columns:repeat(3,1fr); }
+      .acct-google-status{
+        text-align:center; padding:10px 14px; margin-bottom:12px;
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        background:linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        color:var(--gold-3); font-weight:800; font-size:13.5px;
+      }
+      .acct-google-status[hidden]{ display:none; }
+      .acct-logout{ width:100%; justify-content:center; margin-top:14px; background:rgba(122,32,22,.22); border:1.5px solid rgba(255,138,112,.45); }
+      .acct-logout .aar-txt{ color:#ff9d8a; flex:0 0 auto; }
+      .acct-logout .aar-ico{ flex:0 0 auto; }
+
+      /* ---------- 9 · Rules ---------- */
+      .rules-plaque{
+        text-align:center; font-size:15.5px; font-weight:800; line-height:1.85; color:#241a02;
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 65%, var(--pri-c));
+        border:1.5px solid var(--gold-3); border-radius:var(--panel-radius); padding:13px 16px;
+        box-shadow:0 10px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      .rules-sec-title{ font-size:14px; font-weight:900; color:var(--gold-2); margin:18px 0 9px; }
+      .rules-tiles{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+      .rules-tile{
+        display:flex; flex-direction:column; align-items:center; text-align:center; gap:5px;
+        padding:13px 7px 11px; border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        background:linear-gradient(165deg, rgba(255,255,255,.06), rgba(0,0,0,.25));
+      }
+      .rules-tile .rt-card{
+        width:34px; height:46px; border-radius:6px; background:#f7f3e6; color:#20301f;
+        font-weight:900; font-size:17px; display:flex; align-items:center; justify-content:center;
+        border:1.5px solid var(--gold-dim); box-shadow:0 4px 10px rgba(0,0,0,.4);
+      }
+      .rules-tile .rt-card.rt-cards{ width:auto; padding:0 7px; font-size:11.5px; letter-spacing:.04em; }
+      .rules-tile > b{ font-size:14px; color:var(--gold-3); line-height:1.4; }
+      .rules-tile > span:last-child{ font-size:11px; font-weight:700; color:#b9c6bc; line-height:1.6; }
+      .rules-chapters{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:9px; }
+      .rules-chapters li{
+        display:flex; gap:11px; align-items:flex-start; text-align:start; padding:12px 13px;
+        border:1px solid rgba(255,255,255,.12); border-radius:calc(var(--panel-radius) - 4px);
+        background:linear-gradient(165deg, rgba(255,255,255,.05), rgba(0,0,0,.22));
+      }
+      .rch-num{
+        flex:0 0 auto; width:38px; height:38px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:19px; font-weight:900; color:#241a02;
+        background:radial-gradient(circle at 34% 28%, var(--pri-a), var(--pri-b) 70%, var(--pri-c));
+        border:1.5px solid var(--gold-3); box-shadow:0 4px 10px rgba(0,0,0,.4);
+      }
+      .rch-txt{ flex:1; min-width:0; font-size:13.5px; line-height:1.85; font-weight:600; color:#e6ece7; }
+      .rch-txt b{ color:var(--gold-2); }
+
+      /* ---------- 10 · Local setup ---------- */
+      #countChoices{ grid-template-columns:1fr; gap:9px; }
+      #countChoices .choice{
+        display:grid; grid-template-columns:auto 1fr; grid-template-areas:"tbl nm" "tbl ds";
+        column-gap:13px; align-items:center; text-align:start; position:relative; padding:13px 15px;
+      }
+      #countChoices .mini-table{ grid-area:tbl; margin:0; width:62px; height:47px; border-radius:11px; }
+      #countChoices .choice-name{ grid-area:nm; font-size:17.5px; }
+      #countChoices .choice-desc{ grid-area:ds; }
+      #countChoices .choice.selected::after{
+        content:"✓"; position:absolute; top:-9px; inset-inline-end:-6px; width:26px; height:26px; border-radius:50%;
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b)); color:#241a02;
+        font-weight:900; font-size:15px; display:flex; align-items:center; justify-content:center;
+        border:1.5px solid var(--gold-3); box-shadow:0 4px 10px rgba(0,0,0,.45); z-index:1;
+      }
+      #diffChoices{ grid-template-columns:1fr; gap:9px; }
+      #diffChoices .choice{ text-align:start; padding-inline-end:104px; position:relative; }
+      #diffChoices .choice::after{
+        position:absolute; top:13px; inset-inline-end:14px;
+        color:var(--gold-2); font-size:13.5px; letter-spacing:.16em;
+      }
+      #diffChoices .choice[data-diff="easy"]::after{ content:"★☆☆☆"; }
+      #diffChoices .choice[data-diff="medium"]::after{ content:"★★☆☆"; }
+      #diffChoices .choice[data-diff="hard"]::after{ content:"★★★☆"; }
+      #diffChoices .choice[data-diff="pro"]::after{ content:"★★★★"; }
+      #targetChoices{ gap:0; padding:4px; border:1.5px solid var(--gold-dim); border-radius:999px; background:rgba(0,0,0,.4); }
+      #targetChoices .choice{ border:none; background:transparent; border-radius:999px; box-shadow:none; padding:8px 2px; }
+      #targetChoices .choice.selected{
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 60%, var(--pri-c));
+        box-shadow:0 4px 12px var(--panel-line), inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      #targetChoices .choice.selected .choice-name{ color:#241a02; }
+      #targetChoices .choice.selected .choice-desc{ color:#4a3808; }
+      #startSetup .start-go{ font-size:19.5px; padding:15px 26px; }
+
+      /* ---------- 11 · Online hub ---------- */
+      .hub-tabs{
+        flex:0 0 auto; display:flex; gap:0; padding:4px; margin:10px 14px 2px;
+        border:1.5px solid var(--gold-dim); border-radius:999px; background:rgba(0,0,0,.45);
+      }
+      .hub-tab{
+        flex:1; font-family:inherit; cursor:pointer; border:none; background:transparent; color:var(--cream);
+        font-weight:900; font-size:13px; padding:9px 1px; min-height:42px; border-radius:999px; white-space:nowrap;
+        transition:transform .08s ease;
+      }
+      .hub-tab:active{ transform:scale(.96); }
+      .hub-tab.selected{
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 60%, var(--pri-c)); color:#241a02;
+        box-shadow:0 4px 14px var(--panel-line), inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      .flow-panel[hidden]{ display:none; }
+      #onlineCountChoices{ display:flex; justify-content:center; gap:12px; }
+      #onlineCountChoices .choice{
+        width:96px; height:96px; flex:0 0 auto; border-radius:50%;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px;
+      }
+      #onlineCountChoices .choice-name{ font-size:14.5px; }
+      #onlineCountChoices .choice-desc{ font-size:10px; margin-top:1px; }
+      @media (max-width:360px){
+        #onlineCountChoices .choice{ width:84px; height:84px; }
+        #onlineCountChoices{ gap:8px; }
+      }
+      #listedChoices{ grid-template-columns:1fr; }
+      #hubPanelCreate .start-go{ font-size:19.5px; padding:15px 26px; }
+
+      /* ---------- 12 · Open rooms grid ---------- */
+      .rooms-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 4px; }
+      .room-card{
+        display:flex; flex-direction:column; gap:9px; padding:13px 12px; text-align:start;
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        background:var(--ui-pattern), linear-gradient(165deg, rgba(255,255,255,.06), rgba(0,0,0,.28));
+        box-shadow:0 10px 22px rgba(0,0,0,.35);
+      }
+      .room-card.full{ opacity:.72; }
+      .room-card-head{ display:flex; align-items:center; gap:9px; min-width:0; }
+      .room-host-av{ width:40px; height:40px; flex:0 0 auto; border:2px solid var(--gold-dim); }
+      .room-host-name{ font-weight:900; font-size:14px; color:var(--gold-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .room-seats{ display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+      .room-seat-dot{ width:15px; height:15px; border-radius:50%; border:1.5px solid var(--gold-dim); background:transparent; flex:0 0 auto; }
+      .room-seat-dot.taken{ background:linear-gradient(180deg, var(--pri-a), var(--pri-b)); border-color:var(--gold-3); }
+      .room-occ{ font-size:11.5px; font-weight:800; color:#b9c6bc; margin-inline-start:3px; }
+      .room-target-chip{
+        align-self:flex-start; font-size:11px; font-weight:900; color:var(--gold-2);
+        border:1px solid var(--panel-line); border-radius:999px; padding:2px 10px; background:rgba(0,0,0,.3);
+      }
+      .room-join{ width:100%; margin-top:auto; padding:9px; }
+      .room-full-txt{ margin-top:auto; text-align:center; font-weight:900; color:#ff9d8a; font-size:13.5px; padding:8px 0 2px; }
+
+      /* Small-height phones: tighten the home fan + play cards. */
+      @media (max-height:720px){
+        .home-play-cards{ margin-top:46px; }
+        .home-fan{ transform:translateX(-50%) scale(.88); }
+        .home-play{ gap:9px; font-size:17px; }
+        .home-play svg{ width:34px; height:34px; }
+        .pod-1 .pod-block{ height:52px; }
+      }
     </style>
     <script>
       /* Apply the saved appearance (table + card themes) before first paint,
@@ -4816,27 +5286,173 @@
   </head>
   <body>
     <!-- ============ Splash: shown once per page load, ~2s, then fades ============ -->
+    <!-- v71: per-design entry emblems. Each complete design redraws
+         the splash/entry emblem in its OWN language — a pharaonic
+         nemes, a Cairo crescent crown, a war crown with crossed
+         swords, the Frog Prince himself, a princess tiara, a desert
+         sun crown, a queen's pearl crown, a graffiti crown. The
+         artwork lives once here as <g> groups; the splash and the
+         sign-in hero instantiate them with <use>, and CSS shows
+         exactly one per active design (no design → the classic gold
+         crown stays). -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="embG13" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9e7a0"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#a37f16"/></linearGradient>
+        <linearGradient id="embG14" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7ecc8"/><stop offset=".55" stop-color="#c9a24a"/><stop offset="1" stop-color="#8a6d2f"/></linearGradient>
+        <linearGradient id="embG15" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a0"/><stop offset=".55" stop-color="#c9973f"/><stop offset="1" stop-color="#6b4a26"/></linearGradient>
+        <linearGradient id="embG16" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fce6e"/><stop offset="1" stop-color="#1e9e4a"/></linearGradient>
+        <linearGradient id="embG17" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3ee"/><stop offset=".55" stop-color="#ff9ec2"/><stop offset="1" stop-color="#e7548f"/></linearGradient>
+        <linearGradient id="embG18" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#faecc8"/><stop offset=".55" stop-color="#d9a441"/><stop offset="1" stop-color="#c1502e"/></linearGradient>
+        <linearGradient id="embG19" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf3e3"/><stop offset=".55" stop-color="#eec0ae"/><stop offset="1" stop-color="#cf8f7d"/></linearGradient>
+        <linearGradient id="embG20" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffd21f"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+
+        <!-- الفرعوني: a striped nemes headdress with lapis bands, the
+             sun disk above and an ankh on the band -->
+        <g id="embA13">
+          <circle cx="130" cy="23" r="12" fill="#d4af37" stroke="#8a6d1f" stroke-width="2"/>
+          <circle cx="130" cy="23" r="5.5" fill="#1d3f83"/>
+          <path d="M54,120 L68,54 Q130,32 192,54 L206,120 L178,120 L172,80 L88,80 L82,120 Z" fill="url(#embG13)" stroke="#7a5c14" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M75,67 Q130,51 185,67" fill="none" stroke="#1d3f83" stroke-width="5"/>
+          <path d="M81,85 Q130,71 179,85" fill="none" stroke="#1d3f83" stroke-width="5"/>
+          <path d="M85,103 Q130,91 175,103" fill="none" stroke="#1d3f83" stroke-width="5"/>
+          <path d="M125,47 q5,-9 10,0 q-5,6 -10,0 Z" fill="#0a1c42"/>
+          <rect x="62" y="120" width="136" height="13" rx="6.5" fill="url(#embG13)" stroke="#7a5c14" stroke-width="2.5"/>
+          <text x="130" y="131.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d3f83">☥</text>
+        </g>
+
+        <!-- ليالي القاهرة: crescent + star over a mashrabiya-lattice crown -->
+        <g id="embA14">
+          <path d="M160,8 a25,25 0 1,0 0,46 a20,20 0 1,1 0,-46 Z" fill="#e8cf85"/>
+          <path d="M182,18 l3.4,7.6 7.6,3.4 -7.6,3.4 -3.4,7.6 -3.4,-7.6 -7.6,-3.4 7.6,-3.4 Z" fill="#e8cf85"/>
+          <path d="M38,118 L46,74 L74,96 L96,66 L118,92 L130,60 L142,92 L164,66 L186,96 L214,74 L222,118 Q130,130 38,118 Z" fill="url(#embG14)" stroke="#6e5620" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="130" cy="52" r="4" fill="#e8cf85"/>
+          <rect x="46" y="118" width="168" height="13" rx="6.5" fill="url(#embG14)" stroke="#6e5620" stroke-width="2.5"/>
+          <path d="M70,124.5 l5.5,-5.5 5.5,5.5 -5.5,5.5 Z M124.5,124.5 l5.5,-5.5 5.5,5.5 -5.5,5.5 Z M179,124.5 l5.5,-5.5 5.5,5.5 -5.5,5.5 Z" fill="#0a1730" opacity=".5"/>
+        </g>
+
+        <!-- حرب الملوك: battlements crown, crossed swords, shield -->
+        <g id="embA15">
+          <path d="M50,120 L148,28 l7,3 -97,90 Z" fill="#c8ccd2" stroke="#5a4632" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M210,120 L112,28 l-7,3 97,90 Z" fill="#c8ccd2" stroke="#5a4632" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="38" y="112" width="27" height="8" rx="3" transform="rotate(42 51 116)" fill="#8a6a2a"/>
+          <rect x="195" y="112" width="27" height="8" rx="3" transform="rotate(-42 208 116)" fill="#8a6a2a"/>
+          <path d="M62,126 L62,64 L88,64 L88,84 L112,84 L112,58 L148,58 L148,84 L172,84 L172,64 L198,64 L198,126 Z" fill="url(#embG15)" stroke="#4a3418" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M130,86 l16,6 v14 q0,14 -16,20 q-16,-6 -16,-20 v-14 Z" fill="#7a1f1f" stroke="#e8c476" stroke-width="2"/>
+          <path d="M130,95 v21 M122.5,102.5 h15" stroke="#e8c476" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+
+        <!-- الضفدع الأمير: the Frog Prince himself, crowned, on his lily pad -->
+        <g id="embA16">
+          <path d="M38,128 Q130,105 222,128 Q130,143 38,128 Z" fill="#0e5c3a"/>
+          <path d="M198,123 l17,-7 -4,13 Z" fill="#083d29"/>
+          <path d="M50,124 q4,-15 13,-19 q0,11 -5,19 Z" fill="#ff9ec2"/>
+          <path d="M62,126 q6,-13 15,-15 q-2,10 -7,15 Z" fill="#e7548f"/>
+          <ellipse cx="130" cy="103" rx="41" ry="30" fill="url(#embG16)"/>
+          <circle cx="105" cy="77" r="13" fill="url(#embG16)"/>
+          <circle cx="155" cy="77" r="13" fill="url(#embG16)"/>
+          <circle cx="105" cy="77" r="8.5" fill="#ffffff"/>
+          <circle cx="155" cy="77" r="8.5" fill="#ffffff"/>
+          <circle cx="105" cy="79" r="4.5" fill="#12240f"/>
+          <circle cx="155" cy="79" r="4.5" fill="#12240f"/>
+          <circle cx="103" cy="74" r="1.8" fill="#ffffff"/>
+          <circle cx="153" cy="74" r="1.8" fill="#ffffff"/>
+          <path d="M103,109 Q130,123 157,109" fill="none" stroke="#0b3d27" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="95" cy="99" r="5" fill="#ff9ec2" opacity=".85"/>
+          <circle cx="165" cy="99" r="5" fill="#ff9ec2" opacity=".85"/>
+          <path d="M111,59 L115,43 L125,53 L131,39 L137,53 L147,43 L151,59 Q131,65 111,59 Z" fill="url(#embG13)" stroke="#7a5c14" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+
+        <!-- الأميرة الوردية: a bow over a tiara with heart gems and pearls -->
+        <g id="embA17">
+          <path d="M130,36 C108,17 87,23 89,37 C91,51 112,49 130,39 Z" fill="#e7548f" stroke="#a31247" stroke-width="2"/>
+          <path d="M130,36 C152,17 173,23 171,37 C169,51 148,49 130,39 Z" fill="#e7548f" stroke="#a31247" stroke-width="2"/>
+          <circle cx="130" cy="38" r="7" fill="#ff9ec2" stroke="#a31247" stroke-width="2"/>
+          <path d="M48,116 Q130,84 212,116 L206,129 Q130,101 54,129 Z" fill="url(#embG17)" stroke="#a31247" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M130,86 c-3,-8 -16,-8 -16,1 c0,7 8,10 16,17 c8,-7 16,-10 16,-17 c0,-9 -13,-9 -16,-1 Z" fill="#e7548f" stroke="#fff0f5" stroke-width="2"/>
+          <path d="M84,99 c-2,-6 -12,-6 -12,1 c0,5 6,8 12,13 c6,-5 12,-8 12,-13 c0,-7 -10,-7 -12,-1 Z" fill="#ff9ec2" stroke="#a31247" stroke-width="1.6"/>
+          <path d="M176,99 c-2,-6 -12,-6 -12,1 c0,5 6,8 12,13 c6,-5 12,-8 12,-13 c0,-7 -10,-7 -12,-1 Z" fill="#ff9ec2" stroke="#a31247" stroke-width="1.6"/>
+          <g fill="#fff5f8"><circle cx="76" cy="121" r="3"/><circle cx="103" cy="114" r="3"/><circle cx="130" cy="111" r="3"/><circle cx="157" cy="114" r="3"/><circle cx="184" cy="121" r="3"/></g>
+        </g>
+
+        <!-- واحة الصحراء: rising sun and palms over a dune crown -->
+        <g id="embA18">
+          <circle cx="130" cy="88" r="35" fill="#e08a54" opacity=".9"/>
+          <circle cx="130" cy="88" r="26" fill="#d9a441"/>
+          <g stroke="#5a3a1a" stroke-width="4" fill="none" stroke-linecap="round">
+            <path d="M52,126 Q48,94 56,68"/>
+            <path d="M208,126 Q212,94 204,68"/>
+          </g>
+          <g stroke="#2e7d4f" stroke-width="4" fill="none" stroke-linecap="round">
+            <path d="M56,68 Q40,56 29,60 M56,68 Q50,51 39,47 M56,68 Q64,51 75,49 M56,68 Q71,59 79,64"/>
+            <path d="M204,68 Q220,56 231,60 M204,68 Q210,51 221,47 M204,68 Q196,51 185,49 M204,68 Q189,59 181,64"/>
+          </g>
+          <path d="M58,126 L66,90 Q98,76 130,90 Q162,76 194,90 L202,126 Q130,138 58,126 Z" fill="url(#embG18)" stroke="#8a5a1e" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="130" cy="104" r="9" fill="#1f7a8c" stroke="#faecc8" stroke-width="2"/>
+          <path d="M84,125 q6,-7 12,0 q6,-7 12,0 M152,125 q6,-7 12,0 q6,-7 12,0" stroke="#8a3418" stroke-width="2.5" fill="none"/>
+        </g>
+
+        <!-- تاج الملكة: a slender pearl crown with a teardrop gem -->
+        <g id="embA19">
+          <path d="M56,120 L64,58 L88,88 L106,48 L124,84 L130,44 L136,84 L154,48 L172,88 L196,58 L204,120 Q130,132 56,120 Z" fill="url(#embG19)" stroke="#9c6355" stroke-width="2.5" stroke-linejoin="round"/>
+          <g fill="#f7dcc9" stroke="#9c6355" stroke-width="1.6">
+            <circle cx="64" cy="53" r="5"/><circle cx="106" cy="43" r="5"/><circle cx="130" cy="39" r="6"/><circle cx="154" cy="43" r="5"/><circle cx="196" cy="53" r="5"/>
+          </g>
+          <path d="M130,90 c6,8 9,12 9,17 a9,9 0 1,1 -18,0 c0,-5 3,-9 9,-17 Z" fill="#9c5468" stroke="#fbe9dc" stroke-width="2"/>
+          <rect x="62" y="120" width="136" height="12" rx="6" fill="url(#embG19)" stroke="#9c6355" stroke-width="2.5"/>
+          <g fill="#fdf3e3"><circle cx="84" cy="126" r="2.8"/><circle cx="107" cy="126" r="2.8"/><circle cx="130" cy="126" r="2.8"/><circle cx="153" cy="126" r="2.8"/><circle cx="176" cy="126" r="2.8"/></g>
+        </g>
+
+        <!-- شبابي الشارع: a tilted graffiti crown, spray drips, starburst -->
+        <g id="embA20">
+          <path d="M130,6 L142,43 L177,24 L158,57 L197,52 L164,75 L199,91 L160,95 L179,128 L146,105 L130,141 L114,105 L81,128 L100,95 L61,91 L96,75 L63,52 L102,57 L83,24 L118,43 Z" fill="#ffd21f" opacity=".28"/>
+          <g transform="rotate(-6 130 88)">
+            <path d="M48,116 L56,42 L88,76 L108,32 L130,72 L152,32 L172,76 L204,42 L212,116 Q130,128 48,116 Z" fill="url(#embG20)" stroke="#17171c" stroke-width="5" stroke-linejoin="round"/>
+            <rect x="56" y="116" width="148" height="14" rx="6" fill="url(#embG20)" stroke="#17171c" stroke-width="5"/>
+            <path d="M84,130 v11 M130,132 v13 M176,130 v11" stroke="#f97316" stroke-width="5" stroke-linecap="round"/>
+            <path d="M96,62 l4,9 9,4 -9,4 -4,9 -4,-9 -9,-4 9,-4 Z" fill="#17171c"/>
+            <circle cx="162" cy="84" r="5" fill="#17171c"/>
+          </g>
+        </g>
+      </defs>
+    </svg>
     <div class="splash" id="splash" aria-hidden="true">
       <div class="splash-inner">
         <svg class="splash-crown" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
           <defs>
             <linearGradient id="splashGold" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f7e7ae"/><stop offset="55%" stop-color="#d9b64a"/><stop offset="100%" stop-color="#9a7a1e"/>
+              <stop class="sg1" offset="0%" stop-color="#f7e7ae"/><stop class="sg2" offset="55%" stop-color="#d9b64a"/><stop class="sg3" offset="100%" stop-color="#9a7a1e"/>
             </linearGradient>
           </defs>
-          <path d="M22,112 L34,48 L60,82 L84,40 L108,80 L130,32 L152,80 L176,40 L200,82 L226,48 L238,112 Q130,127 22,112 Z" fill="url(#splashGold)" stroke="#6e5716" stroke-width="2.5" stroke-linejoin="round"/>
-          <rect x="30" y="112" width="200" height="13" rx="6.5" fill="url(#splashGold)" stroke="#6e5716" stroke-width="2.5"/>
-          <circle cx="84" cy="118.5" r="3.4" fill="#0d3a29"/>
-          <circle cx="130" cy="118.5" r="4" fill="#7a1512"/>
-          <circle cx="176" cy="118.5" r="3.4" fill="#0d3a29"/>
-          <text x="34" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
-          <text x="84" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♣</text>
-          <text x="130" y="24" text-anchor="middle" font-size="27" fill="#2fbf71">♠</text>
-          <text x="176" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♦</text>
-          <text x="226" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+          <path class="crown-body" d="M22,112 L34,48 L60,82 L84,40 L108,80 L130,32 L152,80 L176,40 L200,82 L226,48 L238,112 Q130,127 22,112 Z" fill="url(#splashGold)" stroke="#6e5716" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect class="crown-band" x="30" y="112" width="200" height="13" rx="6.5" fill="url(#splashGold)" stroke="#6e5716" stroke-width="2.5"/>
+          <circle class="crown-gem" cx="84" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <circle class="crown-gem gem-c" cx="130" cy="118.5" r="4" fill="#7a1512"/>
+          <circle class="crown-gem" cx="176" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <text class="crown-suit" x="34" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+          <text class="crown-suit" x="84" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♣</text>
+          <text class="crown-suit" x="130" y="24" text-anchor="middle" font-size="27" fill="#2fbf71">♠</text>
+          <text class="crown-suit" x="176" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♦</text>
+          <text class="crown-suit" x="226" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
         </svg>
+        <svg class="splash-emblem emb-a13" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA13"></use></svg>
+        <svg class="splash-emblem emb-a14" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA14"></use></svg>
+        <svg class="splash-emblem emb-a15" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA15"></use></svg>
+        <svg class="splash-emblem emb-a16" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA16"></use></svg>
+        <svg class="splash-emblem emb-a17" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA17"></use></svg>
+        <svg class="splash-emblem emb-a18" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA18"></use></svg>
+        <svg class="splash-emblem emb-a19" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA19"></use></svg>
+        <svg class="splash-emblem emb-a20" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA20"></use></svg>
         <div class="splash-name">خسرانة</div>
         <div class="splash-en">KHASRANA</div>
+        <!-- v71 entry composition: a fan of three card backs under the
+             title — real .card.back elements, so the fan wears whatever
+             card design (bundle or default) is active right now. -->
+        <div class="splash-fan" aria-hidden="true">
+          <span class="card back fan-card fan-l"><span class="back-frame"><span class="back-suits">♠ ♥ ♣ ♦</span><span class="back-logo">خسرانة</span><span class="back-div"></span><span class="back-en">KHASRANA</span></span></span>
+          <span class="card back fan-card fan-c"><span class="back-frame"><span class="back-suits">♠ ♥ ♣ ♦</span><span class="back-logo">خسرانة</span><span class="back-div"></span><span class="back-en">KHASRANA</span></span></span>
+          <span class="card back fan-card fan-r"><span class="back-frame"><span class="back-suits">♠ ♥ ♣ ♦</span><span class="back-logo">خسرانة</span><span class="back-div"></span><span class="back-en">KHASRANA</span></span></span>
+        </div>
+        <div class="splash-ver" id="splashVer"></div>
       </div>
     </div>
     <script>
@@ -4880,8 +5496,21 @@
                legacy block at the bottom for the same reason. -->
           <div id="startHome">
             <div class="home-wrap">
+              <!-- v71 layout: slim top bar — profile pill one side, the
+                   notification bells and the settings gear the other. -->
               <div class="home-top">
-                <button class="home-icon-btn" id="homeGearBtn" type="button" aria-label="الإعدادات"><span class="gear-glyph" aria-hidden="true">⚙</span></button>
+                <button class="home-profile" id="homeProfileBtn" type="button" aria-label="حسابي">
+                  <span class="avatar home-av" id="homeAvatar">؟</span>
+                  <span class="home-pinfo">
+                    <span class="home-pname" id="homeName">لاعب</span>
+                    <span class="home-ptitle" id="homeTitle" hidden></span>
+                    <span class="home-level-row">
+                      <span class="home-level-badge" id="homeLevel">1</span>
+                      <span class="home-progress"><span class="home-progress-fill" id="homeProgFill"></span><span class="home-progress-txt" id="homeProgTxt">0%</span></span>
+                    </span>
+                  </span>
+                  <span class="home-plus" aria-hidden="true">+</span>
+                </button>
                 <div class="home-notifs">
                   <button class="home-icon-btn" id="homeNotifFriends" type="button" aria-label="طلبات الصداقة الواردة">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.2 19.2c.7-3.4 3-5.2 5.8-5.2s5.1 1.8 5.8 5.2"/><circle cx="17.2" cy="9.2" r="2.7"/><path d="M16 14.3c2.2.4 3.9 2 4.4 4.9"/></svg>
@@ -4892,20 +5521,29 @@
                     <span class="home-badge" id="homeInvBadge" hidden>0</span>
                   </button>
                 </div>
+                <button class="home-icon-btn" id="homeGearBtn" type="button" aria-label="الإعدادات"><span class="gear-glyph" aria-hidden="true">⚙</span></button>
               </div>
 
-              <button class="home-profile" id="homeProfileBtn" type="button" aria-label="حسابي">
-                <span class="avatar home-av" id="homeAvatar">؟</span>
-                <span class="home-pinfo">
-                  <span class="home-pname" id="homeName">لاعب</span>
-                  <span class="home-ptitle" id="homeTitle" hidden></span>
-                  <span class="home-level-row">
-                    <span class="home-level-badge" id="homeLevel">1</span>
-                    <span class="home-progress"><span class="home-progress-fill" id="homeProgFill"></span><span class="home-progress-txt" id="homeProgTxt">0%</span></span>
-                  </span>
-                </span>
-                <span class="home-plus" aria-hidden="true">+</span>
-              </button>
+              <!-- v71 layout: two TALL play cards filling the middle,
+                   the hero fan of three cards overlapping their seam. -->
+              <div class="home-play-zone">
+                <div class="home-fan" aria-hidden="true">
+                  <div class="fan-frame"></div>
+                  <div class="card face red fan-card fan-l"><span class="corner tl"><b>J</b><i>♥</i></span><span class="face-art"><span class="face-letter">J</span><span class="face-suit">♥</span></span><span class="corner br"><b>J</b><i>♥</i></span></div>
+                  <div class="card face fan-card fan-c"><span class="corner tl"><b>2</b><i>♣</i></span><span class="big-suit">♣</span><span class="corner br"><b>2</b><i>♣</i></span></div>
+                  <div class="card face red fan-card fan-r"><span class="corner tl"><b>10</b><i>♦</i></span><span class="big-suit">♦</span><span class="corner br"><b>10</b><i>♦</i></span></div>
+                </div>
+                <div class="home-play-cards">
+                  <button class="home-play cpu" id="playCpuBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V9a5 5 0 0 1-10 0V3.5z"/><path d="M7 4.8H3.8a3.2 3.2 0 0 0 3.4 4.4M17 4.8h3.2a3.2 3.2 0 0 1-3.4 4.4"/><path d="M12 14v2.6"/><path d="M9.8 20.5l.8-3.9h2.8l.8 3.9z"/></svg>
+                    <span>العب مع الكمبيوتر</span>
+                  </button>
+                  <button class="home-play online" id="onlineBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10-6.8c.6-.4.6-1.3 0-1.7l-10-6.9c-.7-.5-1.6 0-1.6.9z"/></svg>
+                    <span>العب أونلاين</span>
+                  </button>
+                </div>
+              </div>
 
               <div class="home-circles">
                 <button class="home-circle-btn" id="homeFriendsBtn" type="button">
@@ -4923,34 +5561,15 @@
                 </button>
               </div>
 
-              <div class="home-game-card">
-                <div class="home-fan" aria-hidden="true">
-                  <div class="fan-frame"></div>
-                  <div class="card face red fan-card fan-l"><span class="corner tl"><b>J</b><i>♥</i></span><span class="face-art"><span class="face-letter">J</span><span class="face-suit">♥</span></span><span class="corner br"><b>J</b><i>♥</i></span></div>
-                  <div class="card face fan-card fan-c"><span class="corner tl"><b>2</b><i>♣</i></span><span class="big-suit">♣</span><span class="corner br"><b>2</b><i>♣</i></span></div>
-                  <div class="card face red fan-card fan-r"><span class="corner tl"><b>10</b><i>♦</i></span><span class="big-suit">♦</span><span class="corner br"><b>10</b><i>♦</i></span></div>
-                </div>
-                <h2 class="home-game-title">خسرانة</h2>
-                <div class="home-play-row">
-                  <button class="home-play cpu" id="playCpuBtn" type="button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V9a5 5 0 0 1-10 0V3.5z"/><path d="M7 4.8H3.8a3.2 3.2 0 0 0 3.4 4.4M17 4.8h3.2a3.2 3.2 0 0 1-3.4 4.4"/><path d="M12 14v2.6"/><path d="M9.8 20.5l.8-3.9h2.8l.8 3.9z"/></svg>
-                    <span>العب مع الكمبيوتر</span>
-                  </button>
-                  <button class="home-play online" id="onlineBtn" type="button">
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10-6.8c.6-.4.6-1.3 0-1.7l-10-6.9c-.7-.5-1.6 0-1.6.9z"/></svg>
-                    <span>العب أونلاين</span>
-                  </button>
-                </div>
-                <div class="home-sub-row">
-                  <button class="home-sub-btn" id="homeLeaderBtn" type="button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 20v-5.5M9.8 20V9M15 20v-8.5M20.2 20V4.8"/></svg>
-                    <span>Leaderboard</span>
-                  </button>
-                  <button class="home-sub-btn" id="homeRulesBtn" type="button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9L19 7.5v13H6z"/><path d="M14.5 3.5v4.5H19"/><path d="M9 12h6M9 15.5h6"/></svg>
-                    <span>Rules</span>
-                  </button>
-                </div>
+              <div class="home-rows">
+                <button class="home-sub-btn" id="homeLeaderBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 20v-5.5M9.8 20V9M15 20v-8.5M20.2 20V4.8"/></svg>
+                  <span>المتصدرين</span>
+                </button>
+                <button class="home-sub-btn" id="homeRulesBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9L19 7.5v13H6z"/><path d="M14.5 3.5v4.5H19"/><path d="M9 12h6M9 15.5h6"/></svg>
+                  <span>قواعد اللعبة</span>
+                </button>
               </div>
 
               <nav class="home-nav" aria-label="التنقل الرئيسي">
@@ -5080,7 +5699,15 @@
           <div class="start-view" id="onlineSetup" hidden>
             <div class="setup-head">
               <button class="back-btn" id="onlineBackBtn" type="button" aria-label="رجوع لاختيار طريقة اللعب"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
-              <div class="start-sec">العب أونلاين — غرف خاصة بكود</div>
+              <div class="start-sec">العب أونلاين</div>
+            </div>
+            <!-- v71: the online hub is TABBED — one segmented gold bar
+                 switching the create / open-rooms / join-by-code
+                 panels in place. -->
+            <div class="hub-tabs" role="tablist" aria-label="أقسام الأونلاين">
+              <button class="hub-tab selected" type="button" role="tab" aria-selected="true" data-hubtab="create">إنشاء غرفة</button>
+              <button class="hub-tab" type="button" role="tab" aria-selected="false" data-hubtab="rooms">الغرف المفتوحة</button>
+              <button class="hub-tab" type="button" role="tab" aria-selected="false" data-hubtab="code">دخول بكود</button>
             </div>
             <div class="view-body">
             <p class="start-sub">اعمل غرفة وابعث الكود لصحابك، أو ادخل غرفة بكود وصلك.</p>
@@ -5093,12 +5720,13 @@
             <p class="start-sub">اختار الشخصية اللي هتظهر بيها عند كل اللي في الغرفة.</p>
             <div class="avatar-picker" id="avatarPicker" role="group" aria-label="اختار شخصيتك"></div>
 
-            <!-- v70 arrangement: one «إنشاء غرفة» panel (player count,
-                 visibility, the two theme preview cards, turn time,
-                 match target, then the one big create button), then the
-                 wide open-rooms panel-button, then the join-by-code
-                 panel. Every control keeps its id and wiring. -->
-            <div class="flow-panel">
+            <!-- v71 arrangement: the create panel of the tabbed hub
+                 (player count, room type, turn time, match target, the
+                 two theme preview cards, then the one big create
+                 button). The open-rooms button lives on, hidden — the
+                 hub's «الغرف المفتوحة» tab clicks it, so the rooms
+                 flow keeps its exact existing wiring. -->
+            <div class="flow-panel" id="hubPanelCreate">
             <div class="start-sec">إنشاء غرفة</div>
             <div class="start-sec" style="margin-top:10px">عدد اللاعبين</div>
             <div class="choice-row" id="onlineCountChoices" role="group" aria-label="عدد اللاعبين في الغرفة">
@@ -5125,28 +5753,6 @@
                 <span class="choice-name">خاصة بالكود بس</span>
                 <span class="choice-desc">ما بتظهرش في القائمة — الدخول بالكود بس</span>
               </button>
-            </div>
-            <div class="start-sec">ثيم الغرفة</div>
-            <p class="start-sub">الثيم اللي تختاره هنا هو اللي هيتطبق على كل اللي يدخلوا الغرفة.</p>
-            <div class="room-theme-cards" aria-label="ثيم الغرفة">
-              <div class="room-theme-card">
-                <span class="rtc-label">الطاولة</span>
-                <span class="rtc-prev"><span class="sw-table tt-1" id="roomTblSwatch"></span></span>
-                <span class="rtc-step">
-                  <button class="ap-arrow" id="roomTblPrev" type="button" aria-label="ستايل طاولة الغرفة السابق">‹</button>
-                  <span class="theme-name" id="roomTblName">زمردي ملكي</span>
-                  <button class="ap-arrow" id="roomTblNext" type="button" aria-label="ستايل طاولة الغرفة التالي">›</button>
-                </span>
-              </div>
-              <div class="room-theme-card">
-                <span class="rtc-label">الورق</span>
-                <span class="rtc-prev"><span id="roomCrdSwatch"></span></span>
-                <span class="rtc-step">
-                  <button class="ap-arrow" id="roomCrdPrev" type="button" aria-label="ستايل ورق الغرفة السابق">‹</button>
-                  <span class="theme-name" id="roomCrdName">زمردي ملكي ذهبي</span>
-                  <button class="ap-arrow" id="roomCrdNext" type="button" aria-label="ستايل ورق الغرفة التالي">›</button>
-                </span>
-              </div>
             </div>
             <div class="start-sec">وقت الدور</div>
             <div class="choice-row tt-row" id="turnTimeChoices" role="group" aria-label="وقت الدور">
@@ -5185,15 +5791,37 @@
                 <span class="choice-desc">ماتش ماراثون</span>
               </button>
             </div>
+            <div class="start-sec">ثيم الغرفة</div>
+            <p class="start-sub">الثيم اللي تختاره هنا هو اللي هيتطبق على كل اللي يدخلوا الغرفة.</p>
+            <div class="room-theme-cards" aria-label="ثيم الغرفة">
+              <div class="room-theme-card">
+                <span class="rtc-label">الطاولة</span>
+                <span class="rtc-prev"><span class="sw-table tt-1" id="roomTblSwatch"></span></span>
+                <span class="rtc-step">
+                  <button class="ap-arrow" id="roomTblPrev" type="button" aria-label="ستايل طاولة الغرفة السابق">‹</button>
+                  <span class="theme-name" id="roomTblName">زمردي ملكي</span>
+                  <button class="ap-arrow" id="roomTblNext" type="button" aria-label="ستايل طاولة الغرفة التالي">›</button>
+                </span>
+              </div>
+              <div class="room-theme-card">
+                <span class="rtc-label">الورق</span>
+                <span class="rtc-prev"><span id="roomCrdSwatch"></span></span>
+                <span class="rtc-step">
+                  <button class="ap-arrow" id="roomCrdPrev" type="button" aria-label="ستايل ورق الغرفة السابق">‹</button>
+                  <span class="theme-name" id="roomCrdName">زمردي ملكي ذهبي</span>
+                  <button class="ap-arrow" id="roomCrdNext" type="button" aria-label="ستايل ورق الغرفة التالي">›</button>
+                </span>
+              </div>
+            </div>
             <button class="btn primary start-go" id="createRoomBtn" type="button">اعمل غرفة</button>
             </div>
 
-            <button class="mode-btn online" id="openRoomsBtn" type="button" style="margin-top:16px">
+            <button class="mode-btn online" id="openRoomsBtn" type="button" hidden>
               <span class="mode-name">🚪 الغرف المفتوحة</span>
               <span class="mode-desc">ادخل أي غرفة عامة على طول</span>
             </button>
 
-            <div class="flow-panel">
+            <div class="flow-panel" id="hubPanelCode" hidden>
             <div class="start-sec">ادخل غرفة بكود</div>
             <div class="join-row">
               <input class="online-input code-input" id="joinCode" type="text" maxlength="4" placeholder="الكود" autocomplete="off" autocapitalize="characters" />
@@ -5212,9 +5840,17 @@
               <div class="start-sec">الغرف المفتوحة</div>
               <button class="back-btn icon-only rooms-refresh" id="roomsRefreshBtn" type="button" aria-label="تحديث قائمة الغرف">↻</button>
             </div>
+            <!-- v71: the same hub tab bar — the open-rooms tab is the
+                 selected one here; the other two tabs step back to the
+                 hub and switch its panel in place. -->
+            <div class="hub-tabs" role="tablist" aria-label="أقسام الأونلاين">
+              <button class="hub-tab" type="button" role="tab" aria-selected="false" data-hubtab="create">إنشاء غرفة</button>
+              <button class="hub-tab selected" type="button" role="tab" aria-selected="true" data-hubtab="rooms">الغرف المفتوحة</button>
+              <button class="hub-tab" type="button" role="tab" aria-selected="false" data-hubtab="code">دخول بكود</button>
+            </div>
             <div class="view-body">
             <p class="start-sub">دوس «ادخل» على أي غرفة وهتلاقي نفسك في اللوبي على طول. القائمة بتتحدث لوحدها كل شوية.</p>
-            <div class="seat-list" id="roomsList"></div>
+            <div class="rooms-grid" id="roomsList"></div>
             <p class="online-status" id="roomsStatus">بنحمّل الغرف…</p>
             <p class="online-err" id="roomsErr"></p>
             </div>
@@ -5432,29 +6068,36 @@
       <div class="page-body">
       <div class="mp-sheet">
 
-        <section class="set-sec" aria-label="الحساب">
-          <h3>👤 الحساب</h3>
-          <div class="acct-card">
-            <span class="avatar acct-av" id="setAcctAv">؟</span>
-            <div class="acct-card-txt">
-              <div class="acct-disp" id="setAcctName">مش مسجل دخول</div>
-              <div class="acct-user" id="setAcctEmail"></div>
-              <span class="set-status-chip" id="setAcctStatus">من غير حساب</span>
-            </div>
+        <!-- v71 settings dashboard: slim profile strip, a 2×2 tile
+             grid, the active-design showcase, then the four sections
+             as expandable panels under their tiles. Every control
+             keeps its id and wiring; «اللعب» and «عن اللعبة» stay as
+             plain sections at the bottom, exactly as functional. -->
+        <div class="set-strip">
+          <span class="avatar acct-av" id="setAcctAv">؟</span>
+          <div class="acct-card-txt">
+            <div class="acct-disp" id="setAcctName">مش مسجل دخول</div>
+            <span class="set-status-chip" id="setAcctStatus">من غير حساب</span>
           </div>
-          <div class="set-acct-btns">
-            <button class="btn primary" id="setAcctBtn" type="button">تسجيل الدخول</button>
-          </div>
-        </section>
+          <button class="btn primary set-strip-btn" id="setAcctBtn" type="button">تسجيل الدخول</button>
+        </div>
 
-        <section class="set-sec" aria-label="تصميمات كاملة">
+        <div class="set-tiles" role="group" aria-label="أقسام الإعدادات">
+          <button class="set-tile" type="button" data-settile="designs" aria-expanded="false"><span class="set-tile-ico" aria-hidden="true">👑</span><span class="set-tile-name">تصميمات كاملة</span></button>
+          <button class="set-tile" type="button" data-settile="look" aria-expanded="false"><span class="set-tile-ico" aria-hidden="true">🃏</span><span class="set-tile-name">مظهر اللعب</span></button>
+          <button class="set-tile" type="button" data-settile="sound" aria-expanded="false"><span class="set-tile-ico" aria-hidden="true">🔊</span><span class="set-tile-name">الصوت</span></button>
+          <button class="set-tile" type="button" data-settile="account" aria-expanded="false"><span class="set-tile-ico" aria-hidden="true">👤</span><span class="set-tile-name">الحساب</span></button>
+        </div>
+
+        <div class="bundle-show" id="bundleShowcase" aria-label="التصميم النشط حالياً"></div>
+
+        <section class="set-sec set-panel" data-setpanel="designs" aria-label="تصميمات كاملة" hidden>
           <h3>👑 تصميمات كاملة</h3>
           <p class="bundle-note">تصميم واحد جاهز يظبط الطاولة والورق وشكل التطبيق مع بعض بضغطة واحدة — وهو الطريقة الوحيدة لتغيير شكل التطبيق: من غير تصميم مفعّل، التطبيق شغال بالتصميم الأصلي الجديد.</p>
-          <div class="bundle-show" id="bundleShowcase" aria-label="التصميم النشط حالياً"></div>
           <div class="bundle-grid" id="bundleGrid" role="group" aria-label="تصميمات كاملة"></div>
         </section>
 
-        <section class="set-sec" aria-label="مظهر اللعب">
+        <section class="set-sec set-panel" data-setpanel="look" aria-label="مظهر اللعب" hidden>
           <h3>🃏 مظهر اللعب</h3>
           <div class="ap-sub">ستايل الطاولة</div>
           <div class="theme-grid" id="setTableThemeGrid" role="group" aria-label="ستايل الطاولة"></div>
@@ -5462,7 +6105,7 @@
           <div class="theme-grid" id="setCardThemeGrid" role="group" aria-label="ستايل الورق"></div>
         </section>
 
-        <section class="set-sec" aria-label="الصوت">
+        <section class="set-sec set-panel" data-setpanel="sound" aria-label="الصوت" hidden>
           <h3>🔊 الصوت</h3>
           <div class="set-row">
             <div class="set-row-txt"><b>المؤثرات الصوتية</b><span>أصوات الورق والأكلات والتنبيهات</span></div>
@@ -5471,6 +6114,16 @@
           <div class="set-row">
             <div class="set-row-txt"><b>صوت البصرة (الضفدع الأمير)</b><span>«ابلع!» على اللي يلبس بصرة</span></div>
             <button class="switch" id="setBasraSound" type="button" role="switch" aria-checked="true" aria-label="صوت البصرة (الضفدع الأمير)"><span class="knob"></span></button>
+          </div>
+        </section>
+
+        <section class="set-sec set-panel" data-setpanel="account" aria-label="الحساب" hidden>
+          <h3>👤 الحساب</h3>
+          <div class="set-row">
+            <div class="set-row-txt"><b>الحساب الحالي</b><span id="setAcctEmail"></span></div>
+          </div>
+          <div class="set-acct-btns">
+            <button class="btn" id="setLogoutBtn" type="button" hidden>تسجيل خروج</button>
           </div>
         </section>
 
@@ -5496,9 +6149,6 @@
           <div class="set-row">
             <div class="set-row-txt"><b>التحقق من وجود تحديث</b><span id="setUpdateHint">دوس «تحقق» عشان تشوف لو في إصدار أجدد من 43</span></div>
             <button class="btn" id="setUpdateBtn" type="button">تحقق</button>
-          </div>
-          <div class="set-acct-btns">
-            <button class="btn" id="setLogoutBtn" type="button" hidden>تسجيل خروج</button>
           </div>
         </section>
 
@@ -5589,19 +6239,19 @@
         <svg class="splash-crown" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
           <defs>
             <linearGradient id="updGoldA" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f7e7ae"/><stop offset="55%" stop-color="#d9b64a"/><stop offset="100%" stop-color="#9a7a1e"/>
+              <stop class="sg1" offset="0%" stop-color="#f7e7ae"/><stop class="sg2" offset="55%" stop-color="#d9b64a"/><stop class="sg3" offset="100%" stop-color="#9a7a1e"/>
             </linearGradient>
           </defs>
-          <path d="M22,112 L34,48 L60,82 L84,40 L108,80 L130,32 L152,80 L176,40 L200,82 L226,48 L238,112 Q130,127 22,112 Z" fill="url(#updGoldA)" stroke="#6e5716" stroke-width="2.5" stroke-linejoin="round"/>
-          <rect x="30" y="112" width="200" height="13" rx="6.5" fill="url(#updGoldA)" stroke="#6e5716" stroke-width="2.5"/>
-          <circle cx="84" cy="118.5" r="3.4" fill="#0d3a29"/>
-          <circle cx="130" cy="118.5" r="4" fill="#7a1512"/>
-          <circle cx="176" cy="118.5" r="3.4" fill="#0d3a29"/>
-          <text x="34" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
-          <text x="84" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♣</text>
-          <text x="130" y="24" text-anchor="middle" font-size="27" fill="#2fbf71">♠</text>
-          <text x="176" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♦</text>
-          <text x="226" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+          <path class="crown-body" d="M22,112 L34,48 L60,82 L84,40 L108,80 L130,32 L152,80 L176,40 L200,82 L226,48 L238,112 Q130,127 22,112 Z" fill="url(#updGoldA)" stroke="#6e5716" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect class="crown-band" x="30" y="112" width="200" height="13" rx="6.5" fill="url(#updGoldA)" stroke="#6e5716" stroke-width="2.5"/>
+          <circle class="crown-gem" cx="84" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <circle class="crown-gem gem-c" cx="130" cy="118.5" r="4" fill="#7a1512"/>
+          <circle class="crown-gem" cx="176" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <text class="crown-suit" x="34" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+          <text class="crown-suit" x="84" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♣</text>
+          <text class="crown-suit" x="130" y="24" text-anchor="middle" font-size="27" fill="#2fbf71">♠</text>
+          <text class="crown-suit" x="176" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♦</text>
+          <text class="crown-suit" x="226" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
         </svg>
         <div class="splash-name">خسرانة</div>
         <div class="splash-en">KHASRANA</div>
@@ -5635,19 +6285,19 @@
         <svg class="splash-crown" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
           <defs>
             <linearGradient id="updGoldB" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f7e7ae"/><stop offset="55%" stop-color="#d9b64a"/><stop offset="100%" stop-color="#9a7a1e"/>
+              <stop class="sg1" offset="0%" stop-color="#f7e7ae"/><stop class="sg2" offset="55%" stop-color="#d9b64a"/><stop class="sg3" offset="100%" stop-color="#9a7a1e"/>
             </linearGradient>
           </defs>
-          <path d="M22,112 L34,48 L60,82 L84,40 L108,80 L130,32 L152,80 L176,40 L200,82 L226,48 L238,112 Q130,127 22,112 Z" fill="url(#updGoldB)" stroke="#6e5716" stroke-width="2.5" stroke-linejoin="round"/>
-          <rect x="30" y="112" width="200" height="13" rx="6.5" fill="url(#updGoldB)" stroke="#6e5716" stroke-width="2.5"/>
-          <circle cx="84" cy="118.5" r="3.4" fill="#0d3a29"/>
-          <circle cx="130" cy="118.5" r="4" fill="#7a1512"/>
-          <circle cx="176" cy="118.5" r="3.4" fill="#0d3a29"/>
-          <text x="34" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
-          <text x="84" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♣</text>
-          <text x="130" y="24" text-anchor="middle" font-size="27" fill="#2fbf71">♠</text>
-          <text x="176" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♦</text>
-          <text x="226" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+          <path class="crown-body" d="M22,112 L34,48 L60,82 L84,40 L108,80 L130,32 L152,80 L176,40 L200,82 L226,48 L238,112 Q130,127 22,112 Z" fill="url(#updGoldB)" stroke="#6e5716" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect class="crown-band" x="30" y="112" width="200" height="13" rx="6.5" fill="url(#updGoldB)" stroke="#6e5716" stroke-width="2.5"/>
+          <circle class="crown-gem" cx="84" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <circle class="crown-gem gem-c" cx="130" cy="118.5" r="4" fill="#7a1512"/>
+          <circle class="crown-gem" cx="176" cy="118.5" r="3.4" fill="#0d3a29"/>
+          <text class="crown-suit" x="34" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+          <text class="crown-suit" x="84" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♣</text>
+          <text class="crown-suit" x="130" y="24" text-anchor="middle" font-size="27" fill="#2fbf71">♠</text>
+          <text class="crown-suit" x="176" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♦</text>
+          <text class="crown-suit" x="226" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
         </svg>
         <div class="splash-name">خسرانة</div>
         <div class="splash-en">KHASRANA</div>
@@ -5670,14 +6320,57 @@
       <div class="page-body">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
 
-        <!-- Logged out: guest with one tap, or email sign-in / sign-up -->
+        <!-- Logged out: guest with one tap, or email sign-in / sign-up.
+             v71: the entry composition — crown + motif over a fan of
+             card backs, the huge gold title, three large card backs in
+             the centre, then the two wide sign-in buttons and the
+             version line. The crown SVG carries the same skinning
+             classes as the splash crown, and the backs are real
+             .card.back elements, so the whole entry wears the ACTIVE
+             complete design exactly like every other screen. -->
         <div id="acctOut">
+          <div class="entry-hero">
+            <div class="entry-motif" aria-hidden="true"></div>
+            <svg class="splash-crown entry-crown" viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="entryGold" x1="0" y1="0" x2="0" y2="1">
+                  <stop class="sg1" offset="0%" stop-color="#f7e7ae"/><stop class="sg2" offset="55%" stop-color="#d9b64a"/><stop class="sg3" offset="100%" stop-color="#9a7a1e"/>
+                </linearGradient>
+              </defs>
+              <path class="crown-body" d="M22,112 L34,48 L60,82 L84,40 L108,80 L130,32 L152,80 L176,40 L200,82 L226,48 L238,112 Q130,127 22,112 Z" fill="url(#entryGold)" stroke="#6e5716" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect class="crown-band" x="30" y="112" width="200" height="13" rx="6.5" fill="url(#entryGold)" stroke="#6e5716" stroke-width="2.5"/>
+              <circle class="crown-gem" cx="84" cy="118.5" r="3.4" fill="#0d3a29"/>
+              <circle class="crown-gem gem-c" cx="130" cy="118.5" r="4" fill="#7a1512"/>
+              <circle class="crown-gem" cx="176" cy="118.5" r="3.4" fill="#0d3a29"/>
+              <text class="crown-suit" x="34" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+              <text class="crown-suit" x="84" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♣</text>
+              <text class="crown-suit" x="130" y="24" text-anchor="middle" font-size="27" fill="#2fbf71">♠</text>
+              <text class="crown-suit" x="176" y="32" text-anchor="middle" font-size="25" fill="#2fbf71">♦</text>
+              <text class="crown-suit" x="226" y="40" text-anchor="middle" font-size="25" fill="#2fbf71">♥</text>
+            </svg>
+            <svg class="splash-emblem emb-a13" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA13"></use></svg>
+            <svg class="splash-emblem emb-a14" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA14"></use></svg>
+            <svg class="splash-emblem emb-a15" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA15"></use></svg>
+            <svg class="splash-emblem emb-a16" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA16"></use></svg>
+            <svg class="splash-emblem emb-a17" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA17"></use></svg>
+            <svg class="splash-emblem emb-a18" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA18"></use></svg>
+            <svg class="splash-emblem emb-a19" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA19"></use></svg>
+            <svg class="splash-emblem emb-a20" viewBox="0 0 260 150" aria-hidden="true" focusable="false"><use href="#embA20"></use></svg>
+            <div class="entry-name">خسرانة</div>
+            <div class="entry-en">KHASRANA</div>
+            <div class="entry-backs" aria-hidden="true">
+              <span class="card back fan-card fan-l"><span class="back-frame"><span class="back-suits">♠ ♥ ♣ ♦</span><span class="back-logo">خسرانة</span><span class="back-div"></span><span class="back-en">KHASRANA</span></span></span>
+              <span class="card back fan-card fan-c"><span class="back-frame"><span class="back-suits">♠ ♥ ♣ ♦</span><span class="back-logo">خسرانة</span><span class="back-div"></span><span class="back-en">KHASRANA</span></span></span>
+              <span class="card back fan-card fan-r"><span class="back-frame"><span class="back-suits">♠ ♥ ♣ ♦</span><span class="back-logo">خسرانة</span><span class="back-div"></span><span class="back-en">KHASRANA</span></span></span>
+            </div>
+          </div>
           <p class="acct-note">ادخل بحسابك عشان إعداداتك وسجل مبارياتك يفضلوا معاك — أو العب كضيف بضغطة واحدة.</p>
           <button class="btn google-btn" id="acctGoogleBtn" type="button" style="margin-top:6px">
             <svg class="g-ico" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
             <span>الدخول بجوجل</span>
           </button>
-          <button class="btn primary start-go" id="acctGuestBtn" type="button" style="margin-top:6px">👤 العب كضيف</button>
+          <button class="btn start-go entry-guest" id="acctGuestBtn" type="button" style="margin-top:6px">👤 العب كضيف</button>
+          <div class="entry-ver" id="entryVer"></div>
           <div class="acct-sep"><span>أو بالإيميل</span></div>
           <input class="online-input acct-in" id="acctEmail" type="email" placeholder="الإيميل" autocomplete="email" />
           <input class="online-input acct-in" id="acctPass" type="password" placeholder="الباسورد" autocomplete="current-password" />
@@ -5701,35 +6394,40 @@
              name, @username, friend code, level + progress, top award
              title), a stats row, then full-width action rows. -->
         <div id="acctIn" hidden>
-          <div class="acct-card prof-card">
+          <!-- v71 account layout: a centred hero — the big medallion
+               avatar (the king's crown/laurel stacks on it through
+               kingMark, exactly as elsewhere), the name in big gold
+               letters, @username + friend-code chips, the award title
+               and the level progress — then a three-block stat band
+               (ماتشات / انتصارات / الليفل), the Google-link status
+               card, the action rows, and the muted-red logout last. -->
+          <div class="acct-hero">
             <span class="avatar acct-av" id="acctCardAv">؟</span>
-            <div class="acct-card-txt">
-              <div class="acct-disp" id="acctDispName">لاعب</div>
-              <div class="acct-user" id="acctUserName">@…</div>
-              <div class="prof-title" id="acctAwardTitle" hidden></div>
-              <div class="acct-code-row">كود الصديق: <b id="acctFriendCode">------</b>
+            <div class="acct-disp" id="acctDispName">لاعب</div>
+            <div class="acct-user" id="acctUserName">@…</div>
+            <div class="prof-title" id="acctAwardTitle" hidden></div>
+            <div class="hero-chips">
+              <span class="hero-chip">كود الصديق: <b id="acctFriendCode">------</b>
                 <button class="btn acct-copy" id="acctCopyCodeBtn" type="button">نسخ</button>
-              </div>
-              <p class="online-status" id="acctCopyNote" style="margin:2px 0 0"></p>
-              <div class="prof-level-row">
-                <span class="lvl-badge big">ليفل <b id="acctLevelNum">1</b></span>
-                <span class="home-progress"><span class="home-progress-fill" id="acctLevelFill"></span><span class="home-progress-txt" id="acctLevelTxt">0%</span></span>
-              </div>
-              <div class="prof-level-note" id="acctLevelNote"></div>
+              </span>
             </div>
+            <p class="online-status" id="acctCopyNote" style="margin:2px 0 0"></p>
+            <div class="prof-level-row">
+              <span class="home-progress"><span class="home-progress-fill" id="acctLevelFill"></span><span class="home-progress-txt" id="acctLevelTxt">0%</span></span>
+            </div>
+            <div class="prof-level-note" id="acctLevelNote"></div>
           </div>
           <div class="mstats prof-stats">
-            <div class="mstat"><b id="acctStatPlayed">0</b><span>مباريات</span></div>
+            <div class="mstat"><b id="acctStatPlayed">0</b><span>ماتشات</span></div>
             <div class="mstat"><b id="acctStatWins">0</b><span>انتصارات</span></div>
-            <div class="mstat"><b id="acctStatLosses">0</b><span>هزائم</span></div>
-            <div class="mstat"><b id="acctStatRate">0%</b><span>نسبة الفوز</span></div>
+            <div class="mstat"><b id="acctLevelNum">1</b><span>الليفل</span></div>
           </div>
+          <div class="acct-google-status" id="acctGoogleStatus" hidden></div>
           <div class="acct-actions">
             <button class="acct-act-row" id="acctMatchesBtn" type="button"><span class="aar-ico" aria-hidden="true">🏆</span><span class="aar-txt">مبارياتي</span><span class="aar-chev" aria-hidden="true">‹</span></button>
             <button class="acct-act-row" id="acctFriendsBtn" type="button"><span class="aar-ico" aria-hidden="true">👥</span><span class="aar-txt">الأصدقاء</span><span class="fr-badge" id="frBadge" hidden>0</span><span class="aar-chev" aria-hidden="true">‹</span></button>
             <button class="acct-act-row" id="acctPrizesBtn" type="button"><span class="aar-ico" aria-hidden="true">🎖️</span><span class="aar-txt">الجوائز</span><span class="aar-chev" aria-hidden="true">‹</span></button>
             <button class="acct-act-row" id="acctPhotoBtn" type="button"><span class="aar-ico" aria-hidden="true">📷</span><span class="aar-txt">تغيير صورتي</span><span class="aar-chev" aria-hidden="true">‹</span></button>
-            <button class="acct-act-row danger" id="acctLogoutBtn" type="button"><span class="aar-ico" aria-hidden="true">🚪</span><span class="aar-txt">تسجيل خروج</span><span class="aar-chev" aria-hidden="true">‹</span></button>
           </div>
           <input type="file" id="acctPhotoFile" accept="image/*" hidden />
           <div id="acctLinkBox" hidden>
@@ -5740,6 +6438,7 @@
             <button class="btn primary" id="acctLinkBtn" type="button">اربط الحساب</button>
             <p class="online-err" id="acctLinkErr"></p>
           </div>
+          <button class="acct-act-row danger acct-logout" id="acctLogoutBtn" type="button"><span class="aar-ico" aria-hidden="true">🚪</span><span class="aar-txt">تسجيل الخروج</span></button>
           <p class="online-status" id="acctStatus"></p>
         </div>
 
@@ -5753,20 +6452,28 @@
         <!-- Friends: search + add by friend code / username, incoming
              requests, and my friends with a live presence dot each -->
         <div id="acctFriends" hidden>
-          <p class="acct-note">ابحث عن صاحبك بكود الصديق بتاعه أو اسم المستخدم، وابعتله طلب صداقة.</p>
-          <div class="fr-search-row">
-            <input class="online-input" id="frSearchInput" type="text" maxlength="30" placeholder="كود الصديق أو اسم المستخدم" autocomplete="off" />
-            <button class="btn primary" id="frSearchBtn" type="button">ابحث</button>
+          <!-- v71 friends layout: a glossy gold «أضف صديق» hero with
+               the search field, a slim «كودك» card under it, the
+               friends list, and the requests section at the bottom
+               with its pending-count badge. -->
+          <div class="fr-hero">
+            <div class="fr-hero-title">أضف صديق</div>
+            <p class="acct-note">ابحث عن صاحبك بكود الصديق بتاعه أو اسم المستخدم، وابعتله طلب صداقة.</p>
+            <div class="fr-search-row">
+              <input class="online-input" id="frSearchInput" type="text" maxlength="30" placeholder="كود الصديق أو اسم المستخدم" autocomplete="off" />
+              <button class="btn primary" id="frSearchBtn" type="button">إضافة</button>
+            </div>
+            <div id="frResult"></div>
+            <p class="online-err" id="frErr"></p>
           </div>
-          <div id="frResult"></div>
-          <p class="online-err" id="frErr"></p>
-          <div id="frReqSection" hidden>
-            <div class="acct-sep"><span>طلبات صداقة وصلتك</span></div>
-            <div id="frReqList"></div>
-          </div>
+          <div class="fr-mycode"><span>كودك: <b id="frMyCode">------</b></span><button class="btn fr-copy" id="frCopyCodeBtn" type="button">نسخ</button><span class="fr-copy-note" id="frCopyNote"></span></div>
           <div class="acct-sep"><span>أصدقائي</span></div>
           <div id="frList"></div>
           <p class="online-status" id="frStatus">بنحمّل أصدقاءك…</p>
+          <div id="frReqSection" hidden>
+            <div class="acct-sep"><span>طلبات الصداقة</span><span class="fr-badge" id="frReqBadge" hidden>0</span></div>
+            <div id="frReqList"></div>
+          </div>
         </div>
 
       </div>
@@ -5847,20 +6554,31 @@
     <div class="page" id="rulesOverlay" style="z-index:86">
       <div class="page-bar">
         <button class="back-btn" id="rulesBackBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
-        <h2 class="page-title">القواعد باختصار</h2>
+        <h2 class="page-title">📖 قواعد اللعبة</h2>
       </div>
       <div class="page-body">
       <div class="modal">
-        <ul class="rules-short">
-          <li><b>الهدف معكوس:</b> بصرة مقلوبة — كل أكلة خسارة. الفائز صاحب <b>أقل</b> نقاط خسارة، واللي يوصل <b>100</b> يخسر الماتش.</li>
-          <li><b>اللعب:</b> دبل كليك على ورقة من إيدك يلعبها. ورقة تقدر تاكل بيها (مطابقة أو مجموع يساويها) هتاكل غصب — اختيارك إنك تلعب ورقة تانية.</li>
-          <li><b>البصرة إجباري:</b> لو معاك ورقة تلمّ بيها <b>كل</b> اللي على الأرض وتفضّيها، ورقك التاني بيتقفل ولازم تلعبها — وتتحسب <b>10 نقاط خسارة</b> عليك. الشطارة إنك تكمّل مجموع الأرض لرقم مع اللي بعدك فيلبسها هو.</li>
-          <li><b>الولد:</b> لعبه اختيارك دايماً، ولمّته لأي أرض <b>أكلة عادية بصفر</b> — الورق بيتحسب عدد ورق في كومك بس، مهما كانت الأرض. الاستثناء الوحيد: <b>ولد لوحده على الأرض تلمّه بولد</b> = بصرة إجباري بـ<b>30 خسارة</b>، وساعتها الولد بيقفل ورقك التاني. والكومي لو لمّ أرض فيها ولد وورق تاني فدي أكلة عادية برضه، ولو لمّ ولد لوحده فدي بصرة بـ10.</li>
-          <li><b>الكومي (7♦):</b> بيقف مكان أي قيمة مطلوبة وبياخد البصرة الإجباري زي الورقة الرقمية بالظبط. ولو اتحرق (آخر ورقة على أرض فاضية) فاللي يلعب بعده — بأي ورقة يختار يضحي بيها — بياخده بصرة غصب.</li>
-          <li><b>الوشوش (Q/K/J):</b> ملهاش قيمة رقمية ومابتتاكلش بمجموع — بتتاخد بورقة من نفس الرتبة أو بكنس ولد/كومي، وكل وش بيتحسب ورقة واحدة.</li>
-          <li><b>الحرق مقيّد:</b> الولد والكومي مايتحرقوش على أرض فاضية إلا كآخر ورقة في إيدك — ولو آخر ورقتين ولد وكومي، الكومي يتحرق الأول.</li>
-          <li><b>آخر الجولة:</b> اللي أكل ورق أكتر من الكل ياخد <b>+30 خسارة</b> (التعادل على الأكتر = محدش ياخدها)، والورق اللي يفضل على الأرض يروح لآخر واحد أكل.</li>
-        </ul>
+        <!-- v71 rules layout: gold summary plaque, the three scoring
+             tiles, then the detailed rules as numbered chapters — the
+             rule texts themselves are unchanged, word for word. -->
+        <div class="rules-plaque"><b>الهدف باختصار:</b> متاكلش! كل أكلة بخسارة، واللي يخسر أكتر بيخسر الماتش</div>
+        <div class="rules-sec-title">التسجيل</div>
+        <div class="rules-tiles">
+          <div class="rules-tile"><span class="rt-card" aria-hidden="true">A</span><b>بصرة 10</b><span>10 نقط خسارة عند البصرة العادية</span></div>
+          <div class="rules-tile"><span class="rt-card" aria-hidden="true">J</span><b>بصرة الجاك 30</b><span>30 نقطة خسارة إجباري إذا لمّتها بالجاك</span></div>
+          <div class="rules-tile"><span class="rt-card rt-cards" aria-hidden="true">♠♥♣♦</span><b>أكتر ورق 30</b><span>30 نقطة خسارة لأكتر لاعب يجمع ورق</span></div>
+        </div>
+        <div class="rules-sec-title">القواعد التفصيلية</div>
+        <ol class="rules-chapters">
+          <li><span class="rch-num" aria-hidden="true">١</span><div class="rch-txt"><b>الهدف معكوس:</b> بصرة مقلوبة — كل أكلة خسارة. الفائز صاحب <b>أقل</b> نقاط خسارة، واللي يوصل <b>100</b> يخسر الماتش.</div></li>
+          <li><span class="rch-num" aria-hidden="true">٢</span><div class="rch-txt"><b>اللعب:</b> دبل كليك على ورقة من إيدك يلعبها. ورقة تقدر تاكل بيها (مطابقة أو مجموع يساويها) هتاكل غصب — اختيارك إنك تلعب ورقة تانية.</div></li>
+          <li><span class="rch-num" aria-hidden="true">٣</span><div class="rch-txt"><b>البصرة إجباري:</b> لو معاك ورقة تلمّ بيها <b>كل</b> اللي على الأرض وتفضّيها، ورقك التاني بيتقفل ولازم تلعبها — وتتحسب <b>10 نقاط خسارة</b> عليك. الشطارة إنك تكمّل مجموع الأرض لرقم مع اللي بعدك فيلبسها هو.</div></li>
+          <li><span class="rch-num" aria-hidden="true">٤</span><div class="rch-txt"><b>الولد:</b> لعبه اختيارك دايماً، ولمّته لأي أرض <b>أكلة عادية بصفر</b> — الورق بيتحسب عدد ورق في كومك بس، مهما كانت الأرض. الاستثناء الوحيد: <b>ولد لوحده على الأرض تلمّه بولد</b> = بصرة إجباري بـ<b>30 خسارة</b>، وساعتها الولد بيقفل ورقك التاني. والكومي لو لمّ أرض فيها ولد وورق تاني فدي أكلة عادية برضه، ولو لمّ ولد لوحده فدي بصرة بـ10.</div></li>
+          <li><span class="rch-num" aria-hidden="true">٥</span><div class="rch-txt"><b>الكومي (7♦):</b> بيقف مكان أي قيمة مطلوبة وبياخد البصرة الإجباري زي الورقة الرقمية بالظبط. ولو اتحرق (آخر ورقة على أرض فاضية) فاللي يلعب بعده — بأي ورقة يختار يضحي بيها — بياخده بصرة غصب.</div></li>
+          <li><span class="rch-num" aria-hidden="true">٦</span><div class="rch-txt"><b>الوشوش (Q/K/J):</b> ملهاش قيمة رقمية ومابتتاكلش بمجموع — بتتاخد بورقة من نفس الرتبة أو بكنس ولد/كومي، وكل وش بيتحسب ورقة واحدة.</div></li>
+          <li><span class="rch-num" aria-hidden="true">٧</span><div class="rch-txt"><b>الحرق مقيّد:</b> الولد والكومي مايتحرقوش على أرض فاضية إلا كآخر ورقة في إيدك — ولو آخر ورقتين ولد وكومي، الكومي يتحرق الأول.</div></li>
+          <li><span class="rch-num" aria-hidden="true">٨</span><div class="rch-txt"><b>آخر الجولة:</b> اللي أكل ورق أكتر من الكل ياخد <b>+30 خسارة</b> (التعادل على الأكتر = محدش ياخدها)، والورق اللي يفضل على الأرض يروح لآخر واحد أكل.</div></li>
+        </ol>
       </div>
       </div>
     </div>
@@ -5871,11 +6589,15 @@
     <div class="page" id="prizesOverlay" style="z-index:87">
       <div class="page-bar">
         <button class="back-btn" id="prizesBackBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
-        <h2 class="page-title">الجوائز 🏆</h2>
+        <h2 class="page-title">🏆 جوائزي وإنجازاتي</h2>
       </div>
       <div class="page-body">
         <div class="aw-stats" id="awStats"></div>
         <div class="aw-list" id="awList"></div>
+        <!-- v71: the two exclusive unlockable designs as showcase
+             cards under the medal grid — painted by paintPrizes()
+             with the same lock/progress computation as the pickers. -->
+        <div class="aw-showcase" id="awShowcase"></div>
       </div>
     </div>
 
@@ -5888,7 +6610,7 @@
     <div class="page" id="leaderOverlay" style="z-index:85">
       <div class="page-bar">
         <button class="back-btn" id="leaderBackBtn" type="button" aria-label="رجوع"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
-        <h2 class="page-title">الليدربورد 🏆</h2>
+        <h2 class="page-title">🏆 الليدربورد</h2>
       </div>
       <div class="page-body">
         <div class="lb-tabs" id="lbTabs" role="tablist" aria-label="ترتيب الليدربورد">
@@ -5899,6 +6621,10 @@
           <button class="lb-tab" type="button" data-lbtab="friends">أصدقائي</button>
         </div>
         <p class="lb-note" id="lbNote"></p>
+        <!-- v71: the podium — top 3 on real steps (#1 raised in the
+             centre), the list below starts at #4. Painted by
+             lbPaintPodium() from the same sorted rows lbRender uses. -->
+        <div class="lb-podium" id="lbPodium"></div>
         <div class="lb-list" id="lbList"></div>
         <p class="online-status" id="lbStatus">بنحمّل الليدربورد…</p>
       </div>
@@ -7825,6 +8551,12 @@
       roomsOpen = false;
       if (roomsTimer){ clearInterval(roomsTimer); roomsTimer = null; }
     }
+    /* v71: open rooms render as a 2-column grid of glossy cards —
+       host medallion + name on top, occupancy as seat circles
+       (filled gold = taken, hollow = free), a «هدف N» chip when the
+       room payload carries a target, and a wide «انضم» button at the
+       bottom. A FULL room shows «ممتلئة» and no join action. The
+       join itself is the unchanged joinListedRoom() path. */
     function renderRoomsList(rooms){
       var list = $("roomsList"); list.innerHTML = "";
       var status = $("roomsStatus");
@@ -7834,18 +8566,45 @@
       }
       status.textContent = "";
       rooms.forEach(function(r){
-        var row = document.createElement("div");
-        row.className = "lobby-seat";
-        var nm = document.createElement("span");
-        nm.textContent = "غرفة " + (r.host || "…") + " — " + (r.joined || 0) + "/" + (r.size || 0);
-        row.appendChild(nm);
-        var jb = document.createElement("button");
-        jb.type = "button";
-        jb.className = "btn primary join-btn";
-        jb.textContent = "ادخل";
-        jb.addEventListener("click", function(){ joinListedRoom(r.code); });
-        row.appendChild(jb);
-        list.appendChild(row);
+        var joined = r.joined || 0, size = r.size || 0;
+        var full = size > 0 && joined >= size;
+        var card = document.createElement("div");
+        card.className = "room-card" + (full ? " full" : "");
+        var head = document.createElement("div"); head.className = "room-card-head";
+        var av = document.createElement("span"); av.className = "avatar room-host-av";
+        av.textContent = (r.host || "؟").charAt(0);
+        head.appendChild(av);
+        var nm = document.createElement("div"); nm.className = "room-host-name";
+        nm.textContent = "غرفة " + (r.host || "…");
+        head.appendChild(nm);
+        card.appendChild(head);
+        var seats = document.createElement("div"); seats.className = "room-seats";
+        for (var i = 0; i < size; i++){
+          var s = document.createElement("span");
+          s.className = "room-seat-dot" + (i < joined ? " taken" : "");
+          seats.appendChild(s);
+        }
+        var occ = document.createElement("span"); occ.className = "room-occ";
+        occ.textContent = full ? "ممتلئة" : "متوفر " + joined + "/" + size;
+        seats.appendChild(occ);
+        card.appendChild(seats);
+        if (typeof r.target === "number" && r.target > 0){
+          var chip = document.createElement("div"); chip.className = "room-target-chip";
+          chip.textContent = "هدف " + r.target;
+          card.appendChild(chip);
+        }
+        if (full){
+          var ft = document.createElement("div"); ft.className = "room-full-txt"; ft.textContent = "ممتلئة";
+          card.appendChild(ft);
+        } else {
+          var jb = document.createElement("button");
+          jb.type = "button";
+          jb.className = "btn primary room-join";
+          jb.textContent = "انضم";
+          jb.addEventListener("click", function(){ joinListedRoom(r.code); });
+          card.appendChild(jb);
+        }
+        list.appendChild(card);
       });
     }
     function joinListedRoom(code){
@@ -7868,6 +8627,36 @@
       ensureAudio(); playCardSound();
       $("roomsStatus").textContent = "بنحدّث…";
       requestRoomList();
+    });
+
+    /* v71 online hub tabs: the segmented bar lives on the hub AND on
+       the open-rooms screen (the hub's middle tab made visible).
+       Create/code switch the hub's panels in place; the rooms tab
+       rides the existing open-rooms flow (the hidden openRoomsBtn),
+       and from the rooms screen the other two tabs step back through
+       the rooms back button, then switch the hub panel. */
+    function hubShowTab(key){
+      var create = $("hubPanelCreate"), code = $("hubPanelCode");
+      if (create) create.hidden = key !== "create";
+      if (code) code.hidden = key !== "code";
+      document.querySelectorAll(".hub-tab").forEach(function(t){
+        var on = t.getAttribute("data-hubtab") === key;
+        t.classList.toggle("selected", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+    document.querySelectorAll(".hub-tab").forEach(function(t){
+      t.addEventListener("click", function(){
+        ensureAudio(); playCardSound();
+        var key = t.getAttribute("data-hubtab");
+        var inRooms = !!t.closest("#roomsView");
+        if (key === "rooms"){
+          if (!inRooms){ var b = $("openRoomsBtn"); if (b) b.click(); }
+          return;
+        }
+        if (inRooms){ var back = $("roomsBackBtn"); if (back) back.click(); }
+        hubShowTab(key);
+      });
     });
 
     /* ---------- Online table: same seats, state from the server ---------- */
@@ -10178,9 +10967,10 @@
       var st = statsLoad();
       var chips = $("awStats");
       if (chips){
+        // v71: one slim strip of four mini counters.
         chips.innerHTML = [
-          ["الماتشات", st.matches], ["الانتصارات", st.wins], ["أحسن سلسلة", st.bestStreak],
-          ["انتصارات أونلاين", st.onlineWins], ["بصرات المنافسين", st.oppBasras]
+          ["ماتشات", st.matches], ["انتصارات", st.wins],
+          ["خسارات", Math.max(0, st.matches - st.wins)], ["الليفل", levelOf(st.matches)]
         ].map(function(c){ return "<div class='aw-chip'><b>" + c[1] + "</b><span>" + c[0] + "</span></div>"; }).join("");
       }
       var list = $("awList");
@@ -10197,7 +10987,33 @@
             "<div class='aw-bar'><span class='aw-bar-fill' style='width:" + pct + "%'></span><span class='aw-bar-txt'>" + cur + " / " + a.target + "</span></div>" +
             (un ? "<div class='aw-date'>اتفتحت في " + awardDateText(st.unlocked[a.id]) + "</div>" : "") +
           "</div></div>";
-      }).join("");
+      }).join("") +
+      "<div class='aw-card soon'><div class='aw-ico' aria-hidden='true'>✨</div><div class='aw-main'>" +
+        "<div class='aw-name'>قريباً…</div><div class='aw-desc'>جوائز وتصميمات حصرية جديدة جاية في الطريق</div>" +
+      "</div></div>";
+      // v71: the two exclusive designs (the win-locked table + cards)
+      // as showcase cards — previews from the real theme swatches,
+      // lock + progress exactly as themeLocked() computes them today.
+      var sc = $("awShowcase");
+      if (sc){
+        var tEnt = null, cEnt = null;
+        TABLE_THEMES.forEach(function(x){ if (x.id === "t11") tEnt = x; });
+        CARD_THEMES.forEach(function(x){ if (x.id === "c11") cEnt = x; });
+        function showCard(kind, entry, target){
+          if (!entry) return "";
+          var locked = themeLocked(entry);
+          var cur = Math.min(st.wins, target);
+          var pct = Math.round((cur / target) * 100);
+          var prev = kind === "table" ? "<span class='sw-table tt-11'></span>" : miniPairHTML("ct-11");
+          return "<div class='aw-show-card " + (locked ? "locked" : "unlocked") + "'>" +
+            "<div class='aw-show-prev'>" + prev + "</div>" +
+            "<div class='aw-show-name'>" + (kind === "table" ? "طاولة حصرية" : "ورق حصري") + " — " + entry.name + "</div>" +
+            "<div class='aw-show-cond'>" + (locked ? "🔒 تفتح عند " + target + " فوز" : "مفتوحة ✓ اخترها من الإعدادات") + "</div>" +
+            "<div class='aw-bar'><span class='aw-bar-fill' style='width:" + pct + "%'></span><span class='aw-bar-txt'>" + cur + " / " + target + "</span></div>" +
+          "</div>";
+        }
+        sc.innerHTML = showCard("table", tEnt, 50) + showCard("cards", cEnt, 25);
+      }
     }
     $("prizesBackBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); $("prizesOverlay").classList.remove("show"); });
     $("prizesOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
@@ -10873,6 +11689,68 @@
       bar.style.cursor = "pointer";
       bar.onclick = function(){ plOpen({ uid: me.uid, name: me.name, avatar: me.avatar, photoUrl: me.photoUrl }); };
     }
+    /* The metric cell for the current tab — same numbers lbRowEl
+       prints, shared with the podium steps. */
+    function lbMetricHTML(e){
+      if (lbTab === "wins") return "<b>" + e.wins + "</b><span>فوز</span>";
+      if (lbTab === "level") return "<b>" + e.level + "</b><span>ليفل</span>";
+      if (lbTab === "rate") return "<b>" + Math.round(e.rate * 100) + "%</b><span>نسبة فوز</span>";
+      return "<b>" + e.points + "</b><span>نقطة</span>";
+    }
+    /* v71 podium: the top three of the CURRENT tab's sorted rows on
+       three steps — #1 raised and glowing in the centre with the
+       crown, #2/#3 flanking lower; a step with nobody on it yet
+       shows the empty state. Tapping a step opens the player sheet,
+       exactly like tapping his row. */
+    function lbPaintPodium(sorted){
+      var pod = $("lbPodium");
+      if (!pod) return;
+      pod.innerHTML = "";
+      [1, 0, 2].forEach(function(idx){
+        var rank = idx + 1;
+        var e = (sorted && sorted[idx]) ? sorted[idx] : null;
+        var step = document.createElement("div");
+        step.className = "pod-step pod-" + rank + (e ? "" : " empty") + (e && e.uid === lbMyUid() ? " me" : "");
+        if (!e){
+          step.innerHTML = "<div class='pod-avw'><span class='avatar pod-av'>؟</span></div>" +
+            "<div class='pod-name'>فارغ — قريباً</div>" +
+            "<div class='pod-block'><span>" + rank + "</span></div>";
+          pod.appendChild(step);
+          return;
+        }
+        var avw = document.createElement("div"); avw.className = "pod-avw";
+        if (rank === 1){
+          var cr = document.createElement("div"); cr.className = "pod-crown"; cr.setAttribute("aria-hidden", "true"); cr.textContent = "👑";
+          avw.appendChild(cr);
+        }
+        var av = document.createElement("span"); av.className = "avatar pod-av";
+        paintAvatarEx(av, e.avatar, e.photoUrl, (e.name || "؟").charAt(0));
+        avw.appendChild(av);
+        kingMark(av, e.uid, e.username || null);
+        step.appendChild(avw);
+        var nm = document.createElement("div"); nm.className = "pod-name";
+        nm.innerHTML = "<span class='nm'>" + escHtml(e.name) + "</span>";
+        step.appendChild(nm);
+        if (lbKingUid && e.uid === lbKingUid){
+          var kg = document.createElement("div"); kg.className = "pod-king"; kg.textContent = "ملك الخسرانة 👑";
+          step.appendChild(kg);
+        }
+        var meta = document.createElement("div"); meta.className = "pod-meta";
+        meta.innerHTML = "<span class='lvl-badge'>ليفل <b>" + e.level + "</b></span>";
+        step.appendChild(meta);
+        var mt = document.createElement("div"); mt.className = "pod-metric";
+        mt.innerHTML = lbMetricHTML(e);
+        step.appendChild(mt);
+        var sub = document.createElement("div"); sub.className = "pod-sub";
+        sub.textContent = "كسب " + e.wins + " · خسر " + e.losses + " · لعب " + e.played;
+        step.appendChild(sub);
+        var blk = document.createElement("div"); blk.className = "pod-block";
+        blk.innerHTML = "<span>" + rank + "</span>";
+        step.appendChild(blk);
+        step.addEventListener("click", function(){ plOpen({ uid: e.uid, name: e.name, avatar: e.avatar, photoUrl: e.photoUrl }); });
+        pod.appendChild(step);
+      });
+    }
     function lbRender(){
       var st = $("lbStatus"), list = $("lbList"), note = $("lbNote");
       if (!list) return;
@@ -10885,6 +11763,7 @@
         lbTab === "friends" ? "ترتيبك انت وأصدقاؤك بالنقط" : "";
       if (!lbEntries){
         list.innerHTML = "";
+        lbPaintPodium([]);
         st.textContent = "مش قادر أحمّل الليدربورد — اتأكد من النت وافتح الصفحة تاني";
         lbPaintMe();
         return;
@@ -10895,6 +11774,7 @@
         var myUidF = lbMyUid();
         if (!myUidF){
           list.innerHTML = "";
+          lbPaintPodium([]);
           st.textContent = "سجّل دخولك بحساب عشان تشوف ترتيبك بين أصدقائك 👥";
           lbPaintMe();
           return;
@@ -10915,7 +11795,8 @@
       }
       var sorted = lbSortFor(lbTab, rows);
       list.innerHTML = "";
-      sorted.slice(0, 50).forEach(function(e, i){ list.appendChild(lbRowEl(e, i + 1)); });
+      lbPaintPodium(sorted);
+      sorted.slice(3, 50).forEach(function(e, i){ list.appendChild(lbRowEl(e, i + 4)); });
       st.textContent = sorted.length ? "" :
         lbTab === "rate" ? "مفيش لاعب كمّل ٥٠ ماتش لحد دلوقتي — لسان نسبة الفوز بيفتح من ٥٠ ماتش" :
         lbTab === "friends" ? "لسه مفيش ترتيب بينك وبين أصدقائك — العبوا ماتشات عشان تظهروا هنا" :
@@ -11528,10 +12409,10 @@
         res.data.slice(0, 50).forEach(function(m){ list.appendChild(acctMatchEl(m)); });
       }).catch(function(){ st.textContent = "مش قادر أحمّل مبارياتك دلوقتي — اتأكد من النت"; });
     }
-    /* Quick-stats summary over the same history rows — totals, win
-       rate, and the level with its progress bar (same formula as the
-       home screen: a new level every 5 recorded matches). The list
-       below it keeps its exact current shape. */
+    /* Quick-stats summary over the same history rows — v71: ONE hero
+       card with a gold win-rate ring in the middle flanked by the
+       win/loss counters, then the level-progress line (same formula
+       as the home screen: a new level every 5 recorded matches). */
     function acctPaintMatchStats(rows, box){
       if (!box) return;
       var total = rows.length, wins = 0;
@@ -11541,19 +12422,24 @@
       var lvl = 1 + Math.floor(total / 5);
       var pct = Math.round(((total % 5) / 5) * 100);
       var left = 5 - (total % 5);
+      var CIRC = 213.6;   // 2π × r(34) of the ring below
       box.innerHTML =
-        "<div class='mstats'>" +
-        "<div class='mstat'><b>" + total + "</b><span>مباراة</span></div>" +
-        "<div class='mstat'><b>" + wins + "</b><span>فوز 🏆</span></div>" +
-        "<div class='mstat'><b>" + losses + "</b><span>خسارة</span></div>" +
-        "<div class='mstat'><b>" + rate + "%</b><span>نسبة الفوز</span></div>" +
+        "<div class='match-hero'>" +
+          "<div class='mh-side'><b>" + wins + "</b><span>انتصارات 🏆</span></div>" +
+          "<div class='mh-ring' role='img' aria-label='نسبة الفوز " + rate + "%'>" +
+            "<svg viewBox='0 0 84 84' aria-hidden='true'><circle class='mh-ring-bg' cx='42' cy='42' r='34'></circle>" +
+            "<circle class='mh-ring-fg' cx='42' cy='42' r='34' stroke-dasharray='" + CIRC + "' stroke-dashoffset='" + (CIRC * (1 - rate / 100)).toFixed(1) + "'></circle></svg>" +
+            "<div class='mh-ring-txt'><b>" + rate + "%</b><span>نسبة الفوز</span></div>" +
+          "</div>" +
+          "<div class='mh-side'><b>" + losses + "</b><span>خسارات</span></div>" +
+          "<div class='mh-total'>لعب <b>" + total + "</b> " + (total === 1 ? "مباراة" : "مباريات") + " متسجلة</div>" +
         "</div>" +
         "<div class='mlevel'>مستواك الحالي: <b>" + lvl + "</b> — فاضلك <b>" + left + "</b> " + (left === 1 ? "مباراة" : "مباريات") + " وتوصل للمستوى " + (lvl + 1) +
         "<span class='home-progress'><span class='home-progress-fill' style='width:" + pct + "%'></span><span class='home-progress-txt'>" + pct + "%</span></span></div>";
     }
     function acctMatchEl(m){
       var d = document.createElement("div");
-      d.className = "match-item";
+      d.className = "match-item " + (m.result === "win" ? "win" : "loss");
       var win = m.result === "win";
       var when = "";
       try {
@@ -11561,16 +12447,16 @@
         if (!isNaN(dt.getTime())) when = dt.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) + " • " + dt.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
       } catch(e){}
       var players = Array.isArray(m.players) ? m.players : [];
-      var pline = players.map(function(p){
-        return escHtml(p && p.name != null ? p.name : "لاعب") + ": <b>" + (p && typeof p.score === "number" ? p.score : 0) + "</b>";
-      }).join(" • ");
+      var pchips = players.map(function(p){
+        return "<span class='match-chip'>" + escHtml(p && p.name != null ? p.name : "لاعب") + ": <b>" + (p && typeof p.score === "number" ? p.score : 0) + "</b></span>";
+      }).join("");
       d.innerHTML =
-        "<div class='match-top'><span class='match-res " + (win ? "win" : "loss") + "'>" + (win ? "فوز 🏆" : "خسارة") + "</span>" +
-        "<span class='match-mode'>" + (m.mode === "online" ? "أونلاين" : "ضد الكمبيوتر") + "</span>" +
-        "<span class='match-date'>" + escHtml(when) + "</span></div>" +
+        "<span class='match-ribbon " + (win ? "win" : "loss") + "'>" + (win ? "فوز" : "خسارة") + "</span>" +
+        "<div class='match-top'><span class='match-mode'>" + (m.mode === "online" ? "🌐 أونلاين" : "ضد الكمبيوتر") + "</span></div>" +
         "<div class='match-line'>نتيجتي: <b>" + (typeof m.my_score === "number" ? m.my_score : 0) + "</b>" +
         (m.winner_name ? " — الفائز: <b>" + escHtml(m.winner_name) + "</b>" : "") + "</div>" +
-        (pline ? "<div class='match-line'>اللاعبين: " + pline + "</div>" : "");
+        (when ? "<div class='match-date-line'>" + escHtml(when) + "</div>" : "") +
+        (pchips ? "<div class='match-chips'>" + pchips + "</div>" : "");
       return d;
     }
 
@@ -11635,6 +12521,13 @@
       $("acctDispName").textContent = acctProfile.display_name || "لاعب";
       $("acctUserName").textContent = "@" + (acctProfile.username || "");
       $("acctFriendCode").textContent = acctProfile.friend_code || "------";
+      var frCode = $("frMyCode"); if (frCode) frCode.textContent = acctProfile.friend_code || "------";
+      // v71: the calm Google-link status card on the account hero.
+      var gs = $("acctGoogleStatus");
+      if (gs){
+        if (acctIsGoogle()){ gs.hidden = false; gs.textContent = "الحساب مربوط بجوجل • متصل ✓"; }
+        else gs.hidden = true;
+      }
       $("acctLinkBox").hidden = !(acctSession && acctSession.guest);
       acctSetErr("acctLinkErr", "");
       acctRepaintMySeat(); // also paints the profile-card avatar
@@ -11889,6 +12782,25 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fallback);
       else fallback();
     });
+    /* v71: the friends screen's own «كودك» copy button — same code,
+       same clipboard path, feedback on the friends card itself. */
+    $("frCopyCodeBtn").addEventListener("click", function(){
+      var code = acctProfile ? acctProfile.friend_code : "";
+      var note = $("frCopyNote");
+      if (!code || !note) return;
+      function done(){ note.textContent = "اتنسخ ✓ ابعته لصحابك"; }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch(e){ note.textContent = "كودك هو: " + code; }
+        ta.remove();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fallback);
+      else fallback();
+    });
 
     /* ---- Restore the saved session on load (silent; any failure just
        leaves the game signed out, exactly as before accounts existed) ---- */
@@ -12019,6 +12931,26 @@
       $("settingsOverlay").classList.add("show");
     }
     function closeSettings(){ $("settingsOverlay").classList.remove("show"); }
+    /* v71 dashboard tiles: each tile expands its section panel under
+       the showcase (accordion — one panel at a time); tapping the
+       open tile again folds it back. Pure presentation: every panel
+       control keeps its own wiring. */
+    document.querySelectorAll(".set-tile").forEach(function(t){
+      t.addEventListener("click", function(){
+        ensureAudio(); playCardSound();
+        var key = t.getAttribute("data-settile");
+        var panel = document.querySelector(".set-panel[data-setpanel='" + key + "']");
+        if (!panel) return;
+        var wasOpen = !panel.hidden;
+        document.querySelectorAll(".set-panel").forEach(function(p){ p.hidden = true; });
+        document.querySelectorAll(".set-tile").forEach(function(x){ x.classList.remove("active"); x.setAttribute("aria-expanded", "false"); });
+        if (!wasOpen){
+          panel.hidden = false;
+          t.classList.add("active"); t.setAttribute("aria-expanded", "true");
+          try { panel.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch(e){}
+        }
+      });
+    });
     $("settingsBackBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); closeSettings(); });
     $("settingsOverlay").addEventListener("click", function(e){ if (e.target === this) closeSettings(); });
     $("setAcctBtn").addEventListener("click", function(){
@@ -12080,7 +13012,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 70;
+    var APP_VERSION = 71;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -12093,6 +13025,10 @@
       if (hint) hint.textContent = "دوس «تحقق» عشان تشوف لو في إصدار أجدد من " + APP_VERSION;
       var okVer = $("updOkVer");
       if (okVer) okVer.textContent = "إصدارك الحالي: " + APP_VERSION;
+      var spVer = $("splashVer");
+      if (spVer) spVer.textContent = "الإصدار " + APP_VERSION;
+      var enVer = $("entryVer");
+      if (enVer) enVer.textContent = "الإصدار " + APP_VERSION;
     })();
     var UPDATE_INFO_URL = "https://ekaa2010.github.io/khasrana/version.json";
     var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
@@ -12953,9 +13889,30 @@
         act.appendChild(acc); act.appendChild(dec);
         rq.appendChild(frRowEl(r.profile, act));
       });
+      var rb = $("frReqBadge");
+      if (rb){ rb.textContent = frRequests.length; rb.hidden = !frRequests.length; }
       var fl = $("frList"); fl.innerHTML = "";
       frFriends.forEach(function(f){
         var act = document.createElement("div"); act.className = "fr-act";
+        // v71: the gold «العب» invite button at the row end — while I
+        // sit in a room lobby it sends the room invite through the
+        // exact same rtSendInvite path as the lobby picker; anywhere
+        // else it points the player at making a room first.
+        var play = document.createElement("button");
+        play.type = "button"; play.className = "btn primary fr-play-btn"; play.textContent = "العب";
+        (function(fid, btn){
+          btn.addEventListener("click", function(){
+            ensureAudio(); playCardSound();
+            if (roomCode && typeof rtSendInvite === "function"){
+              btn.disabled = true; btn.textContent = "بيتبعت…";
+              frInvitedSent[fid] = true;
+              rtSendInvite(fid, btn);
+            } else {
+              showAwardToast("اعمل غرفة أونلاين الأول، وبعدين ادعُ صاحبك من هنا 🎮");
+            }
+          });
+        })(f.profile.id, play);
+        act.appendChild(play);
         var del = document.createElement("button");
         del.type = "button"; del.className = "btn"; del.textContent = "حذف";
         del.addEventListener("click", function(){ frRemove(f.rowId, del); });
