@@ -1,10 +1,9 @@
 {
-  "version": 59,
-  "changelog": [
-    "جديد: لمعة ذهبية خفيفة بتعدّي على ضهر الكروت كل كام ثانية — لمسة فخامة على الترابيزة"
-  ],
+  "version": 60,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 591160,
-  "apkSha256": "798a8aeeace4184311149989800f41ed439a8913fb67f9cd9f36c81b438f13b6"
+  "apkBytes": 595256,
+  "apkSha256": "d491575f2499cf631a784fe99c8482a1387b03cc92fcee1c4d1035d2106683ef",
+  "changelog": "ستايل كامل جديد: «الفرعوني» 👑 ترابيزة لازوردية بحافة هيروغليفية دهبية، ضهر كارت بجعران وعين حورس، وأزرار خراطيش دهب — مجاني لكل اللاعبين، اختاره من قائمة الستايلات",
+  "notes": "ستايل الفرعوني الجديد"
 }
