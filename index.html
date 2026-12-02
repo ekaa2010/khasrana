@@ -7905,10 +7905,18 @@
          verbatim (glossy tiles, double-frame pick, big ✓) */
       #menuPanel .theme-opt{
         background:linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.02) 55%, rgba(0,0,0,.26));
-        border:1.5px solid var(--panel-line); border-radius:14px;
+        border:1.5px solid rgba(255,255,255,.17); border-radius:14px;
         box-shadow:inset 0 1px 0 rgba(255,255,255,.11), 0 5px 12px rgba(0,0,0,.38);
         padding:9px 4px 8px;
       }
+      /* v76: the menu's picker grids take the Settings repair verbatim —
+         three roomier columns on shrinkable tracks, tiles allowed to
+         shrink with them. The v75 --cw:44 mini-pair previews in the old
+         five-column grid forced every track to its min-content (~91px),
+         so the grid needed ~487px inside a 390px screen: the last
+         columns slid off the edge and the page scrolled sideways. */
+      #menuPanel .theme-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+      #menuPanel .theme-opt{ min-width:0; }
       #menuPanel .theme-opt.selected{
         border-color:var(--gold-2);
         background:linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.03) 55%, rgba(0,0,0,.20));
@@ -7968,18 +7976,18 @@
       html[data-app="a16"] #menuPanel details.rules summary::before{ content:"❀"; color:#eed284; font-size:11px; margin-inline-end:7px; }
       /* The v74 four: their shipped native forms, extended onto the
          menu's own surfaces (buttons, pickers, frames) */
-      html[data-app="a17"] #menuPanel .btn, html[data-app="a17"] #menuPanel .theme-opt, html[data-app="a17"] #menuPanel .score-chip{
+      html[data-app="a17"] #menuPanel .btn, html[data-app="a17"] #menuPanel .score-chip{
         border-radius:999px;
         box-shadow:inset 0 2px 3px rgba(255,255,255,.40), inset 0 -3px 6px rgba(90,4,36,.35), inset 0 0 0 1px rgba(238,214,136,.35), 0 4px 12px rgba(0,0,0,.4);
       }
       html[data-app="a17"] #menuPanel details.rules summary::before{ content:"♥"; color:#ff9ec2; font-size:11px; margin-inline-end:7px; }
-      html[data-app="a18"] #menuPanel .btn, html[data-app="a18"] #menuPanel .theme-opt, html[data-app="a18"] #menuPanel .score-chip,
+      html[data-app="a18"] #menuPanel .btn, html[data-app="a18"] #menuPanel .score-chip,
       html[data-app="a18"] #menuPanel .mp-stats, html[data-app="a18"] #menuPanel .log, html[data-app="a18"] #menuPanel details.rules{
         outline:1.5px dashed rgba(250,236,200,.5); outline-offset:-5px;
       }
-      html[data-app="a18"] #menuPanel .btn, html[data-app="a18"] #menuPanel .theme-opt{ border-radius:12px; }
+      html[data-app="a18"] #menuPanel .btn{ border-radius:12px; }
       html[data-app="a18"] #menuPanel details.rules summary::before{ content:"◆"; color:#7fd4de; font-size:10px; margin-inline-end:7px; }
-      html[data-app="a19"] #menuPanel .btn, html[data-app="a19"] #menuPanel .theme-opt, html[data-app="a19"] #menuPanel .score-chip{
+      html[data-app="a19"] #menuPanel .btn, html[data-app="a19"] #menuPanel .score-chip{
         border-radius:16px;
         box-shadow:inset 0 0 0 1.5px rgba(246,227,215,.55), inset 0 0 0 3.5px rgba(52,16,46,.55), inset 0 1px 2px rgba(255,255,255,.35), 0 4px 12px rgba(0,0,0,.45);
       }
@@ -7987,7 +7995,7 @@
         border-radius:16px; box-shadow:inset 0 0 0 1.5px rgba(246,227,215,.3), 0 5px 13px rgba(0,0,0,.4);
       }
       html[data-app="a19"] #menuPanel details.rules summary::before{ content:"♛"; color:#eec0ae; font-size:12px; margin-inline-end:7px; }
-      html[data-app="a20"] #menuPanel .btn, html[data-app="a20"] #menuPanel .theme-opt, html[data-app="a20"] #menuPanel .score-chip{
+      html[data-app="a20"] #menuPanel .btn, html[data-app="a20"] #menuPanel .score-chip{
         border:2.5px solid #0d0d10; border-radius:14px;
         box-shadow:0 0 0 2px #ffffff, 3px 3px 0 rgba(0,0,0,.55);
       }
@@ -7995,6 +8003,47 @@
         border:2.5px solid #0d0d10; border-radius:14px; box-shadow:0 0 0 1.5px #ffffff, 4px 4px 0 rgba(0,0,0,.45);
       }
       html[data-app="a20"] #menuPanel details.rules summary::before{ content:"★"; color:#ffd21f; font-size:11px; margin-inline-end:7px; }
+
+      /* v76: the v74 designs give their PICKER TILES their native forms
+         through ONE rule scoped to both picker surfaces (Settings page
+         and in-match menu alike), so the two can never drift apart
+         again. a17 candy gloss, a18 stitched kilim outline, a19 pearl
+         rings, a20 the full street sticker: thick black outline, white
+         ring, hard offset shadow, a graffiti star pinned on the corner
+         and a slight alternating tilt. Selected tiles keep a clear
+         gold signal inside each form. */
+      html[data-app="a17"] #settingsOverlay .theme-opt, html[data-app="a17"] #menuPanel .theme-opt{
+        border-radius:999px;
+        box-shadow:inset 0 2px 3px rgba(255,255,255,.40), inset 0 -3px 6px rgba(90,4,36,.35), inset 0 0 0 1px rgba(238,214,136,.35), 0 4px 12px rgba(0,0,0,.4);
+      }
+      html[data-app="a17"] #settingsOverlay .theme-opt.selected, html[data-app="a17"] #menuPanel .theme-opt.selected{
+        box-shadow:inset 0 2px 3px rgba(255,255,255,.40), inset 0 -3px 6px rgba(90,4,36,.35), inset 0 0 0 1px rgba(238,214,136,.35), 0 0 0 2px var(--gold), 0 9px 20px rgba(0,0,0,.5);
+      }
+      html[data-app="a18"] #settingsOverlay .theme-opt, html[data-app="a18"] #menuPanel .theme-opt{
+        border-radius:12px; outline:1.5px dashed rgba(250,236,200,.5); outline-offset:-5px;
+      }
+      html[data-app="a19"] #settingsOverlay .theme-opt, html[data-app="a19"] #menuPanel .theme-opt{
+        border-radius:16px;
+        box-shadow:inset 0 0 0 1.5px rgba(246,227,215,.55), inset 0 0 0 3.5px rgba(52,16,46,.55), inset 0 1px 2px rgba(255,255,255,.35), 0 4px 12px rgba(0,0,0,.45);
+      }
+      html[data-app="a19"] #settingsOverlay .theme-opt.selected, html[data-app="a19"] #menuPanel .theme-opt.selected{
+        box-shadow:inset 0 0 0 1.5px rgba(246,227,215,.55), inset 0 0 0 3.5px rgba(52,16,46,.55), inset 0 1px 2px rgba(255,255,255,.35), 0 0 0 2px var(--gold), 0 9px 20px rgba(0,0,0,.5);
+      }
+      html[data-app="a20"] #settingsOverlay .theme-opt, html[data-app="a20"] #menuPanel .theme-opt{
+        border:2.5px solid #0d0d10; border-radius:14px;
+        box-shadow:0 0 0 2px #ffffff, 3px 3px 0 rgba(0,0,0,.55);
+      }
+      html[data-app="a20"] #settingsOverlay .theme-opt:nth-child(odd), html[data-app="a20"] #menuPanel .theme-opt:nth-child(odd){ transform:rotate(-1deg); }
+      html[data-app="a20"] #settingsOverlay .theme-opt:nth-child(even), html[data-app="a20"] #menuPanel .theme-opt:nth-child(even){ transform:rotate(.8deg); }
+      html[data-app="a20"] #settingsOverlay .theme-opt::before, html[data-app="a20"] #menuPanel .theme-opt::before{
+        content:"★"; position:absolute; top:-9px; inset-inline-start:-5px; z-index:2;
+        font-size:14px; line-height:1; color:#ffd21f; pointer-events:none;
+        text-shadow:0 1px 0 #0d0d10, 0 0 7px rgba(255,210,31,.55);
+      }
+      html[data-app="a20"] #settingsOverlay .theme-opt.selected, html[data-app="a20"] #menuPanel .theme-opt.selected{
+        border-color:#0d0d10;
+        box-shadow:0 0 0 2.5px #ffd21f, 0 0 0 5px #0d0d10, 3px 3px 0 rgba(0,0,0,.6), 0 0 16px rgba(255,210,31,.45);
+      }
 
       /* ===== v75 SWEEP — the last old-style surfaces join the system =====
          Variable-driven, so the ACTIVE design wears each one: the
@@ -8033,6 +8082,71 @@
       html[data-app] .lobby-seat.speaking{ box-shadow:0 0 0 2px #43d17c, 0 0 16px rgba(67,209,124,.45); }
 
       /* ===== /FULL APP SKINS (v73 batch 1 + v74 batch 2) ===== */
+
+      /* ---------- v76: interactive tutorial («اتعلّم اللعب») ----------
+         A coach layer over the REAL table: the layer itself never
+         intercepts touches (the learner plays the actual hand/floor
+         cards through it); only the top bar, the coach bubble and the
+         lesson-7 scoreboard take pointer events. Everything rides the
+         app variables, so the active design skins the tutorial like
+         every other surface. */
+      #tutLayer{ position:fixed; inset:0; z-index:65; pointer-events:none; }
+      #tutLayer[hidden]{ display:none; }
+      .tut-top{
+        position:absolute; top:calc(8px + env(safe-area-inset-top)); inset-inline:10px;
+        display:flex; align-items:center; justify-content:space-between; gap:10px;
+      }
+      .tut-dots{ display:flex; gap:6px; align-items:center; padding-inline-start:4px; }
+      .tut-dot{ width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.35); }
+      .tut-dot.done{ background:var(--gold); border-color:var(--gold-2); }
+      .tut-dot.now{ background:var(--gold-2); border-color:#fff3c4; box-shadow:0 0 9px rgba(232,207,122,.85); transform:scale(1.3); }
+      .tut-top-btns{ display:flex; gap:8px; pointer-events:auto; }
+      .tut-chip-btn{
+        font-family:inherit; cursor:pointer; font-weight:800; font-size:13px; color:var(--cream);
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        border:1.5px solid var(--panel-line); border-radius:999px; padding:7px 15px; min-height:37px;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 5px 13px rgba(0,0,0,.4);
+      }
+      .tut-chip-btn.danger{ color:#ffb4a2; }
+      .tut-chip-btn:active{ transform:scale(.96); }
+      .tut-coach{
+        position:absolute; inset-inline:12px; top:calc(54px + env(safe-area-inset-top));
+        pointer-events:auto;
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 14px 34px rgba(0,0,0,.55);
+        padding:10px 14px 12px;
+      }
+      .tut-coach-head{ display:flex; align-items:center; gap:8px; font-weight:900; color:var(--gold-2); font-size:13.5px; margin-bottom:3px; }
+      .tut-coach-face{ font-size:19px; line-height:1; }
+      .tut-coach-text{ margin:0; font-size:14.5px; line-height:1.75; font-weight:700; color:#eef2ee; }
+      .tut-coach-actions{ display:flex; margin-top:9px; }
+      .tut-coach-actions .btn{ min-height:41px; padding:6px 24px; font-size:14.5px; }
+      .tut-coach-actions .btn[hidden]{ display:none; }
+      .card.tut-hl{
+        box-shadow:0 0 0 2.5px var(--gold-2), 0 0 17px rgba(232,207,122,.8) !important;
+        animation:tutPulse 1s ease-in-out infinite;
+      }
+      @keyframes tutPulse{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.25); } }
+      @media (prefers-reduced-motion: reduce){ .card.tut-hl{ animation:none; } }
+      body.tut-on .menu-btn{ visibility:hidden; }
+      body.tut-on #suggestBtn{ display:none !important; }
+      .tut-score{
+        position:absolute; inset-inline:14px; top:30%;
+        pointer-events:auto;
+        background:var(--ui-pattern), linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+        border:1.5px solid var(--panel-line); border-radius:var(--panel-radius);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 16px 38px rgba(0,0,0,.6);
+        padding:14px 14px 12px;
+      }
+      .tut-score[hidden]{ display:none; }
+      .tut-score-title{ text-align:center; font-weight:900; color:var(--gold-2); font-size:15.5px; margin-bottom:9px; }
+      .tut-score table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+      .tut-score th, .tut-score td{ padding:7px 6px; text-align:center; font-weight:700; border-bottom:1px solid rgba(255,255,255,.09); }
+      .tut-score th{ color:var(--gold-2); font-size:12.5px; }
+      .tut-score [data-hl]{ opacity:.4; transition:opacity .25s, background .25s; }
+      .tut-score [data-hl].hl{ opacity:1; background:rgba(201,162,39,.15); }
+      .tut-score-note{ margin:10px 0 0; font-size:13.5px; font-weight:800; line-height:1.8; color:var(--gold-3); padding:7px 9px; border-radius:8px; }
     </style>
     <script>
       /* Apply the saved appearance (table + card themes) before first paint,
@@ -8351,6 +8465,10 @@
                 <button class="home-sub-btn" id="homeRulesBtn" type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9L19 7.5v13H6z"/><path d="M14.5 3.5v4.5H19"/><path d="M9 12h6M9 15.5h6"/></svg>
                   <span>قواعد اللعبة</span>
+                </button>
+                <button class="home-sub-btn" id="homeTutorialBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5L21 9l-9 4.5L3 9z"/><path d="M6.5 11.2V16c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4.8"/><path d="M21 9v5"/></svg>
+                  <span>اتعلّم اللعب</span>
                 </button>
               </div>
 
@@ -8780,6 +8898,62 @@
          module flies dragons / waves / tomatoes… between the seats
          inside it, using the seats' real on-screen positions. -->
     <div id="fxLayer" aria-hidden="true"></div>
+
+    <!-- ============ v76: interactive tutorial («اتعلّم اللعب») ============
+         A coach layer over the REAL practice table (the engine deals
+         rigged lesson states into the same stage). The layer never
+         intercepts table touches; only its own bars take taps. -->
+    <div id="tutLayer" hidden>
+      <div class="tut-top">
+        <div class="tut-dots" id="tutDots" aria-hidden="true"></div>
+        <div class="tut-top-btns">
+          <button class="tut-chip-btn" id="tutSkipBtn" type="button">تخطي</button>
+          <button class="tut-chip-btn danger" id="tutExitBtn" type="button">خروج</button>
+        </div>
+      </div>
+      <div class="tut-coach" id="tutCoach">
+        <div class="tut-coach-head"><span class="tut-coach-face" aria-hidden="true">🐸</span><span>المدرب بيقولك</span></div>
+        <p class="tut-coach-text" id="tutCoachText"></p>
+        <div class="tut-coach-actions">
+          <button class="btn primary" id="tutNextBtn" type="button" hidden>فهمت</button>
+        </div>
+      </div>
+      <div class="tut-score" id="tutScore" hidden>
+        <div class="tut-score-title">نتيجة جولة خلصانة — مثال حي</div>
+        <table aria-label="مثال على تسجيل جولة">
+          <tr><th></th><th>أنت</th><th>الكمبيوتر</th></tr>
+          <tr data-hl="1"><td>البصرات</td><td>١ بصرة = ١٠</td><td>٢ بصرة = ٢٠</td></tr>
+          <tr data-hl="3"><td>أكتر ورق</td><td>١٤ ورقة — الأكتر +٣٠</td><td>٩ ورقات</td></tr>
+          <tr data-hl="4"><td>خسارة الجولة</td><td>٤٠</td><td>٢٠</td></tr>
+        </table>
+        <p class="tut-score-note" data-hl="2">⚠ بصرة الجاك: جاك لوحده على الأرض ياخده جاك = ٣٠ خسارة — أتقل بصرة في اللعبة.</p>
+      </div>
+    </div>
+
+    <!-- v76: the first-run welcome offer — shown once to a brand-new
+         player; «ابدأ التعلّم» and «بعدين» both settle it for good
+         (khasrana_tutorial_done), and the home «اتعلّم اللعب» entry
+         stays available forever after. -->
+    <div class="overlay" id="tutOfferOverlay" style="z-index:97">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="اتعلّم اللعب">
+        <div class="m-logo">خسرانة</div>
+        <h2>أهلاً بيك في خسرانة! 👋</h2>
+        <p style="line-height:1.9;font-weight:700">تحب تتعلّم اللعبة في دقيقتين؟ جولة تفاعلية سريعة على طاولة تدريب: هتلعب بإيدك وتفهم البصرة المقلوبة والتسجيل خطوة خطوة.</p>
+        <button class="btn primary" id="tutOfferStart" type="button">ابدأ التعلّم</button>
+        <button class="btn" id="tutOfferLater" type="button">بعدين</button>
+      </div>
+    </div>
+
+    <!-- v76: the tutorial completion moment -->
+    <div class="overlay" id="tutDoneOverlay" style="z-index:97">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="خلصت التعلّم">
+        <div class="m-logo">خسرانة</div>
+        <h2>بقيت جاهز! 🎉</h2>
+        <p id="tutDoneText" style="line-height:1.9;font-weight:700">خلّصت التريلر التعليمي — بقيت فاهم الفكرة المقلوبة والأكلة والبصرة والإجباري والولد والكومي والتسجيل.</p>
+        <button class="btn primary" id="tutDonePlay" type="button">العب بجد</button>
+        <button class="btn" id="tutDoneHome" type="button">الرئيسية</button>
+      </div>
+    </div>
 
     <!-- Menu panel: match score, settings, round stats, log and rules -->
     <div class="page" id="menuPanel">
@@ -10347,7 +10521,12 @@
       return s;
     }
     function aiMove(){
-      if (S.over) return;
+      // v76 guard: never play for a missing state or for the human's
+      // seat — in real games aiMove is only ever scheduled on a
+      // computer turn, so this changes nothing there; it simply makes
+      // a stale bot timer harmless if the state was swapped meanwhile
+      // (the tutorial deals its lesson states into the same S).
+      if (!S || S.over || !S.players.length || S.players[S.turn].human) return;
       var pIdx = S.turn, hand = S.players[pIdx].hand, floor = S.floor;
       // Burned-Komi trap: the CPU must sacrifice a card — ANY card it plays
       // takes the burned Komi as a forced Basra. Everyone but Easy sheds the
@@ -15809,7 +15988,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 75;
+    var APP_VERSION = 76;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -17712,6 +17891,9 @@
         if ($("updatedScreen").classList.contains("show")){ $("updatedStartBtn").click(); return true; }
         if ($("updateOverlay").classList.contains("show")){ $("updLaterBtn").click(); return true; }
         if ($("updOkOverlay").classList.contains("show")){ $("updOkBtn").click(); return true; }
+        if ($("tutDoneOverlay").classList.contains("show")){ $("tutDoneHome").click(); return true; }
+        if ($("tutOfferOverlay").classList.contains("show")){ $("tutOfferLater").click(); return true; }
+        if (typeof tut !== "undefined" && tut && tut.active){ tutExit(); return true; }
         var ib = $("inviteBanner");
         if (ib && !ib.hidden){ frHideInviteBanner(); return true; }
         if ($("settingsOverlay").classList.contains("show")){ closeSettings(); return true; }
@@ -17741,6 +17923,437 @@
       } catch(e){}
       return false;
     };
+
+    /* ================= v76: interactive tutorial («اتعلّم اللعب») =================
+       A scripted practice table that runs on the REAL engine: the same
+       global state S, the same render(), doPlay(), beginTurn(),
+       forcedCards(), captureBasraPts() and aiMove() — no rule is
+       re-implemented here. The tutorial only (a) deals rigged lesson
+       states into S, (b) watches the state change as the learner plays
+       each action himself, and (c) talks through the coach bubble.
+       It never touches real matches or stats: its states carry
+       acctRecorded / awardsRecorded pre-set, so finishRound()'s
+       once-per-match bookkeeping stays silent, it never goes online,
+       and the only storage it ever writes is its own
+       khasrana_tutorial_done flag. The teaching bot is the real AI at
+       «easy», assigned directly so the saved difficulty pick (and its
+       localStorage key) is never touched. */
+    var TUT_KEY = "khasrana_tutorial_done";
+    var tut = { active: false, lesson: 0, phase: "", sub: "", timer: null, snap: null,
+                savedDiff: null, done: false, matchWon: false, round: 0,
+                roundHandled: false, endTicks: 0, retryTicks: 0, burnTicks: 0,
+                scoreStep: 0, lastHintKey: "" };
+    /* All tutorial delays are counted in 150ms poll ticks, never in
+       Date.now() deltas: the poll itself is the clock, so a lesson
+       advances the same way everywhere the page runs. */
+    var tutHl = null;   // {hand:[cardIds]} | {floor:[cardIds]} | {allHand:true}
+
+    function tutC(rank, suit){
+      for (var i = 0; i < CARD_DEFS.length; i++)
+        if (CARD_DEFS[i].rank === rank && CARD_DEFS[i].suit === suit) return CARD_DEFS[i];
+      return null;
+    }
+    function tutSnapshot(){
+      if (!S || !S.players.length) return null;
+      return {
+        myHand: S.players[0].hand.length, myCap: S.players[0].cap.length,
+        myBasraPts: S.players[0].basraPts, floor: S.floor.length,
+        turn: S.turn, busy: !!S.busy, over: !!S.over, trap: komiTrapActive()
+      };
+    }
+    function tutPaintDots(){
+      var d = $("tutDots"); if (!d) return;
+      d.innerHTML = "";
+      for (var i = 1; i <= 8; i++){
+        var s = document.createElement("span");
+        s.className = "tut-dot" + (i < tut.lesson ? " done" : i === tut.lesson ? " now" : "");
+        d.appendChild(s);
+      }
+    }
+    function tutCoach(text, nextLabel){
+      $("tutCoachText").textContent = text;
+      var b = $("tutNextBtn");
+      if (nextLabel){ b.textContent = nextLabel; b.hidden = false; }
+      else b.hidden = true;
+    }
+    function tutPaintHl(){
+      if (!tut.active || !tutHl) return;
+      function mark(sel, id){
+        var el = document.querySelector(sel + " .card[data-id='" + id + "']");
+        if (el) el.classList.add("tut-hl");
+      }
+      if (tutHl.allHand) document.querySelectorAll("#myHand .card").forEach(function(el){ el.classList.add("tut-hl"); });
+      if (tutHl.hand) tutHl.hand.forEach(function(id){ mark("#myHand", id); });
+      if (tutHl.floor) tutHl.floor.forEach(function(id){ mark("#floorCards", id); });
+    }
+    /* Deal a rigged lesson state into the real engine state and paint
+       the real table with it (2-player table, the learner at «me»). */
+    function tutState(o){
+      S = newState();
+      S.target = o.target || 100;
+      S.round = o.round || 1;
+      S.acctRecorded = true; S.awardsRecorded = true;   // the tutorial never writes match stats
+      var used = {};
+      function take(c){ used[c.id] = true; return c; }
+      var floor = (o.floor || []).map(take);
+      var mine = (o.mine || []).map(take);
+      var bot = (o.bot || []).map(take);
+      var deck = [];
+      CARD_DEFS.forEach(function(c){ if (!used[c.id]) deck.push(c); });
+      shuffle(deck);
+      if (o.deckCount != null) deck = deck.slice(0, o.deckCount);
+      S.deck = deck;
+      S.floor = floor;
+      var botAv = AVATARS.map(function(a){ return a.id; }).filter(function(id){ return id !== myAvatar; })[0];
+      S.players = [
+        { name: "أنت", human: true, seat: "me", hand: mine, cap: [], basra: 0, basraPts: 0, total: o.myTotal || 0, avatar: myAvatar },
+        { name: "الكمبيوتر", human: false, seat: "top", hand: bot, cap: [], basra: 0, basraPts: 0, total: o.botTotal || 0, avatar: botAv }
+      ];
+      S.turn = o.turn || 0;
+      S.lastCapturer = -1; S.lastPlayedId = -1;
+      S.seen = {};
+      floor.concat(mine).concat(bot).forEach(markSeen);
+      $("stage").className = "stage p2";
+      $("seat-top").style.display = "";
+      $("seat-left").style.display = "none";
+      $("seat-right").style.display = "none";
+      $("name-me").textContent = "أنت";
+      $("name-top").textContent = "الكمبيوتر";
+      S.players.forEach(function(p){
+        var seatEl = $("seat-" + p.seat);
+        if (seatEl) seatEl.classList.toggle("pl-openable", !p.human);
+        var seatAv = seatEl ? seatEl.querySelector(".avatar") : null;
+        paintAvatarEx(seatAv, p.avatar, p.human ? acctMyPhotoUrl() : null, p.human ? "أنت" : p.name.charAt(0));
+        try {
+          kingMark(seatAv, p.human ? lbMyUid() : null,
+            (p.human && typeof acctProfile !== "undefined" && acctProfile) ? (acctProfile.username || null) : null);
+        } catch(e){}
+      });
+      logs = [];
+      renderLog();
+      hideModal(); hideBanner(); clearSelection();
+      render();
+    }
+
+    function tutLesson(n){
+      tut.lesson = n; tut.phase = "play"; tut.sub = ""; tutHl = null;
+      $("tutScore").hidden = true;
+      tutPaintDots();
+      if (n === 1){
+        tut.phase = "talk";
+        tutCoach("أهلاً بيك في التعلّم! خسرانة دي بصرة مقلوبة: الهدف إنك متاكلش. كل أكلة خسارة، والبصرة مصيبة — والأقل خسارة في الآخر هو الكسبان. هتتعلّم باللعب بإيدك، خطوة خطوة.", "فهمت");
+      } else if (n === 2){
+        tutState({
+          floor: [tutC("5", 0), tutC("3", 1)],
+          mine:  [tutC("2", 3), tutC("9", 2), tutC("Q", 0), tutC("4", 1)],
+          bot:   [tutC("6", 3), tutC("8", 1), tutC("10", 0), tutC("K", 2)]
+        });
+        tutCoach("دورك. الأرض فيها ٥ و٣، وإيدك مفيهاش أي ورقة تقدر تاكلهم. دبل كليك على أي ورقة من إيدك عشان ترميها بأمان.", null);
+        tutHl = { allHand: true };
+        beginTurn();
+      } else if (n === 3){
+        tutState({
+          floor: [tutC("4", 0), tutC("2", 1), tutC("9", 3)],
+          mine:  [tutC("6", 2), tutC("A", 0), tutC("K", 1), tutC("5", 3)],
+          bot:   [tutC("3", 3), tutC("8", 2), tutC("10", 1), tutC("Q", 2)]
+        });
+        tutCoach("على الأرض ٤ و٢ و٩. الـ٤ والـ٢ مجموعهم ٦ — وانت معاك الـ٦! دبل كليك على الـ٦ ♦ وشوف الأكلة بتحصل إزاي.", null);
+        tutHl = { hand: [tutC("6", 2).id], floor: [tutC("4", 0).id, tutC("2", 1).id] };
+        beginTurn();
+      } else if (n === 4){
+        tutState({
+          floor: [tutC("5", 0), tutC("3", 1)],
+          mine:  [tutC("8", 2), tutC("2", 3), tutC("K", 0), tutC("9", 1)],
+          bot:   [tutC("4", 3), tutC("6", 1), tutC("10", 2), tutC("Q", 3)]
+        });
+        tutCoach("الأرض ٥ و٣ — مجموعهم ٨ بالظبط. وانت معاك الـ٨ ♦. دبل كليك عليها وشوف هيحصل إيه لما تلمّ الأرض كلها…", null);
+        tutHl = { hand: [tutC("8", 2).id] };
+        beginTurn();
+      } else if (n === 5){
+        tutState({
+          floor: [tutC("4", 0), tutC("2", 1)],
+          mine:  [tutC("7", 2), tutC("9", 0), tutC("K", 3), tutC("3", 2)],
+          bot:   [tutC("5", 3), tutC("8", 1), tutC("10", 2), tutC("Q", 1)]
+        });
+        tutCoach("الأرض ٤ و٢ (مجموعهم ٦)، وانت معاك الكومي (٧ ♦) — والكومي بيقف مكان أي قيمة، فهو يقدر يلمّ الأرض كلها. لاحظ: ورقك التاني اتقفل ومفيش اختيار. دبل كليك على الكومي.", null);
+        tutHl = { hand: [tutC("7", 2).id] };
+        beginTurn();
+      } else if (n === 6){
+        tut.sub = "jack";
+        tutState({
+          floor: [tutC("9", 0), tutC("K", 1), tutC("2", 3), tutC("5", 2)],
+          mine:  [tutC("J", 3), tutC("3", 0), tutC("A", 1), tutC("8", 2)],
+          bot:   [tutC("4", 1), tutC("6", 3), tutC("10", 0), tutC("Q", 2)]
+        });
+        tutCoach("الولد (الجاك) بيكنس أي أرض يلعب عليها. جرّب بنفسك: دبل كليك على الولد ♣ وخليه يلمّ الأرض دي كلها.", null);
+        tutHl = { hand: [tutC("J", 3).id] };
+        beginTurn();
+      } else if (n === 7){
+        if (S) S.over = true;   // freeze the practice table behind the scoreboard
+        tut.phase = "score";
+        tut.scoreStep = 0;
+        $("tutScore").hidden = false;
+        tutScorePaint();
+        tutCoach("دي نتيجة جولة خلصانة، هنمشي عليها سطر سطر: البصرة العادية = ١٠ خسارة. انت عملت بصرة واحدة (١٠)، والكمبيوتر عمل اتنين (٢٠).", "اللي بعده");
+      } else if (n === 8){
+        tut.round = 1; tut.matchWon = false;
+        tutMatchSetup(1);
+      }
+      tut.snap = tutSnapshot();
+    }
+
+    /* Lesson 6, second beat: the bot is left holding only the Komi on
+       an empty floor, so the real AI burns it in front of the learner
+       and the real burned-Komi trap arms for his next play. */
+    function tutKomiSetup(){
+      tut.sub = "komi"; tut.phase = "burn"; tut.burnTicks = 40; tutHl = null;
+      tutPaintDots();
+      tutState({
+        floor: [],
+        mine:  [tutC("2", 3), tutC("5", 0), tutC("9", 1), tutC("Q", 2)],
+        bot:   [tutC("7", 2)],
+        turn: 1
+      });
+      tutCoach("ركّز مع الكمبيوتر: فضل معاه الكومي بس والأرض فاضية — هيحرقه دلوقتي. شوف هيحصل إيه…", null);
+      tut.snap = tutSnapshot();
+      beginTurn();
+    }
+
+    function tutScorePaint(){
+      var step = tut.scoreStep;
+      document.querySelectorAll("#tutScore [data-hl]").forEach(function(el){
+        el.classList.toggle("hl", +el.getAttribute("data-hl") === step + 1);
+      });
+    }
+    function tutScoreNext(){
+      tut.scoreStep++;
+      if (tut.scoreStep === 1) tutCoach("وفي بصرة تقيلة أوي: لو جاك لوحده على الأرض واتاخد بجاك، دي بصرة بـ٣٠ — أتقل بصرة في اللعبة، خد بالك منها.", "اللي بعده");
+      else if (tut.scoreStep === 2) tutCoach("وفي آخر الجولة: اللي أكل ورق أكتر من كل اللي على الترابيزة ياخد ٣٠ خسارة زيادة. انت أكلت ١٤ ورقة (الأكتر) فخدت الـ٣٠.", "اللي بعده");
+      else if (tut.scoreStep === 3) tutCoach("كده خسارة الجولة: انت ٤٠ والكمبيوتر ٢٠. والهدف: اللي يوصل لهدف الماتش (٥٠ أو ١٠٠ أو ١٥٠ أو ٢٠٠) الأول بيخسر الماتش — الأقل دايماً هو الكسبان.", "يلا نلعب");
+      else { tutLesson(8); return; }
+      tutScorePaint();
+    }
+
+    /* Lesson 8: a short real mini-match on the engine (target 20,
+       a stub deck so a round is a dozen plays), coach hints on the
+       learner's turns, totals carried into a second round if the
+       first one did not reach the target. */
+    function tutMatchSetup(round){
+      var myT = 0, botT = 0;
+      if (round > 1 && S && S.players.length){ myT = S.players[0].total; botT = S.players[1].total; }
+      tutState({
+        target: 20, round: round, deckCount: 4,
+        floor: [tutC("2", 2), tutC("5", 3), tutC("8", 1), tutC("Q", 0)],
+        mine:  [tutC("4", 3), tutC("7", 0), tutC("9", 1), tutC("J", 2)],
+        bot:   [tutC("3", 0), tutC("6", 2), tutC("10", 3), tutC("A", 1)],
+        turn: round === 1 ? 0 : 1, myTotal: myT, botTotal: botT
+      });
+      tut.phase = "match"; tut.roundHandled = false; tut.lastHintKey = "";
+      tutCoach(round === 1
+        ? "الماتش التدريبي: انت ضد الكمبيوتر، واللي يوصل ٢٠ خسارة الأول يخسر الماتش. العب عادي بإيدك — وهرشدك على خفيف وانت بتلعب."
+        : "جولة تانية في الماتش التدريبي — النقط بتتراكم، واللي يوصل ٢٠ الأول يخسر. كمّل بنفس الطريقة!", null);
+      tut.snap = tutSnapshot();
+      beginTurn();
+    }
+    function tutMatchHint(){
+      if (!S || !S.players.length || S.turn !== 0 || S.over) return;
+      var hand = S.players[0].hand, key = "", text = "";
+      if (komiTrapActive()){
+        key = "trap"; text = "🔥 الكومي محروق على الأرض! أي ورقة تلعبها هتاخده بصرة — ضحّي بأرخص ورقة عندك.";
+      } else if (forcedCards(hand, S.floor).length){
+        key = "forced"; text = "عندك بصرة إجباري: الورقة المضيئة بالأحمر لازم تتلعب — ورقك التاني مقفول.";
+      } else if (S.floor.length && isBasraAble(S.floor)){
+        key = "able"; text = "خد بالك: الأرض دي بصرة جاهزة للي معاه ورقتها أو الكومي — ما تكمّلهاش بإيدك.";
+      } else if (hand.some(function(c){ var s = suggestCapture(c, S.floor); return s && s.length; })){
+        key = "cap"; text = "عندك أكلة ممكنة — فكّر قبل ما تلعب: كل ورقة هتاكلها بتتعد عليك في الآخر.";
+      } else {
+        key = "safe"; text = "دورك: العب ورقة بأمان — رمّي من غير ما تاكل على قد ما تقدر.";
+      }
+      if (key && key !== tut.lastHintKey){ tut.lastHintKey = key; tutCoach(text, null); }
+    }
+
+    function tutTick(){
+      if (!tut.active) return;
+      tutPaintHl();
+      var cur = tutSnapshot();
+      if (!cur || !tut.snap){ tut.snap = cur; return; }
+      var prev = tut.snap;
+      var played = cur.myHand < prev.myHand;   // the learner just played a card himself
+      if (tut.lesson === 2 && tut.phase === "play" && played){
+        tut.phase = "praise"; tutHl = null;
+        tutCoach("كده رميت من غير ما تاكل — دي اللعبة الصح. الشطارة في خسرانة إنك تفضل ترمي بأمان على قد ما تقدر.", "اللي بعده");
+      }
+      else if (tut.lesson === 3 && tut.phase === "play" && played){
+        if (cur.myCap > prev.myCap){
+          var took = cur.myCap - prev.myCap - 1;
+          tut.phase = "praise"; tutHl = null;
+          tutCoach("أكلت " + took + " ورقة بالـ٦ (٤+٢) وفضلت الـ٩ على الأرض — أكلة عادية، مش بصرة. بس خد بالك: كل ورقة بتاكلها بتتعد عليك في آخر الجولة.", "اللي بعده");
+        } else {
+          tut.phase = "waitcycle"; tut.retryTicks = 10;
+          tutCoach("دي كانت رمية مش أكلة. ركّز: الـ٤ والـ٢ على الأرض مجموعهم ٦، وانت معاك الـ٦ ♦. استنى الكمبيوتر يلعب وهنعيد المحاولة.", null);
+        }
+      }
+      else if (tut.lesson === 3 && tut.phase === "waitcycle"){
+        if (tut.retryTicks > 0) tut.retryTicks--;
+        if (tut.retryTicks <= 0 && cur.turn === 0 && !cur.busy) tutLesson(3);
+      }
+      else if (tut.lesson === 4 && tut.phase === "play" && played && cur.myBasraPts > prev.myBasraPts){
+        tut.phase = "praise"; tutHl = null;
+        tutCoach("💥 كده عملت بصرة! لمّيت الأرض كلها بالـ٨ — ١٠ نقط خسارة عليك، والضفدع الأمير طلع يزعّق «ابلع!». البصرة متتعملش إلا مضطر.", "اللي بعده");
+      }
+      else if (tut.lesson === 5 && tut.phase === "play" && played && cur.myBasraPts > prev.myBasraPts){
+        tut.phase = "praise"; tutHl = null;
+        tutCoach("شفت؟ ماكانش عندك اختيار — الكومي كان لازم يتلعب والبصرة اتلبست. دي اسمها «بصرة إجباري»: لما معاك الكارت اللي ياخد كله، ورقك بيقفل ولازم تلعبه.", "اللي بعده");
+      }
+      else if (tut.lesson === 6 && tut.sub === "jack" && tut.phase === "play" && played){
+        if (cur.myCap > prev.myCap && cur.myBasraPts === prev.myBasraPts){
+          tut.phase = "praise"; tutHl = null;
+          tutCoach("تمام! الولد لمّ الأرض كلها ودي أكلة عادية بصفر — مش بصرة. الولد بيبقى بصرة بس لو خد ولد لوحده على الأرض (بـ٣٠!). دلوقتي شوف الكومي بيعمل إيه.", "اللي بعده");
+        } else if (cur.myCap === prev.myCap){
+          tut.phase = "waitcycle"; tut.retryTicks = 10;
+          tutCoach("دي كانت رمية عادية. المطلوب المرة دي: دبل كليك على الولد نفسه عشان يكنس الأرض. استنى الكمبيوتر يلعب وهنعيد.", null);
+        }
+      }
+      else if (tut.lesson === 6 && tut.phase === "waitcycle"){
+        if (tut.retryTicks > 0) tut.retryTicks--;
+        if (tut.retryTicks <= 0 && cur.turn === 0 && !cur.busy) tutLesson(6);
+      }
+      else if (tut.lesson === 6 && tut.sub === "komi" && tut.phase === "burn"){
+        if (cur.trap && cur.turn === 0){
+          tut.phase = "play";
+          tutHl = { allHand: true };
+          tutCoach("🔥 الكمبيوتر حرق الكومي! الشرط اتقلب: أي ورقة من إيدك تلعبها دلوقتي هتاخد الكومي المحروق وتتحسب بصرة عليك. اختر أرخص ورقة تضحي بيها ودبل كليك عليها.", null);
+        } else if (tut.burnTicks > 0 && --tut.burnTicks <= 0){
+          tutKomiSetup();   // the burn did not land — deal the beat again
+        }
+      }
+      else if (tut.lesson === 6 && tut.sub === "komi" && tut.phase === "play" && played && cur.myBasraPts > prev.myBasraPts){
+        tut.phase = "praise"; tutHl = null;
+        tutCoach("لبست بصرة الكومي المحروق (١٠) — وانت مالكش ذنب غير إنك اللي لعبت بعده. عشان كده الكومي أخطر ورقة في اللعبة: بيجبرك على البصرة، ولو اتحرق بيوقّع اللي بعده.", "اللي بعده");
+      }
+      else if (tut.lesson === 8){
+        if (tut.phase === "match" && cur.turn === 0 && prev.turn !== 0 && !cur.over) tutMatchHint();
+        if (tut.phase === "match" && cur.over && !tut.roundHandled){
+          // The engine's own result dialog gets a moment on screen,
+          // then the tutorial takes over: about 1.5s (10 poll ticks).
+          tut.roundHandled = true; tut.phase = "roundend"; tut.endTicks = 10;
+        } else if (tut.phase === "roundend" && --tut.endTicks <= 0){
+          var myT = S.players[0].total, botT = S.players[1].total;
+          if (Math.max(myT, botT) >= (S.target || 20) || tut.round >= 2){
+            tut.matchWon = myT < botT;
+            tutComplete();
+            return;
+          }
+          tut.round++;
+          tutMatchSetup(tut.round);
+        }
+      }
+      tut.snap = tutSnapshot();
+    }
+
+    function tutStart(){
+      if (tut.active) return;
+      tut.active = true; tut.done = false; tut.matchWon = false;
+      tut.savedDiff = difficulty;
+      difficulty = "easy";   // the teaching bot — assigned directly, the saved pick is untouched
+      $("startMenu").classList.remove("show");
+      $("tutOfferOverlay").classList.remove("show");
+      $("tutLayer").hidden = false;
+      document.body.classList.add("tut-on");
+      hideModal();
+      tut.timer = setInterval(tutTick, 150);
+      tutLesson(1);
+    }
+    function tutTeardown(){
+      if (tut.timer){ clearInterval(tut.timer); tut.timer = null; }
+      tut.active = false;
+      if (tut.savedDiff) difficulty = tut.savedDiff;
+      $("tutLayer").hidden = true;
+      $("tutScore").hidden = true;
+      document.body.classList.remove("tut-on");
+      hideModal(); hideBanner();
+      if (S) S.over = true;   // freeze the practice table behind the home screen
+    }
+    function tutExit(){
+      if (!tut.active) return;
+      tutTeardown();
+      $("startMenu").classList.add("show");
+      showStartHome();
+    }
+    function tutComplete(){
+      if (tut.done) return;
+      tut.done = true;
+      try { lsSet(TUT_KEY, "1"); } catch(e){}
+      if (tut.matchWon && S && S.players.length){
+        $("tutDoneText").textContent = "خلّصت التريلر التعليمي وكسبت الماتش التدريبي كمان (" + S.players[0].total + " مقابل " + S.players[1].total + ")! بقيت فاهم الفكرة المقلوبة والأكلة والبصرة والإجباري والولد والكومي والتسجيل.";
+      } else {
+        $("tutDoneText").textContent = "خلّصت التريلر التعليمي! بقيت فاهم الفكرة المقلوبة والأكلة والبصرة والإجباري والولد والكومي والتسجيل — يلا العب بجد.";
+      }
+      tutTeardown();
+      $("tutDoneOverlay").classList.add("show");
+    }
+    function tutGoHome(){
+      $("tutDoneOverlay").classList.remove("show");
+      $("startMenu").classList.add("show");
+      showStartHome();
+    }
+
+    $("homeTutorialBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); tutStart(); });
+    $("tutNextBtn").addEventListener("click", function(){
+      if (!tut.active) return;
+      ensureAudio(); playCardSound();
+      if (tut.lesson === 1){ tutLesson(2); return; }
+      if (tut.lesson === 7){ tutScoreNext(); return; }
+      if (tut.phase !== "praise") return;
+      if (tut.lesson === 2) tutLesson(3);
+      else if (tut.lesson === 3) tutLesson(4);
+      else if (tut.lesson === 4) tutLesson(5);
+      else if (tut.lesson === 5) tutLesson(6);
+      else if (tut.lesson === 6 && tut.sub === "jack") tutKomiSetup();
+      else if (tut.lesson === 6 && tut.sub === "komi") tutLesson(7);
+    });
+    $("tutSkipBtn").addEventListener("click", function(){
+      if (!tut.active) return;
+      ensureAudio(); playCardSound();
+      if (tut.lesson >= 8){ tutComplete(); return; }
+      tutLesson(tut.lesson + 1);
+    });
+    $("tutExitBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); tutExit(); });
+    $("tutOfferStart").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      try { lsSet(TUT_KEY, "1"); } catch(e){}
+      $("tutOfferOverlay").classList.remove("show");
+      tutStart();
+    });
+    $("tutOfferLater").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      try { lsSet(TUT_KEY, "1"); } catch(e){}
+      $("tutOfferOverlay").classList.remove("show");
+    });
+    $("tutDonePlay").addEventListener("click", function(){ ensureAudio(); playCardSound(); tutGoHome(); });
+    $("tutDoneHome").addEventListener("click", function(){ ensureAudio(); playCardSound(); tutGoHome(); });
+
+    /* First-run welcome offer: poll briefly after boot until the home
+       screen is up with nothing over it, then offer the tutorial once.
+       Settling the offer (either button) or finishing the tutorial
+       writes khasrana_tutorial_done, and it never appears again. */
+    (function(){
+      var tries = 0;
+      var iv = setInterval(function(){
+        tries++;
+        var settled = false;
+        try { settled = !!lsGet(TUT_KEY); } catch(e){}
+        if (settled || tries > 30 || tut.active || $("tutOfferOverlay").classList.contains("show")){ clearInterval(iv); return; }
+        var sm = $("startMenu");
+        if (!sm || !sm.classList.contains("show") || $("startHome").hidden) return;
+        if ($("updateOverlay").classList.contains("show") || $("updOkOverlay").classList.contains("show") || $("overlay").classList.contains("show")) return;
+        var ps = $("updProgressScreen"), us = $("updatedScreen");
+        if ((ps && ps.classList.contains("show")) || (us && us.classList.contains("show"))) return;
+        if (document.querySelector(".page.show")) return;
+        $("tutOfferOverlay").classList.add("show");
+        clearInterval(iv);
+      }, 700);
+    })();
 
     /* ================= Go =================
        A default 2-player / hard game is dealt behind the start menu so the
