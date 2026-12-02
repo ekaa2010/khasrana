@@ -43,9 +43,9 @@
            border width + style, the card corner factor, the felt
            corner radius, an extra felt pattern layer and a big faint
            felt ornament glyph. The defaults below reproduce the look
-           the game has always had EXACTLY; only the three exclusive
-           rank themes (a10–a12 / t15–t17 / c15–c17) override them, so
-           every existing theme keeps rendering identically. ===== */
+           the game has always had EXACTLY; only the Pharaonic set
+           (a13 / t18 / c18) overrides them, so every other theme keeps
+           rendering identically. ===== */
         --btn-radius:999px;
         --panel-radius:20px;
         --panel-border-w:2px;
@@ -339,8 +339,8 @@
       }
       /* The theme's felt ornament (v42): one huge, very faint glyph
          printed in the middle of the felt — empty for every classic
-         theme, a crown / star / crossed swords for the exclusive
-         rank themes. Sits under the floor cards like the felt logos. */
+         theme, an ankh for the Pharaonic theme. Sits under the floor
+         cards like the felt logos. */
       .felt::after{
         content:var(--felt-ornament); position:absolute; inset:0; z-index:0;
         display:flex; align-items:center; justify-content:center;
@@ -937,33 +937,10 @@
       html[data-table="t6"], .tt-6{ --felt-a:#7a4a2a; --felt-b:#5a3420; --felt-c:#3d2313; --felt-d:#2a170b; --edge-a:#4e2e1a; --edge-b:#33200f; --edge-c:#1c0f05; --gold:#e3d3ae; --gold-2:#f0e5c8; --gold-3:#faf3e0; --gold-dim:#a08c5f; }
       html[data-table="t7"], .tt-7{ --felt-a:#bb9057; --felt-b:#96703c; --felt-c:#6f5228; --felt-d:#4f3a1c; --edge-a:#7d5c2e; --edge-b:#573f1e; --edge-c:#382812; --gold:#a8742c; --gold-2:#d9ab55; --gold-3:#eed9a8; --gold-dim:#77571f; }
       html[data-table="t8"], .tt-8{ --felt-a:#1e8a94; --felt-b:#146a74; --felt-c:#0b4a52; --felt-d:#06333a; --edge-a:#125e66; --edge-b:#0a4149; --edge-c:#05262b; --gold:#c3d4d8; --gold-2:#e2edef; --gold-3:#f4f9fa; --gold-dim:#7e969c; }
-      html[data-table="t9"], .tt-9{ --felt-a:#5d6b7a; --felt-b:#46525f; --felt-c:#2f3944; --felt-d:#20262e; --edge-a:#3c4652; --edge-b:#272f38; --edge-c:#141a20; --gold:#7fa3c4; --gold-2:#a9c4de; --gold-3:#d3e2f0; --gold-dim:#55748f; }
       html[data-table="t10"], .tt-10{ --felt-a:#6e4525; --felt-b:#513218; --felt-c:#38220f; --felt-d:#261708; --edge-a:#452b14; --edge-b:#2c1c0a; --edge-c:#190f04; --gold:#c9973f; --gold-2:#e3bc6a; --gold-3:#f2ddab; --gold-dim:#8f6c2a; }
       /* t11 «قاعة الأبطال» — the exclusive champions-hall felt (award reward):
          near-black hall lit by rich gold. */
       html[data-table="t11"], .tt-11{ --felt-a:#4a3d1c; --felt-b:#332a13; --felt-c:#201a0c; --felt-d:#120e05; --edge-a:#57491c; --edge-b:#382e10; --edge-c:#1d1706; --gold:#d9b64a; --gold-2:#ecd284; --gold-3:#f7e7ae; --gold-dim:#9a7a1e; }
-      /* t12–t14 — the three feminine styles (v41), free for everyone:
-         soft pink + rose gold, calm lavender + violet silver, light
-         peach + soft gold. Same variable shape as every table theme, so
-         the felt logos (color:var(--gold-2)) tint with them for free. */
-      html[data-table="t12"], .tt-12{ --felt-a:#e39ec0; --felt-b:#cf7ba4; --felt-c:#b05885; --felt-d:#8c3f66; --edge-a:#a34e76; --edge-b:#7e3a5c; --edge-c:#57253f; --gold:#d99a8c; --gold-2:#f0c0ae; --gold-3:#fbe3d8; --gold-dim:#a06a5c; }
-      html[data-table="t13"], .tt-13{ --felt-a:#a491d6; --felt-b:#8671c2; --felt-c:#6650a3; --felt-d:#4a387c; --edge-a:#5a4694; --edge-b:#42326e; --edge-c:#2c2049; --gold:#c9bce8; --gold-2:#e2d8f6; --gold-3:#f2ecfc; --gold-dim:#8d7cb8; }
-      html[data-table="t14"], .tt-14{ --felt-a:#f2b183; --felt-b:#e79a67; --felt-c:#d37f4b; --felt-d:#b0622f; --edge-a:#c06f3c; --edge-b:#96552a; --edge-c:#653818; --gold:#dfae6a; --gold-2:#f2d09a; --gold-3:#faecd0; --gold-dim:#a87f42; }
-      /* t15–t17 — the EXCLUSIVE rank themes (v42), earned by holding a
-         leaderboard rank two days running (see the rank-themes block in
-         the script). Each is a full design language, not a recolor: the
-         table blocks carry the felt corner radius, an extra felt
-         pattern layer and the big faint ornament glyph the felt
-         actually renders (var(--felt-*) in .felt / .felt::after).
-         t15 «عرش الملك»: pure black + pure gold, sharp royal corners,
-         a fine gold diamond lattice woven into the felt, crown print.
-         t16 «نخبة الأبطال»: deep emerald + bright gold, extra-round
-         corners, a diagonal champion shine sweeping the felt, star.
-         t17 «المحارب الذهبي»: dark steel + bronze-gold, near-square
-         bevelled corners, a steel crosshatch felt, crossed swords. */
-      html[data-table="t15"], .tt-15{ --felt-a:#2e2e33; --felt-b:#1b1b1f; --felt-c:#101013; --felt-d:#060607; --edge-a:#26221a; --edge-b:#171410; --edge-c:#0a0906; --gold:#e6c200; --gold-2:#ffe14d; --gold-3:#fff3b0; --gold-dim:#8a7200; --felt-radius:16px; --felt-pattern:repeating-linear-gradient(45deg, rgba(255,225,77,.055) 0 2px, transparent 2px 22px), repeating-linear-gradient(-45deg, rgba(255,225,77,.055) 0 2px, transparent 2px 22px); --felt-ornament:"♛"; --felt-ornament-size:190px; }
-      html[data-table="t16"], .tt-16{ --felt-a:#1fae72; --felt-b:#0f7a4c; --felt-c:#095232; --felt-d:#063a24; --edge-a:#0d5f3d; --edge-b:#08452c; --edge-c:#052e1d; --gold:#ffcf3f; --gold-2:#ffe27a; --gold-3:#fff3c4; --gold-dim:#a37f16; --felt-radius:56px; --felt-pattern:repeating-linear-gradient(115deg, rgba(255,255,255,.055) 0 16px, transparent 16px 46px); --felt-ornament:"★"; --felt-ornament-size:180px; }
-      html[data-table="t17"], .tt-17{ --felt-a:#5d564b; --felt-b:#423d34; --felt-c:#2c2822; --felt-d:#1b1915; --edge-a:#3a352c; --edge-b:#27231c; --edge-c:#14110d; --gold:#d9a05a; --gold-2:#eec088; --gold-3:#f7e3c2; --gold-dim:#8a6535; --felt-radius:10px; --felt-pattern:repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 2px, transparent 2px 18px), repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 18px); --felt-ornament:"⚔︎"; --felt-ornament-size:160px; }
       /* t18 «الفرعوني» (v60) — Pharaonic Royal, free for everyone: deep
          lapis-blue / black felt, a bronze-gold table edge, and a wide
          polished-gold band around the rim carved with hieroglyphs
@@ -999,27 +976,24 @@
       .sw-table.tt-18{ border-width:4px; box-shadow:inset 0 0 0 2px #12295c, inset 0 0 10px rgba(0,0,0,.4); }
 
       /* ===== APP SHAPE PERSONALITIES (v43) — «نطوّر كله»: the full-design
-         treatment the exclusive sets got in v42 (shape variables, not
-         just colors) now extends to the six classic app styles and the
-         three feminine ones. Each block below only restates the DESIGN
+         treatment full-design sets get (shape variables, not just
+         colors) now extends to the six classic app styles. Each block
+         below only restates the DESIGN
          SHAPE variables (button / panel / choice radii, panel border,
          card corner factor) plus a faint woven pattern layer
          (--ui-pattern, consumed by .modal + .mp-sheet) — every style's
          COLORS stay exactly as its block further down defines them.
          These blocks sit BEFORE the card-theme blocks on purpose: the
-         exclusive card sets (c15–c17) set their own --card-radius-k
-         later in the file, so an earned set keeps its sharp / round
-         corners whichever app style is active; with any other card
-         style the app style's corner factor applies. ===== */
+         Pharaonic card set (c18) sets its own --card-radius-k later in
+         the file, so it keeps its corners whichever app style is
+         active; with any other card style the app style's corner
+         factor applies. ===== */
       html[data-app="a1"]{ --btn-radius:999px; --panel-radius:22px; --panel-border-w:2px; --choice-radius:14px; --ui-border-style:solid; --card-radius-k:.11; --ui-pattern:repeating-linear-gradient(45deg, rgba(201,162,39,.045) 0 2px, transparent 2px 24px), repeating-linear-gradient(-45deg, rgba(201,162,39,.045) 0 2px, transparent 2px 24px); }
       html[data-app="a2"]{ --btn-radius:14px; --panel-radius:16px; --panel-border-w:2px; --choice-radius:12px; --ui-border-style:solid; --card-radius-k:.09; --ui-pattern:repeating-linear-gradient(115deg, rgba(169,200,238,.05) 0 14px, transparent 14px 40px); }
       html[data-app="a3"]{ --btn-radius:999px; --panel-radius:26px; --panel-border-w:2px; --choice-radius:18px; --ui-border-style:solid; --card-radius-k:.13; --ui-pattern:repeating-linear-gradient(45deg, rgba(237,169,184,.045) 0 2px, transparent 2px 20px), repeating-linear-gradient(-45deg, rgba(237,169,184,.045) 0 2px, transparent 2px 20px); }
       html[data-app="a4"]{ --btn-radius:18px; --panel-radius:20px; --panel-border-w:2px; --choice-radius:16px; --ui-border-style:solid; --card-radius-k:.12; --ui-pattern:repeating-linear-gradient(60deg, rgba(205,188,242,.05) 0 2px, transparent 2px 22px), repeating-linear-gradient(-60deg, rgba(205,188,242,.05) 0 2px, transparent 2px 22px); }
       html[data-app="a5"]{ --btn-radius:6px; --panel-radius:10px; --panel-border-w:3px; --choice-radius:6px; --ui-border-style:double; --card-radius-k:.06; --ui-pattern:repeating-linear-gradient(45deg, rgba(217,182,74,.06) 0 2px, transparent 2px 18px), repeating-linear-gradient(-45deg, rgba(217,182,74,.06) 0 2px, transparent 2px 18px); }
       html[data-app="a6"]{ --btn-radius:10px; --panel-radius:14px; --panel-border-w:2px; --choice-radius:10px; --ui-border-style:solid; --card-radius-k:.08; --ui-pattern:repeating-linear-gradient(0deg, rgba(216,212,136,.05) 0 2px, transparent 2px 16px); }
-      html[data-app="a7"]{ --btn-radius:999px; --panel-radius:28px; --panel-border-w:2px; --choice-radius:20px; --ui-border-style:solid; --card-radius-k:.15; --ui-pattern:repeating-linear-gradient(45deg, rgba(239,191,169,.06) 0 2px, transparent 2px 18px), repeating-linear-gradient(-45deg, rgba(239,191,169,.06) 0 2px, transparent 2px 18px); }
-      html[data-app="a8"]{ --btn-radius:22px; --panel-radius:24px; --panel-border-w:2px; --choice-radius:18px; --ui-border-style:solid; --card-radius-k:.14; --ui-pattern:repeating-linear-gradient(115deg, rgba(207,192,240,.06) 0 12px, transparent 12px 34px); }
-      html[data-app="a9"]{ --btn-radius:999px; --panel-radius:24px; --panel-border-w:2px; --choice-radius:16px; --ui-border-style:solid; --card-radius-k:.13; --ui-pattern:repeating-linear-gradient(0deg, rgba(242,200,148,.055) 0 2px, transparent 2px 15px), repeating-linear-gradient(90deg, rgba(242,200,148,.04) 0 2px, transparent 2px 15px); }
 
       html[data-cards="c1"], .ct-1{ --face-bg:linear-gradient(170deg,#ffffff,#fdfcf7 70%,#f4f1e6); --face-ink:#23202b; --face-red:#c1272d; --face-line:#ddd6c2; --face-ring:#fffdf6; --card-back-bg:radial-gradient(120% 90% at 50% 0%, #116149 0%, #0a4230 45%, #062a1f 100%); --card-back-frame:#d9b64a; --card-back-frame-soft:rgba(217,182,74,.55); --card-back-logo:#ecd284; }
       html[data-cards="c2"], .ct-2{ --face-bg:linear-gradient(170deg,#2c2c33,#17171c 70%,#0b0b0f); --face-ink:#e3c566; --face-red:#e08a3c; --face-line:#45402a; --face-ring:#0b0b0f; --card-back-bg:repeating-linear-gradient(45deg, rgba(217,182,74,.15) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, rgba(217,182,74,.15) 0 2px, transparent 2px 16px), radial-gradient(120% 90% at 50% 0%, #2b2b31 0%, #151519 50%, #060607 100%); --card-back-frame:#d9b64a; --card-back-frame-soft:rgba(217,182,74,.55); --card-back-logo:#ecd284; }
@@ -1027,31 +1001,9 @@
       html[data-cards="c4"], .ct-4{ --face-bg:linear-gradient(170deg,#ffffff,#f4f9ff 70%,#e2edfb); --face-ink:#16324f; --face-red:#c1272d; --face-line:#b9d0ea; --face-ring:#ffffff; --card-back-bg:repeating-radial-gradient(circle at 50% 135%, transparent 0 9px, rgba(255,255,255,.14) 9px 11px, transparent 11px 20px), radial-gradient(120% 90% at 50% 0%, #1d6fb8 0%, #114e86 45%, #082f57 100%); --card-back-frame:#cfe6f7; --card-back-frame-soft:rgba(207,230,247,.5); --card-back-logo:#ffffff; }
       html[data-cards="c5"], .ct-5{ --face-bg:linear-gradient(170deg,#f7f2ff,#efe7fd 70%,#e0d1f8); --face-ink:#4b2a7a; --face-red:#a03fae; --face-line:#c9b6ef; --face-ring:#fbf8ff; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.09) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, rgba(255,255,255,.09) 0 2px, transparent 2px 16px), radial-gradient(120% 90% at 50% 0%, #5b3a9e 0%, #3d2470 45%, #221243 100%); --card-back-frame:#c9c2d9; --card-back-frame-soft:rgba(201,194,217,.5); --card-back-logo:#e8e4f2; }
       html[data-cards="c6"], .ct-6{ --face-bg:linear-gradient(170deg,#fffdf4,#fdf8e7 70%,#f5ecc9); --face-ink:#2b2418; --face-red:#b02a30; --face-line:#dcc887; --face-ring:#d9b64a; --card-back-bg:repeating-linear-gradient(45deg, rgba(90,60,5,.16) 0 2px, transparent 2px 14px), repeating-linear-gradient(-45deg, rgba(90,60,5,.16) 0 2px, transparent 2px 14px), radial-gradient(120% 90% at 50% 0%, #eed88f 0%, #cfa93e 45%, #96721c 100%); --card-back-frame:#6d5310; --card-back-frame-soft:rgba(109,83,16,.55); --card-back-logo:#3d2c05; }
-      html[data-cards="c7"], .ct-7{ --face-bg:linear-gradient(170deg,#fff8fa,#fff1f5 70%,#fadfe8); --face-ink:#57424e; --face-red:#d6577f; --face-line:#efc2d1; --face-ring:#fffafd; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.11) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #c24d78 0%, #9c2f58 45%, #6d1a3c 100%); --card-back-frame:#f6cfdd; --card-back-frame-soft:rgba(246,207,221,.5); --card-back-logo:#ffffff; }
-      html[data-cards="c8"], .ct-8{ --face-bg:linear-gradient(170deg,#141b2e,#0b0f1a 70%,#05070d); --face-ink:#39ff88; --face-red:#ff4fd8; --face-line:#274b3a; --face-ring:#05070d; --card-back-bg:repeating-linear-gradient(0deg, rgba(57,255,136,.10) 0 2px, transparent 2px 14px), repeating-linear-gradient(90deg, rgba(57,255,136,.10) 0 2px, transparent 2px 14px), radial-gradient(120% 90% at 50% 0%, #131c2e 0%, #0a0f1c 50%, #03040a 100%); --card-back-frame:#39ff88; --card-back-frame-soft:rgba(57,255,136,.5); --card-back-logo:#39ff88; }
-      html[data-cards="c9"], .ct-9{ --face-bg:linear-gradient(170deg,#f6ead0,#efe0b4 70%,#e2cb90); --face-ink:#4a3520; --face-red:#8a4b2a; --face-line:#c6ad72; --face-ring:#f8efd2; --card-back-bg:repeating-linear-gradient(45deg, rgba(247,241,222,.13) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(247,241,222,.13) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #8a5f36 0%, #654321 45%, #3c2510 100%); --card-back-frame:#d9c491; --card-back-frame-soft:rgba(217,196,145,.5); --card-back-logo:#f7f1de; }
-      html[data-cards="c10"], .ct-10{ --face-bg:linear-gradient(170deg,#ffffff,#ffffff 70%,#f0f1f2); --face-ink:#3c4043; --face-red:#8f959b; --face-line:#dde0e3; --face-ring:#ffffff; --card-back-bg:radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #e8ebed 55%, #d3d8db 100%); --card-back-frame:#9aa0a6; --card-back-frame-soft:rgba(154,160,166,.55); --card-back-logo:#3c4043; }
       /* c11 «ذهبي الأبطال» — the exclusive champions-gold cards (award reward):
          a deep, jewel-like gold back with a dark engraved frame. */
       html[data-cards="c11"], .ct-11{ --face-bg:linear-gradient(170deg,#fffef8,#fdf9ea 70%,#f6edcb); --face-ink:#2b2110; --face-red:#a01e28; --face-line:#e3d194; --face-ring:#d9b64a; --card-back-bg:repeating-linear-gradient(45deg, rgba(62,44,4,.20) 0 2px, transparent 2px 13px), repeating-linear-gradient(-45deg, rgba(62,44,4,.20) 0 2px, transparent 2px 13px), radial-gradient(120% 90% at 50% 0%, #f7e08a 0%, #dcb84a 42%, #a37f16 78%, #7c5f0e 100%); --card-back-frame:#4a3606; --card-back-frame-soft:rgba(74,54,6,.6); --card-back-logo:#33270a; }
-      /* c12–c14 — the feminine card styles (v41), free for everyone.
-         Faces stay the classic readable print (white stock, dark ink,
-         classic red) with only a whisper of the style's tint; the backs
-         carry the style's colors and keep the full «خسرانة» / KHASRANA
-         branding inside the frame, plus a delicate corner ornament
-         (hearts / tiny blossoms) drawn by the rules right below. */
-      html[data-cards="c12"], .ct-12{ --face-bg:linear-gradient(170deg,#ffffff,#fffafb 70%,#fdeef3); --face-ink:#33222b; --face-red:#c1272d; --face-line:#eed3dd; --face-ring:#fffafd; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.12) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #e58bb4 0%, #cf649a 45%, #a83e74 100%); --card-back-frame:#eec0ae; --card-back-frame-soft:rgba(238,192,174,.55); --card-back-logo:#fff3ec; }
-      html[data-cards="c13"], .ct-13{ --face-bg:linear-gradient(170deg,#ffffff,#fbf9ff 70%,#efe9fa); --face-ink:#2b2340; --face-red:#b03050; --face-line:#ddd2f0; --face-ring:#fdfbff; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.10) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.10) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #8f78c6 0%, #6a4fae 45%, #452e7d 100%); --card-back-frame:#cfc3ec; --card-back-frame-soft:rgba(207,195,236,.55); --card-back-logo:#f2ecfd; }
-      html[data-cards="c14"], .ct-14{ --face-bg:linear-gradient(170deg,#ffffff,#fffaf4 70%,#fdeed9); --face-ink:#33261c; --face-red:#c0392b; --face-line:#f0d9bd; --face-ring:#fffcf7; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,255,255,.13) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #f2a878 0%, #e07f4e 45%, #b85a2a 100%); --card-back-frame:#f4d194; --card-back-frame-soft:rgba(244,209,148,.55); --card-back-logo:#fff8ec; }
-      /* c15–c17 — the exclusive rank-theme cards (v42). Faces stay the
-         classic readable print (white stock, dark ink, classic red) —
-         only the backs carry each set's identity, and every back keeps
-         the framed «خسرانة» / KHASRANA branding in the set's colors
-         (the standing rule). Each block also sets the set's card
-         corner factor (var(--card-radius-k), consumed by .card). */
-      html[data-cards="c15"], .ct-15{ --face-bg:linear-gradient(170deg,#ffffff,#fdfcf6 70%,#f4efdd); --face-ink:#1d1a12; --face-red:#b3202c; --face-line:#e3d194; --face-ring:#fffdf4; --card-back-bg:repeating-linear-gradient(45deg, rgba(255,225,77,.13) 0 2px, transparent 2px 15px), repeating-linear-gradient(-45deg, rgba(255,225,77,.13) 0 2px, transparent 2px 15px), radial-gradient(120% 90% at 50% 0%, #26262b 0%, #131316 48%, #050506 100%); --card-back-frame:#e6c200; --card-back-frame-soft:rgba(230,194,0,.55); --card-back-logo:#ffe14d; --card-radius-k:.045; }
-      html[data-cards="c16"], .ct-16{ --face-bg:linear-gradient(170deg,#ffffff,#fbfffb 70%,#e9f5ec); --face-ink:#14231a; --face-red:#c1272d; --face-line:#bcd8c4; --face-ring:#fdfffd; --card-back-bg:repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 10px, transparent 10px 26px), radial-gradient(120% 90% at 50% 0%, #12945e 0%, #0a633e 45%, #063d26 100%); --card-back-frame:#ffcf3f; --card-back-frame-soft:rgba(255,207,63,.55); --card-back-logo:#fff3c4; --card-radius-k:.16; }
-      html[data-cards="c17"], .ct-17{ --face-bg:linear-gradient(170deg,#ffffff,#fbf9f5 70%,#efe9dd); --face-ink:#262019; --face-red:#b02a30; --face-line:#d8c8a8; --face-ring:#fffdf8; --card-back-bg:repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 2px, transparent 2px 13px), repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 2px, transparent 2px 13px), radial-gradient(120% 90% at 50% 0%, #575046 0%, #38322a 48%, #1d1a15 100%); --card-back-frame:#d9a05a; --card-back-frame-soft:rgba(217,160,90,.55); --card-back-logo:#f7e3c2; --card-radius-k:.03; }
       /* c18 «الفرعوني» (v60) — Pharaonic Royal cards, free for everyone:
          lapis-blue backs with a polished-gold frame and the standing
          framed «خسرانة» / KHASRANA branding in gold; a gold scarab with
@@ -1072,78 +1024,15 @@
          court-frame gradient and the Komi glow. The classic --face-bg /
          --face-red above stay untouched, and every shade here keeps the
          rank + suit print large and high-contrast — readability is the
-         red line. Identities: c12 tiny hearts, c13 blossoms, c14 soft
-         circles, c15 crown, c16 star, c17 crossed swords — matching
-         each set's back ornaments. ===== */
+         red line. ===== */
       html[data-cards="c1"], .ct-1{ --face-dark:#1e3329; --face-orn:"✦"; --face-orn-c:#b08d2a; --face-ace:"♛"; --face-ace-c:#96721c; --face-court:linear-gradient(165deg, rgba(217,182,74,.30), rgba(17,97,73,.10) 55%, rgba(217,182,74,.20)); --face-komi:#d9b64a; --face-komi-soft:rgba(217,182,74,.55); }
       html[data-cards="c2"], .ct-2{ --face-dark:#e3c566; --face-orn:"☾"; --face-orn-c:#d9b64a; --face-ace:"☾"; --face-ace-c:#e3c566; --face-court:linear-gradient(165deg, rgba(227,197,102,.28), rgba(255,255,255,.05) 55%, rgba(227,197,102,.20)); --face-komi:#ffd94d; --face-komi-soft:rgba(255,217,77,.6); }
       html[data-cards="c3"], .ct-3{ --face-dark:#26191f; --face-font:"Amiri", serif; --face-orn:"❖"; --face-orn-c:#b3202c; --face-ace:"❖"; --face-ace-c:#8c1f28; --face-court:linear-gradient(165deg, rgba(179,32,44,.20), rgba(179,32,44,.04) 55%, rgba(179,32,44,.14)); --face-komi:#e0483a; --face-komi-soft:rgba(224,72,58,.5); }
       html[data-cards="c4"], .ct-4{ --face-dark:#16324f; --face-orn:"✧"; --face-orn-c:#1d6fb8; --face-ace:"✦"; --face-ace-c:#114e86; --face-court:linear-gradient(165deg, rgba(29,111,184,.22), rgba(29,111,184,.05) 55%, rgba(29,111,184,.16)); --face-komi:#2f9be8; --face-komi-soft:rgba(47,155,232,.55); }
       html[data-cards="c5"], .ct-5{ --face-dark:#4b2a7a; --face-orn:"✦"; --face-orn-c:#7a4fc0; --face-ace:"♛"; --face-ace-c:#5b3a9e; --face-court:linear-gradient(165deg, rgba(122,79,192,.22), rgba(122,79,192,.05) 55%, rgba(122,79,192,.16)); --face-komi:#a678e8; --face-komi-soft:rgba(166,120,232,.55); }
       html[data-cards="c6"], .ct-6{ --face-dark:#2f2a16; --face-font:"Amiri", serif; --face-orn:"✦"; --face-orn-c:#96721c; --face-ace:"♛"; --face-ace-c:#96721c; --face-court:linear-gradient(165deg, rgba(217,182,74,.34), rgba(150,114,28,.10) 55%, rgba(217,182,74,.26)); --face-komi:#e8c33c; --face-komi-soft:rgba(232,195,60,.6); }
-      html[data-cards="c7"], .ct-7{ --face-dark:#57424e; --face-orn:"♥"; --face-orn-c:#d6577f; --face-ace:"♥"; --face-ace-c:#c24d78; --face-court:linear-gradient(165deg, rgba(214,87,127,.20), rgba(214,87,127,.04) 55%, rgba(214,87,127,.14)); --face-komi:#ef7ba0; --face-komi-soft:rgba(239,123,160,.55); }
-      html[data-cards="c8"], .ct-8{ --face-dark:#39ff88; --face-orn:"✦"; --face-orn-c:#39ff88; --face-ace:"✦"; --face-ace-c:#39ff88; --face-court:linear-gradient(165deg, rgba(57,255,136,.16), rgba(255,79,216,.08) 55%, rgba(57,255,136,.12)); --face-komi:#39ff88; --face-komi-soft:rgba(57,255,136,.6); }
-      html[data-cards="c9"], .ct-9{ --face-dark:#4a3520; --face-font:"Amiri", serif; --face-orn:"❖"; --face-orn-c:#8a5f36; --face-ace:"❖"; --face-ace-c:#654321; --face-court:linear-gradient(165deg, rgba(138,95,54,.24), rgba(138,95,54,.06) 55%, rgba(138,95,54,.18)); --face-komi:#d9a441; --face-komi-soft:rgba(217,164,65,.55); }
-      html[data-cards="c10"], .ct-10{ --face-dark:#3c4043; --face-orn:"●"; --face-orn-c:#9aa0a6; --face-ace:"✧"; --face-ace-c:#5f6368; --face-court:linear-gradient(165deg, rgba(60,64,67,.08), rgba(60,64,67,.01) 55%, rgba(60,64,67,.06)); --face-komi:#e8a100; --face-komi-soft:rgba(232,161,0,.5); }
       html[data-cards="c11"], .ct-11{ --face-dark:#2b2110; --face-font:"Amiri", serif; --face-orn:"★"; --face-orn-c:#a37f16; --face-ace:"★"; --face-ace-c:#96721c; --face-court:linear-gradient(165deg, rgba(217,182,74,.36), rgba(163,127,22,.12) 55%, rgba(217,182,74,.28)); --face-komi:#ffcf3f; --face-komi-soft:rgba(255,207,63,.65); }
-      html[data-cards="c12"], .ct-12{ --face-dark:#3a2432; --face-orn:"♥"; --face-orn-c:#e58bb4; --face-ace:"♥"; --face-ace-c:#cf649a; --face-court:linear-gradient(165deg, rgba(229,139,180,.26), rgba(238,192,174,.12) 55%, rgba(229,139,180,.18)); --face-komi:#ff8fc0; --face-komi-soft:rgba(255,143,192,.6); }
-      html[data-cards="c13"], .ct-13{ --face-dark:#2b2340; --face-orn:"✿"; --face-orn-c:#8f78c6; --face-ace:"✿"; --face-ace-c:#6a4fae; --face-court:linear-gradient(165deg, rgba(143,120,198,.24), rgba(143,120,198,.06) 55%, rgba(143,120,198,.17)); --face-komi:#b79ced; --face-komi-soft:rgba(183,156,237,.6); }
-      html[data-cards="c14"], .ct-14{ --face-dark:#38241a; --face-orn:"●"; --face-orn-c:#e07f4e; --face-ace:"❀"; --face-ace-c:#d96f36; --face-court:linear-gradient(165deg, rgba(224,127,78,.24), rgba(224,127,78,.06) 55%, rgba(224,127,78,.17)); --face-komi:#ffb066; --face-komi-soft:rgba(255,176,102,.6); }
-      html[data-cards="c15"], .ct-15{ --face-dark:#211c0d; --face-font:"Amiri", serif; --face-orn:"♛"; --face-orn-c:#a8860a; --face-ace:"♛"; --face-ace-c:#8a7200; --face-court:linear-gradient(165deg, rgba(230,194,0,.26), rgba(0,0,0,.06) 55%, rgba(230,194,0,.20)); --face-komi:#e6c200; --face-komi-soft:rgba(230,194,0,.6); }
-      html[data-cards="c16"], .ct-16{ --face-dark:#14231a; --face-orn:"★"; --face-orn-c:#0f8a52; --face-ace:"★"; --face-ace-c:#0a633e; --face-court:linear-gradient(165deg, rgba(255,207,63,.26), rgba(18,148,94,.10) 55%, rgba(255,207,63,.18)); --face-komi:#ffcf3f; --face-komi-soft:rgba(255,207,63,.6); }
-      html[data-cards="c17"], .ct-17{ --face-dark:#20180f; --face-orn:"⚔︎"; --face-orn-c:#b3813f; --face-ace:"⚔︎"; --face-ace-c:#8a6535; --face-court:linear-gradient(165deg, rgba(217,160,90,.26), rgba(87,80,70,.12) 55%, rgba(217,160,90,.18)); --face-komi:#eec088; --face-komi-soft:rgba(238,192,136,.6); }
       html[data-cards="c18"], .ct-18{ --face-dark:#101f42; --face-font:"Amiri", serif; --face-orn:"☥"; --face-orn-c:#a8842a; --face-ace:"☥"; --face-ace-c:#8a6d1f; --face-court:linear-gradient(165deg, rgba(212,175,55,.30), rgba(18,41,92,.12) 55%, rgba(212,175,55,.20)); --face-komi:#e6c65c; --face-komi-soft:rgba(230,198,92,.6); }
-      /* Corner ornaments on the feminine backs: a tiny heart / blossom
-         tucked into two opposite corners of the frame — the branding in
-         the middle is untouched. Applies to the live backs and to the
-         picker previews (.ct-N) alike. */
-      html[data-cards="c12"] .card.back .back-frame, .ct-12 .back-frame,
-      html[data-cards="c13"] .card.back .back-frame, .ct-13 .back-frame,
-      html[data-cards="c14"] .card.back .back-frame, .ct-14 .back-frame{ position:relative; }
-      html[data-cards="c12"] .card.back .back-frame::before, .ct-12 .back-frame::before,
-      html[data-cards="c12"] .card.back .back-frame::after, .ct-12 .back-frame::after{ content:"♥"; }
-      html[data-cards="c13"] .card.back .back-frame::before, .ct-13 .back-frame::before,
-      html[data-cards="c13"] .card.back .back-frame::after, .ct-13 .back-frame::after{ content:"✿"; }
-      html[data-cards="c14"] .card.back .back-frame::before, .ct-14 .back-frame::before,
-      html[data-cards="c14"] .card.back .back-frame::after, .ct-14 .back-frame::after{ content:"❀"; }
-      html[data-cards="c12"] .card.back .back-frame::before, .ct-12 .back-frame::before,
-      html[data-cards="c13"] .card.back .back-frame::before, .ct-13 .back-frame::before,
-      html[data-cards="c14"] .card.back .back-frame::before, .ct-14 .back-frame::before{
-        position:absolute; top:1px; left:3px; font-size:calc(var(--cw) * .15); line-height:1;
-        color:var(--card-back-frame); opacity:.85; pointer-events:none;
-      }
-      html[data-cards="c12"] .card.back .back-frame::after, .ct-12 .back-frame::after,
-      html[data-cards="c13"] .card.back .back-frame::after, .ct-13 .back-frame::after,
-      html[data-cards="c14"] .card.back .back-frame::after, .ct-14 .back-frame::after{
-        position:absolute; bottom:1px; right:3px; font-size:calc(var(--cw) * .15); line-height:1;
-        color:var(--card-back-frame); opacity:.85; pointer-events:none;
-      }
-      /* Corner ornaments on the exclusive backs (v42): a crown / star /
-         crossed-swords glyph tucked into two opposite corners of the
-         frame, same construction as the feminine ornaments above —
-         the branding in the middle is untouched. */
-      html[data-cards="c15"] .card.back .back-frame, .ct-15 .back-frame,
-      html[data-cards="c16"] .card.back .back-frame, .ct-16 .back-frame,
-      html[data-cards="c17"] .card.back .back-frame, .ct-17 .back-frame{ position:relative; }
-      html[data-cards="c15"] .card.back .back-frame::before, .ct-15 .back-frame::before,
-      html[data-cards="c15"] .card.back .back-frame::after, .ct-15 .back-frame::after{ content:"♛"; }
-      html[data-cards="c16"] .card.back .back-frame::before, .ct-16 .back-frame::before,
-      html[data-cards="c16"] .card.back .back-frame::after, .ct-16 .back-frame::after{ content:"★"; }
-      html[data-cards="c17"] .card.back .back-frame::before, .ct-17 .back-frame::before,
-      html[data-cards="c17"] .card.back .back-frame::after, .ct-17 .back-frame::after{ content:"⚔︎"; }
-      html[data-cards="c15"] .card.back .back-frame::before, .ct-15 .back-frame::before,
-      html[data-cards="c16"] .card.back .back-frame::before, .ct-16 .back-frame::before,
-      html[data-cards="c17"] .card.back .back-frame::before, .ct-17 .back-frame::before{
-        position:absolute; top:1px; left:3px; font-size:calc(var(--cw) * .15); line-height:1;
-        color:var(--card-back-frame); opacity:.85; pointer-events:none;
-      }
-      html[data-cards="c15"] .card.back .back-frame::after, .ct-15 .back-frame::after,
-      html[data-cards="c16"] .card.back .back-frame::after, .ct-16 .back-frame::after,
-      html[data-cards="c17"] .card.back .back-frame::after, .ct-17 .back-frame::after{
-        position:absolute; bottom:1px; right:3px; font-size:calc(var(--cw) * .15); line-height:1;
-        color:var(--card-back-frame); opacity:.85; pointer-events:none;
-      }
-
       /* Pharaonic back emblems (v60): a gold scarab carrying its sun
          disc, centred at the head of the frame, and an Eye of Horus
          centred at its foot — both drawn as inline SVG (gold on the
@@ -1176,25 +1065,6 @@
       html[data-app="a4"]{ --gold:#9a7bd0; --gold-2:#cdbcf2; --gold-3:#efe8fa; --gold-dim:#6f5ba3; --panel-line:rgba(154,123,208,.35); --pri-a:#e2d4f7; --pri-b:#9a7bd0; --pri-c:#6f5ba3; --ui-deep-hi:#553d85; --ui-deep-a:#2c1c49; --ui-deep-b:#1d1233; --bg-tint:rgba(56,42,92,.55); }
       html[data-app="a5"]{ --gold:#d9b64a; --gold-2:#ecd284; --gold-3:#f7e7ae; --gold-dim:#9a7a1e; --panel-line:rgba(217,182,74,.35); --pri-a:#ffe9a8; --pri-b:#d9b64a; --pri-c:#9a7a1e; --ui-deep-hi:#4a3d14; --ui-deep-a:#1a1608; --ui-deep-b:#0a0803; --bg-tint:rgba(52,46,26,.55); }
       html[data-app="a6"]{ --gold:#9c9a3f; --gold-2:#d8d488; --gold-3:#f2f0cd; --gold-dim:#6f6d2a; --panel-line:rgba(156,154,63,.35); --pri-a:#e8e49a; --pri-b:#9c9a3f; --pri-c:#6f6d2a; --ui-deep-hi:#5c5a26; --ui-deep-a:#2e2c10; --ui-deep-b:#1a1908; --bg-tint:rgba(62,60,30,.55); }
-      /* a7–a9 — the feminine app styles (v41), free for everyone: the
-         same variable shape as a1–a6, so the whole UI (and the felt
-         logos riding on --gold-2) recolors with the style. */
-      html[data-app="a7"]{ --gold:#cf8a76; --gold-2:#efbfa9; --gold-3:#fbe7db; --gold-dim:#9c6353; --panel-line:rgba(207,138,118,.35); --pri-a:#f6cdb8; --pri-b:#cf8a76; --pri-c:#9c6353; --ui-deep-hi:#8a4a5e; --ui-deep-a:#4a2233; --ui-deep-b:#2e1420; --bg-tint:rgba(92,44,60,.55); }
-      html[data-app="a8"]{ --gold:#a58fd6; --gold-2:#cfc0f0; --gold-3:#eee8fc; --gold-dim:#7462a3; --panel-line:rgba(165,143,214,.35); --pri-a:#ddcff7; --pri-b:#a58fd6; --pri-c:#7462a3; --ui-deep-hi:#4c3a78; --ui-deep-a:#2a1e4c; --ui-deep-b:#1a1233; --bg-tint:rgba(64,50,104,.55); }
-      html[data-app="a9"]{ --gold:#dfa05e; --gold-2:#f2c894; --gold-3:#fbeed6; --gold-dim:#a5763d; --panel-line:rgba(223,160,94,.35); --pri-a:#f8dcb2; --pri-b:#dfa05e; --pri-c:#a5763d; --ui-deep-hi:#7c4c2a; --ui-deep-a:#452a16; --ui-deep-b:#2b1909; --bg-tint:rgba(96,62,34,.55); }
-      /* a10–a12 — the EXCLUSIVE rank-theme app styles (v42). Beyond the
-         color family, each one restates the DESIGN SHAPE variables the
-         UI actually consumes (--btn-radius on .btn, --panel-radius /
-         --panel-border-w / --ui-border-style on .modal + .mp-sheet,
-         --choice-radius on .choice, --card-radius-k on .card), so the
-         whole interface changes its geometry with the set:
-         a10 «عرش الملك» — black + pure gold, SHARP royal corners and
-         double-ruled panel frames; a11 «نخبة الأبطال» — deep emerald +
-         bright gold, generously rounded corners; a12 «المحارب
-         الذهبي» — dark steel + bronze, near-square bevelled corners. */
-      html[data-app="a10"]{ --gold:#e6c200; --gold-2:#ffe14d; --gold-3:#fff3b0; --gold-dim:#8a7200; --panel-line:rgba(230,194,0,.4); --pri-a:#ffec8a; --pri-b:#e6c200; --pri-c:#8a7200; --ui-deep-hi:#3d3410; --ui-deep-a:#16130a; --ui-deep-b:#080705; --bg-tint:rgba(64,56,18,.55); --btn-radius:5px; --panel-radius:7px; --panel-border-w:4px; --choice-radius:5px; --ui-border-style:double; --card-radius-k:.045; --ui-pattern:repeating-linear-gradient(45deg, rgba(255,225,77,.05) 0 2px, transparent 2px 20px), repeating-linear-gradient(-45deg, rgba(255,225,77,.05) 0 2px, transparent 2px 20px); }
-      html[data-app="a11"]{ --gold:#ffcf3f; --gold-2:#ffe27a; --gold-3:#fff3c4; --gold-dim:#a37f16; --panel-line:rgba(255,207,63,.38); --pri-a:#ffec9e; --pri-b:#ffcf3f; --pri-c:#a37f16; --ui-deep-hi:#127a4e; --ui-deep-a:#0a4630; --ui-deep-b:#052e1f; --bg-tint:rgba(16,84,54,.55); --btn-radius:22px; --panel-radius:24px; --panel-border-w:2px; --choice-radius:18px; --ui-border-style:solid; --card-radius-k:.16; --ui-pattern:repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 16px, transparent 16px 46px); }
-      html[data-app="a12"]{ --gold:#d9a05a; --gold-2:#eec088; --gold-3:#f7e3c2; --gold-dim:#8a6535; --panel-line:rgba(217,160,90,.38); --pri-a:#f2cd9c; --pri-b:#d9a05a; --pri-c:#8a6535; --ui-deep-hi:#4a4234; --ui-deep-a:#241f18; --ui-deep-b:#12100c; --bg-tint:rgba(72,62,44,.55); --btn-radius:2px; --panel-radius:4px; --panel-border-w:2px; --choice-radius:2px; --ui-border-style:solid; --card-radius-k:.03; --ui-pattern:repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 2px, transparent 2px 16px), repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 2px, transparent 2px 16px); }
       /* a13 «الفرعوني» (v60) — Pharaonic Royal app style, free for
          everyone: polished gold + lapis inlay over deep lapis sheets.
          Beyond the color family it carries the cartouche treatment in
@@ -2711,9 +2581,19 @@
         var _tt = localStorage.getItem("khasrana_table_theme");
         var _ct = localStorage.getItem("khasrana_card_theme");
         var _at = localStorage.getItem("khasrana_app_theme");
-        if (!/^t([1-9]|1[0-8])$/.test(_tt || "")) _tt = "t1";
-        if (!/^c([1-9]|1[0-8])$/.test(_ct || "")) _ct = "c1";
-        if (!/^a([1-9]|1[0-3])$/.test(_at || "")) _at = "a1";
+        /* v61: the catalogs were pruned — only the surviving IDs are
+           valid now; anything else (a removed theme included) falls
+           back to the default BEFORE first paint, so there is no flash
+           of a dead style, and the fallback is written back so the
+           removed ID never lingers in storage. */
+        if (!/^t(1|2|3|4|5|6|7|8|10|11|18)$/.test(_tt || "")) _tt = "t1";
+        if (!/^c(1|2|3|4|5|6|11|18)$/.test(_ct || "")) _ct = "c1";
+        if (!/^a(1|2|3|4|5|6|13)$/.test(_at || "")) _at = "a1";
+        try {
+          if (localStorage.getItem("khasrana_table_theme") !== _tt) localStorage.setItem("khasrana_table_theme", _tt);
+          if (localStorage.getItem("khasrana_card_theme") !== _ct) localStorage.setItem("khasrana_card_theme", _ct);
+          if (localStorage.getItem("khasrana_app_theme") !== _at) localStorage.setItem("khasrana_app_theme", _at);
+        } catch (e2) {}
         document.documentElement.setAttribute("data-table", _tt);
         document.documentElement.setAttribute("data-cards", _ct);
         document.documentElement.setAttribute("data-app", _at);
@@ -5373,9 +5253,9 @@
     function refreshRoomThemePickers(){
       var pick = roomThemePick();
       var ti = themeIndex(TABLE_THEMES, pick.table), ci = themeIndex(CARD_THEMES, pick.cards);
-      var ts = $("roomTblSwatch"); if (ts) ts.className = "sw-table tt-" + (ti + 1);
+      var ts = $("roomTblSwatch"); if (ts) ts.className = "sw-table tt-" + pick.table.slice(1);   // ID-based preview class, like applyThemes (v61)
       var tn = $("roomTblName"); if (tn) tn.textContent = TABLE_THEMES[ti].name;
-      var cs = $("roomCrdSwatch"); if (cs) cs.innerHTML = miniPairHTML("ct-" + (ci + 1));
+      var cs = $("roomCrdSwatch"); if (cs) cs.innerHTML = miniPairHTML("ct-" + pick.cards.slice(1));
       var cn = $("roomCrdName"); if (cn) cn.textContent = CARD_THEMES[ci].name;
     }
 
@@ -7935,15 +7815,17 @@
       }).catch(function(){});
     }
     /* ================= Rank themes (الثيمات الحصرية بالترتيب) =================
-       Three FULL design sets (app + table + cards) earned on the
-       leaderboard: hold a rank for TWO consecutive days — today and
-       yesterday, snapshotted by the leaderboard module into
-       localStorage khasrana_rank_days ({ "YYYY-MM-DD": bestRank }) —
-       and the set unlocks FOREVER (khasrana_rank_themes { key: date }):
-       top 10 → «المحارب الذهبي» ⚔️, top 3 → «نخبة الأبطال» 🏆,
-       #1 → «عرش الملك» 👑. A theme entry carrying `rankLock: <key>`
-       stays unselectable until its set is unlocked, exactly like the
-       award-locked styles below. */
+       v61: the three rank sets («المحارب الذهبي» / «نخبة الأبطال» /
+       «عرش الملك») left the theme catalogs — they return later as FULL
+       designs, stronger than colour swaps. What MUST survive until
+       then is the unlock bookkeeping below, untouched: hold a rank
+       for TWO consecutive days (today + yesterday, snapshotted into
+       khasrana_rank_days) and the set's key is recorded FOREVER in
+       khasrana_rank_themes ({ key: date }) — top 10 → warrior,
+       top 3 → champion, #1 → king. When the rebuilt sets ship,
+       every recorded holder re-gains his set automatically; nothing
+       here is deleted, reset or re-keyed. The `rankLock` helpers stay
+       for the rebuilt entries to use again. */
     var RANK_THEMES = {
       warrior:  { key: "warrior",  icon: "⚔️", name: "المحارب الذهبي", maxRank: 10, cond: "أول ١٠ — يومين ورا بعض", why: "تحافظ على ترتيب أول ١٠ يومين ورا بعض" },
       champion: { key: "champion", icon: "🏆", name: "نخبة الأبطال",   maxRank: 3,  cond: "أول ٣ — يومين ورا بعض",  why: "تحافظ على ترتيب أول ٣ يومين ورا بعض" },
@@ -8095,32 +7977,31 @@
        Online, the room HOST's pick is the room's theme: guests see it on
        screen (see syncRoomTheme in the online block) while their own saved
        pick stays untouched and returns when they leave. */
+    /* v61 prune: the pastel trio, «رمادي حجري» and the three rank sets left
+       the catalog. IDs stay STABLE (t18 is still the Pharaonic table):
+       picker previews take their .tt-N class from the ID itself, not
+       from the entry's position. A saved pick of a removed ID falls
+       back to t1 through validTheme() — here, in the <head> bootstrap
+       and in the online room-theme sync alike. The rank sets' UNLOCK
+       records (khasrana_rank_themes) are NOT touched: they survive so
+       their holders re-gain the rebuilt sets automatically. */
     var TABLE_THEMES = [
       { id: "t1", name: "زمردي ملكي" }, { id: "t2", name: "أحمر مخملي" },
       { id: "t3", name: "أزرق ملكي" }, { id: "t4", name: "بنفسجي ليلي" },
       { id: "t5", name: "أسود فحمي" }, { id: "t6", name: "بني جلدي" },
       { id: "t7", name: "ذهبي رملي" }, { id: "t8", name: "فيروزي" },
-      { id: "t9", name: "رمادي حجري" }, { id: "t10", name: "خشب كلاسيك" },
+      { id: "t10", name: "خشب كلاسيك" },
       { id: "t11", name: "قاعة الأبطال", lock: "win50" },   // exclusive: opens with the «٥٠ انتصار» award
-      { id: "t12", name: "وردي الأميرة" }, { id: "t13", name: "لافندر ملكي" },
-      { id: "t14", name: "خوخي ناعم" },   // the feminine styles (v41) — free, no lock
-      { id: "t15", name: "عرش الملك", rankLock: "king" },
-      { id: "t16", name: "نخبة الأبطال", rankLock: "champion" },
-      { id: "t17", name: "المحارب الذهبي", rankLock: "warrior" },   // the rank sets (v42): held-rank unlocks
       { id: "t18", name: "الفرعوني" }   // Pharaonic Royal (v60) — free for everyone, no lock
     ];
+    /* v61 prune: «وردي هادي», «نيون أركيد», «عتيق», «أبيض مينيمال», the pastel
+       trio and the rank sets left the catalog; IDs stay stable and a
+       removed pick falls back to c1 exactly like the tables above. */
     var CARD_THEMES = [
       { id: "c1", name: "زمردي ملكي ذهبي" }, { id: "c2", name: "ليلي ذهبي" },
       { id: "c3", name: "أحمر كلاسيك" }, { id: "c4", name: "أزرق محيطي" },
       { id: "c5", name: "بنفسجي ملكي" }, { id: "c6", name: "ذهبي فاخر" },
-      { id: "c7", name: "وردي هادي" }, { id: "c8", name: "نيون أركيد" },
-      { id: "c9", name: "عتيق" }, { id: "c10", name: "أبيض مينيمال" },
       { id: "c11", name: "ذهبي الأبطال", lock: "win25" },   // exclusive: opens with the «٢٥ انتصار» award
-      { id: "c12", name: "وردي الأميرة" }, { id: "c13", name: "لافندر ملكي" },
-      { id: "c14", name: "خوخي ناعم" },   // the feminine styles (v41) — free, no lock
-      { id: "c15", name: "عرش الملك", rankLock: "king" },
-      { id: "c16", name: "نخبة الأبطال", rankLock: "champion" },
-      { id: "c17", name: "المحارب الذهبي", rankLock: "warrior" },   // the rank sets (v42): held-rank unlocks
       { id: "c18", name: "الفرعوني" }   // Pharaonic Royal (v60) — free for everyone, no lock
     ];
     function validTheme(list, id){
@@ -8133,6 +8014,12 @@
     }
     var tableTheme = validTheme(TABLE_THEMES, lsGet("khasrana_table_theme"));
     var cardTheme = validTheme(CARD_THEMES, lsGet("khasrana_card_theme"));
+    /* v61 migration: validTheme() above already fell back to the
+       default for a pruned pick — write the fallback back so the
+       removed ID never lingers in storage (the app pick is written
+       back by setAppTheme() at boot). */
+    if (lsGet("khasrana_table_theme") !== tableTheme) lsSet("khasrana_table_theme", tableTheme);
+    if (lsGet("khasrana_card_theme") !== cardTheme) lsSet("khasrana_card_theme", cardTheme);
     /* A miniature of the REAL card back (same markup + classes as
        backCardEl) — the .ct-N class pins this one preview to its theme. */
     function miniBackHTML(cls){
@@ -8171,9 +8058,9 @@
         });
       });
       var ti = themeIndex(TABLE_THEMES, tableTheme), ci = themeIndex(CARD_THEMES, cardTheme);
-      var ts = $("tblSwatch"); if (ts) ts.className = "sw-table tt-" + (ti + 1);
+      var ts = $("tblSwatch"); if (ts) ts.className = "sw-table tt-" + tableTheme.slice(1);   // preview class from the ID itself (IDs are stable, not positions — v61)
       var tn = $("tblName"); if (tn) tn.textContent = TABLE_THEMES[ti].name;
-      var cs = $("crdSwatch"); if (cs) cs.innerHTML = miniPairHTML("ct-" + (ci + 1));
+      var cs = $("crdSwatch"); if (cs) cs.innerHTML = miniPairHTML("ct-" + cardTheme.slice(1));
       var cn = $("crdName"); if (cn) cn.textContent = CARD_THEMES[ci].name;
     }
     function setTableTheme(id){
@@ -8203,7 +8090,7 @@
           var b = document.createElement("button");
           b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
           b.setAttribute("aria-label", "ستايل الطاولة: " + t.name);
-          b.innerHTML = "<span class='sw-table tt-" + (i + 1) + "'></span><span class='theme-name'>" + t.name + "</span>" +
+          b.innerHTML = "<span class='sw-table tt-" + t.id.slice(1) + "'></span><span class='theme-name'>" + t.name + "</span>" +
             ((t.lock || t.rankLock) ? "<span class='theme-lock'>" + themeLockText(t) + "</span>" : "");
           b.addEventListener("click", function(){ setTableTheme(t.id); playCardSound(); });
           tg.appendChild(b);
@@ -8215,7 +8102,7 @@
           var b = document.createElement("button");
           b.type = "button"; b.className = "theme-opt"; b.setAttribute("data-theme", t.id);
           b.setAttribute("aria-label", "ستايل الورق: " + t.name);
-          b.innerHTML = miniPairHTML("ct-" + (i + 1)) + "<span class='theme-name'>" + t.name + "</span>" +
+          b.innerHTML = miniPairHTML("ct-" + t.id.slice(1)) + "<span class='theme-name'>" + t.name + "</span>" +
             ((t.lock || t.rankLock) ? "<span class='theme-lock'>" + themeLockText(t) + "</span>" : "");
           b.addEventListener("click", function(){ setCardTheme(t.id); playCardSound(); });
           cg.appendChild(b);
@@ -8236,13 +8123,9 @@
       { id: "a4", name: "بنفسجي ملكي", dots: ["#2c1c49", "#9a7bd0", "#cdbcf2"] },
       { id: "a5", name: "أسود وذهبي", dots: ["#1a1608", "#d9b64a", "#ecd284"] },
       { id: "a6", name: "زيتي ذهبي", dots: ["#2e2c10", "#9c9a3f", "#d8d488"] },
-      { id: "a7", name: "وردي الأميرة", dots: ["#b05885", "#cf8a76", "#efbfa9"] },
-      { id: "a8", name: "لافندر ملكي", dots: ["#6650a3", "#a58fd6", "#cfc0f0"] },
-      { id: "a9", name: "خوخي ناعم", dots: ["#d37f4b", "#dfa05e", "#f2c894"] },
-      { id: "a10", name: "عرش الملك", dots: ["#101013", "#e6c200", "#ffe14d"], rankLock: "king" },
-      { id: "a11", name: "نخبة الأبطال", dots: ["#095232", "#ffcf3f", "#ffe27a"], rankLock: "champion" },
-      { id: "a12", name: "المحارب الذهبي", dots: ["#2c2822", "#d9a05a", "#eec088"], rankLock: "warrior" },
       { id: "a13", name: "الفرعوني", dots: ["#0a1c42", "#d4af37", "#eed688"] }   // Pharaonic Royal (v60) — free for everyone, no lock
+      // v61 prune: the pastel trio (a7–a9) and the rank sets (a10–a12) left this
+      // catalog too; a removed pick falls back to a1 through validTheme().
     ];
     var appTheme = validTheme(APP_THEMES, lsGet("khasrana_app_theme"));
     function paintAppThemeGrid(){
@@ -8483,8 +8366,10 @@
     /* Record today's best rank (smallest number wins) into
        khasrana_rank_days — keeping only today + yesterday — then run
        the two-day hold checks: a set whose rank ceiling covers BOTH
-       days unlocks forever, celebrates with the golden toast and
-       repaints the pickers so the lock lifts on the spot. */
+       days is recorded forever in khasrana_rank_themes. Since v61 the
+       recording is SILENT (no toast, no picker repaint): the sets are
+       out of the catalogs while they are rebuilt, and this record is
+       exactly what re-grants them to their holders on return. */
     function lbRecordMyRank(rank){
       if (!rank || rank < 1) return;
       var today = lbDateKey(new Date());
@@ -8506,9 +8391,6 @@
       });
       if (fresh.length){
         try { lsSet("khasrana_rank_themes", JSON.stringify(un)); } catch(e){}
-        fresh.forEach(function(rt){ showAwardToast("🎨 ثيم حصري اتفتح: «" + rt.name + "» " + rt.icon); });
-        applyThemes();
-        paintAppThemeGrid();
       }
     }
     function lbFetch(){
@@ -9843,7 +9725,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 60;
+    var APP_VERSION = 61;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
