@@ -8147,6 +8147,89 @@
       .tut-score [data-hl]{ opacity:.4; transition:opacity .25s, background .25s; }
       .tut-score [data-hl].hl{ opacity:1; background:rgba(201,162,39,.15); }
       .tut-score-note{ margin:10px 0 0; font-size:13.5px; font-weight:800; line-height:1.8; color:var(--gold-3); padding:7px 9px; border-radius:8px; }
+
+      /* ================= v77 — playtest-review fixes =================
+         (1) prizes progress numbers read current/goal, never reversed;
+         (2) a running LOSS chip at every seat, on the table;
+         (3) the match-end panel centres on the arena with its heading
+             pinned — the body scrolls, the buttons stay under it;
+         (4) the local setup screen fits one phone screen, no inner
+             scroll needed to reach the target selector + start button;
+         (5) the leaderboard's active tab keeps clear contrast in every
+             design, and the «ملك الخسرانة 👑» title never wraps its
+             crown onto a line of its own;
+         (6) the tutorial coach bubble moves below the table centre so
+             it can never cover the opponent's HUD at the top. */
+
+      /* (1) «1 / 25» is a Latin-digit fraction: force LTR inside the
+         progress bar so RTL bidi never flips it to «25 / 1». */
+      .aw-bar-txt{ direction:ltr; unicode-bidi:isolate; }
+
+      /* (2) running loss chip: it IS a .seat-pile, so every design's
+         pile styling (default + all bundles) skins it automatically;
+         only the label + number are loss-flavoured. */
+      .seat-loss{ gap:5px; }
+      .seat-loss .loss-lbl{ font-size:10px; font-weight:800; opacity:.78; letter-spacing:.01em; }
+      .seat-loss .loss-num{ font-weight:900; color:#ff9d8a; font-variant-numeric:tabular-nums; }
+      #lossbox-me .loss-num{ color:#8be0b0; }
+
+      /* (3) match-end panel: centre it on the arena with a transform
+         (the old top/bottom + margin-auto over-constrained on tall
+         content and pushed the heading out of view); the logo and
+         heading are pinned flex items, only the body scrolls. */
+      .match-panel{
+        top:50%; bottom:auto; transform:translateY(-50%); margin:0 auto;
+        max-height:100%; z-index:40;
+      }
+      .match-panel .m-logo, .match-panel h2{ flex:none; }
+      .match-panel .mp-body{ flex:1 1 auto; }
+
+      /* (4) setup («ظبط جيمك») compaction — this screen only: tighter
+         seat cards, difficulty ladder rows and section rhythm, so the
+         target selector and «ابدأ اللعب» sit above the fold at
+         390×844 with no inner scrolling. */
+      #startSetup .view-body{ padding:8px 16px calc(10px + env(safe-area-inset-bottom)); }
+      #startSetup .start-sub{ font-size:12.5px; line-height:1.55; margin:0 0 4px; }
+      #startSetup .start-sec{ margin:8px 0 4px; font-size:12.5px; }
+      #startSetup .setup-head .start-sec{ margin:0; font-size:16.5px; }
+      #countChoices{ gap:7px; }
+      #countChoices .choice{ padding:7px 12px; }
+      #countChoices .mini-table{ width:50px; height:38px; border-radius:9px; }
+      #countChoices .choice-name{ font-size:16px; }
+      #countChoices .choice-desc{ font-size:11px; line-height:1.45; margin-top:1px; }
+      #diffChoices{ gap:7px; }
+      #diffChoices .choice{ padding:7px 12px; padding-inline-end:84px; }
+      #diffChoices .choice-name{ font-size:15.5px; }
+      #diffChoices .choice-desc{ font-size:11px; line-height:1.45; margin-top:1px; }
+      #diffChoices .choice::after{ top:10px; inset-inline-end:12px; font-size:12px; }
+      #targetChoices .choice{ padding:6px 2px; }
+      #startSetup .start-go{ margin-top:10px; padding:11px 26px; font-size:18px; }
+
+      /* (5) leaderboard segmented bar: in the bundle designs the
+         design's own .lb-tab background outranks the base .selected
+         rule, which left the active tab gold-on-gold / dark-on-dark.
+         One late, stronger rule pins the active state in EVERY design:
+         the design's own primary gradient with dark text on it. */
+      html[data-app] .lb-tabs .lb-tab.selected{
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 60%, var(--pri-c));
+        color:#241a02; border-color:transparent;
+        box-shadow:0 4px 14px var(--panel-line), inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      .lb-king, .pod-king{ white-space:nowrap; }
+
+      /* (6) coach bubble: out of the top band entirely — it now sits
+         below the table centre, in the empty felt between the floor
+         cards and the learner's hand, a touch smaller. While the
+         lesson-7 scoreboard is up (no hand play in that lesson) the
+         bubble docks lower still, clear of the scoreboard. */
+      .tut-coach{
+        top:auto; bottom:calc(300px + env(safe-area-inset-bottom));
+        padding:8px 12px 10px; max-height:40vh; overflow:auto;
+      }
+      .tut-coach-head{ font-size:12.5px; margin-bottom:2px; }
+      .tut-coach-text{ font-size:13.5px; line-height:1.65; }
+      .tut-coach-actions{ margin-top:7px; }
+      #tutLayer:has(#tutScore:not([hidden])) .tut-coach{ bottom:calc(148px + env(safe-area-inset-bottom)); }
     </style>
     <script>
       /* Apply the saved appearance (table + card themes) before first paint,
@@ -8612,8 +8695,9 @@
             <div class="view-body">
             <p class="start-sub">اعمل غرفة وابعث الكود لصحابك، أو ادخل غرفة بكود وصلك.</p>
 
-            <div class="start-sec">اسمك</div>
+            <div class="start-sec">اسمك في اللعبة</div>
             <input class="online-input" id="onlineName" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" />
+            <p class="start-sub" style="margin-top:6px">ده اسمك في اللعبة — بيظهر بالاسم ده في كل مكان: في الغرف وعند صحابك وفي الليدربورد.</p>
             <p class="online-status" id="onlineNameLock" hidden style="margin-top:6px"></p>
 
             <div class="start-sec">شخصيتك</div>
@@ -8817,7 +8901,8 @@
           <div class="seat player-zone seat-top" id="seat-top">
             <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-top"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
             <div class="seat-row"><div class="name-pill"><span id="name-top">الكمبيوتر</span><span class="turn-dot"></span></div>
-            <div class="seat-pile zero" id="pilebox-top"><span class="pile-ico"></span><span id="pile-top">0</span></div></div>
+            <div class="seat-pile zero" id="pilebox-top"><span class="pile-ico"></span><span id="pile-top">0</span></div>
+            <div class="seat-pile seat-loss" id="lossbox-top" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-top">0</span></div></div>
           </div>
 
           <div class="table-row">
@@ -8829,6 +8914,7 @@
             <div class="name-pill"><span id="name-left">الكمبيوتر ٢</span><span class="turn-dot"></span></div>
             <div class="seat-backs" id="backs-left"></div>
             <div class="seat-pile zero" id="pilebox-left"><span class="pile-ico"></span><span id="pile-left">0</span></div>
+            <div class="seat-pile seat-loss" id="lossbox-left" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-left">0</span></div>
           </div>
 
           <!-- Right opponent (4 player games): same seat at the table's right edge -->
@@ -8837,6 +8923,7 @@
             <div class="name-pill"><span id="name-right">الكمبيوتر ٣</span><span class="turn-dot"></span></div>
             <div class="seat-backs" id="backs-right"></div>
             <div class="seat-pile zero" id="pilebox-right"><span class="pile-ico"></span><span id="pile-right">0</span></div>
+            <div class="seat-pile seat-loss" id="lossbox-right" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-right">0</span></div>
           </div>
 
           <!-- The 3D table -->
@@ -8859,7 +8946,8 @@
           <div class="seat player-zone seat-me" id="seat-me">
             <div class="av-wrap"><div class="avatar you-av">أنت</div><span class="turn-badge" id="badge-me"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
             <div class="seat-row"><div class="name-pill gold"><span id="name-me">أنت</span><span class="turn-dot"></span></div>
-            <div class="seat-pile zero" id="pilebox-me" role="button" tabindex="0" aria-label="الورق اللي خدته"><span class="pile-ico"></span><span id="pile-me">0</span></div></div>
+            <div class="seat-pile zero" id="pilebox-me" role="button" tabindex="0" aria-label="الورق اللي خدته"><span class="pile-ico"></span><span id="pile-me">0</span></div>
+            <div class="seat-pile seat-loss" id="lossbox-me" title="خسارتك في الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-me">0</span></div></div>
           </div>
 
           <!-- v53: match-end result panel — sits in the CENTRE OF THE
@@ -8908,7 +8996,7 @@
         <div class="tut-dots" id="tutDots" aria-hidden="true"></div>
         <div class="tut-top-btns">
           <button class="tut-chip-btn" id="tutSkipBtn" type="button">تخطي</button>
-          <button class="tut-chip-btn danger" id="tutExitBtn" type="button">خروج</button>
+          <button class="tut-chip-btn danger" id="tutExitBtn" type="button">خروج من التعليم</button>
         </div>
       </div>
       <div class="tut-coach" id="tutCoach">
@@ -9135,6 +9223,21 @@
         <div class="pile-grid" id="pileGrid"></div>
         <p class="pile-empty" id="pileEmpty" hidden>لسه مخدتش ورق</p>
         <button class="btn primary" id="pileCloseBtn" type="button">إغلاق</button>
+      </div>
+    </div>
+
+    <!-- v77: why sign-in is needed — a signed-out player tapping
+         Friends / Matches (or the friends bell) meets this short
+         explanation FIRST, with continue/back, instead of landing on
+         the sign-in screen unexplained. Continue opens the account
+         panel exactly as the tap would have; back just dismisses. -->
+    <div class="overlay" id="guestWhyOverlay" style="z-index:95">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="guestWhyTitle">
+        <div class="m-logo">خسرانة</div>
+        <h2 id="guestWhyTitle">محتاجة تسجيل دخول 👥</h2>
+        <p style="line-height:1.9;font-weight:700">الأصدقاء والمباريات محتاجة تسجيل دخول — سجّل عشان تلاقي أصحابك وسجل ماتشاتك.</p>
+        <button class="btn primary" id="guestWhyGo" type="button">كمّل تسجيل الدخول</button>
+        <button class="btn" id="guestWhyBack" type="button">رجوع</button>
       </div>
     </div>
 
@@ -10631,6 +10734,10 @@
         $("seat-" + p.seat).classList.toggle("active", S.turn === i && !S.over);
         $("pile-" + p.seat).textContent = p.cap.length;
         $("pilebox-" + p.seat).classList.toggle("zero", p.cap.length === 0);
+        // v77: running loss on the table — match total plus this round's
+        // Basra points so far (the +30 most-cards lands with the total
+        // at round end, exactly as the ☰ score table tells it).
+        $("loss-" + p.seat).textContent = (p.total || 0) + (p.basraPts || 0);
         if (p.seat === "top"){
           var tb = $("topBacks"); tb.innerHTML = "";
           var n = p.hand.length, mid = (n - 1) / 2;
@@ -11663,6 +11770,8 @@
       }
       $("pile-" + seat).textContent = p.capCount || 0;
       $("pilebox-" + seat).classList.toggle("zero", !p.capCount);
+      // v77: running loss on the table (total + this round's Basra pts).
+      $("loss-" + seat).textContent = (p.total || 0) + (p.basraPts || 0);
       seatEl.classList.toggle("active", O.phase === "playing" && O.turn === abs);
       var dc = seatEl.querySelector(".dc-tag");
       if (p.connected === false){
@@ -12003,6 +12112,62 @@
       $("pileOverlay").classList.add("show");
     }
     function closePilePanel(){ $("pileOverlay").classList.remove("show"); }
+    /* ================= v77: hand tap targets =================
+       The fan's VISUALS are unchanged — cards still overlap and lean
+       exactly as before. What changes is hit-testing: each card owns
+       the vertical strip from its own leading edge to the next card's
+       leading edge (its visible strip, extended a few px past both
+       ends of the fan and a band above/below the cards). A tap whose
+       physical target is a rotated neighbour leaning over that strip
+       is re-routed to the strip's card, so every card in a full hand
+       — including the partially-covered ones — selects reliably.
+       A selected (raised) card keeps its strip, and its own raised
+       body still takes its taps first via the strip it sits in.
+       One capture-phase listener on the hand container serves the
+       local, online and tutorial renders (all paint into #myHand);
+       the per-card handlers themselves are untouched. */
+    (function wireHandHitArea(){
+      var handEl = $("myHand");
+      if (!handEl) return;
+      handEl.addEventListener("click", function(e){
+        if (handEl.dataset.hitPass) return;           // our own re-dispatch
+        var cards = handEl.querySelectorAll(".card");
+        if (cards.length < 2) return;
+        var hr = handEl.getBoundingClientRect();
+        var x = e.clientX - hr.left, y = e.clientY - hr.top;
+        // Vertical band: from just above the highest card top (fan
+        // lean + the selected card's lift) to just past the hand's
+        // bottom edge — outside it, the tap was never aimed at a card.
+        var topMin = Infinity, i;
+        for (i = 0; i < cards.length; i++) topMin = Math.min(topMin, cards[i].offsetTop);
+        if (y < topMin - 30 || y > handEl.offsetHeight + 8) return;
+        // Strips from the cards' UNROTATED layout positions (offsetLeft
+        // ignores the fan rotation that causes the mis-taps). A card's
+        // visible strip runs from its own progression-facing edge to
+        // the next card's same edge: left edges when the fan grows
+        // left→right, right edges when it grows right→left (RTL).
+        var ltr = cards[cards.length - 1].offsetLeft > cards[0].offsetLeft;
+        function edge(el){ return ltr ? el.offsetLeft : el.offsetLeft + el.offsetWidth; }
+        var idx = -1;
+        for (i = 0; i < cards.length; i++){
+          var a = edge(cards[i]);
+          var b = (i + 1 < cards.length) ? edge(cards[i + 1])
+                                         : a + (ltr ? cards[i].offsetWidth : -cards[i].offsetWidth);
+          var lo = Math.min(a, b) - (i === 0 ? 10 : 0);
+          var hi = Math.max(a, b) + (i === cards.length - 1 ? 10 : 0);
+          if (x >= lo && x < hi){ idx = i; break; }
+        }
+        if (idx < 0) return;
+        var hit = e.target && e.target.closest ? e.target.closest(".card") : null;
+        if (hit === cards[idx]) return;              // native hit was already right
+        e.stopPropagation();
+        e.preventDefault();
+        handEl.dataset.hitPass = "1";
+        cards[idx].click();
+        delete handEl.dataset.hitPass;
+      }, true);
+    })();
+
     $("pilebox-me").addEventListener("click", function(){ ensureAudio(); playCardSound(); openPilePanel(); });
     $("pilebox-me").addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ensureAudio(); playCardSound(); openPilePanel(); } });
     $("pileCloseBtn").addEventListener("click", function(){ playCardSound(); closePilePanel(); });
@@ -13560,16 +13725,45 @@
       if (homeToastTimer) clearTimeout(homeToastTimer);
       homeToastTimer = setTimeout(function(){ t.classList.remove("show"); t.hidden = true; }, 1900);
     }
+    /* v77: a signed-out tap on Friends / Matches (or the friends bell)
+       first meets the «محتاجة تسجيل دخول» explanation with continue /
+       back; «كمّل» runs the very same open action the tap always ran,
+       and a signed-in tap is untouched. */
+    var guestWhyPending = null;
+    function acctSignedIn(){ try { return !!acctSession; } catch(e){ return false; } }
+    function guestGate(openFn){
+      if (acctSignedIn()){ openFn(); return; }
+      guestWhyPending = openFn;
+      $("guestWhyOverlay").classList.add("show");
+    }
     function homeOpenFriends(){
       ensureAudio(); playCardSound();
-      acctOpenPanel();
-      try { if (acctSession && acctProfile){ acctShowView("acctFriends"); frLoad(false); } } catch(e){}
+      guestGate(function(){
+        acctOpenPanel();
+        try { if (acctSession && acctProfile){ acctShowView("acctFriends"); frLoad(false); } } catch(e){}
+      });
     }
     function homeOpenMatches(){
       ensureAudio(); playCardSound();
-      acctOpenPanel();
-      try { if (acctSession && acctProfile) acctShowMatches(); } catch(e){}
+      guestGate(function(){
+        acctOpenPanel();
+        try { if (acctSession && acctProfile) acctShowMatches(); } catch(e){}
+      });
     }
+    $("guestWhyGo").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      $("guestWhyOverlay").classList.remove("show");
+      var fn = guestWhyPending; guestWhyPending = null;
+      if (fn) fn();
+    });
+    $("guestWhyBack").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      guestWhyPending = null;
+      $("guestWhyOverlay").classList.remove("show");
+    });
+    $("guestWhyOverlay").addEventListener("click", function(e){
+      if (e.target === this){ guestWhyPending = null; this.classList.remove("show"); }
+    });
     $("homeGearBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
       openSettings();
@@ -15988,7 +16182,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 76;
+    var APP_VERSION = 77;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -18312,11 +18506,15 @@
       else if (tut.lesson === 6 && tut.sub === "jack") tutKomiSetup();
       else if (tut.lesson === 6 && tut.sub === "komi") tutLesson(7);
     });
+    /* v77: «تخطي» skips the WHOLE tutorial — it settles the
+       khasrana_tutorial_done flag and exits home. Stepping through
+       lessons stays on the coach's own advance button («فهمت» /
+       «اللي بعده»), never on تخطي. */
     $("tutSkipBtn").addEventListener("click", function(){
       if (!tut.active) return;
       ensureAudio(); playCardSound();
-      if (tut.lesson >= 8){ tutComplete(); return; }
-      tutLesson(tut.lesson + 1);
+      try { lsSet(TUT_KEY, "1"); } catch(e){}
+      tutExit();
     });
     $("tutExitBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); tutExit(); });
     $("tutOfferStart").addEventListener("click", function(){

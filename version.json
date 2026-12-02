@@ -1,8 +1,8 @@
 {
-  "version": 76,
+  "version": 77,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 677176,
-  "apkSha256": "c2b839b1914e1df17c259e481ce905a4389fd851cf1d7fce2845811f87fe9496",
-  "changelog": "جديد: اتعلّم اللعب — تريلر تفاعلي للمبتدئين، تتعلم البصرة المقلوبة والتسجيل وانت بتلعب بإيدك + إصلاح شبكة ستايلات قايمة الماتش"
+  "apkBytes": 681272,
+  "apkSha256": "183985b2b64fabca6c573936c3d9da6bcd9c976526490e906946b94859b88889",
+  "changelog": "إصلاحات من ملاحظات اللاعبين: لمس الورق أدق، أرقام الجوائز اتظبطت، نقط الخسارة بقت على الطاولة، وبداية اللعب من غير سكرول"
 }
