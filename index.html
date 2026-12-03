@@ -26,7 +26,7 @@
         if (location.protocol === "https:"){
           var _cspMeta = document.createElement("meta");
           _cspMeta.httpEquiv = "Content-Security-Policy";
-          _cspMeta.content = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.googleusercontent.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://khasrana-server.onrender.com wss://khasrana-server.onrender.com https://khasrana.metered.live https://accounts.google.com https://ekaa2010.github.io; media-src 'self' data: blob:; frame-src https://accounts.google.com";
+          _cspMeta.content = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.googleusercontent.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://khasrana-server.onrender.com wss://khasrana-server.onrender.com https://khasrana.metered.live https://accounts.google.com https://ekaa2010.github.io; media-src 'self' data: blob:; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'";
           document.head.appendChild(_cspMeta);
         }
       } catch (e) {}
@@ -13605,7 +13605,7 @@
        VOICE_ICE is used. (v49: the first peer now waits for this
        fetch to settle before choosing its config — see the
        voiceMeteredPromise block below.) */
-    var VOICE_METERED_URL = "https://khasrana.metered.live/api/v1/turn/credentials?apiKey=60cad6b7caad88662ed05501930fced16569";
+    var VOICE_METERED_URL = "https://khasrana.metered.live/api/v1/turn/credentials?apiKey=a0b1e6ed653f13596fc445c1b37670c06c17";
     var voiceIceMerged = null;         // { iceServers: [...Metered, ...VOICE_ICE] } once the fetch succeeds
     var voiceMeteredTried = false;     // the Metered fetch runs at most once per session
     /* v49 — closing the ICE race: while the Metered fetch is in
@@ -17176,7 +17176,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 87;
+    var APP_VERSION = 88;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the

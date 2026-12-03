@@ -1,8 +1,8 @@
 {
-  "version": 87,
+  "version": 88,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkBytes": 705848,
-  "apkSha256": "0f82474a0bab7acfbeeb827b4eca1ecc3917d1dfb2c6ddbe72c6820785683748",
-  "changelog": "تسجيل الخروج بقى موحد وآمن، وسجل ماتشاتك مش بيضيع لو النت وقع"
+  "apkSha256": "3cfa5fe2ea1715c4721a86503d6929d19c6aa9787b07062000fdeebcdd425d60",
+  "changelog": "تحديث أمني للصوت وسياسة المحتوى — اللعبة زي ما هي"
 }
