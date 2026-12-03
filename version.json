@@ -1,8 +1,8 @@
 {
-  "version": 84,
+  "version": 85,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkBytes": 701752,
-  "apkSha256": "b47e9505cad02c0a749ef2673f5c19142616f6d36ae24a800233d5ca8e350c1a",
-  "changelog": "شات أنضف: الروابط والألفاظ الخارجة بقت ممنوعة في شات اللعبة"
+  "apkSha256": "cd8140674624d5000134ca0db029a047035924e17a637ef75dda2402dd9526f0",
+  "changelog": "تصحيح الأرقام: نقط المقاعد مبتتضاعفش، والتعادل مش بيتحسب خسارة"
 }

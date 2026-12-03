@@ -10705,7 +10705,9 @@
         S.awardsRecorded = true;
         var awMin = Math.min.apply(null, S.players.map(function(p){ return p.total; }));
         var awWinners = S.players.filter(function(p){ return p.total === awMin; });
-        recordMatchResult(awWinners.length === 1 && !!awWinners[0].human, false, S.oppBasras || 0);
+        // v85 (KH-05): I tie the match when I share the lowest total.
+        var awTied = awWinners.length > 1 && awWinners.some(function(p){ return p.human; });
+        recordMatchResult(awWinners.length === 1 && !!awWinners[0].human, false, S.oppBasras || 0, awTied);
       }
       var title = matchOver ? "نهاية الماتش!" : "نهاية الجولة " + S.round;
       var winnerLine = "";
@@ -10965,10 +10967,12 @@
         $("seat-" + p.seat).classList.toggle("active", S.turn === i && !S.over);
         $("pile-" + p.seat).textContent = p.cap.length;
         $("pilebox-" + p.seat).classList.toggle("zero", p.cap.length === 0);
-        // v77: running loss on the table — match total plus this round's
-        // Basra points so far (the +30 most-cards lands with the total
-        // at round end, exactly as the ☰ score table tells it).
-        $("loss-" + p.seat).textContent = (p.total || 0) + (p.basraPts || 0);
+        // v85: the chip shows the seat's accumulated match total ONLY —
+        // the same number the end panel's «إجمالي الماتش» row shows.
+        // p.total already includes the Basra points once they land, so
+        // adding p.basraPts on top (the v77 formula) double-counted
+        // them and the chip disagreed with the panel (60 vs 90).
+        $("loss-" + p.seat).textContent = (p.total || 0);
         if (p.seat === "top"){
           var tb = $("topBacks"); tb.innerHTML = "";
           var n = p.hand.length, mid = (n - 1) / 2;
@@ -12248,8 +12252,10 @@
       }
       $("pile-" + seat).textContent = p.capCount || 0;
       $("pilebox-" + seat).classList.toggle("zero", !p.capCount);
-      // v77: running loss on the table (total + this round's Basra pts).
-      $("loss-" + seat).textContent = (p.total || 0) + (p.basraPts || 0);
+      // v85: accumulated match total ONLY (same fix as the computer
+      // game): the server's total already includes the Basra points,
+      // so total + basraPts double-counted them after every match.
+      $("loss-" + seat).textContent = (p.total || 0);
       seatEl.classList.toggle("active", O.phase === "playing" && O.turn === abs);
       var dc = seatEl.querySelector(".dc-tag");
       if (p.connected === false){
@@ -14202,7 +14208,13 @@
         var stKey = roomCode + "|" + ((rs.totals || []).join(",")) + "|" + (rs.round || m.round || 0);
         if (stKey !== onlineStatsKey){
           onlineStatsKey = stKey;
-          recordMatchResult(typeof rs.winner === "number" && rs.winner === mySeat, true, onlineOppBasras);
+          // v85 (KH-05): an online tie = my total is the shared lowest.
+          var onTied = false;
+          if (rs.totals && rs.totals.length){
+            var onMin = Math.min.apply(null, rs.totals);
+            onTied = rs.totals[mySeat] === onMin && rs.totals.filter(function(t){ return t === onMin; }).length > 1;
+          }
+          recordMatchResult(typeof rs.winner === "number" && rs.winner === mySeat, true, onlineOppBasras, onTied);
         }
       }
       var notes = "";
@@ -14678,13 +14690,13 @@
       ];
     }
     function statsLoad(){
-      var d = { matches: 0, wins: 0, curStreak: 0, bestStreak: 0, onlineWins: 0, oppBasras: 0, unlocked: {} };
+      var d = { matches: 0, wins: 0, ties: 0, curStreak: 0, bestStreak: 0, onlineWins: 0, oppBasras: 0, unlocked: {} };
       try {
         var raw = lsGet("khasrana_stats");
         if (raw){
           var p = JSON.parse(raw);
           if (p && typeof p === "object"){
-            ["matches", "wins", "curStreak", "bestStreak", "onlineWins", "oppBasras"].forEach(function(k){
+            ["matches", "wins", "ties", "curStreak", "bestStreak", "onlineWins", "oppBasras"].forEach(function(k){
               if (typeof p[k] === "number" && p[k] >= 0) d[k] = Math.floor(p[k]);
             });
             if (p.unlocked && typeof p.unlocked === "object") d.unlocked = p.unlocked;
@@ -14707,7 +14719,10 @@
     function levelPct(matches){ return Math.round(((Math.max(0, matches | 0) % 5) / 5) * 100); }
     function myPublicStats(){
       var st = statsLoad();
-      return { played: st.matches, wins: st.wins, losses: Math.max(0, st.matches - st.wins), level: levelOf(st.matches) };
+      // v85 (KH-05): losses exclude ties — a tie is neither a win nor
+      // a loss, so it is counted in its own `ties` counter, never
+      // folded into losses via (matches − wins).
+      return { played: st.matches, wins: st.wins, ties: st.ties || 0, losses: Math.max(0, st.matches - st.wins - (st.ties || 0)), level: levelOf(st.matches) };
     }
     /* One-time seed: a player with NO local stats yet starts from
        what he already has — a signed-in player from his account's
@@ -14734,7 +14749,10 @@
         var st = statsLoad();
         st.matches = res.data.length;
         st.wins = 0;
-        res.data.forEach(function(m){ if (m.result === "win") st.wins++; });
+        st.ties = 0;
+        // v85 (KH-05): seed ties from the recorded rows too, so the
+        // seeded losses (matches − wins − ties) never count a tie.
+        res.data.forEach(function(m){ if (m.result === "win") st.wins++; else if (m.result === "tie") st.ties++; });
         statsSave(st);
         if (typeof homePaintLevel === "function") homePaintLevel();
         if (typeof acctPaintProfileExtras === "function") acctPaintProfileExtras();
@@ -14825,7 +14843,7 @@
     /* Feed one finished match into the stats. Any award it crosses
        unlocks here — with today's date — and celebrates; a reward
        unlock also repaints the theme pickers so the lock lifts at once. */
-    function recordMatchResult(won, isOnline, oppBasras){
+    function recordMatchResult(won, isOnline, oppBasras, tied){
       var st = statsLoad();
       st.matches++;
       if (won){
@@ -14833,7 +14851,12 @@
         st.curStreak++;
         if (st.curStreak > st.bestStreak) st.bestStreak = st.curStreak;
         if (isOnline) st.onlineWins++;
-      } else st.curStreak = 0;
+      } else {
+        st.curStreak = 0;
+        // v85 (KH-05): a tied match gets its own counter — it must
+        // never surface as a loss in the (matches − wins) derivations.
+        if (tied) st.ties = (st.ties || 0) + 1;
+      }
       st.oppBasras += Math.max(0, oppBasras | 0);
       var today = new Date().toISOString().slice(0, 10), fresh = [];
       awardsList().forEach(function(a){
@@ -14874,7 +14897,7 @@
         // v71: one slim strip of four mini counters.
         chips.innerHTML = [
           ["ماتشات", st.matches], ["انتصارات", st.wins],
-          ["خسارات", Math.max(0, st.matches - st.wins)], ["الليفل", levelOf(st.matches)]
+          ["خسارات", Math.max(0, st.matches - st.wins - (st.ties || 0))], ["الليفل", levelOf(st.matches)]
         ].map(function(c){ return "<div class='aw-chip'><b>" + c[1] + "</b><span>" + c[0] + "</span></div>"; }).join("");
       }
       var list = $("awList");
@@ -16524,7 +16547,8 @@
     function acctPaintProfileExtras(){
       var st = statsLoad();
       var lvl = levelOf(st.matches), pct = levelPct(st.matches);
-      var losses = Math.max(0, st.matches - st.wins);
+      // v85 (KH-05): losses exclude ties (ties have their own counter).
+      var losses = Math.max(0, st.matches - st.wins - (st.ties || 0));
       var rate = st.matches ? Math.round((st.wins / st.matches) * 100) : 0;
       var n = $("acctLevelNum"); if (n) n.textContent = lvl;
       var f = $("acctLevelFill"); if (f) f.style.width = pct + "%";
@@ -17002,7 +17026,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 84;
+    var APP_VERSION = 85;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -18396,7 +18420,7 @@
         if (ps && typeof ps === "object"){
           var played = typeof ps.played === "number" ? ps.played : 0;
           var wins = typeof ps.wins === "number" ? ps.wins : 0;
-          var losses = typeof ps.losses === "number" ? ps.losses : Math.max(0, played - wins);
+          var losses = typeof ps.losses === "number" ? ps.losses : Math.max(0, played - wins - (typeof ps.ties === "number" ? ps.ties : 0));
           $("plLevel").textContent = typeof ps.level === "number" ? ps.level : levelOf(played);
           $("plPlayed").textContent = played;
           $("plWins").textContent = wins;
