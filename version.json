@@ -1,8 +1,8 @@
 {
-  "version": 88,
+  "version": 89,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkBytes": 705848,
-  "apkSha256": "3cfa5fe2ea1715c4721a86503d6929d19c6aa9787b07062000fdeebcdd425d60",
-  "changelog": "تحديث أمني للصوت وسياسة المحتوى — اللعبة زي ما هي"
+  "apkSha256": "70f630d2e6680090319a007248b85d1084797cb394399122ce2e5f0ee058a83e",
+  "notes": "إصلاح عدّ الماتشات المتطابقة النتيجة في سجلك — كل ماتش بيتحسب برقم خاص بيه، فمفيش ماتش بيضيع من إحصائياتك تاني."
 }

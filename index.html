@@ -10726,9 +10726,14 @@
       S.players.forEach(function(p, i){ p.total += roundPts[i]; });
       render();
       var matchOver = S.players.some(function(p){ return p.total >= (S.target || 100); });
+      // v89 (R08): a finished COMPUTER match mints ONE match id here,
+      // shared by the history write and the stats counting below, so
+      // both always agree on which match they describe. S is rebuilt
+      // per match (startMatch), so the id is fresh for every match.
+      if (matchOver && !S.matchId) S.matchId = newMatchId();
       // Accounts: a finished COMPUTER match is recorded to my history
       // when I am signed in (online matches are recorded by the server).
-      if (matchOver && !S.acctRecorded){ S.acctRecorded = true; acctRecordComputerMatch(); homeBumpLocalMatch(); }
+      if (matchOver && !S.acctRecorded){ S.acctRecorded = true; acctRecordComputerMatch(S.matchId); homeBumpLocalMatch(); }
       // Awards: the same once-per-match moment feeds the local stats.
       if (matchOver && !S.awardsRecorded){
         S.awardsRecorded = true;
@@ -10736,7 +10741,7 @@
         var awWinners = S.players.filter(function(p){ return p.total === awMin; });
         // v85 (KH-05): I tie the match when I share the lowest total.
         var awTied = awWinners.length > 1 && awWinners.some(function(p){ return p.human; });
-        recordMatchResult(awWinners.length === 1 && !!awWinners[0].human, false, S.oppBasras || 0, awTied);
+        recordMatchResult(awWinners.length === 1 && !!awWinners[0].human, false, S.oppBasras || 0, awTied, S.matchId);
       }
       var title = matchOver ? "نهاية الماتش!" : "نهاية الجولة " + S.round;
       var winnerLine = "";
@@ -11448,7 +11453,7 @@
     var frInviteAfterJoin = null;   // v79: friend uid parked by the friends-row «العب» (create a room, then invite him the moment «joined» lands)
     var lastEventKey = "", lastTurnBannerKey = "", shownSummaryKey = "";
     var onlineOppBasras = 0;           // awards: Basras opponents eat in the current online match
-    var onlineStatsKey = "";           // awards: the online match already counted into the stats
+    var onlineStatsKey = "";           // awards: the online match already counted into the stats (v89: keyed by the server matchKey when the state carries one; the persistent dedupe lives in recordMatchResult)
     var feltOnlineMatch = false;   // felt logos already re-rolled for the current online match (local decoration)
     var skipNextEvent = true;          // don't replay sounds for the state we (re)join into
     var chatMessages = [];             // this room's chat, in arrival order — lives and dies with the room
@@ -14243,7 +14248,17 @@
       // once per match (the summary key above already dedupes replays;
       // this key also survives a same-match summary re-send).
       if (matchOver){
-        var stKey = roomCode + "|" + ((rs.totals || []).join(",")) + "|" + (rs.round || m.round || 0);
+        // v89 (R08): the server stamps the finished match's state
+        // with a unique `matchKey` (null mid-match). When it is here,
+        // THAT is the match id: the in-memory guard keys on it, and
+        // recordMatchResult dedupes on it persistently inside
+        // khasrana_stats — so two DIFFERENT matches that end with
+        // identical scores both count, while the same match delivered
+        // twice (even across a reload) counts once. No matchKey (an
+        // older server) → the previous room|scores|round signature
+        // behaviour below, unchanged.
+        var matchId = (m && m.matchKey) || (rs && rs.matchKey) || null;
+        var stKey = matchId ? "mk|" + matchId : roomCode + "|" + ((rs.totals || []).join(",")) + "|" + (rs.round || m.round || 0);
         if (stKey !== onlineStatsKey){
           onlineStatsKey = stKey;
           // v85 (KH-05): an online tie = my total is the shared lowest.
@@ -14252,7 +14267,7 @@
             var onMin = Math.min.apply(null, rs.totals);
             onTied = rs.totals[mySeat] === onMin && rs.totals.filter(function(t){ return t === onMin; }).length > 1;
           }
-          recordMatchResult(typeof rs.winner === "number" && rs.winner === mySeat, true, onlineOppBasras, onTied);
+          recordMatchResult(typeof rs.winner === "number" && rs.winner === mySeat, true, onlineOppBasras, onTied, matchId);
         }
       }
       var notes = "";
@@ -14727,8 +14742,13 @@
         { id: "win100",  icon: "👑", name: "أسطورة الخسرانة", desc: "اكسب ١٠٠ ماتش", stat: "wins", target: 100, rank: 10 }
       ];
     }
+    /* v89 (R08): the bounded set of match ids already counted into
+       the local stats, kept inside khasrana_stats itself. Bounded so
+       the stored blob stays small: only the most recent ids are
+       remembered, which is all the dedupe ever needs in practice. */
+    var STATS_COUNTED_MAX = 200;
     function statsLoad(){
-      var d = { matches: 0, wins: 0, ties: 0, curStreak: 0, bestStreak: 0, onlineWins: 0, oppBasras: 0, unlocked: {} };
+      var d = { matches: 0, wins: 0, ties: 0, curStreak: 0, bestStreak: 0, onlineWins: 0, oppBasras: 0, unlocked: {}, countedIds: [] };
       try {
         var raw = lsGet("khasrana_stats");
         if (raw){
@@ -14738,6 +14758,11 @@
               if (typeof p[k] === "number" && p[k] >= 0) d[k] = Math.floor(p[k]);
             });
             if (p.unlocked && typeof p.unlocked === "object") d.unlocked = p.unlocked;
+            // v89: older saves have no countedIds — they load as an
+            // empty set and keep working exactly as before.
+            if (Array.isArray(p.countedIds)){
+              d.countedIds = p.countedIds.filter(function(x){ return typeof x === "string" && !!x; }).slice(-STATS_COUNTED_MAX);
+            }
           }
         }
       } catch(e){}
@@ -14878,11 +14903,32 @@
         setTimeout(function(){ el.hidden = true; nextAwardToast(); }, 320);
       }, 2600);
     }
+    /* v89 (R08): one unique id per finished match. Online matches
+       take the server's `matchKey` from the finished state; computer
+       matches mint one here at match end. crypto.randomUUID when
+       available, else a timestamp + random string. */
+    function newMatchId(){
+      try {
+        if (window.crypto && typeof crypto.randomUUID === "function") return "m-" + crypto.randomUUID();
+      } catch(e){}
+      return "m-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 8);
+    }
     /* Feed one finished match into the stats. Any award it crosses
        unlocks here — with today's date — and celebrates; a reward
-       unlock also repaints the theme pickers so the lock lifts at once. */
-    function recordMatchResult(won, isOnline, oppBasras, tied){
+       unlock also repaints the theme pickers so the lock lifts at once.
+       v89 (R08): de-duplication is by REAL match id, not by a score
+       signature — when `matchId` is given and it is already in the
+       counted set inside khasrana_stats, the match is skipped (this
+       also covers the game-over flow running twice for one match, or
+       a page reload between duplicate deliveries); a NEW id always
+       counts, even when its scores are identical to an earlier
+       match's. A call with NO id (legacy path) falls back to the
+       previous behaviour: the callers' own signature / once-per-match
+       guards decide, and the count proceeds as it always did. */
+    function recordMatchResult(won, isOnline, oppBasras, tied, matchId){
       var st = statsLoad();
+      var mid = matchId ? String(matchId) : "";
+      if (mid && st.countedIds.indexOf(mid) >= 0) return;   // this exact match was already counted — never twice
       st.matches++;
       if (won){
         st.wins++;
@@ -14896,6 +14942,11 @@
         if (tied) st.ties = (st.ties || 0) + 1;
       }
       st.oppBasras += Math.max(0, oppBasras | 0);
+      // v89: remember this match's id as counted (bounded set).
+      if (mid){
+        st.countedIds.push(mid);
+        while (st.countedIds.length > STATS_COUNTED_MAX) st.countedIds.shift();
+      }
       var today = new Date().toISOString().slice(0, 10), fresh = [];
       awardsList().forEach(function(a){
         if (!st.unlocked[a.id] && st[a.stat] >= a.target){
@@ -16551,7 +16602,10 @@
        visible again, (c) before any new history write. Only rows
        belonging to the currently signed-in user are flushed. Online
        matches are NOT part of this — the server already records
-       those. Nothing about what data is recorded changes. ---- */
+       those. Nothing about what data is recorded changes.
+       v89 (R08): each row now also carries its match id (row.matchId,
+       mirrored as entry.matchId) — the queue discipline above is
+       otherwise byte-for-byte the v87 behaviour. ---- */
     var HIST_OUTBOX_KEY = "khasrana_history_outbox";
     var HIST_OUTBOX_MAX = 50;
     var histFlushInFlight = false;
@@ -16571,7 +16625,11 @@
       try {
         var q = histOutboxLoad();
         var cid = "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-        q.push({ _cid: cid, row: row });
+        // v89 (R08): the entry also mirrors the row's match id at the
+        // queue level (the row itself carries it too), so a queued /
+        // flushed record is recognisable as a specific match. Entries
+        // queued by older builds have neither — they flush as before.
+        q.push({ _cid: cid, matchId: (row && row.matchId) || null, row: row });
         while (q.length > HIST_OUTBOX_MAX) q.shift();   // cap: oldest dropped beyond 50
         histOutboxSave(q);
       } catch(e){}
@@ -16609,7 +16667,7 @@
        server records online ones). Same row shape the server writes:
        {user_id, players:[{name, score, avatar}], my_score, winner_name,
        result, mode}. Lowest total wins a خسرانة match. ---- */
-    function acctRecordComputerMatch(){
+    function acctRecordComputerMatch(matchId){
       try {
         if (!acctSession || !acctSession.uid || !S || !S.players || !S.players.length) return;
         var totals = S.players.map(function(p){ return p.total; });
@@ -16627,7 +16685,14 @@
         var myResult = totals[0] === minT ? (tiedAtTop ? "tie" : "win") : "loss";
         var row = {
           user_id: acctSession.uid, players: players, my_score: totals[0],
-          winner_name: winnerName, result: myResult, mode: "computer"
+          winner_name: winnerName, result: myResult, mode: "computer",
+          /* v89 (R08): the SAME match id the stats counting used for
+             this match (minted once in finishRound) rides on the
+             history record — and, through the row, on its durable
+             outbox entry — so a retried / flushed insert of this
+             match is recognisably the same record. Older callers
+             without an id leave it null (legacy record). */
+          matchId: matchId || null
         };
         /* v87 flush trigger (c): drain any queued rows BEFORE this
            new history write. Fire-and-forget — it never delays or
@@ -17176,7 +17241,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 88;
+    var APP_VERSION = 89;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
