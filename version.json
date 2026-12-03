@@ -1,8 +1,8 @@
 {
-  "version": 83,
+  "version": 84,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 697656,
-  "apkSha256": "f7aa4d84c052d1f6a3acc9b407872fdecf978b8807fec7b5b244bf5f3c88d502",
-  "changelog": "المتصدرين بقت موثوقة: النتائج بتتسجل من السيرفر نفسه ومحدش يقدر يزوّرها، وشريط ترتيبك تحت بقى بيتحسب من التبويب اللي انت واقف فيه"
+  "apkBytes": 701752,
+  "apkSha256": "b47e9505cad02c0a749ef2673f5c19142616f6d36ae24a800233d5ca8e350c1a",
+  "changelog": "شات أنضف: الروابط والألفاظ الخارجة بقت ممنوعة في شات اللعبة"
 }
