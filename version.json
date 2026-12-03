@@ -1,1 +1,8 @@
-{"apkBytes":697656,"apkSha256":"ff20aee7f981b4e3915fa85000bfb05fed6dd834be65990b355be1c7eb7434c6","apkUrl":"https://ekaa2010.github.io/khasrana/khasrana.apk","apk_url":"https://ekaa2010.github.io/khasrana/khasrana.apk","changelog":"جولة الأمان والاستقرار: إصلاح تجميد نادر بعد الكومي المحروق، تقفيل ثغرة تكرار الورق في الأكلات، الثيمات بقت توصل لكل اللي في الغرفة، أكواد الغرف بقت ٦ حروف، والخروج بقى بيقفل جلستك فعلاً","version":82}
+{
+  "version": 83,
+  "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
+  "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
+  "apkBytes": 697656,
+  "apkSha256": "f7aa4d84c052d1f6a3acc9b407872fdecf978b8807fec7b5b244bf5f3c88d502",
+  "changelog": "المتصدرين بقت موثوقة: النتائج بتتسجل من السيرفر نفسه ومحدش يقدر يزوّرها، وشريط ترتيبك تحت بقى بيتحسب من التبويب اللي انت واقف فيه"
+}

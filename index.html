@@ -14615,9 +14615,10 @@
        1 + floor(matches / 5), with the progress bar showing the way
        into the next level ((matches % 5) / 5). The numbers come from
        the local awards stats above (khasrana_stats). The public
-       shape {played, wins, losses, level} is what gets published
-       into profiles.settings.stats at match end (acctPublishStats),
-       so any other player opening my profile sees the same numbers. */
+       shape {played, wins, losses, level} is myPublicStats() —
+       v83: it is no longer published anywhere (the competitive
+       board reads the server-written ranked_stats instead); local
+       level / prizes keep deriving from the local stats as ever. */
     function levelOf(matches){ return 1 + Math.floor(Math.max(0, matches | 0) / 5); }
     function levelPct(matches){ return Math.round(((Math.max(0, matches | 0) % 5) / 5) * 100); }
     function myPublicStats(){
@@ -14767,7 +14768,9 @@
       paintHomeTitle();
       if (typeof homePaintLevel === "function") homePaintLevel();
       if (typeof acctPaintProfileExtras === "function") acctPaintProfileExtras();
-      if (typeof acctPublishStats === "function") acctPublishStats();
+      // v83: the client no longer publishes stats into
+      // profiles.settings — competitive numbers live only in the
+      // server-written ranked_stats table now.
       if ($("prizesOverlay") && $("prizesOverlay").classList.contains("show")) paintPrizes();
     }
     /* The title under the home name: the highest-ranked unlocked award. */
@@ -15281,9 +15284,12 @@
     }
 
     /* ================= Leaderboard (الليدربورد) =================
-       The board over every profile's PUBLISHED public stats
-       (profiles.settings.stats — written by acctPublishStats at every
-       match end): only players with at least one match appear.
+       v83: the board reads the SERVER-VERIFIED competitive stats in
+       public.ranked_stats (written only by the game server at online
+       match end — the client no longer publishes stats anywhere),
+       joined client-side with profiles for name / username / photo:
+       only players with a ranked row (at least one server-recorded
+       online match) appear.
        Points = 1 per match + 3 per win, so match volume leads and
        wins break away (50 played / 50 won = 200 pts, but 1000 played
        / 500 won = 2500 pts). Five tabs: «النقاط» (default; ties break
@@ -15293,8 +15299,10 @@
        name, level badge and wins/losses; the top three carry medals
        and the points champion carries the «ملك الخسرانة 👑» title —
        in his row and on his public profile sheet. My own rank stays
-       pinned in the bar under the list even outside the fifty, and
-       tapping any row opens that player's profile sheet (plOpen).
+       pinned in the bar under the list even outside the fifty —
+       v83: computed from the CURRENTLY SELECTED tab's sorted list,
+       and the bar says so when I am not ranked on that tab yet —
+       and tapping any row opens that player's profile sheet (plOpen).
        Every computation also feeds the rank-theme holds: my best
        points rank of the day is recorded (lbRecordMyRank) — on page
        open, and once quietly at boot (lbSilentCheck, called from
@@ -15312,20 +15320,27 @@
     var lbFriendsKicked = false;   // friends pulled for this page opening
 
     function lbNum(v){ return (typeof v === "number" && isFinite(v) && v > 0) ? Math.floor(v) : 0; }
-    function lbBuildEntries(rows){
+    function lbBuildEntries(profiles, ranked){
+      /* v83: entries are built from ranked_stats rows (the trusted
+         competitive numbers) joined with the profiles map for
+         display data. A ranked row whose profile is missing is
+         skipped — there is nothing honest to show for it. Level is
+         derived from the ranked played count exactly as before
+         (levelOf), and points keep the same formula. */
+      var byId = {};
+      (profiles || []).forEach(function(p){ if (p && p.id) byId[p.id] = p; });
       var out = [];
-      (rows || []).forEach(function(p){
-        if (!p || !p.id) return;
-        var st = (p.settings && typeof p.settings === "object") ? p.settings.stats : null;
-        if (!st || typeof st !== "object") return;
-        var played = lbNum(st.played), wins = lbNum(st.wins);
+      (ranked || []).forEach(function(r){
+        if (!r || !r.user_id) return;
+        var p = byId[r.user_id];
+        if (!p) return;
+        var played = lbNum(r.played), wins = lbNum(r.wins);
         if (played < 1) return;   // the board is for players with at least one match
-        var losses = (typeof st.losses === "number" && st.losses >= 0) ? Math.floor(st.losses) : Math.max(0, played - wins);
-        var level = (typeof st.level === "number" && st.level >= 1) ? Math.floor(st.level) : levelOf(played);
+        var losses = (typeof r.losses === "number" && r.losses >= 0) ? Math.floor(r.losses) : Math.max(0, played - wins - lbNum(r.ties));
         out.push({
           uid: p.id, name: p.display_name || "لاعب", username: p.username || "",
           avatar: p.avatar || null, photoUrl: p.photo_url || null,
-          played: played, wins: wins, losses: losses, level: level,
+          played: played, wins: wins, losses: losses, level: levelOf(played),
           points: played + 3 * wins, rate: played ? wins / played : 0
         });
       });
@@ -15386,19 +15401,29 @@
       /* v82: fetch ALL profiles before ranking — page through the
          profiles query in 1000-row pages until a short page returns,
          then rank locally exactly as before. Ranking from just the
-         first 1000 rows silently dropped everyone past them. */
-      var allRows = [];
-      function lbPage(offset){
-        return sb("/rest/v1/profiles?select=id,username,display_name,avatar,photo_url,settings&limit=1000&offset=" + offset).then(function(res){
-          if (!res || !res.ok || !Array.isArray(res.data)) return null;
-          allRows = allRows.concat(res.data);
-          if (res.data.length === 1000) return lbPage(offset + 1000);
-          return allRows;
-        });
+         first 1000 rows silently dropped everyone past them.
+         v83: the same paging now also pulls every ranked_stats row,
+         and the entries are built from those trusted rows joined
+         with the profiles (the board no longer reads settings). */
+      function lbPageAll(path){
+        var acc = [];
+        function step(offset){
+          return sb(path + "&limit=1000&offset=" + offset).then(function(res){
+            if (!res || !res.ok || !Array.isArray(res.data)) return null;
+            acc = acc.concat(res.data);
+            if (res.data.length === 1000) return step(offset + 1000);
+            return acc;
+          });
+        }
+        return step(0);
       }
-      return lbPage(0).then(function(rows){
-        if (!rows) return null;
-        lbEntries = lbSortFor("points", lbBuildEntries(rows));
+      return Promise.all([
+        lbPageAll("/rest/v1/profiles?select=id,username,display_name,avatar,photo_url"),
+        lbPageAll("/rest/v1/ranked_stats?select=user_id,played,wins,losses,ties")
+      ]).then(function(both){
+        var profiles = both[0], ranked = both[1];
+        if (!profiles || !ranked) return null;
+        lbEntries = lbSortFor("points", lbBuildEntries(profiles, ranked));
         lbKingUid = lbEntries.length ? lbEntries[0].uid : null;
         lbKingUser = lbEntries.length ? (lbEntries[0].username || null) : null;
         lbFetchedAt = Date.now();
@@ -15482,26 +15507,35 @@
       });
       return row;
     }
-    /* My pinned bar: my points rank + numbers when I am on the board,
-       an Arabic pointer when I am signed out or have not played yet. */
-    function lbPaintMe(){
+    /* My pinned bar (v83): my rank is computed from the CURRENTLY
+       SELECTED tab's sorted list (passed in by lbRender), so the
+       Friends tab ranks me among my friends only, the win-rate tab
+       among its 50+ players, and so on. When I am not in that list
+       at all — no ranked row yet, or under the rate tab's threshold
+       — the bar says «لسه مش مترتب هنا» instead of borrowing a
+       number from another tab. Signed out or never ranked, it shows
+       the Arabic pointer as before. */
+    function lbPaintMe(sorted){
       var bar = $("lbMe");
       if (!bar) return;
       var myUid = lbMyUid(), me = null;
       if (myUid && lbEntries) for (var i = 0; i < lbEntries.length; i++) if (lbEntries[i].uid === myUid) me = lbEntries[i];
       bar.innerHTML = "";
       bar.hidden = false;
+      bar.onclick = null;
+      bar.style.cursor = "";
       if (!me){
         var g = document.createElement("div");
         g.className = "lb-me-guide";
-        g.textContent = myUid ? "العب أول ماتش ليك عشان تدخل الليدربورد 🏆" : "سجّل دخولك بحساب والعب ماتش عشان يظهر ترتيبك هنا 🏆";
+        g.textContent = myUid ? "العب أول ماتش أونلاين ليك عشان تدخل الليدربورد 🏆" : "سجّل دخولك بحساب والعب ماتش عشان يظهر ترتيبك هنا 🏆";
         bar.appendChild(g);
         return;
       }
-      var rank = lbPointsRank(myUid);
+      var rank = 0;
+      if (sorted) for (var j = 0; j < sorted.length; j++) if (sorted[j].uid === myUid){ rank = j + 1; break; }
       var rk = document.createElement("span");
       rk.className = "lb-rank";
-      rk.textContent = rank <= 3 ? lbMedal(rank) : "#" + rank;
+      rk.textContent = rank ? (rank <= 3 ? lbMedal(rank) : "#" + rank) : "—";
       bar.appendChild(rk);
       var av = document.createElement("span");
       av.className = "avatar";
@@ -15525,12 +15559,12 @@
       }
       var sub = document.createElement("div");
       sub.className = "lb-sub";
-      sub.textContent = "ترتيبك #" + rank + " — كسب " + me.wins + " · خسر " + me.losses;
+      sub.textContent = rank ? ("ترتيبك #" + rank + " — كسب " + me.wins + " · خسر " + me.losses) : "لسه مش مترتب هنا";
       tx.appendChild(sub);
       bar.appendChild(tx);
       var mt = document.createElement("div");
       mt.className = "lb-metric";
-      mt.innerHTML = "<b>" + me.points + "</b><span>نقطة</span>";
+      mt.innerHTML = lbMetricHTML(me);
       bar.appendChild(mt);
       bar.style.cursor = "pointer";
       bar.onclick = function(){ plOpen({ uid: me.uid, name: me.name, avatar: me.avatar, photoUrl: me.photoUrl }); };
@@ -15651,7 +15685,7 @@
       // can never be left alone on a line of its own (the v77 title fix,
       // applied to the empty state).
       else st.innerHTML = "لسه مفيش لاعبين لعبوا ماتشات — كن أول واحد يتصدّر <span class='lb-nw'>الليدربورد 👑</span>";
-      lbPaintMe();
+      lbPaintMe(sorted);
     }
     $("leaderBackBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); $("leaderOverlay").classList.remove("show"); });
     $("leaderOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
@@ -15996,9 +16030,8 @@
     }
     function acctCurrentSettings(){
       var s = { name: acctMyDisplayName(), avatar: myAvatar, tableTheme: tableTheme, cardTheme: cardTheme, appTheme: (typeof appTheme !== "undefined" ? appTheme : "a1") };
-      // My public stats ride along in settings.stats, so a routine
-      // settings sync never wipes the numbers other players see.
-      try { if (typeof myPublicStats === "function") s.stats = myPublicStats(); } catch(e){}
+      // v83: no stats ride along any more — the client publishes no
+      // stats into profiles.settings (the board reads ranked_stats).
       return s;
     }
     function acctProfileAvatar(){
@@ -16403,8 +16436,7 @@
     }
     /* The profile extras on «حسابي»: level badge + progress bar, the
        stats row (matches / wins / losses / win rate) and the top
-       award title — all from the local awards stats, the same
-       numbers acctPublishStats shares with other players. */
+       award title — all from the local awards stats. */
     function acctPaintProfileExtras(){
       var st = statsLoad();
       var lvl = levelOf(st.matches), pct = levelPct(st.matches);
@@ -16430,29 +16462,13 @@
         else { tt.textContent = ""; tt.hidden = true; }
       }
     }
-    /* Publish my public stats {played, wins, losses, level} into
-       profiles.settings.stats — called at every match end (from
-       recordMatchResult). The settings object is re-read fresh and
-       merged, so every other key (name, avatar, themes…) is left
-       exactly as it was. Best-effort like everything account-side. */
-    function acctPublishStats(){
-      if (!acctSession || !acctProfile) return;
-      var pub = null;
-      try { pub = myPublicStats(); } catch(e){}
-      if (!pub) return;
-      var uid = encodeURIComponent(acctSession.uid);
-      sb("/rest/v1/profiles?id=eq." + uid + "&select=settings").then(function(res){
-        var cur = null;
-        if (res && res.ok && Array.isArray(res.data) && res.data.length && res.data[0].settings && typeof res.data[0].settings === "object") cur = res.data[0].settings;
-        if (!cur) cur = (acctProfile.settings && typeof acctProfile.settings === "object") ? acctProfile.settings : {};
-        var merged = {};
-        for (var k in cur) merged[k] = cur[k];
-        merged.stats = pub;
-        return sb("/rest/v1/profiles?id=eq." + uid, { method: "PATCH", body: { settings: merged } }).then(function(r2){
-          if (r2 && r2.ok && acctProfile) acctProfile.settings = merged;
-        });
-      }).catch(function(){});
-    }
+    /* v83: acctPublishStats is GONE. The client used to publish
+       {played, wins, losses, level} into profiles.settings.stats at
+       every match end; that blob was forgeable, so the competitive
+       board now reads only the server-written ranked_stats table
+       and the client publishes no stats anywhere. Local progress
+       (level, prizes, حسابة) keeps deriving from the local stats /
+       match history exactly as before. */
     function acctRefreshPanel(){
       if (!acctSession) acctShowView("acctOut");
       else if (acctProfile){ acctRenderInView(); acctShowView("acctIn"); }
@@ -16902,7 +16918,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 82;
+    var APP_VERSION = 83;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
