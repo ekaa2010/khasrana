@@ -5100,6 +5100,15 @@
       .mh-ring-txt span{ font-size:10px; font-weight:800; color:#9fb0a4; }
       .mh-total{ width:100%; text-align:center; font-size:12.5px; font-weight:700; color:#9fb0a4; }
       .mh-total b{ color:var(--gold-2); }
+      /* v92: the unsynced-records note in «مبارياتي» — amber, clearly
+         visible against the dark panel, never shown when empty. */
+      .hist-unsynced{
+        margin:14px 0 0; padding:9px 13px; border-radius:12px;
+        background:linear-gradient(180deg, rgba(217,182,74,.22), rgba(217,182,74,.08));
+        border:1.5px solid var(--gold); color:var(--gold-3);
+        font-size:13px; font-weight:800; line-height:1.7; text-align:center;
+      }
+      .hist-unsynced[hidden]{ display:none; }
       #acctMatchesList{ position:relative; margin-top:16px; padding-inline-start:22px; display:flex; flex-direction:column; gap:10px; }
       #acctMatchesList::before{
         content:""; position:absolute; top:6px; bottom:6px; inset-inline-start:7px; width:2px; border-radius:2px;
@@ -9744,6 +9753,11 @@
         <!-- My matches: the recorded history for this account -->
         <div id="acctMatches" hidden>
           <div id="acctMatchesStats"></div>
+          <!-- v92 (V91-06): visible "unsynced" note — shown while any
+               recorded match is still waiting in the local outbox /
+               dead-letter store for a confirmed delivery. The records
+               are kept on the device, never dropped. -->
+          <p class="hist-unsynced" id="acctMatchesUnsynced" hidden></p>
           <div id="acctMatchesList"></div>
           <p class="online-status" id="acctMatchesStatus">بنحمّل مبارياتك…</p>
         </div>
@@ -16515,6 +16529,7 @@
     /* ---- «مبارياتي»: my recorded matches, newest first ---- */
     function acctShowMatches(){
       acctShowView("acctMatches");
+      try { histPaintUnsynced(); } catch(e){}   // v92: refresh the unsynced note as the view opens
       var list = $("acctMatchesList"); list.innerHTML = "";
       var statsBox = $("acctMatchesStats"); if (statsBox) statsBox.innerHTML = "";
       var st = $("acctMatchesStatus");
@@ -16596,8 +16611,10 @@
        id (_cid) alongside the UNCHANGED row; an entry is removed from
        the queue ONLY after its insert is confirmed successful, which
        is the dedupe discipline — a row is never written twice by the
-       queue. The queue is capped at 50 entries (oldest dropped beyond
-       that). Flush triggers: (a) app start when signed in, (b)
+       queue. (The queue was capped at 50 entries in v87–v91, oldest
+       dropped beyond that — v92 removes the silent drop entirely,
+       see the v92 notes at the end of this header.) Flush triggers:
+       (a) app start when signed in, (b)
        connectivity returning (online event) or the app becoming
        visible again, (c) before any new history write. Only rows
        belonging to the currently signed-in user are flushed. Online
@@ -16626,8 +16643,8 @@
        PGRST204 (column missing from the schema cache) and 42703
        (PostgreSQL undefined column) are RECOVERABLE schema errors:
        the record is NOT dropped — it moves to a durable local
-       dead-letter store (khasrana_history_deadletter, capped at 50,
-       same entry shape as the outbox) and leaves the active outbox
+       dead-letter store (khasrana_history_deadletter, same entry
+       shape as the outbox) and leaves the active outbox
        so it cannot block the queue. Dead-lettered records are
        retried automatically on later app starts and on sign-in by
        moving them back through this same flush path; if the schema
@@ -16635,11 +16652,31 @@
        counted-ids de-duplication guards this), and if they fail
        with the same recoverable code again they return to the
        dead-letter store. Any OTHER 400 keeps the v90 behaviour
-       (drop with a console warning). ---- */
+       (drop with a console warning).
+       v92 (V91-07): WRITE ORDERING — a computer-match record is now
+       written to the outbox SYNCHRONOUSLY at record time, BEFORE the
+       first POST attempt is made (see acctRecordComputerMatch: it
+       enqueues first, then the flush works from the outbox). An
+       entry leaves the outbox only after a confirmed insert, a
+       verified 409, or a definitive non-schema 400 drop (the v91
+       rules above, unchanged) — closing the app at any moment,
+       before, during or after the first attempt, can no longer lose
+       the record, because it is already on disk.
+       v92 (V91-06): NO SILENT CAP LOSS — both stores' soft caps rise
+       from 50 to 500 and are no longer enforced by dropping: an
+       unconfirmed record is NEVER discarded to make room. If a
+       store grows past the soft cap the records are kept anyway
+       (the store simply grows) and the history UI shows a visible
+       "unsynced" note (histPaintUnsynced below) until they land.
+       Merging / retries between the two stores preserve every
+       record (de-dupe by match id / _cid, as before). In practice
+       no trim of live records exists any more: the only entries
+       that ever leave a store are confirmed-delivered ones, and
+       those are already removed at delivery time. ---- */
     var HIST_OUTBOX_KEY = "khasrana_history_outbox";
-    var HIST_OUTBOX_MAX = 50;
+    var HIST_OUTBOX_MAX = 500;   // v92: SOFT cap — a threshold for the unsynced note, never a drop limit
     var HIST_DEADLETTER_KEY = "khasrana_history_deadletter";
-    var HIST_DEADLETTER_MAX = 50;
+    var HIST_DEADLETTER_MAX = 500;   // v92: SOFT cap — same rule as the outbox
     var histFlushInFlight = false;
     function histOutboxLoad(){
       try {
@@ -16652,10 +16689,14 @@
         if (q && q.length) lsSet(HIST_OUTBOX_KEY, JSON.stringify(q));
         else lsDel(HIST_OUTBOX_KEY);
       } catch(e){}
+      try { histPaintUnsynced(); } catch(e){}   // v92: keep the unsynced note in step with the store
     }
     /* ---- v91 (V90-05): the history dead-letter store ----
        Same entry shape as the outbox ({_cid, matchId, row}), its own
-       localStorage key, capped at 50 (oldest dropped beyond that).
+       localStorage key. v92: the old 50-entry cap no longer drops
+       the oldest entry — an unconfirmed record is never discarded;
+       the store may grow past the 500 soft cap, and the history UI
+       shows the unsynced note instead of losing data.
        A record lands here ONLY when its insert failed with a
        recoverable schema error code (PGRST204 / 42703) — the record
        itself is fine, the server's schema view is temporarily
@@ -16674,6 +16715,7 @@
         if (q && q.length) lsSet(HIST_DEADLETTER_KEY, JSON.stringify(q));
         else lsDel(HIST_DEADLETTER_KEY);
       } catch(e){}
+      try { histPaintUnsynced(); } catch(e){}   // v92: parked records count as unsynced too
     }
     function histDeadletterAdd(entry){
       try {
@@ -16681,7 +16723,7 @@
         // Same _cid already parked: never keep two copies of a record.
         if (q.some(function(e){ return e && entry && e._cid === entry._cid; })) return;
         q.push(entry);
-        while (q.length > HIST_DEADLETTER_MAX) q.shift();   // cap: oldest dropped beyond 50
+        // v92 (V91-06): NO cap trim — an unconfirmed record is never dropped to make room.
         histDeadletterSave(q);
       } catch(e){}
     }
@@ -16700,7 +16742,7 @@
           q.push(e);
           if (e._cid) moved[e._cid] = 1;
         });
-        while (q.length > HIST_OUTBOX_MAX) q.shift();   // same cap discipline as the outbox itself
+        // v92 (V91-06): merging the two stores preserves EVERY record — no cap trim here either.
         histOutboxSave(q);
         histDeadletterSave(dl.filter(function(e){ return !(e && e._cid && moved[e._cid]); }));
       } catch(e){}
@@ -16730,14 +16772,65 @@
     function histOutboxEnqueue(row){
       try {
         var q = histOutboxLoad();
+        /* v92 (V91-06): de-dupe by match id — if this match is
+           already queued, keep the existing entry; the queue never
+           holds two copies of the same record. */
+        if (row && row.matchId != null){
+          for (var i = 0; i < q.length; i++){
+            if (q[i] && q[i].matchId === row.matchId) return q[i];
+          }
+        }
         var cid = "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
         // v89 (R08): the entry also mirrors the row's match id at the
         // queue level (the row itself carries it too), so a queued /
         // flushed record is recognisable as a specific match. Entries
         // queued by older builds have neither — they flush as before.
-        q.push({ _cid: cid, matchId: (row && row.matchId) || null, row: row });
-        while (q.length > HIST_OUTBOX_MAX) q.shift();   // cap: oldest dropped beyond 50
+        var entry = { _cid: cid, matchId: (row && row.matchId) || null, row: row };
+        q.push(entry);
+        // v92 (V91-06): NO cap trim — the store may grow past the
+        // 500 soft cap; an unconfirmed record is never dropped.
         histOutboxSave(q);
+        return entry;
+      } catch(e){}
+      return null;
+    }
+    /* ---- v92 (V91-06): the visible "unsynced" indication ----
+       The count of records still waiting for a confirmed delivery —
+       the active outbox plus the dead-letter store — for the
+       signed-in user. While it is above zero, the «مبارياتي» view
+       shows a note that those matches are saved on this device and
+       will be sent automatically when the connection allows. The
+       records themselves are kept, never dropped, so this note is
+       the honest surface both for a store past its soft cap and for
+       a queue simply still waiting to flush. histOutboxSave /
+       histDeadletterSave repaint it on every store change, and
+       acctShowMatches repaints it when the view opens. */
+    function histUnsyncedCount(){
+      try {
+        var uid = acctSession && acctSession.uid;
+        var n = 0;
+        [histOutboxLoad(), histDeadletterLoad()].forEach(function(q){
+          q.forEach(function(e){
+            if (!e || !e.row) return;
+            if (uid && e.row.user_id !== uid) return;
+            n++;
+          });
+        });
+        return n;
+      } catch(e){ return 0; }
+    }
+    function histPaintUnsynced(){
+      try {
+        var el = document.getElementById("acctMatchesUnsynced");
+        if (!el) return;
+        var n = histUnsyncedCount();
+        if (n > 0){
+          el.textContent = "⏳ " + n + " " + (n === 1 ? "ماتش لسه ما اتزامنش" : "ماتشات لسه ما اتزامنتش") + " — محفوظة على جهازك وهتتبعت تلقائياً أول ما الاتصال يسمح";
+          el.hidden = false;
+        } else {
+          el.textContent = "";
+          el.hidden = true;
+        }
       } catch(e){}
     }
     /* ---- v90 (V89-02): the wire shape of a history row ----
@@ -16885,28 +16978,24 @@
              table's `match_key` column and sends no `matchId`. */
           matchId: matchId || null
         };
-        /* v87 flush trigger (c): drain any queued rows BEFORE this
-           new history write. Fire-and-forget — it never delays or
-           blocks the write below. */
+        /* v92 (V91-07): WRITE ORDERING — the record is written to
+           the durable outbox SYNCHRONOUSLY, right here, BEFORE any
+           POST is attempted. (v82–v91 attempted the insert first
+           and only queued the row after a retry also failed, so
+           closing the app in the first moments after a failed first
+           POST — before the retry/queue step ran — lost the record
+           entirely.) The flush below then works FROM the outbox: it
+           posts this entry and removes it only on a confirmed
+           insert, a verified 409, or a definitive non-schema 400
+           drop (the v91 rules), and the v87 flush triggers (app
+           start / online / visible / next record) keep retrying
+           whatever is still queued. Closing the app at any moment —
+           before, during or after the first attempt — can no longer
+           lose the record: it is already on disk. This also keeps
+           v87 flush trigger (c): the flush drains any older queued
+           rows together with this new one, in order. */
+        histOutboxEnqueue(row);
         try { histOutboxFlush(); } catch(e){}
-        /* v82: the insert's response is CHECKED now — on any failure
-           (HTTP error or a dropped request) it retries exactly once
-           after a short delay before giving up, instead of losing the
-           row silently.
-           v87: "giving up" no longer loses the row — after the retry
-           also fails, the row goes into the durable outbox
-           (histOutboxEnqueue) and a later flush trigger writes it. */
-        var attemptInsert = function(isRetry){
-          sb("/rest/v1/matches", { method: "POST", body: histWireRow(row) }).then(function(res){
-            if (res && res.ok) return;
-            if (!isRetry) setTimeout(function(){ attemptInsert(true); }, 1500);
-            else histOutboxEnqueue(row);
-          }).catch(function(){
-            if (!isRetry) setTimeout(function(){ attemptInsert(true); }, 1500);
-            else histOutboxEnqueue(row);
-          });
-        };
-        attemptInsert(false);
       } catch(e){}
     }
 
@@ -17432,7 +17521,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 91;
+    var APP_VERSION = 92;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
