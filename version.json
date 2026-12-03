@@ -1,8 +1,8 @@
 {
-  "version": 86,
+  "version": 87,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 701752,
-  "apkSha256": "3528100c38b466b12b0d3e1cd39326931612b8137d2d345a962c42ca1f900399",
-  "changelog": "الوضع الأفقي اتظبط: كروت إيدك مش بتغطي الأرض خالص"
+  "apkBytes": 705848,
+  "apkSha256": "0f82474a0bab7acfbeeb827b4eca1ecc3917d1dfb2c6ddbe72c6820785683748",
+  "changelog": "تسجيل الخروج بقى موحد وآمن، وسجل ماتشاتك مش بيضيع لو النت وقع"
 }

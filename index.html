@@ -15933,6 +15933,50 @@
       if (typeof rtStop === "function") rtStop();
       if (typeof frResetState === "function") frResetState();
     }
+    /* ---- v87: THE sign-out — one shared function for EVERY sign-out
+       entry point (the account page's «تسجيل الخروج» and the settings
+       page's «تسجيل خروج» both call exactly this; SD-03). It ALWAYS
+       attempts the provider sign-out (the Supabase auth logout
+       endpoint — this client talks to GoTrue over raw fetch, so this
+       IS its auth.signOut()) with a short timeout, and it ALWAYS
+       clears the local session — every localStorage session key plus
+       the Android bridge store, via acctKillSession() →
+       acctSaveSession() — immediately and unconditionally, even if
+       the network call fails, hangs or times out. Afterwards every
+       surface is repainted to the signed-out home state, so both
+       entry points behave identically. Returns a promise that settles
+       when the provider attempt settles (callers may ignore it). ---- */
+    function acctSignOut(){
+      var tok = null;
+      try { tok = acctSession && acctSession.access_token; } catch(e){}
+      var providerDone = Promise.resolve();
+      if (tok){
+        try {
+          var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+          var timer = null;
+          var init = {
+            method: "POST",
+            headers: { apikey: SB_KEY, Authorization: "Bearer " + tok, "Content-Type": "application/json" }
+          };
+          if (ctrl){
+            init.signal = ctrl.signal;
+            timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 2500);
+          }
+          providerDone = fetch(SB_URL + "/auth/v1/logout", init).then(function(){
+            if (timer) clearTimeout(timer);
+          }).catch(function(){
+            if (timer) clearTimeout(timer);
+          });
+        } catch(e){}
+      }
+      // Local clearing runs NOW — never gated on the provider call.
+      try { acctKillSession(); } catch(e){}
+      try { acctSetStatus(""); } catch(e){}
+      try { acctShowView("acctOut"); } catch(e){}
+      try { if (typeof setPaintAccount === "function") setPaintAccount(); } catch(e){}
+      try { if (typeof homePaintProfile === "function") homePaintProfile(); } catch(e){}
+      return providerDone;
+    }
     /* The two values the online messages carry: my current access token
        (undefined when signed out — JSON.stringify drops the key) and my
        photo URL when I have one. */
@@ -16150,6 +16194,7 @@
     }
     function acctAfterLogin(){
       return acctFetchProfile().then(function(){
+        try { histOutboxFlush(); } catch(e){}   // v87: a fresh sign-in also drains the history outbox
         if (typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
         if (typeof lbSilentCheck === "function") lbSilentCheck();   // leaderboard: record today's rank quietly
         if (acctProfile){ acctApplyProfile(); acctRenderInView(); acctShowView("acctIn"); }
@@ -16492,6 +16537,74 @@
       return d;
     }
 
+    /* ---- v87: durable match-history outbox (KH-06 remainder) ----
+       A local (vs computer) match-history row whose insert ultimately
+       fails (the v82 attempt + one retry both failed) is no longer
+       lost: it is queued in localStorage under khasrana_history_outbox
+       and flushed later. Each queued entry carries a client-generated
+       id (_cid) alongside the UNCHANGED row; an entry is removed from
+       the queue ONLY after its insert is confirmed successful, which
+       is the dedupe discipline — a row is never written twice by the
+       queue. The queue is capped at 50 entries (oldest dropped beyond
+       that). Flush triggers: (a) app start when signed in, (b)
+       connectivity returning (online event) or the app becoming
+       visible again, (c) before any new history write. Only rows
+       belonging to the currently signed-in user are flushed. Online
+       matches are NOT part of this — the server already records
+       those. Nothing about what data is recorded changes. ---- */
+    var HIST_OUTBOX_KEY = "khasrana_history_outbox";
+    var HIST_OUTBOX_MAX = 50;
+    var histFlushInFlight = false;
+    function histOutboxLoad(){
+      try {
+        var q = JSON.parse(lsGet(HIST_OUTBOX_KEY) || "[]");
+        return Array.isArray(q) ? q : [];
+      } catch(e){ return []; }
+    }
+    function histOutboxSave(q){
+      try {
+        if (q && q.length) lsSet(HIST_OUTBOX_KEY, JSON.stringify(q));
+        else lsDel(HIST_OUTBOX_KEY);
+      } catch(e){}
+    }
+    function histOutboxEnqueue(row){
+      try {
+        var q = histOutboxLoad();
+        var cid = "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        q.push({ _cid: cid, row: row });
+        while (q.length > HIST_OUTBOX_MAX) q.shift();   // cap: oldest dropped beyond 50
+        histOutboxSave(q);
+      } catch(e){}
+    }
+    function histOutboxFlush(){
+      if (histFlushInFlight) return Promise.resolve();
+      if (!acctSession || !acctSession.uid) return Promise.resolve();
+      var uid = acctSession.uid;
+      var pending = histOutboxLoad().filter(function(e){ return e && e.row && e.row.user_id === uid; });
+      if (!pending.length) return Promise.resolve();
+      histFlushInFlight = true;
+      var chain = Promise.resolve();
+      pending.forEach(function(entry){
+        chain = chain.then(function(){
+          if (!acctSession || acctSession.uid !== uid) return;   // signed out / switched mid-flush: keep the rest queued
+          return sb("/rest/v1/matches", { method: "POST", body: entry.row }).then(function(res){
+            if (res && res.ok){
+              // Confirmed written — only NOW does the entry leave the queue.
+              histOutboxSave(histOutboxLoad().filter(function(e){ return !e || e._cid !== entry._cid; }));
+            }
+          }).catch(function(){});   // still failing: the entry stays queued for the next trigger
+        });
+      });
+      return chain.then(function(){ histFlushInFlight = false; }, function(){ histFlushInFlight = false; });
+    }
+    /* Flush trigger (b): connectivity returns / app visible again. */
+    try { window.addEventListener("online", function(){ try { histOutboxFlush(); } catch(e){} }); } catch(e){}
+    try {
+      document.addEventListener("visibilitychange", function(){
+        if (!document.hidden){ try { histOutboxFlush(); } catch(e){} }
+      });
+    } catch(e){}
+
     /* ---- Computer matches are recorded from here at match end (the
        server records online ones). Same row shape the server writes:
        {user_id, players:[{name, score, avatar}], my_score, winner_name,
@@ -16516,16 +16629,25 @@
           user_id: acctSession.uid, players: players, my_score: totals[0],
           winner_name: winnerName, result: myResult, mode: "computer"
         };
+        /* v87 flush trigger (c): drain any queued rows BEFORE this
+           new history write. Fire-and-forget — it never delays or
+           blocks the write below. */
+        try { histOutboxFlush(); } catch(e){}
         /* v82: the insert's response is CHECKED now — on any failure
            (HTTP error or a dropped request) it retries exactly once
            after a short delay before giving up, instead of losing the
-           row silently. */
+           row silently.
+           v87: "giving up" no longer loses the row — after the retry
+           also fails, the row goes into the durable outbox
+           (histOutboxEnqueue) and a later flush trigger writes it. */
         var attemptInsert = function(isRetry){
           sb("/rest/v1/matches", { method: "POST", body: row }).then(function(res){
             if (res && res.ok) return;
             if (!isRetry) setTimeout(function(){ attemptInsert(true); }, 1500);
+            else histOutboxEnqueue(row);
           }).catch(function(){
             if (!isRetry) setTimeout(function(){ attemptInsert(true); }, 1500);
+            else histOutboxEnqueue(row);
           });
         };
         attemptInsert(false);
@@ -16798,24 +16920,11 @@
     $("acctLinkBtn").addEventListener("click", acctLinkEmail);
     $("acctLinkPass").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); acctLinkEmail(); } });
     $("acctLogoutBtn").addEventListener("click", function(){
-      /* v82: sign-out now ends the PROVIDER session too (the Supabase
-         auth logout endpoint — this client talks to GoTrue over raw
-         fetch, so this IS its auth.signOut()), not just the local
-         copy. The call is fire-and-forget: the local clearing below
-         runs immediately and unconditionally, exactly as before, even
-         if the network call fails or never answers. */
-      try {
-        var loTok = acctSession && acctSession.access_token;
-        if (loTok){
-          fetch(SB_URL + "/auth/v1/logout", {
-            method: "POST",
-            headers: { apikey: SB_KEY, Authorization: "Bearer " + loTok, "Content-Type": "application/json" }
-          }).catch(function(){});
-        }
-      } catch(e){}
-      acctKillSession();   // local session — the game returns to its normal state
-      acctSetStatus("");
-      acctShowView("acctOut");
+      /* v87 (SD-03): the account page's sign-out is the ONE shared
+         acctSignOut() — provider sign-out attempted with a short
+         timeout, local session always cleared, signed-out home state
+         repainted. Identical to the settings page's sign-out. */
+      acctSignOut();
     });
     $("acctCopyCodeBtn").addEventListener("click", function(){
       var code = acctProfile ? acctProfile.friend_code : "";
@@ -16896,6 +17005,7 @@
             if (typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
             if (typeof lbSilentCheck === "function") lbSilentCheck();   // leaderboard: record today's rank quietly
             if (acctProfile && typeof frStartSocial === "function") frStartSocial();
+            try { histOutboxFlush(); } catch(e){}   // v87 outbox flush trigger (a): app start, signed in
           });
         }
         if (!acctSession && typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
@@ -17012,9 +17122,11 @@
     });
     $("setLogoutBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
-      acctKillSession();
-      setPaintAccount();
-      if (typeof homePaintProfile === "function") homePaintProfile();
+      /* v87 (SD-03): the settings sign-out uses the SAME shared
+         acctSignOut() as the account page — it previously cleared
+         only the local session and never attempted the provider
+         sign-out at all. */
+      acctSignOut();
     });
     $("setSoundFx").addEventListener("click", function(){
       soundOn = !soundOn;
@@ -17064,7 +17176,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 86;
+    var APP_VERSION = 87;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
