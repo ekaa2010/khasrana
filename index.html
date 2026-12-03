@@ -717,6 +717,18 @@
       .match-panel .mp-btns{ flex:none; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding-top:12px; }
       .match-panel .mp-btns .btn{ flex:1 1 120px; margin-top:0; }
 
+      /* v95 — online rematch consent: while a rematch ask is pending,
+         this block replaces the panel's new-match button with the
+         ask / answer / waiting line (plus the answer buttons when it
+         is my turn to consent). The declined note sits under it and
+         is transient (~4s). Colours inherit the panel's theme. */
+      .match-panel .mp-rematch{ flex:none; padding-top:12px; text-align:center; }
+      .mp-rematch-line{ font-size:15.5px; font-weight:800; line-height:1.8; margin:0; }
+      .mp-rematch-btns{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding-top:10px; }
+      .mp-rematch-btns[hidden]{ display:none; }
+      .mp-rematch-btns .btn{ flex:1 1 120px; margin-top:0; }
+      .mp-rematch-declined{ flex:none; text-align:center; font-size:14.5px; font-weight:800; line-height:1.7; color:#ff9d8a; padding-top:10px; margin:0; }
+
       /* v58 — «الورق اللي خدته» panel: the faces of MY OWN captured pile,
          grouped by rank, over the standard dimmed overlay. Read-only —
          opening or closing it never touches the match behind it. */
@@ -9213,6 +9225,16 @@
               <button class="btn primary" id="matchAgainBtn" type="button">العب جولة جديدة</button>
               <button class="btn" id="matchExitBtn" type="button">الخروج للرئيسية</button>
             </div>
+            <!-- v95: online rematch consent area — hidden unless a
+                 rematch ask is pending on the server (online only). -->
+            <div class="mp-rematch" id="rematchArea" hidden>
+              <p class="mp-rematch-line" id="rematchLine"></p>
+              <div class="mp-rematch-btns" id="rematchBtns" hidden>
+                <button class="btn primary" id="rematchYesBtn" type="button">موافق</button>
+                <button class="btn" id="rematchNoBtn" type="button">لا</button>
+              </div>
+            </div>
+            <p class="mp-rematch-declined" id="rematchDeclinedLine" hidden></p>
           </div>
         </div>
 
@@ -11879,8 +11901,21 @@
         renderOnline();
         trackMyCap(m, prevOFloor);
         handleLastEvent(m);
+        // v95: O (=== m) already carries the latest `rematch`; a fresh
+        // state supersedes the transient declined note, and the
+        // rematch consent UI re-renders from the new value.
+        hideRematchDeclined();
+        renderRematchUI();
         if (m.phase === "roundOver" || m.phase === "matchOver") showOnlineSummary(m);
         else { hideModal(); shownSummaryKey = ""; }
+      } else if (m.t === "rematchDeclined"){
+        // v95: someone refused the pending rematch ask and the server
+        // cleared it — mirror that locally so the normal end screen
+        // (with its new-match button) is usable again at once, and
+        // note the refusal on the end screen for a few seconds.
+        if (O) O.rematch = null;
+        renderRematchUI();
+        showRematchDeclined(m.name);
       } else if (m.t === "error"){
         // v84: the server dropped my chat message (chat moderation) —
         // show the local system line in the chat panel, not a toast.
@@ -12046,7 +12081,9 @@
       if (!name){ setOnlineErr("اكتب اسمك الأول"); return; }
       setOnlineErr(""); setOnlineStatus(""); setOnlineBusy("create");
       onlinePhase = "connecting";
-      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, target: onlineTarget, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
+      acctEnsureFreshToken().then(function(){
+        onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, target: onlineTarget, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
+      });
     });
     /* Join a room by its 4-char code — the one flow used by the join
        form, the open-rooms list and a friend invite's «انضم». Falls back
@@ -12078,9 +12115,11 @@
       }
       setOnlineErr(""); setOnlineStatus(""); setOnlineBusy("join");
       onlinePhase = "connecting";
-      var msg = { t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() };
-      if (ws && ws.readyState === 1) wsSend(msg);
-      else onlineConnect(msg);
+      acctEnsureFreshToken().then(function(){
+        var msg = { t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() };
+        if (ws && ws.readyState === 1) wsSend(msg);
+        else onlineConnect(msg);
+      });
     }
     $("joinRoomBtn").addEventListener("click", function(){
       var code = $("joinCode").value.trim().toUpperCase();
@@ -12230,8 +12269,10 @@
       if (!name){ setRoomsErr("اكتب اسمك الأول — ارجع لشاشة الأونلاين واكتبه فوق"); return; }
       setRoomsErr("");
       setOnlineBusy("join");
-      if (ws && ws.readyState === 1) wsSend({ t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
-      else onlineConnect({ t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
+      acctEnsureFreshToken().then(function(){
+        if (ws && ws.readyState === 1) wsSend({ t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
+        else onlineConnect({ t: "join", code: code, name: name, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
+      });
     }
     $("openRoomsBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
@@ -14713,6 +14754,7 @@
     }
     function showMatchEnd(title, html, winnerSeatPos){
       hideMatchPanel();
+      renderRematchUI();   // v95: the panel always opens with the consent UI matching the current state (and reset for the computer game)
       $("matchPanelTitle").textContent = title;
       $("matchPanelBody").innerHTML = html;
       var open = function(){ matchPanelTimer = null; $("matchPanel").classList.add("show"); };
@@ -14753,6 +14795,9 @@
        button — which goes straight home once no match is live. */
     $("matchAgainBtn").addEventListener("click", function(){
       if (gameMode === "online"){
+        // v95: while a rematch ask is pending, the consent UI below
+        // owns this area — the plain new-match send must not fire.
+        if (O && O.phase === "matchOver" && O.rematch) return;
         hideModal();
         if (O && O.phase === "matchOver") wsSend({ t: "newMatch" });
         return;
@@ -14761,6 +14806,62 @@
       startMatch();
     });
     $("matchExitBtn").addEventListener("click", function(){ $("homeBtn").click(); });
+
+    /* ================= v95: online rematch consent =================
+       Server v25: at matchOver the state carries `rematch` — null, or
+       { by, accepted, needed }. Pressing the panel's new-match button
+       still just sends { t:"newMatch" } (that IS the ask); everyone
+       else answers from the prompt rendered here with
+       { t:"rematchAnswer", ok }. A decline arrives as the one-off
+       { t:"rematchDeclined", name } and clears the ask. This block
+       renders ONLY the online match-end panel's button area from
+       O.rematch; the computer game's end screen never calls it with
+       a pending ask (gameMode/O checks keep it inert there). */
+    var rematchDeclinedTimer = null;
+    function hideRematchDeclined(){
+      if (rematchDeclinedTimer){ clearTimeout(rematchDeclinedTimer); rematchDeclinedTimer = null; }
+      var d = $("rematchDeclinedLine"); if (d) d.hidden = true;
+    }
+    function showRematchDeclined(name){
+      var d = $("rematchDeclinedLine"); if (!d) return;
+      d.textContent = (name || "لاعب") + " رفض الماتش الجديد";
+      d.hidden = false;
+      if (rematchDeclinedTimer) clearTimeout(rematchDeclinedTimer);
+      rematchDeclinedTimer = setTimeout(hideRematchDeclined, 4000);
+    }
+    function renderRematchUI(){
+      var again = $("matchAgainBtn"), area = $("rematchArea");
+      if (!again || !area) return;
+      var rm = (gameMode === "online" && O && O.phase === "matchOver") ? O.rematch : null;
+      if (!rm){
+        again.style.display = "";
+        area.hidden = true;
+        return;
+      }
+      again.style.display = "none";
+      area.hidden = false;
+      var line = $("rematchLine"), btns = $("rematchBtns");
+      var accepted = Array.isArray(rm.accepted) ? rm.accepted : [];
+      var needed = Array.isArray(rm.needed) ? rm.needed : [];
+      btns.hidden = true;
+      if (rm.by === mySeat){
+        var accN = needed.filter(function(s){ return accepted.indexOf(s) >= 0; }).length;
+        line.textContent = "طلبت ماتش جديد — مستني موافقة باقي اللاعبين…" +
+          (needed.length ? " (وافق " + accN + " من " + needed.length + ")" : "");
+      } else if (needed.indexOf(mySeat) >= 0){
+        if (accepted.indexOf(mySeat) >= 0){
+          line.textContent = "وافقت ✓ — مستني باقي اللاعبين…";
+        } else {
+          var asker = (O.players && O.players[rm.by]) ? seatDispName(O.players, rm.by) : "لاعب";
+          line.textContent = asker + " عايز يلعب ماتش جديد — تلعب؟";
+          btns.hidden = false;
+        }
+      } else {
+        line.textContent = "في طلب ماتش جديد…";
+      }
+    }
+    $("rematchYesBtn").addEventListener("click", function(){ wsSend({ t: "rematchAnswer", ok: true }); });
+    $("rematchNoBtn").addEventListener("click", function(){ wsSend({ t: "rematchAnswer", ok: false }); });
 
     /* ================= Awards (الجوائز) =================
        Lifetime LOCAL stats in localStorage (khasrana_stats), fed at the
@@ -16232,6 +16333,34 @@
       });
       return acctRefreshPromise;
     }
+    /* v94: before a create/join goes to the game server, make sure the
+       access token it carries is fresh. A session restored from storage
+       can hold an expired token — the server then cannot bind the seat
+       to the account and the match record is silently lost. If the
+       token is expired or within two minutes of expiry (or cannot be
+       read at all), run the shared refresh once and proceed either way
+       with whatever token is current when it settles. NEVER rejects:
+       the send always happens, refresh failure included. */
+    function acctEnsureFreshToken(){
+      try {
+        if (!acctSession || !acctSession.refresh_token) return Promise.resolve();
+        var need = true;
+        var tok = acctSession.access_token;
+        if (tok){
+          try {
+            var parts = String(tok).split(".");
+            if (parts.length === 3){
+              var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+              while (b64.length % 4) b64 += "=";
+              var payload = JSON.parse(atob(b64));
+              if (payload && typeof payload.exp === "number" && payload.exp * 1000 - Date.now() > 120000) need = false;
+            }
+          } catch(e){ need = true; }
+        }
+        if (!need) return Promise.resolve();
+        return acctRefresh().then(function(){}, function(){});
+      } catch(e){ return Promise.resolve(); }
+    }
     function sb(path, opts){
       opts = opts || {};
       var headers = { apikey: SB_KEY, "Content-Type": "application/json" };
@@ -17555,7 +17684,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 93;
+    var APP_VERSION = 95;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -18853,7 +18982,9 @@
       showOnlineSetup();
       setOnlineErr(""); setOnlineStatus(""); setOnlineBusy("create");
       onlinePhase = "connecting";
-      onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, target: onlineTarget, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
+      acctEnsureFreshToken().then(function(){
+        onlineConnect({ t: "create", name: name, size: onlineSize, listed: onlineListed, theme: roomThemePick(), turnTime: onlineTurnTime, target: onlineTarget, avatar: myAvatar, authToken: acctAuthToken(), photoUrl: acctPhotoUrl() });
+      });
       // The row button lives in the (now closed) account panel; if the
       // create never lands, the error paths clear the park — re-enable
       // the button whenever the friends list is rendered again. As a
