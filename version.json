@@ -1,8 +1,8 @@
 {
-  "version": 89,
+  "version": 90,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkBytes": 705848,
-  "apkSha256": "70f630d2e6680090319a007248b85d1084797cb394399122ce2e5f0ee058a83e",
-  "notes": "إصلاح عدّ الماتشات المتطابقة النتيجة في سجلك — كل ماتش بيتحسب برقم خاص بيه، فمفيش ماتش بيضيع من إحصائياتك تاني."
+  "apkSha256": "163e290bf1cf5fd571c0918884517bc03ea55b988a64c25d368b9d417a491b2d",
+  "notes": "إصلاح حفظ سجل الماتشات في حسابك — السجلات اللي كانت واقفة من الإصدار اللي فات هتوصل لوحدها أول ما تحدّث."
 }

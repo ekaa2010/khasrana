@@ -16605,7 +16605,16 @@
        those. Nothing about what data is recorded changes.
        v89 (R08): each row now also carries its match id (row.matchId,
        mirrored as entry.matchId) — the queue discipline above is
-       otherwise byte-for-byte the v87 behaviour. ---- */
+       otherwise byte-for-byte the v87 behaviour.
+       v90 (V89-02): rows are never posted as-is any more — every send
+       goes through histWireRow() below, which renames the local
+       `matchId` to the table's real `match_key` column (the table has
+       no `matchId` column, so v89's raw posts were rejected with
+       HTTP 400 and never landed). The conversion happens at send
+       time, so entries queued by v89 are converted automatically on
+       their next flush. The flush also drops a row the server
+       definitively rejects with HTTP 400 (poison-row guard) instead
+       of retry-looping it forever. ---- */
     var HIST_OUTBOX_KEY = "khasrana_history_outbox";
     var HIST_OUTBOX_MAX = 50;
     var histFlushInFlight = false;
@@ -16634,6 +16643,32 @@
         histOutboxSave(q);
       } catch(e){}
     }
+    /* ---- v90 (V89-02): the wire shape of a history row ----
+       The local record (and its outbox entry) keeps the match id as
+       `matchId` — that is the v89 stats de-duplication key and it
+       stays exactly as-is locally. But the Supabase `matches` table
+       has NO `matchId` column: its column is `match_key`, and
+       PostgREST rejects an insert carrying an unknown field with
+       HTTP 400 — the whole row is refused, which is why v89 history
+       rows never landed. histWireRow() builds the POST payload from
+       real table columns ONLY, renaming the id to `match_key`. It is
+       applied at send time (direct insert AND outbox flush), so
+       entries queued by v89 — whose stored row still carries
+       `matchId` — are converted automatically when they flush. ---- */
+    function histWireRow(row){
+      if (!row || typeof row !== "object") return row;
+      var wire = {
+        user_id: row.user_id,
+        players: row.players,
+        my_score: row.my_score,
+        winner_name: row.winner_name,
+        result: row.result,
+        mode: row.mode,
+        match_key: row.match_key != null ? row.match_key : (row.matchId != null ? row.matchId : null)
+      };
+      if (row.played_at != null) wire.played_at = row.played_at;   // only if the record already carried it
+      return wire;
+    }
     function histOutboxFlush(){
       if (histFlushInFlight) return Promise.resolve();
       if (!acctSession || !acctSession.uid) return Promise.resolve();
@@ -16645,9 +16680,19 @@
       pending.forEach(function(entry){
         chain = chain.then(function(){
           if (!acctSession || acctSession.uid !== uid) return;   // signed out / switched mid-flush: keep the rest queued
-          return sb("/rest/v1/matches", { method: "POST", body: entry.row }).then(function(res){
+          return sb("/rest/v1/matches", { method: "POST", body: histWireRow(entry.row) }).then(function(res){
             if (res && res.ok){
               // Confirmed written — only NOW does the entry leave the queue.
+              histOutboxSave(histOutboxLoad().filter(function(e){ return !e || e._cid !== entry._cid; }));
+            } else if (res && res.status === 400){
+              /* v90 poison-row guard: a definitive HTTP 400 — even
+                 after the match_key conversion — means this row can
+                 never land. Drop just this entry (with a warning)
+                 instead of letting it block or retry-loop the whole
+                 queue; the remaining rows continue flushing normally.
+                 Transient failures (network, 5xx) fall through and
+                 keep the v87 behaviour: the entry stays queued. */
+              try { console.warn("[khasrana] history outbox: dropping row rejected with HTTP 400 (cid " + entry._cid + ")"); } catch(e){}
               histOutboxSave(histOutboxLoad().filter(function(e){ return !e || e._cid !== entry._cid; }));
             }
           }).catch(function(){});   // still failing: the entry stays queued for the next trigger
@@ -16691,7 +16736,10 @@
              history record — and, through the row, on its durable
              outbox entry — so a retried / flushed insert of this
              match is recognisably the same record. Older callers
-             without an id leave it null (legacy record). */
+             without an id leave it null (legacy record).
+             v90 (V89-02): `matchId` is a LOCAL field only — the send
+             below posts histWireRow(row), which renames it to the
+             table's `match_key` column and sends no `matchId`. */
           matchId: matchId || null
         };
         /* v87 flush trigger (c): drain any queued rows BEFORE this
@@ -16706,7 +16754,7 @@
            also fails, the row goes into the durable outbox
            (histOutboxEnqueue) and a later flush trigger writes it. */
         var attemptInsert = function(isRetry){
-          sb("/rest/v1/matches", { method: "POST", body: row }).then(function(res){
+          sb("/rest/v1/matches", { method: "POST", body: histWireRow(row) }).then(function(res){
             if (res && res.ok) return;
             if (!isRetry) setTimeout(function(){ attemptInsert(true); }, 1500);
             else histOutboxEnqueue(row);
@@ -17241,7 +17289,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 89;
+    var APP_VERSION = 90;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
