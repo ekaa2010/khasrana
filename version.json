@@ -1,8 +1,8 @@
 {
-  "version": 90,
+  "version": 91,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
-  "apkBytes": 705848,
-  "apkSha256": "163e290bf1cf5fd571c0918884517bc03ea55b988a64c25d368b9d417a491b2d",
-  "notes": "إصلاح حفظ سجل الماتشات في حسابك — السجلات اللي كانت واقفة من الإصدار اللي فات هتوصل لوحدها أول ما تحدّث."
+  "apkBytes": 709944,
+  "apkSha256": "9e03926dc913abb2c8c1f483ccaeb5b6800b978dd28db66b4d6f69b876b791e8",
+  "notes": "تقوية حفظ سجل الماتشات: مفيش سجل بيضيع ولا بيعلّق — حتى مع أخطاء مؤقتة من السيرفر، السجل بيتحفظ ويتحاول تاني لحد ما يوصل."
 }

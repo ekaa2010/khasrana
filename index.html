@@ -16614,9 +16614,32 @@
        time, so entries queued by v89 are converted automatically on
        their next flush. The flush also drops a row the server
        definitively rejects with HTTP 400 (poison-row guard) instead
-       of retry-looping it forever. ---- */
+       of retry-looping it forever.
+       v91 (V90-04): an HTTP 409 on insert is no longer left pending
+       forever — when the row carries a match_key the flush VERIFIES
+       first (select by match_key + user_id): only if a matching row
+       really exists in the table is the entry treated as delivered
+       and removed; a 409 for any other reason, or a failed
+       verification query, keeps the entry queued.
+       v91 (V90-05): the v90 "drop on any HTTP 400" rule is refined
+       by the PostgREST error CODE in the response body. Codes
+       PGRST204 (column missing from the schema cache) and 42703
+       (PostgreSQL undefined column) are RECOVERABLE schema errors:
+       the record is NOT dropped — it moves to a durable local
+       dead-letter store (khasrana_history_deadletter, capped at 50,
+       same entry shape as the outbox) and leaves the active outbox
+       so it cannot block the queue. Dead-lettered records are
+       retried automatically on later app starts and on sign-in by
+       moving them back through this same flush path; if the schema
+       has caught up they land exactly once (the match_key +
+       counted-ids de-duplication guards this), and if they fail
+       with the same recoverable code again they return to the
+       dead-letter store. Any OTHER 400 keeps the v90 behaviour
+       (drop with a console warning). ---- */
     var HIST_OUTBOX_KEY = "khasrana_history_outbox";
     var HIST_OUTBOX_MAX = 50;
+    var HIST_DEADLETTER_KEY = "khasrana_history_deadletter";
+    var HIST_DEADLETTER_MAX = 50;
     var histFlushInFlight = false;
     function histOutboxLoad(){
       try {
@@ -16629,6 +16652,80 @@
         if (q && q.length) lsSet(HIST_OUTBOX_KEY, JSON.stringify(q));
         else lsDel(HIST_OUTBOX_KEY);
       } catch(e){}
+    }
+    /* ---- v91 (V90-05): the history dead-letter store ----
+       Same entry shape as the outbox ({_cid, matchId, row}), its own
+       localStorage key, capped at 50 (oldest dropped beyond that).
+       A record lands here ONLY when its insert failed with a
+       recoverable schema error code (PGRST204 / 42703) — the record
+       itself is fine, the server's schema view is temporarily
+       behind, so dropping it (the v90 rule) would lose it forever.
+       histDeadletterRestore() runs at the top of every flush: the
+       signed-in user's dead-lettered entries move back into the
+       active outbox and go through the normal flush path again. */
+    function histDeadletterLoad(){
+      try {
+        var q = JSON.parse(lsGet(HIST_DEADLETTER_KEY) || "[]");
+        return Array.isArray(q) ? q : [];
+      } catch(e){ return []; }
+    }
+    function histDeadletterSave(q){
+      try {
+        if (q && q.length) lsSet(HIST_DEADLETTER_KEY, JSON.stringify(q));
+        else lsDel(HIST_DEADLETTER_KEY);
+      } catch(e){}
+    }
+    function histDeadletterAdd(entry){
+      try {
+        var q = histDeadletterLoad();
+        // Same _cid already parked: never keep two copies of a record.
+        if (q.some(function(e){ return e && entry && e._cid === entry._cid; })) return;
+        q.push(entry);
+        while (q.length > HIST_DEADLETTER_MAX) q.shift();   // cap: oldest dropped beyond 50
+        histDeadletterSave(q);
+      } catch(e){}
+    }
+    function histDeadletterRestore(uid){
+      try {
+        var dl = histDeadletterLoad();
+        if (!dl.length) return;
+        var mine = dl.filter(function(e){ return e && e.row && e.row.user_id === uid; });
+        if (!mine.length) return;
+        var q = histOutboxLoad();
+        var have = {};
+        q.forEach(function(e){ if (e && e._cid) have[e._cid] = 1; });
+        var moved = {};
+        mine.forEach(function(e){
+          if (e._cid && have[e._cid]) { moved[e._cid] = 1; return; }   // already queued — just unpark it
+          q.push(e);
+          if (e._cid) moved[e._cid] = 1;
+        });
+        while (q.length > HIST_OUTBOX_MAX) q.shift();   // same cap discipline as the outbox itself
+        histOutboxSave(q);
+        histDeadletterSave(dl.filter(function(e){ return !(e && e._cid && moved[e._cid]); }));
+      } catch(e){}
+    }
+    /* The PostgREST error code carried in an sb() response body
+       ({code, message, details, hint}), as a string; "" when absent. */
+    function histErrCode(res){
+      try {
+        var d = res && res.data;
+        if (d && typeof d === "object" && d.code != null) return String(d.code);
+      } catch(e){}
+      return "";
+    }
+    /* The match_key a queued entry would be sent with (via the same
+       histWireRow conversion), falling back to the entry-level
+       matchId mirror; null when the record carries no match id at
+       all (a pre-v89 legacy entry — nothing to verify a 409 by). */
+    function histEntryMatchKey(entry){
+      try {
+        if (!entry) return null;
+        var w = histWireRow(entry.row);
+        if (w && w.match_key != null) return w.match_key;
+        if (entry.matchId != null) return entry.matchId;
+      } catch(e){}
+      return null;
     }
     function histOutboxEnqueue(row){
       try {
@@ -16673,9 +16770,18 @@
       if (histFlushInFlight) return Promise.resolve();
       if (!acctSession || !acctSession.uid) return Promise.resolve();
       var uid = acctSession.uid;
+      /* v91 (V90-05): dead-lettered records re-enter through the
+         normal flush path on every flush — and since a flush runs at
+         app start (signed in) and on sign-in, that is exactly the
+         "retry on later app starts and on sign-in" the dead-letter
+         store promises. */
+      histDeadletterRestore(uid);
       var pending = histOutboxLoad().filter(function(e){ return e && e.row && e.row.user_id === uid; });
       if (!pending.length) return Promise.resolve();
       histFlushInFlight = true;
+      var dropEntry = function(entry){
+        histOutboxSave(histOutboxLoad().filter(function(e){ return !e || e._cid !== entry._cid; }));
+      };
       var chain = Promise.resolve();
       pending.forEach(function(entry){
         chain = chain.then(function(){
@@ -16683,9 +16789,46 @@
           return sb("/rest/v1/matches", { method: "POST", body: histWireRow(entry.row) }).then(function(res){
             if (res && res.ok){
               // Confirmed written — only NOW does the entry leave the queue.
-              histOutboxSave(histOutboxLoad().filter(function(e){ return !e || e._cid !== entry._cid; }));
-            } else if (res && res.status === 400){
-              /* v90 poison-row guard: a definitive HTTP 400 — even
+              dropEntry(entry);
+              return;
+            }
+            if (res && res.status === 409){
+              /* v91 (V90-04): a 409 usually means a row with this
+                 match_key already exists — the original save landed
+                 but its response was lost, and this flush is the
+                 retry. VERIFY before deciding: only a row that
+                 really exists in the table (same match_key, same
+                 user) makes this entry delivered. A 409 for any
+                 other reason, a record with no match_key to verify
+                 by, or a verification query that itself fails
+                 (offline / 5xx) all keep the entry queued — a bare
+                 409 is never treated as success on its own. */
+              var mk = histEntryMatchKey(entry);
+              if (mk == null) return;
+              return sb("/rest/v1/matches?match_key=eq." + encodeURIComponent(mk) + "&user_id=eq." + encodeURIComponent(uid) + "&select=id").then(function(vres){
+                if (vres && vres.ok && Array.isArray(vres.data) && vres.data.length){
+                  dropEntry(entry);   // verified present in the table — delivered, no duplicate written
+                }
+                // Not found (or the query failed): the entry stays queued for the next flush.
+              }).catch(function(){});   // verification itself failed: the entry stays queued
+            }
+            if (res && res.status === 400){
+              var code = histErrCode(res);
+              if (code === "PGRST204" || code === "42703"){
+                /* v91 (V90-05): a RECOVERABLE schema error — the
+                   server's schema cache has not caught up with the
+                   table (missing column), so this record may land
+                   fine later. Do NOT drop it: park it in the durable
+                   dead-letter store and take it OUT of the active
+                   outbox so it cannot block the rest of the queue;
+                   a later flush restores and retries it. */
+                try { console.warn("[khasrana] history outbox: parking row in dead-letter after recoverable schema error " + code + " (cid " + entry._cid + ")"); } catch(e){}
+                histDeadletterAdd(entry);
+                dropEntry(entry);
+                return;
+              }
+              /* v90 poison-row guard (kept for every OTHER 400): a
+                 definitive rejection of the row's own data — even
                  after the match_key conversion — means this row can
                  never land. Drop just this entry (with a warning)
                  instead of letting it block or retry-loop the whole
@@ -16693,7 +16836,7 @@
                  Transient failures (network, 5xx) fall through and
                  keep the v87 behaviour: the entry stays queued. */
               try { console.warn("[khasrana] history outbox: dropping row rejected with HTTP 400 (cid " + entry._cid + ")"); } catch(e){}
-              histOutboxSave(histOutboxLoad().filter(function(e){ return !e || e._cid !== entry._cid; }));
+              dropEntry(entry);
             }
           }).catch(function(){});   // still failing: the entry stays queued for the next trigger
         });
@@ -17289,7 +17432,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 90;
+    var APP_VERSION = 91;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
