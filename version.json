@@ -1,8 +1,1 @@
-{
-  "version": 92,
-  "apk_url": "https://khasrana.com/khasrana.apk",
-  "apkUrl": "https://khasrana.com/khasrana.apk",
-  "apkBytes": 709944,
-  "apkSha256": "e63aaac62b23f80f19e9c9bdb422d7966417dc2ea9b4c6b7fbbda8c8be3bde0a",
-  "notes": "تقوية أخيرة لحفظ سجل الماتشات: السجل بيتحفظ على جهازك لحظة انتهاء الماتش قبل أي إرسال، ومفيش سجل بيضيع أبداً حتى لو قفلت اللعبة فجأة."
-}
+{"apkBytes":714040,"apkSha256":"d1e3e569741738f6323d8847d93fec786d79e9b4be5e661a0df958151cfe335c","apkUrl":"https://khasrana.com/khasrana.apk","apk_url":"https://khasrana.com/khasrana.apk","notes":"تظبيط الدومين الجديد: الأونلاين بقى يشتغل من موقع khasrana.com، وفحص التحديثات بقى من نفس الموقع، ولو السيرفر موصلش هتظهرلك رسالة واضحة بدل ما الشاشة تقف.","version":93}

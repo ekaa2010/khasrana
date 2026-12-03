@@ -9436,7 +9436,7 @@
 
         <section class="set-sec set-foot" aria-label="عن اللعبة">
           <div class="set-links">
-            <a href="https://ekaa2010.github.io/khasrana/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
+            <a href="https://khasrana.com/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>
           </div>
           <p class="set-about">عن خسرانة — بصرة مقلوبة: كل أكلة خسارة، والفائز صاحب أقل نقاط خسارة.<br /><b id="setAboutVer">الإصدار 45</b></p>
           <div class="set-row">
@@ -11487,6 +11487,10 @@
     function setOnlineErr(t){ var e = $("onlineErr"); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
     function setRoomsErr(t){ var e = $("roomsErr"); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
     function setLobbyErr(t){ var e = $("lobbyErr"); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
+    /* v93: the one connection-failure line, shown on whichever online
+       screen the player is sitting on when the socket dies before a
+       connection ever succeeds (see onlineConnect's onclose below). */
+    var ONLINE_CONN_ERR = "مش قادر أوصل للسيرفر — اتأكد من النت وحاول تاني";
     function setOnlineStatus(t){ var e = $("onlineStatus"); if (e) e.textContent = t || ""; }
     /* v78: instant in-progress feedback for create / join. The server
        can take seconds to answer (a cold start is not the client's
@@ -11542,8 +11546,23 @@
       ws.onclose = function(){
         if (wsIntentionalClose) return;
         if (restoringRoom){ scheduleRestoreRetry(); return; }
-        if (roomCode && roomToken && onlinePhase !== "idle") startReconnect();
+        if (roomCode && roomToken && onlinePhase !== "idle"){
+          /* v93: waiting in the lobby (the match has not started) — the
+             reconnect banner renders on the table behind this menu and
+             is invisible from here, so surface the failure on the
+             lobby's own error line too. The auto-rejoin itself is
+             unchanged, and a successful rejoin re-renders the lobby,
+             which clears the line again. Drops DURING a match keep the
+             existing banner-only behaviour. */
+          if (onlinePhase === "lobby") setLobbyErr(ONLINE_CONN_ERR);
+          startReconnect();
+        }
         else if (onlinePhase === "connecting") onlineConnectFailed();
+        /* v93: the open-rooms list (and a join started from it) never
+           passes through "connecting", so a dead socket used to land
+           nowhere — the list sat on «بنحمّل الغرف…» and the join spun
+           forever with no message. Show the failure on that screen. */
+        else if (roomsOpen || onlineBusyKind) onlineScreenConnectFailed();
       };
     }
     /* The server could not be reached at all (first connect): a clear error
@@ -11561,7 +11580,22 @@
       setOnlineBusy(null);
       $("startMenu").classList.add("show");
       showOnlineSetup();
-      setOnlineErr("مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني");
+      setOnlineErr(ONLINE_CONN_ERR);
+    }
+    /* v93: the socket died before/without ever connecting while the
+       player is on the open-rooms list (or joining a room from it).
+       Those flows set no "connecting" phase, so this is their failure
+       landing: the same connection line on that screen, the stuck
+       «بنحمّل الغرف…» status dropped, and the busy state released so
+       the player can retry. The list's own 4s refresh keeps trying in
+       the background; a successful answer clears the line again. */
+    function onlineScreenConnectFailed(){
+      setOnlineBusy(null);
+      setOnlineStatus("");
+      if (roomsOpen){
+        var st = $("roomsStatus"); if (st) st.textContent = "";
+        setRoomsErr(ONLINE_CONN_ERR);
+      } else setOnlineErr(ONLINE_CONN_ERR);
     }
     /* Mid-room drop: keep trying to rejoin the same seat with the saved
        {code, token} until the server lets us back in. */
@@ -11773,7 +11807,7 @@
 
     function onlineOnMessage(m){
       if (m.t === "rooms"){
-        if (roomsOpen) renderRoomsList(m.rooms || []);
+        if (roomsOpen){ setRoomsErr(""); renderRoomsList(m.rooms || []); }
       } else if (m.t === "chat"){
         addChatMessage(m);
       } else if (m.t === "emote"){
@@ -17521,7 +17555,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 92;
+    var APP_VERSION = 93;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -17539,7 +17573,14 @@
       var enVer = $("entryVer");
       if (enVer) enVer.textContent = "الإصدار " + APP_VERSION;
     })();
-    var UPDATE_INFO_URL = "https://ekaa2010.github.io/khasrana/version.json";
+    /* v93: the game lives at khasrana.com now and the old GitHub Pages
+       URL 301-redirects there — a cross-origin fetch cannot follow that
+       redirect, so on the web (http/https) the manifest is fetched
+       same-origin; inside the Android app (file://) there is no origin
+       to be relative to, so it is read from the live domain directly. */
+    var UPDATE_INFO_URL = (location.protocol === "http:" || location.protocol === "https:")
+      ? "/version.json"
+      : "https://khasrana.com/version.json";
     var updInfo = null;        // last fetched {version, changelog, apk_url} that is newer than APP_VERSION
     var updAutoDone = false;   // the automatic check runs once per launch
 
