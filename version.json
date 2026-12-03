@@ -1,8 +1,8 @@
 {
-  "version": 85,
+  "version": 86,
   "apk_url": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkUrl": "https://ekaa2010.github.io/khasrana/khasrana.apk",
   "apkBytes": 701752,
-  "apkSha256": "cd8140674624d5000134ca0db029a047035924e17a637ef75dda2402dd9526f0",
-  "changelog": "تصحيح الأرقام: نقط المقاعد مبتتضاعفش، والتعادل مش بيتحسب خسارة"
+  "apkSha256": "3528100c38b466b12b0d3e1cd39326931612b8137d2d345a962c42ca1f900399",
+  "changelog": "الوضع الأفقي اتظبط: كروت إيدك مش بتغطي الأرض خالص"
 }

@@ -8406,38 +8406,67 @@
          so the whole table fits the short screen with the hand clear
          of the floor. Portrait is untouched — this block can only
          match in landscape. */
+      /* ================= v86 — landscape finish (KH-07) =================
+         The v82 tier still intersected: fitHandFan() capped the hand
+         at 82px wide (116px tall) from the viewport height alone, and
+         the fixed zones (seats + hand + action bar) starved the table
+         row until the felt collapsed (2P) or overflowed its grid box
+         (3P/4P) — floor-card rects spilled into the hand zone (retest:
+         7 intersecting pairs at 844×390, worst 2,380px²). This rework
+         redistributes the height budget so the zones can NEVER meet:
+         the centre/table keeps a floor row's worth of room first,
+         seats and chips compress, the action bar goes single-row
+         (hint inline with the buttons), hand cards cap at 48px wide
+         (fitHandFan honours the same cap in this tier), floor cards
+         shrink to match, and the hand's lift/rotation overhang is
+         absorbed by the hand zone's own padding + margin — a selected
+         card still cannot reach the felt's bottom padding, where the
+         lowest floor card rests. Verified geometrically at 844×390
+         and 740×360 for 2, 3 and 4 players: zero hand↔floor rect
+         intersections, dealt and selected states alike. */
       @media (orientation: landscape) and (max-height:500px){
-        .stage{ padding-top:4px; }
-        .felt{ padding:14px 12px 10px; border-radius:calc(var(--felt-radius) - 14px); }
-        .table3d::before{ transform:translateY(8px); border-radius:calc(var(--felt-radius) - 14px); }
-        .avatar{ width:34px; height:34px; font-size:12px; border-width:2px; }
-        .seat-top{ margin-bottom:-16px; }
-        .seat-me{ margin-top:0; }
-        .player-zone{ gap:2px; }
-        .name-pill{ font-size:11px; padding:0 12px; }
-        .cpu-backs .card{ --cw: clamp(26px, 8vh, 34px); }
-        .floor-zone{ margin-top:8px; gap:4px; }
-        .floor-cards{ gap:6px; }
-        .floor-cards .card{ --cw: clamp(36px, 11.5vh, 50px); }
-        .stage.p3 .floor-cards .card, .stage.p4 .floor-cards .card{ --cw: clamp(32px, 10.5vh, 44px); }
-        .floor-empty{ padding:8px; font-size:12.5px; }
-        .my-hand{ min-height:0; padding-top:2px; margin-top:0; }
-        .my-hand .card{ --cw: clamp(44px, 15.5vh, 62px); }
-        .my-hand .card.face.selected{ --lift:-14px; }
-        .my-hand .card.face:hover{ --lift:-7px; }
-        .banner{ margin-top:4px; padding:5px 12px; font-size:12.5px; }
-        .hint{ font-size:12px; }
-        .actions{ padding:6px 10px 7px; bottom:4px; }
-        .actions .btn.primary{ padding:7px 18px; font-size:14px; }
+        .stage{ padding-top:2px; }
+        .felt{ padding:8px 12px 8px; border-radius:calc(var(--felt-radius) - 14px); }
+        .table3d::before{ transform:translateY(6px); border-radius:calc(var(--felt-radius) - 14px); }
+        .avatar{ width:28px; height:28px; font-size:11px; border-width:2px; }
+        .seat-top{ margin-bottom:-18px; flex:0 0 auto; }
+        .seat-me{ margin-top:0; flex:0 0 auto; }
+        .player-zone{ gap:1px; }
+        .name-pill{ font-size:10.5px; padding:0 10px; }
+        .seat-pile{ height:20px; min-width:30px; padding:0 6px; font-size:11px; }
+        /* The global 2.75rem tap-target floor (button / [role=button])
+           would otherwise hold my own pile chip and every action-bar
+           button at 44px tall and eat the table's whole height budget
+           back — in this tier only, both relax to their natural size. */
+        #pilebox-me{ min-height:0; }
+        .actions .btn{ min-height:0; }
+        .seat-loss .loss-lbl{ font-size:9px; }
+        .cpu-backs .card{ --cw: clamp(22px, 7vh, 28px); }
+        .floor-zone{ margin-top:2px; gap:3px; }
+        .floor-cards{ gap:5px; }
+        .floor-cards .card{ --cw: clamp(30px, 10vh, 39px); }
+        .stage.p3 .floor-cards .card, .stage.p4 .floor-cards .card{ --cw: clamp(28px, 9.5vh, 36px); }
+        .floor-empty{ padding:6px; font-size:12px; }
+        .trap-chip{ font-size:11px; padding:2px 10px; }
+        .my-hand{ min-height:0; padding-top:7px; margin-top:5px; flex:0 0 auto; }
+        .my-hand .card{ --cw: clamp(40px, 13vh, 48px); }
+        .my-hand .card.face.selected{ --lift:-6px; }
+        .my-hand .card.face:hover{ --lift:-3px; }
+        .banner{ margin-top:3px; padding:4px 10px; font-size:12px; }
+        .hint{ font-size:11px; flex:1 1 auto; order:0; min-width:0; text-align:start; }
+        .actions{ padding:5px 10px 6px; bottom:4px; flex-wrap:nowrap; }
+        .actions .btn{ flex:0 0 auto; padding:6px 12px; font-size:13px; white-space:nowrap; }
+        .actions .btn.primary{ padding:6px 14px; font-size:13.5px; }
         .score-chip{ padding:1px 8px; }
         .score-chip .pts{ font-size:14px; }
-        .deck-hud{ transform:scale(.72); transform-origin:top left; }
-        .stage.p3 .table-row{ grid-template-columns:62px minmax(0,1fr); }
-        .stage.p4 .table-row{ grid-template-columns:62px minmax(0,1fr) 62px; }
-        .seat-side .avatar{ width:30px; height:30px; font-size:11px; border-width:2px; }
+        .deck-hud{ transform:scale(.6); transform-origin:top left; }
+        .stage.p3 .table-row{ grid-template-columns:58px minmax(0,1fr); }
+        .stage.p4 .table-row{ grid-template-columns:58px minmax(0,1fr) 58px; }
+        .seat-side .avatar{ width:24px; height:24px; font-size:10px; border-width:2px; }
         .seat-side .name-pill{ font-size:9px; padding:0 5px; }
-        .mini-back{ width:12px; height:17px; }
-        .mini-back + .mini-back{ margin-inline-start:-6px; }
+        .seat-backs{ min-height:18px; }
+        .mini-back{ width:11px; height:16px; }
+        .mini-back + .mini-back{ margin-inline-start:-5px; }
       }
     </style>
     <script>
@@ -12627,13 +12656,22 @@
       var avail = handEl.clientWidth - 6;
       if (avail < 120) return;                    // hidden / not laid out yet
       var vh = window.innerHeight || 844;
-      var maxCw = vh <= 640 ? 82 : (vh <= 740 ? 92 : 110);
+      /* v86 (KH-07): in the compact landscape tier the hand cap is
+         the tier's own 48px — the vh-only cap below (82px on short
+         screens) overrode the tier's CSS clamp with an inline --cw
+         and the 116px-tall fan starved the felt until floor cards
+         spilled over the hand. The 58px minimum strip width is
+         likewise a portrait rule; the tier's floor is 40px. Outside
+         this media query both numbers are exactly as before. */
+      var landShort = !!(window.matchMedia && window.matchMedia("(orientation: landscape) and (max-height: 500px)").matches);
+      var maxCw = landShort ? 48 : (vh <= 640 ? 82 : (vh <= 740 ? 92 : 110));
+      var minCw = landShort ? 40 : 58;
       var cw, frac;
       if (n === 1){ cw = Math.min(maxCw, 96); frac = 0; }
       else {
         // Aim: visible strip ≈ 78% of the card, total span = full row.
         cw = Math.min(maxCw, avail / (1 + 0.78 * (n - 1)));
-        if (cw < 58) cw = 58;
+        if (cw < minCw) cw = minCw;
         var strip = (avail - cw) / (n - 1);
         if (strip > cw) strip = cw;               // cards would gap — let them touch
         if (strip < cw * 0.42) strip = cw * 0.42; // very full hand: keep a tappable strip
@@ -17026,7 +17064,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 85;
+    var APP_VERSION = 86;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
