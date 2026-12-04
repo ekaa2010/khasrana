@@ -4283,18 +4283,155 @@
          and is published into profiles.settings.stats at match end
          so other players see it. All accents ride the app-theme
          variables, exactly like the settings luxe. */
+      /* v105: «حسابي» is ONE filled surface — the page itself carries
+         the active skin's modal surface (same pattern + tint the old
+         floating card showed) edge to edge, the app bar sits on that
+         same surface with no separate dark band, and the inner .modal
+         loses its floating-card chrome so the content lies directly
+         on the page. Scoped to #acctOverlay only: every other .page
+         screen keeps its own ground exactly as before. */
       #acctOverlay{
         background:
-          radial-gradient(130% 46% at 50% -8%, var(--bg-tint) 0%, transparent 62%),
-          radial-gradient(95% 36% at 50% 112%, var(--panel-line) 0%, transparent 62%),
-          linear-gradient(180deg, var(--ui-deep-a) 0%, var(--ui-deep-b) 52%, #030507 100%);
+          var(--ui-pattern),
+          linear-gradient(180deg, var(--ui-deep-a), var(--ui-deep-b));
+      }
+      html[data-app="a1"] #acctOverlay{
+        background:
+          var(--filigree),
+          linear-gradient(170deg, rgba(47,158,99,.20), rgba(255,255,255,.02) 42%, rgba(0,0,0,.30)),
+          linear-gradient(180deg, #0d4530, #041f13);
+      }
+      html[data-app="a13"] #acctOverlay{
+        background:
+          var(--ui-pattern),
+          linear-gradient(170deg, rgba(29,63,131,.22), rgba(255,255,255,.02) 42%, rgba(0,0,0,.30)),
+          linear-gradient(180deg, #10295c, #050f26);
+      }
+      html[data-app="a14"] #acctOverlay{
+        background:
+          var(--ui-pattern),
+          linear-gradient(170deg, rgba(30,53,101,.22), rgba(255,255,255,.02) 42%, rgba(0,0,0,.30)),
+          linear-gradient(180deg, #0d2247, #040a1a);
+      }
+      html[data-app="a15"] #acctOverlay{
+        background:
+          var(--ui-pattern),
+          linear-gradient(170deg, rgba(46,66,56,.24), rgba(255,255,255,.02) 42%, rgba(0,0,0,.30)),
+          linear-gradient(180deg, #1d2f24, #081009);
+      }
+      html[data-app="a16"] #acctOverlay{
+        background:
+          var(--ui-pattern),
+          linear-gradient(170deg, rgba(18,122,84,.22), rgba(255,255,255,.02) 42%, rgba(0,0,0,.30)),
+          linear-gradient(180deg, #0a4a30, #04231a);
+      }
+      html[data-app="a17"] #acctOverlay{
+        background:
+          var(--ui-pattern),
+          linear-gradient(170deg, rgba(231,84,143,.22), rgba(255,255,255,.02) 42%, rgba(0,0,0,.30)),
+          linear-gradient(180deg, #6d1238, #2f0519);
+      }
+      html[data-app="a18"] #acctOverlay{
+        background:
+          var(--ui-pattern),
+          linear-gradient(170deg, rgba(193,80,46,.22), rgba(255,255,255,.02) 42%, rgba(0,0,0,.30)),
+          linear-gradient(180deg, #54341a, #2a170a);
+      }
+      html[data-app="a19"] #acctOverlay{
+        background:
+          var(--ui-pattern),
+          linear-gradient(170deg, rgba(207,143,125,.22), rgba(255,255,255,.02) 42%, rgba(0,0,0,.30)),
+          linear-gradient(180deg, #4a1c3e, #240a22);
+      }
+      html[data-app="a20"] #acctOverlay{
+        background:
+          var(--ui-pattern),
+          linear-gradient(170deg, rgba(249,115,22,.22), rgba(255,255,255,.02) 42%, rgba(0,0,0,.30)),
+          linear-gradient(180deg, #23232b, #101014);
       }
       #acctOverlay .page-bar{
-        background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(0,0,0,.35)), rgba(4,6,5,.97);
+        background:transparent;
         border-bottom:1px solid var(--gold-dim);
-        box-shadow:0 6px 18px rgba(0,0,0,.45);
+        box-shadow:none;
       }
       #acctOverlay .page-title{ color:var(--gold-2); }
+      /* The floating-card chrome comes off inside «حسابي» (this beats
+         the per-design .modal surfaces, which otherwise win over the
+         generic .page .modal strip): the content sits directly on
+         the page surface above. */
+      #acctOverlay .modal{
+        background:none; border:none; border-radius:0; box-shadow:none;
+        padding:0; max-height:none; overflow:visible; animation:none;
+      }
+      /* v105 launch gate: while the sign-in gate is up, the «رجوع»
+         button is hidden — the gate is left only by entering. */
+      #acctOverlay.gate #acctBackBtn{ visibility:hidden; }
+      /* v105 compaction — vertical padding / margins / gaps only, so
+         the profile view and the entry view each fit ONE screen with
+         no scrolling. Nothing removed, no text changed. */
+      #acctOverlay .page-body{ padding:10px 14px calc(12px + env(safe-area-inset-bottom)); }
+      #acctOverlay .acct-hero{
+        padding:26px 12px 10px; margin-bottom:9px; overflow:visible;
+      }
+      #acctOverlay .acct-hero .acct-av{ width:92px; height:92px; font-size:30px; }
+      #acctOverlay .acct-hero .king-wrap{ margin-top:2px; }
+      #acctOverlay .acct-hero .avatar{ transform:none; }
+      #acctOverlay .acct-hero .acct-disp{ margin-top:6px; }
+      #acctOverlay .acct-hero .hero-chips{ margin-top:7px; }
+      #acctOverlay .acct-hero .prof-level-row{ margin-top:6px; }
+      #acctOverlay .acct-hero .prof-level-note{ margin-top:3px; }
+      #acctOverlay .prof-stats{ margin:0 0 9px; }
+      #acctOverlay .mstat{ padding:6px 4px 5px; }
+      #acctOverlay .acct-google-status{ padding:8px 12px; margin-bottom:9px; }
+      #acctOverlay .acct-actions{ gap:7px; }
+      #acctOverlay .acct-act-row{ padding:10px 14px; min-height:46px; }
+      #acctOverlay .acct-logout{ margin-top:9px; }
+      #acctOverlay .acct-sep{ margin:10px 0 6px; }
+      #acctOverlay .online-input{ padding:9px 14px; }
+      #acctOverlay .acct-in{ margin:4px 0; }
+      #acctOverlay .mp-row{ margin:6px 0; }
+      /* Entry view compaction (same treatment, scoped to #acctOut) */
+      #acctOverlay .entry-hero{ margin:0 0 6px; }
+      #acctOverlay #acctOut .entry-crown{ width:min(140px, 42vw); }
+      #acctOverlay #acctOut .splash-emblem{ width:min(150px, 44vw); }
+      #acctOverlay .entry-name{ font-size:42px; }
+      #acctOverlay .entry-backs{ height:96px; margin:8px auto 0; }
+      #acctOverlay .entry-backs .fan-card{ --cw:66px; }
+      #acctOverlay #acctOut .acct-note{ margin:2px 0 8px; line-height:1.7; }
+      #acctOverlay #acctOut .google-btn{ min-height:48px; }
+      #acctOverlay .entry-guest{ min-height:48px; }
+      #acctOverlay .entry-ver{ margin-top:8px; }
+      #acctOverlay #acctOut .entry-continue{
+        width:100%; min-height:48px; font-size:16.5px; margin-top:6px;
+      }
+      /* The guest link-email box (inside the profile view) gets the
+         same vertical tightening as the rest of the view. */
+      #acctOverlay #acctLinkBox .acct-note{ margin:2px 0 6px; line-height:1.6; }
+      #acctOverlay #acctLinkBox .online-input{ padding-top:7px; padding-bottom:7px; }
+      #acctOverlay #acctLinkBox .btn{ margin-top:6px; padding-top:8px; padding-bottom:8px; }
+      /* Guest profile variant: with the link-email box expanded the
+         view is the tallest form of «حسابي» — it gets one extra
+         compaction pass (vertical spacing/sizing only, every element
+         and label kept) so it too fits one screen. Keyed on the link
+         box being visible, so the Google/email profile keeps the
+         spacing above untouched. */
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) .acct-hero{ padding:22px 12px 6px; margin-bottom:6px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) .acct-hero .acct-av{ width:64px; height:64px; font-size:22px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) .acct-hero .acct-disp{ margin-top:3px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) .acct-hero .hero-chips{ margin-top:4px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) .acct-hero .prof-level-row{ margin-top:3px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) .acct-hero .prof-level-note{ margin-top:1px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) .prof-stats{ margin-bottom:6px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) .mstat{ padding:4px 4px 3px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) .acct-actions{ gap:5px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) .acct-act-row{ padding:7px 14px; min-height:40px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) .acct-logout{ margin-top:5px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) #acctLinkBox .acct-sep{ margin:6px 0 4px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) #acctLinkBox .acct-note{ margin:0 0 4px; line-height:1.45; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) #acctLinkBox .online-input{ padding-top:5px; padding-bottom:5px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) #acctLinkBox .acct-in{ margin:2px 0; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) #acctLinkBox .btn{ margin-top:4px; padding-top:6px; padding-bottom:6px; }
+      #acctOverlay #acctIn:has(> #acctLinkBox:not([hidden])) #acctStatus{ margin-top:4px; }
       .prof-card{
         position:relative; align-items:flex-start;
         background:linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.015) 48%, rgba(0,0,0,.30));
@@ -10072,6 +10209,12 @@
             <svg class="g-ico" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
             <span>الدخول بجوجل</span>
           </button>
+          <!-- v105 launch gate: with a restored email/guest session this
+               one-tap continue enters that same account (painted by
+               acctPaintEntryBtns; hidden whenever there is no session,
+               and for a Google session — its «الدخول بجوجل» button is
+               the one-tap entry there). -->
+          <button class="btn primary entry-continue" id="acctContinueBtn" type="button" hidden></button>
           <button class="btn start-go entry-guest" id="acctGuestBtn" type="button" style="margin-top:6px">👤 العب كضيف</button>
           <div class="entry-ver" id="entryVer"></div>
           <div class="acct-sep"><span>أو بالإيميل</span></div>
@@ -17841,13 +17984,54 @@
     /* ---- Account panel UI ---- */
     function acctSetErr(id, t){ var e = $(id); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
     function acctBusyAll(on){
-      ["acctGoogleBtn", "acctGuestBtn", "acctLoginBtn", "acctSignupBtn", "acctSetupBtn", "acctLinkBtn"].forEach(function(id){
+      ["acctGoogleBtn", "acctGuestBtn", "acctContinueBtn", "acctLoginBtn", "acctSignupBtn", "acctSetupBtn", "acctLinkBtn"].forEach(function(id){
         var b = $(id); if (b) b.disabled = !!on;
       });
+    }
+    /* ---- v105 launch gate ----
+       The sign-in screen is presented on EVERY cold launch, over the
+       restored session if there is one: the session/profile restore at
+       boot is untouched, but the player enters the game only by
+       choosing an entry option. While acctGate is true the panel
+       cannot be dismissed (back button hidden + guarded, backdrop
+       tap guarded); any successful entry path funnels into the
+       profile view, and acctShowView turns that into acctGateEnter. */
+    var acctGate = false;
+    function acctPaintEntryBtns(){
+      var cont = $("acctContinueBtn");
+      if (!cont) return;
+      if (acctSession && !acctIsGoogle()){
+        var nm = "";
+        try { nm = acctMyDisplayName(); } catch(e){}
+        cont.textContent = "متابعة كـ " + (nm || "لاعب");
+        cont.hidden = false;
+      } else cont.hidden = true;
+    }
+    function acctGateShow(){
+      acctGate = true;
+      var ov = $("acctOverlay");
+      ov.classList.add("show");
+      ov.classList.add("gate");
+      acctShowView("acctOut");
+    }
+    function acctGateEnter(){
+      if (!acctGate) return;
+      acctGate = false;
+      var ov = $("acctOverlay");
+      ov.classList.remove("gate");
+      ov.classList.remove("show");
+      // A restored session whose profile row is gone still owes the
+      // first-run setup — reopen the panel on it, as a fresh sign-in
+      // would land there.
+      if (acctSession && !acctProfile && acctProfileLoaded) acctOpenPanel();
     }
     function acctShowView(which){
       ["acctOut", "acctSetup", "acctIn", "acctMatches", "acctFriends"].forEach(function(id){ $(id).hidden = id !== which; });
       $("acctTitle").textContent = which === "acctMatches" ? "مبارياتي" : (which === "acctFriends" ? "الأصدقاء" : "حسابي");
+      if (which === "acctOut"){ try { acctPaintEntryBtns(); } catch(e){} }
+      // Entry complete (sign-in / sign-up / guest / setup finished):
+      // landing on the profile view while the gate is up passes it.
+      if (which === "acctIn" && acctGate) acctGateEnter();
       if (which === "acctSetup"){
         // A Google player keeps their Google name + photo in the game —
         // the setup only asks them for a username.
@@ -18074,6 +18258,9 @@
        in-view arrows did — and from the profile view it closes the
        page, exactly what the old «إغلاق» button did. */
     function acctPageBack(){
+      // v105: the launch gate cannot be backed out of — it is left
+      // only by choosing an entry option.
+      if (acctGate) return;
       // v80: the close is unconditional — if reading the sub-view
       // state or repainting the profile view throws, the page still
       // closes instead of stranding itself over the home screen.
@@ -18085,8 +18272,18 @@
       $("acctOverlay").classList.remove("show");
     }
     $("acctBackBtn").addEventListener("click", function(){ try { ensureAudio(); playCardSound(); } catch(e){} acctPageBack(); });
-    $("acctOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
-    $("acctGoogleBtn").addEventListener("click", acctGoogleLogin);
+    $("acctOverlay").addEventListener("click", function(e){ if (acctGate) return; if (e.target === this) this.classList.remove("show"); });
+    $("acctGoogleBtn").addEventListener("click", function(){
+      // v105 gate: with a restored Google session, this button IS the
+      // one-tap entry into that same account — no new OAuth round
+      // trip, the session and profile stay exactly as restored.
+      if (acctGate && acctSession && acctIsGoogle()){ acctGateEnter(); return; }
+      acctGoogleLogin();
+    });
+    $("acctContinueBtn").addEventListener("click", function(){
+      try { ensureAudio(); playCardSound(); } catch(e){}
+      if (acctSession) acctGateEnter();
+    });
     $("acctGuestBtn").addEventListener("click", acctGuestLogin);
     $("acctLoginBtn").addEventListener("click", function(){ acctEmailAuth(false); });
     $("acctSignupBtn").addEventListener("click", function(){ acctEmailAuth(true); });
@@ -18186,6 +18383,7 @@
             acctConvergeGoogleProfile();
             acctApplyNameLock();
             acctRenderChip();
+            if (acctGate){ try { acctPaintEntryBtns(); } catch(e){} }   // v105: the gate's continue button takes the restored name once the profile lands
             if (typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
             if (typeof lbSilentCheck === "function") lbSilentCheck();   // leaderboard: record today's rank quietly
             if (acctProfile && typeof frStartSocial === "function") frStartSocial();
@@ -18193,7 +18391,13 @@
           });
         }
         if (!acctSession && typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
-        if (gRet === "error") acctGoogleFailed();
+        // v105 launch gate: whatever was restored above, the sign-in
+        // screen is presented first and the player enters only by
+        // choosing an option. A failed Google return keeps its error
+        // on the gate's entry view, exactly as acctGoogleFailed()
+        // painted it on the panel before.
+        acctGateShow();
+        if (gRet === "error" && !acctSession) acctSetErr("acctErr", "دخول جوجل مكملش — جرّب تاني");
       } catch(e){}
     })();
 
@@ -18221,7 +18425,8 @@
         if (acctSession && acctSession.uid){
           clearInterval(iv);
           var ov = $("acctOverlay");
-          if (ov) ov.classList.remove("show");
+          if (ov){ ov.classList.remove("show"); ov.classList.remove("gate"); }
+          acctGate = false;   // v105: a completed Google return passes the launch gate too
         } else if (tries > 60){
           clearInterval(iv);   // ~18s with no session: give up quietly — a failure leaves the panel as acctGoogleFailed() painted it
         }
@@ -18361,7 +18566,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 104;
+    var APP_VERSION = 105;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
