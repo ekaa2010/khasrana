@@ -15627,11 +15627,10 @@
        home. Pure presentation over existing systems: the account panel
        (acctOpenPanel / acctShowView / acctShowMatches), the friends data
        (frRequests / frPendingCount / frPendingInvite) and the recorded
-       matches table. The LEVEL comes from the local awards stats
-       (khasrana_stats): level = 1 + floor(matches / 5), progress =
-       (matches % 5) / 5 — seeded once from the account's recorded
-       match history when a signed-in player has no local stats yet
-       (see statsSeedIfNeeded in the awards module). */
+       matches table. The LEVEL follows acctLevelMatches() (v112):
+       ranked online matches for a signed-in player, the on-device
+       track (khasrana_stats) otherwise — level = 1 + floor(matches / 5),
+       progress = (matches % 5) / 5. */
     var homeAcctMatchCount = -1;   // signed-in account's match count (-1 = not fetched yet)
     var homeToastTimer = null;
     function homeLocalMatchCount(){
@@ -15650,6 +15649,10 @@
       var t = $("homeProgTxt"); if (t) t.textContent = fmtNum(pct) + "%";
     }
     function homePaintLevel(){
+      // v112: the home level bar follows acctLevelMatches() — ranked
+      // online matches for a signed-in player, the on-device track
+      // otherwise.
+      if (typeof acctLevelMatches === "function"){ homeSetLevel(acctLevelMatches()); return; }
       homeSetLevel(statsLoad().matches);
     }
     function homeFetchMatchCount(){
@@ -16217,6 +16220,11 @@
       // profiles.settings — competitive numbers live only in the
       // server-written ranked_stats table now.
       if ($("prizesOverlay") && $("prizesOverlay").classList.contains("show")) paintPrizes();
+      // v112: an ONLINE match end refreshes my ranked played count
+      // shortly after (the server writes ranked_stats at match end);
+      // a computer match NEVER triggers this — offline play cannot
+      // move the online level.
+      if (isOnline && typeof acctSession !== "undefined" && acctSession && acctSession.uid){ setTimeout(function(){ try { acctFetchOnlinePlayed(); } catch(e){} }, 3500); }
     }
     /* The title under the home name: the highest-ranked unlocked award. */
     function paintHomeTitle(){
@@ -17271,6 +17279,11 @@
       }
       // Local clearing runs NOW — never gated on the provider call.
       try { acctKillSession(); } catch(e){}
+      // v112: signing out of the offline guest clears the local
+      // identity too, so the next launch shows the gate; the rest of
+      // this function already lands on the gate via acctGateShow.
+      try { acctOffline = null; acctOfflineSave(); } catch(e){}
+      try { acctOnlinePlayed = -1; } catch(e){}
       try { acctSetStatus(""); } catch(e){}
       try { acctShowView("acctOut"); } catch(e){}
       try { if (typeof setPaintAccount === "function") setPaintAccount(); } catch(e){}
@@ -17512,7 +17525,176 @@
       acctApplyGoogleUser(d.user);
       acctProfileLoaded = false;
       acctSaveSession();
+      // v112: a real session supersedes any offline-guest state on this
+      // device — the offline identity is dropped the moment a real
+      // account lands (the conversion path in acctTryConvertOffline
+      // reads the local username BEFORE calling this).
+      try { acctOffline = null; acctOfflineSave(); } catch(e){}
       return true;
+    }
+
+    /* ---- v112: offline guest + online-level separation ----
+       Rashed's decisions (2026-12-04): the sign-in gate stays exactly
+       as-is, but tapping «العب كضيف» with the account service
+       unreachable must not dead-end — the player enters a local
+       OFFLINE-GUEST mode instead and plays against the computer, with
+       everything kept on this device only. And level progression
+       earned offline has NO relation to the online level: a signed-in
+       player's account level is computed ONLY from his server-ranked
+       online matches (ranked_stats.played); the local stats track
+       stays on-device and never feeds it. */
+    var OFFLINE_GUEST_KEY = "khasrana_offline_guest";
+    var acctOffline = null;   // { username: string|null, ts } while an offline-guest identity exists on this device
+    /* Offline mode is ACTIVE only while no real session exists; the
+       moment a real session lands, the offline state is inert
+       everywhere. */
+    function acctIsOffline(){ return !!acctOffline && !acctSession; }
+    function acctOfflineLoad(){
+      try {
+        var o = JSON.parse(lsGet(OFFLINE_GUEST_KEY) || "null");
+        if (o && typeof o === "object") return { username: (typeof o.username === "string" && o.username) ? o.username : null, ts: o.ts || 0 };
+      } catch(e){}
+      return null;
+    }
+    function acctOfflineSave(){
+      try {
+        if (acctOffline) lsSet(OFFLINE_GUEST_KEY, JSON.stringify(acctOffline));
+        else lsDel(OFFLINE_GUEST_KEY);
+      } catch(e){}
+    }
+    /* A local-only profile object so the account panel renders exactly
+       as for a guest; it is never written to the server (acctSyncNow /
+       acctUploadPhoto / frLoad / rtConnect all already no-op without a
+       session uid). */
+    function acctOfflineProfile(){
+      var nm = acctMyDisplayName();
+      acctProfile = { id: null, username: acctOffline ? (acctOffline.username || "") : "", display_name: nm, avatar: myAvatar, photo_url: null, friend_code: null, settings: acctCurrentSettings(), _offline: true };
+      acctProfileLoaded = true;
+    }
+    /* Entering offline-guest mode from the gate/panel: with a username
+       already chosen, land on the profile view (acctShowView("acctIn")
+       passes the gate via the existing acctGateEnter, which also fires
+       the invite hook); without one, go to the setup view first. */
+    function acctOfflineEnter(){
+      acctOfflineProfile();
+      acctRenderChip();
+      if (acctOffline.username){
+        acctRenderInView();
+        acctShowView("acctIn");
+        acctSetStatus("انت داخل كضيف أوفلاين — لعب الكمبيوتر شغال، ولعبك ونتايجك على الجهاز ده بس");
+      } else acctShowView("acctSetup");
+    }
+    /* Boot restore: no panel, no gate — just the identity, ready. */
+    function acctOfflineBootEnter(){
+      acctOfflineProfile();
+      acctRenderChip();
+      try { if (typeof inviteApplyAfterEntry === "function") inviteApplyAfterEntry(); } catch(e){}
+    }
+    function acctOfflineBegin(){
+      if (!acctOffline) acctOffline = { username: null, ts: Date.now() };
+      acctOfflineSave();
+      acctOfflineEnter();
+    }
+    /* ONE anonymous sign-in attempt with a 10s abort timeout,
+       resolving (never rejecting) to { ok, http, data, status }. A raw
+       fetch POST to the signup endpoint with the anon key — exactly
+       what sb() sent for this call while signed out. Any HTTP response
+       resolves { ok, http: true, ... }; a fetch rejection or the abort
+       resolves { ok: false, http: false } — network-level unreachable,
+       the ONLY outcome that may trigger offline mode. */
+    function acctGuestAttempt(){
+      return new Promise(function(resolve){
+        var ctrl = null, timer = null;
+        try {
+          var init = {
+            method: "POST",
+            headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
+            body: "{}"
+          };
+          if (typeof AbortController !== "undefined"){
+            ctrl = new AbortController();
+            init.signal = ctrl.signal;
+            timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 10000);
+          }
+          fetch(SB_URL + "/auth/v1/signup", init).then(function(r){
+            if (timer) clearTimeout(timer);
+            return r.text().then(function(t){
+              resolve({ ok: r.ok, http: true, data: acctParseJson(t), status: r.status });
+            });
+          }).catch(function(){
+            if (timer) clearTimeout(timer);
+            resolve({ ok: false, http: false });
+          });
+        } catch(e){
+          if (timer) clearTimeout(timer);
+          resolve({ ok: false, http: false });
+        }
+      });
+    }
+    /* Conversion: an offline guest whose service comes back converts
+       to a real anonymous account. On success the offline store is
+       already cleared by acctSetSessionFromAuth; a profile created for
+       the converted account carries the locally chosen username, and
+       acctMyDisplayName()/myAvatar at that moment still hold his local
+       name/character, so the normal create path applies them. NOTHING
+       from offline play is uploaded: ranked data is never written by
+       the client at all, and computer-match records were never queued
+       without a uid. Any failure (network or HTTP) keeps the offline
+       identity and retries next launch — never a dead screen. */
+    function acctTryConvertOffline(){
+      var savedName = acctOffline ? acctOffline.username : null;
+      acctGuestAttempt().then(function(out){
+        if (out && out.ok && acctSetSessionFromAuth(out.data)){
+          acctFetchProfile().then(function(){
+            if (acctProfile){ acctAfterLogin(); return; }
+            if (savedName){
+              try { acctCreateProfile(savedName); } catch(e){}
+              try { histOutboxFlush(); } catch(e){}
+              try { acctFetchOnlinePlayed(); } catch(e){}
+              return;
+            }
+            acctAfterLogin();
+          });
+          return;
+        }
+        acctOfflineBootEnter();
+      });
+    }
+    /* ---- v112: online-level separation ----
+       The account level follows the server-ranked online match count
+       (ranked_stats.played), cached per account (uid-keyed, so accounts
+       never inherit each other's) and refreshed from the server. */
+    var ONLINE_PLAYED_KEY = "khasrana_online_played";
+    var acctOnlinePlayed = -1;
+    function acctOnlinePlayedGet(){
+      if (acctOnlinePlayed >= 0) return acctOnlinePlayed;
+      try {
+        var c = JSON.parse(lsGet(ONLINE_PLAYED_KEY) || "null");
+        if (c && acctSession && c.uid === acctSession.uid && typeof c.played === "number" && c.played >= 0){
+          acctOnlinePlayed = Math.floor(c.played);
+          return acctOnlinePlayed;
+        }
+      } catch(e){}
+      return 0;
+    }
+    function acctFetchOnlinePlayed(){
+      if (!acctSession || !acctSession.uid || acctIsOffline()) return Promise.resolve(acctOnlinePlayedGet());
+      return sb("/rest/v1/ranked_stats?user_id=eq." + encodeURIComponent(acctSession.uid) + "&select=played").then(function(res){
+        if (res && res.ok && Array.isArray(res.data)){
+          var p = res.data.length ? Math.max(0, res.data[0].played | 0) : 0;
+          acctOnlinePlayed = p;
+          try { lsSet(ONLINE_PLAYED_KEY, JSON.stringify({ uid: acctSession.uid, played: p })); } catch(e){}
+          if (typeof homePaintLevel === "function") homePaintLevel();
+          if (typeof acctPaintProfileExtras === "function") acctPaintProfileExtras();
+        }
+        return acctOnlinePlayedGet();
+      }).catch(function(){ return acctOnlinePlayedGet(); });
+    }
+    /* THE level rule (v112): signed-in → ranked online matches only;
+       no account (signed out / offline guest) → the on-device track. */
+    function acctLevelMatches(){
+      if (acctSession && acctSession.uid) return acctOnlinePlayedGet();
+      return statsLoad().matches;
     }
     function acctFetchProfile(){
       if (!acctSession) return Promise.resolve(null);
@@ -17529,6 +17711,7 @@
     function acctAfterLogin(){
       return acctFetchProfile().then(function(){
         try { histOutboxFlush(); } catch(e){}   // v87: a fresh sign-in also drains the history outbox
+        try { acctFetchOnlinePlayed(); } catch(e){}   // v112: the account level now follows the ranked row
         if (typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
         if (typeof lbSilentCheck === "function") lbSilentCheck();   // leaderboard: record today's rank quietly
         if (acctProfile){ acctApplyProfile(); acctRenderInView(); acctShowView("acctIn"); try { if (typeof inviteApplyAfterEntry === "function") inviteApplyAfterEntry(); } catch(e){} }
@@ -17672,6 +17855,18 @@
       acctSetErr("acctSetupErr", "");
       if (u.length < 3 || u.length > 20){ acctSetErr("acctSetupErr", "اسم المستخدم لازم من 3 لـ 20 حرف"); return; }
       if (/\s/.test(u)){ acctSetErr("acctSetupErr", "اسم المستخدم من غير مسافات"); return; }
+      // v112: offline guest — the username is saved on this device
+      // only (same shape rules as online setup; NO server uniqueness
+      // check, NO profile POST — the identity lives here only).
+      if (acctIsOffline()){
+        acctOffline.username = u;
+        acctOfflineSave();
+        acctOfflineProfile();
+        acctRenderInView();
+        acctShowView("acctIn");
+        acctSetStatus("أهلاً بيك يا " + (acctProfile && acctProfile.display_name ? acctProfile.display_name : "لاعب") + " ✓ انت بتلعب كضيف أوفلاين — لعبك ونتايجك على الجهاز ده بس");
+        return;
+      }
       acctBusyAll(true);
       $("acctSetupHint").textContent = "بنتأكد إن الاسم فاضي…";
       // A profile may already exist (an earlier load failed) — use it.
@@ -18361,10 +18556,16 @@
     }
     /* The profile extras on «حسابي»: level badge + progress bar, the
        stats row (matches / wins / losses / win rate) and the top
-       award title — all from the local awards stats. */
+       award title. v112: the LEVEL badge/progress/note are computed
+       from acctLevelMatches() (online ranked matches only for a
+       signed-in player — offline/computer play never raises them);
+       the matches/wins/losses/rate counters row below stays the
+       on-device track, the same numbers the prizes/awards system
+       uses. */
     function acctPaintProfileExtras(){
       var st = statsLoad();
-      var lvl = levelOf(st.matches), pct = levelPct(st.matches);
+      var lm = (typeof acctLevelMatches === "function") ? acctLevelMatches() : st.matches;
+      var lvl = levelOf(lm), pct = levelPct(lm);
       // v85 (KH-05): losses exclude ties (ties have their own counter).
       var losses = Math.max(0, st.matches - st.wins - (st.ties || 0));
       var rate = st.matches ? Math.round((st.wins / st.matches) * 100) : 0;
@@ -18373,7 +18574,7 @@
       var t = $("acctLevelTxt"); if (t) t.textContent = fmtNum(pct) + "%";
       var note = $("acctLevelNote");
       if (note){
-        var left = 5 - (st.matches % 5);
+        var left = 5 - (lm % 5);
         note.textContent = "فاضلك " + fmtNumI(left) + " " + (left === 1 ? "مباراة" : "مباريات") + " وتوصل لليفل " + fmtNumI(lvl + 1);
       }
       var sp = $("acctStatPlayed"); if (sp) sp.textContent = fmtNum(st.matches);
@@ -18396,6 +18597,14 @@
        (level, prizes, حسابة) keeps deriving from the local stats /
        match history exactly as before. */
     function acctRefreshPanel(){
+      // v112: an offline guest's panel is the local profile (or the
+      // setup view if the username was never chosen).
+      if (acctIsOffline()){
+        if (!acctProfile) acctOfflineProfile();
+        if (acctProfile){ acctRenderInView(); acctShowView("acctIn"); }
+        else acctShowView("acctSetup");
+        return;
+      }
       if (!acctSession) acctShowView("acctOut");
       else if (acctProfile){ acctRenderInView(); acctShowView("acctIn"); }
       else if (acctProfileLoaded) acctShowView("acctSetup");
@@ -18496,13 +18705,24 @@
     function acctGuestLogin(){
       acctSetErr("acctErr", "");
       acctBusyAll(true);
-      sb("/auth/v1/signup", { method: "POST", body: {} }).then(function(res){
+      // v112: the guest attempt goes through acctGuestAttempt so the
+      // outcome splits cleanly — an HTTP error RESPONSE is a service
+      // problem (the old behaviour), while a network-level failure
+      // (service unreachable) enters offline-guest mode instead of
+      // dead-ending. The online success path behaves exactly as the
+      // old sb()-based one did.
+      acctGuestAttempt().then(function(out){
         acctBusyAll(false);
-        if (res && res.ok && acctSetSessionFromAuth(res.data)){ acctAfterLogin(); return; }
-        acctSetErr("acctErr", acctErrText(res && res.data, "الدخول كضيف مش متاح دلوقتي — جرّب بالإيميل"));
-      }).catch(function(){
-        acctBusyAll(false);
-        acctSetErr("acctErr", "مش قادر أوصل لخدمة الحسابات — اتأكد من النت");
+        if (out && out.ok){
+          if (acctSetSessionFromAuth(out.data)){ acctAfterLogin(); return; }
+          acctSetErr("acctErr", "حصلت مشكلة — جرّب تاني");
+          return;
+        }
+        if (out && out.http){
+          acctSetErr("acctErr", acctErrText(out.data, "الدخول كضيف مش متاح دلوقتي — جرّب بالإيميل"));
+          return;
+        }
+        acctOfflineBegin();
       });
     }
     function acctEmailAuth(signup){
@@ -18678,19 +18898,33 @@
             if (typeof lbSilentCheck === "function") lbSilentCheck();   // leaderboard: record today's rank quietly
             if (acctProfile && typeof frStartSocial === "function") frStartSocial();
             try { histOutboxFlush(); } catch(e){}   // v87 outbox flush trigger (a): app start, signed in
+            try { acctFetchOnlinePlayed(); } catch(e){}   // v112: the account level follows the ranked row
           });
           try { if (typeof inviteApplyAfterEntry === "function") inviteApplyAfterEntry(); } catch(e){}
         }
-        if (!acctSession && typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
+        // v112: with no session, a saved offline-guest identity (with
+        // a username chosen) restores instead of the gate, and one
+        // conversion to a real account is attempted in the background
+        // (see acctTryConvertOffline — failure keeps the offline
+        // identity, never a dead screen). An aborted offline entry
+        // (setup never finished) is discarded: the gate is the entry.
+        var bootOffline = false;
+        if (!acctSession){
+          var offState = acctOfflineLoad();
+          if (offState && offState.username){ acctOffline = offState; bootOffline = true; acctTryConvertOffline(); }
+          else if (offState){ try { lsDel(OFFLINE_GUEST_KEY); } catch(e){} }
+        }
+        if (!acctSession && !bootOffline && typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
         // v106 launch gate: the sign-in screen is presented ONLY when
         // no session was restored above — with a saved session the
         // player lands directly on the home screen as that identity,
         // silently. The gate also comes up after an explicit sign-out
         // (see acctSignOut). A failed Google return keeps its error
         // on the gate's entry view, exactly as acctGoogleFailed()
-        // painted it on the panel before.
-        if (!acctSession) acctGateShow();
-        if (gRet === "error" && !acctSession) acctSetErr("acctErr", "دخول جوجل مكملش — جرّب تاني");
+        // painted it on the panel before. (v112: an offline-guest
+        // restore skips the gate the same way a session does.)
+        if (!acctSession && !bootOffline) acctGateShow();
+        if (gRet === "error" && !acctSession && !bootOffline) acctSetErr("acctErr", "دخول جوجل مكملش — جرّب تاني");
       } catch(e){}
     })();
 
@@ -18743,7 +18977,9 @@
       var av = $("setAcctAv"), nm = $("setAcctName"), em = $("setAcctEmail"),
           st = $("setAcctStatus"), btn = $("setAcctBtn"), lo = $("setLogoutBtn");
       if (!nm) return;
-      var signed = !!acctSession;
+      // v112: an offline guest counts as signed for this summary — the
+      // local identity is what the section describes.
+      var signed = !!acctSession || (typeof acctIsOffline === "function" && acctIsOffline());
       if (lo) lo.hidden = !signed;
       if (!signed){
         if (av){ paintAvatarEx(av, myAvatar, null, "؟"); kingMark(av, null, null); }
@@ -18759,13 +18995,16 @@
         kingMark(av, lbMyUid(), acctProfile ? (acctProfile.username || null) : null);
       }
       nm.textContent = name;
-      if (em) em.textContent = acctSession.email ? acctSession.email : (acctProfile ? "@" + (acctProfile.username || "") : "");
+      if (em) em.textContent = acctSession && acctSession.email ? acctSession.email : (acctProfile ? "@" + (acctProfile.username || "") : "");
       if (st){
-        if (acctIsGoogle()){ st.textContent = "الحساب مربوط بجوجل ✓"; st.className = "set-status-chip google"; }
+        // v112: the offline case comes FIRST — the acctSession.guest
+        // reads below are only reached with a real session.
+        if (typeof acctIsOffline === "function" && acctIsOffline()){ st.textContent = "ضيف أوفلاين — لعبك على الجهاز ده بس"; st.className = "set-status-chip gold"; }
+        else if (acctIsGoogle()){ st.textContent = "الحساب مربوط بجوجل ✓"; st.className = "set-status-chip google"; }
         else if (acctSession.guest){ st.textContent = "حساب ضيف"; st.className = "set-status-chip gold"; }
         else { st.textContent = "حساب إيميل"; st.className = "set-status-chip"; }
       }
-      if (btn) btn.textContent = acctSession.guest ? "ربط / إدارة الحساب" : "إدارة الحساب";
+      if (btn) btn.textContent = (acctSession && acctSession.guest) ? "ربط / إدارة الحساب" : "إدارة الحساب";
     }
     function openSettings(){
       setPaintAccount();
@@ -18859,7 +19098,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 111;
+    var APP_VERSION = 112;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
