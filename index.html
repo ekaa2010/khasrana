@@ -924,6 +924,16 @@
       }
       .voice-diag.show{ display:block; }
       .online-status{ color:#9fb0a4; font-weight:700; font-size:12.5px; margin:8px 0 0; line-height:1.6; }
+      /* v107 room-invite sharing: the lobby share row, the manual-copy
+         fallback field and the saved-seat conflict box. */
+      .share-row{ display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+      .share-link-field{ margin-top:8px; text-align:center; direction:ltr; letter-spacing:.03em; font-size:14px; }
+      .invite-conflict{
+        background:rgba(201,162,39,.08); border:1px solid rgba(201,162,39,.45); border-radius:12px;
+        padding:12px 14px; margin:0 0 12px; text-align:center;
+      }
+      .invite-conflict p{ margin:0; font-weight:700; font-size:13.5px; line-height:1.8; }
+      .invite-conflict .share-row{ margin-top:10px; }
       .lobby-code{
         font-size:54px; font-weight:900; letter-spacing:.28em; margin-inline-start:.28em;
         color:var(--gold-2); line-height:1.25; text-shadow:0 4px 18px rgba(0,0,0,.5);
@@ -9537,6 +9547,13 @@
 
             <div class="flow-panel" id="hubPanelCode" hidden>
             <div class="start-sec">ادخل غرفة بكود</div>
+            <div class="invite-conflict" id="inviteConflict" hidden>
+              <p id="inviteConflictText"></p>
+              <div class="share-row">
+                <button class="btn primary" id="inviteConflictYes" type="button">ادخل الغرفة دي</button>
+                <button class="btn" id="inviteConflictNo" type="button">لأ، خليني</button>
+              </div>
+            </div>
             <div class="join-row">
               <input class="online-input code-input" id="joinCode" type="text" maxlength="6" placeholder="الكود" autocomplete="off" autocapitalize="characters" />
               <button class="btn primary" id="joinRoomBtn" type="button">دخول</button>
@@ -9582,6 +9599,15 @@
             <div class="lobby-code" id="lobbyCode">------</div>
             <button class="btn" id="copyCodeBtn" type="button">📋 نسخ الكود</button>
             <p class="online-status" id="copyNote"></p>
+            <div class="share-row">
+              <button class="btn" id="shareWaBtn" type="button">🟢 شارك على واتساب</button>
+              <button class="btn" id="copyLinkBtn" type="button">🔗 نسخ لينك الغرفة</button>
+            </div>
+            <p class="online-status" id="shareNote"></p>
+            <div id="shareManual" hidden>
+              <p class="online-status">النسخ التلقائي مش متاح — انسخ اللينك بنفسك 👇</p>
+              <input class="online-input share-link-field" id="shareLinkField" type="text" readonly />
+            </div>
             <p class="online-status" id="lobbyListed"></p>
             <p class="online-status" id="lobbyTurnTime"></p>
             <p class="online-status" id="lobbyTarget"></p>
@@ -12493,6 +12519,7 @@
         // starts with an empty one.
         if (chatRoomCode !== roomCode){ clearChat(); chatRoomCode = roomCode; }
         lsSet("khasrana_room", JSON.stringify({ code: roomCode, token: roomToken }));
+        try { var invJ = (typeof inviteGet === "function") ? inviteGet() : null; if (invJ && invJ.code === roomCode) inviteConsume(); } catch(e){}
         onlinePhase = "lobby";
         if (typeof rtSetPresence === "function") rtSetPresence("in-room", roomCode);
         skipNextEvent = true;
@@ -12783,6 +12810,185 @@
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(roomCode).then(done, fallback);
       else fallback();
+    });
+
+    /* ---------- v107: room-invite links («مشاركة رابط الغرفة») ----------
+       The official invite link carries ONLY the room's 6-char code —
+       https://khasrana.com/?room=CODE — never the seat token
+       (roomToken) and never any session/auth token. A landing link
+       stashes the code for 30 minutes BEFORE anything can navigate
+       away, so the invite survives the Google sign-in round trip and
+       first-run profile setup; after entry it surfaces the join UI
+       exactly once (inviteApplyAfterEntry) and is consumed ONLY by a
+       successful join — a failed join never burns it. */
+    var INVITE_KEY = "khasrana_invite";
+    var INVITE_TTL = 30 * 60 * 1000;
+    var INVITE_CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
+    function inviteNormCode(raw){
+      var c = String(raw == null ? "" : raw).trim().toUpperCase();
+      return INVITE_CODE_RE.test(c) ? c : "";
+    }
+    function inviteGet(){
+      var raw = null;
+      try { raw = JSON.parse(lsGet(INVITE_KEY) || "null"); } catch(e){}
+      if (!raw || typeof raw !== "object") return null;
+      var code = inviteNormCode(raw.code);
+      var ts = (typeof raw.ts === "number") ? raw.ts : 0;
+      if (!code || !ts) return null;
+      if (Date.now() - ts > INVITE_TTL){ lsDel(INVITE_KEY); return null; }
+      return { code: code, ts: ts };
+    }
+    function inviteConsume(){ lsDel(INVITE_KEY); }
+    /* Boot capture: runs the moment this section loads — before
+       acctInit — so the code is stashed before the launch gate or a
+       Google redirect can navigate away. Afterwards ONLY the room
+       parameter is removed from the URL; every other query parameter
+       and the hash stay untouched (the Google-return tokens live in
+       the hash and acctGoogleReturn must still see them). An invalid
+       code stashes nothing and the parameter is still removed. */
+    (function(){
+      try {
+        var url = new URL(window.location.href);
+        if (!url.searchParams.has("room")) return;
+        var code = inviteNormCode(url.searchParams.get("room"));
+        url.searchParams.delete("room");
+        if (code) lsSet(INVITE_KEY, JSON.stringify({ code: code, ts: Date.now() }));
+        window.history.replaceState(null, "", url.toString());
+      } catch(e){}
+    })();
+    function roomShareLink(){
+      var code = inviteNormCode(roomCode);
+      return code ? "https://khasrana.com/?room=" + code : "";
+    }
+    function roomShareMessage(code){
+      var c = inviteNormCode(code);
+      if (!c) return "";
+      return "تعالى نلعب خسرانة! 🃏 أنا عامل غرفة ومستنيك — ادخل من اللينك ده:\n" + "https://khasrana.com/?room=" + c;
+    }
+    /* WhatsApp share: inside the Android app the native bridge builds
+       the fixed message itself from the bare normalised code; on the
+       web (and on older APKs without the bridge method) the wa.me
+       link carries the same fixed message. */
+    $("shareWaBtn").addEventListener("click", function(){
+      var code = inviteNormCode(roomCode);
+      if (!code) return;
+      if (window.AndroidBridge && typeof window.AndroidBridge.shareRoom === "function"){
+        window.AndroidBridge.shareRoom(code);
+        return;
+      }
+      window.open("https://wa.me/?text=" + encodeURIComponent(roomShareMessage(code)), "_blank");
+    });
+    /* Copy the invite link: async clipboard first, then the same
+       textarea + execCommand pattern copyCodeBtn uses; if both fail
+       the manual-copy block appears with the exact link selected —
+       the fallback is always visible, never silent. */
+    $("copyLinkBtn").addEventListener("click", function(){
+      var link = roomShareLink();
+      if (!link) return;
+      var note = $("shareNote"), manual = $("shareManual");
+      function done(){
+        note.textContent = "اتنسخ لينك الغرفة ✓ ابعته لصحابك";
+        manual.hidden = true;
+      }
+      function showManual(){
+        $("shareLinkField").value = link;
+        manual.hidden = false;
+        note.textContent = "النسخ التلقائي مش متاح — انسخ اللينك بنفسك 👇";
+        try { $("shareLinkField").select(); } catch(e){}
+      }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = link;
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+        ta.remove();
+        if (ok) done(); else showManual();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, fallback);
+      else fallback();
+    });
+    /* Surface a stashed invite once entry completes. Guarded per page
+       load: the surfacing runs at most once, and while a blocking
+       overlay (update flow / tutorial offer) is up it waits and
+       retries instead of appearing underneath it. */
+    var inviteApplied = false, inviteApplyPending = false, inviteConflictCode = "";
+    function inviteOverlaysUp(){
+      var ids = ["updateOverlay", "updOkOverlay", "updatedScreen", "updProgressScreen", "tutOfferOverlay"];
+      for (var i = 0; i < ids.length; i++){
+        var el = $(ids[i]);
+        if (el && el.classList.contains("show")) return true;
+      }
+      return false;
+    }
+    function inviteApplyAfterEntry(){
+      if (inviteApplied || inviteApplyPending) return;
+      if (inviteOverlaysUp()){
+        inviteApplyPending = true;
+        setTimeout(function(){ inviteApplyPending = false; inviteApplyAfterEntry(); }, 1500);
+        return;
+      }
+      var inv = inviteGet();
+      if (!inv){ inviteApplied = true; return; }
+      var saved = savedRoomGet();
+      if (saved && saved.code === inv.code){
+        // My saved seat IS this room: the normal boot rejoin handles
+        // it — the invite is fulfilled silently and must not re-fire.
+        inviteConsume();
+        inviteApplied = true;
+        return;
+      }
+      if (roomCode){
+        // Already inside a room this session: never yank the player
+        // out. The same room fulfils the invite; a different room
+        // leaves the stash untouched for a later load.
+        if (roomCode === inv.code) inviteConsume();
+        inviteApplied = true;
+        return;
+      }
+      inviteApplied = true;
+      $("startMenu").classList.add("show");
+      showOnlineSetup();
+      hubShowTab("code");
+      $("joinCode").value = inv.code;
+      if (saved){
+        // A seat is saved in a DIFFERENT room: joining here means
+        // leaving that seat — ask explicitly, never switch silently.
+        inviteConflictCode = inv.code;
+        $("inviteConflictText").textContent = "عندك مقعد محفوظ في غرفة تانية (" + saved.code + "). لو دخلت الغرفة دي (" + inv.code + ") هتسيب مقعدك هناك وتدخل هنا بدلها.";
+        $("inviteConflict").hidden = false;
+      } else {
+        setOnlineStatus("🎉 وصلك دعوة لغرفة — الكود جاهز، دوس «دخول» عشان تنضم");
+      }
+    }
+    $("inviteConflictYes").addEventListener("click", function(){
+      $("inviteConflict").hidden = true;
+      var code = inviteNormCode(inviteConflictCode) || inviteNormCode($("joinCode").value);
+      inviteConflictCode = "";
+      if (!code) return;
+      if (restoringRoom){
+        stopRestore();
+        // Mirror cancelRestore: drop the restore's half-open socket
+        // and free the phase, or joinRoomByCode would refuse to run.
+        wsIntentionalClose = true;
+        if (ws){ try { ws.close(); } catch(e){} ws = null; }
+        if (!roomCode) onlinePhase = "idle";
+      }
+      if (roomCode) leaveOnlineRoom();
+      joinRoomByCode(code);
+    });
+    $("inviteConflictNo").addEventListener("click", function(){
+      $("inviteConflict").hidden = true;
+      inviteConflictCode = "";
+      // The code stays pre-filled; if my saved seat is still there and
+      // nothing else is going on, resume its normal return exactly as
+      // the boot restore would have.
+      var saved = savedRoomGet();
+      if (saved && !roomCode && onlinePhase === "idle"){
+        showOnlineSetup();
+        doRejoin(saved);
+      }
     });
     $("lobbyStartBtn").addEventListener("click", function(){ wsSend({ t: "start" }); });
     $("lobbyBotsBtn").addEventListener("click", function(){ wsSend({ t: "start", bots: true }); });
@@ -17250,7 +17456,7 @@
         try { histOutboxFlush(); } catch(e){}   // v87: a fresh sign-in also drains the history outbox
         if (typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
         if (typeof lbSilentCheck === "function") lbSilentCheck();   // leaderboard: record today's rank quietly
-        if (acctProfile){ acctApplyProfile(); acctRenderInView(); acctShowView("acctIn"); }
+        if (acctProfile){ acctApplyProfile(); acctRenderInView(); acctShowView("acctIn"); try { if (typeof inviteApplyAfterEntry === "function") inviteApplyAfterEntry(); } catch(e){} }
         else acctShowView("acctSetup");
         acctConvergeGoogleProfile();
         acctApplyNameLock();
@@ -18032,6 +18238,7 @@
       // first-run setup — reopen the panel on it, as a fresh sign-in
       // would land there.
       if (acctSession && !acctProfile && acctProfileLoaded) acctOpenPanel();
+      try { if (typeof inviteApplyAfterEntry === "function") inviteApplyAfterEntry(); } catch(e){}
     }
     function acctShowView(which){
       ["acctOut", "acctSetup", "acctIn", "acctMatches", "acctFriends"].forEach(function(id){ $(id).hidden = id !== which; });
@@ -18397,6 +18604,7 @@
             if (acctProfile && typeof frStartSocial === "function") frStartSocial();
             try { histOutboxFlush(); } catch(e){}   // v87 outbox flush trigger (a): app start, signed in
           });
+          try { if (typeof inviteApplyAfterEntry === "function") inviteApplyAfterEntry(); } catch(e){}
         }
         if (!acctSession && typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
         // v106 launch gate: the sign-in screen is presented ONLY when
@@ -18576,7 +18784,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 106;
+    var APP_VERSION = 107;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
