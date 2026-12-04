@@ -16994,6 +16994,12 @@
       try { acctShowView("acctOut"); } catch(e){}
       try { if (typeof setPaintAccount === "function") setPaintAccount(); } catch(e){}
       try { if (typeof homePaintProfile === "function") homePaintProfile(); } catch(e){}
+      // v106: sign-out lands on the sign-in screen as the entry
+      // state — the session is already cleared, so the gate is
+      // exactly the no-session entry (non-dismissable). Settings is
+      // closed first so its overlay never sits over the gate.
+      try { if (typeof closeSettings === "function") closeSettings(); } catch(e){}
+      try { acctGateShow(); } catch(e){}
       return providerDone;
     }
     /* The two values the online messages carry: my current access token
@@ -17988,14 +17994,16 @@
         var b = $(id); if (b) b.disabled = !!on;
       });
     }
-    /* ---- v105 launch gate ----
-       The sign-in screen is presented on EVERY cold launch, over the
-       restored session if there is one: the session/profile restore at
-       boot is untouched, but the player enters the game only by
-       choosing an entry option. While acctGate is true the panel
-       cannot be dismissed (back button hidden + guarded, backdrop
-       tap guarded); any successful entry path funnels into the
-       profile view, and acctShowView turns that into acctGateEnter. */
+    /* ---- v106 launch gate ----
+       The sign-in screen is the entry state only when there is NO
+       saved session — a cold launch with nothing restored, or right
+       after an explicit sign-out. A saved session (Google, email, or
+       guest) restores silently at boot and the player lands directly
+       on the home screen, exactly as before v105. While acctGate is
+       true the panel cannot be dismissed (back button hidden +
+       guarded, backdrop tap guarded); any successful entry path
+       funnels into the profile view, and acctShowView turns that
+       into acctGateEnter. */
     var acctGate = false;
     function acctPaintEntryBtns(){
       var cont = $("acctContinueBtn");
@@ -18391,12 +18399,14 @@
           });
         }
         if (!acctSession && typeof statsSeedIfNeeded === "function") statsSeedIfNeeded();
-        // v105 launch gate: whatever was restored above, the sign-in
-        // screen is presented first and the player enters only by
-        // choosing an option. A failed Google return keeps its error
+        // v106 launch gate: the sign-in screen is presented ONLY when
+        // no session was restored above — with a saved session the
+        // player lands directly on the home screen as that identity,
+        // silently. The gate also comes up after an explicit sign-out
+        // (see acctSignOut). A failed Google return keeps its error
         // on the gate's entry view, exactly as acctGoogleFailed()
         // painted it on the panel before.
-        acctGateShow();
+        if (!acctSession) acctGateShow();
         if (gRet === "error" && !acctSession) acctSetErr("acctErr", "دخول جوجل مكملش — جرّب تاني");
       } catch(e){}
     })();
@@ -18566,7 +18576,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 105;
+    var APP_VERSION = 106;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
