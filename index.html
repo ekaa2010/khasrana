@@ -8563,19 +8563,6 @@
       .seat-right{ right:1px; }
       .seat-side .name-pill{ max-width:104px; }
       .seat-side .name-pill span:first-child{ overflow:hidden; text-overflow:clip; min-width:0; }
-      /* the captured-pile medallion: a small round chip carrying the
-         game's own pile icon (the mini card back) */
-      /* v103: rashed's gold medallion — the letter «ك» on the skin's
-         own gold gradient (the same gold language as .name-pill.gold),
-         in the same 33×33 slot in the side column. */
-      .pile-medal{
-        width:33px; height:33px; border-radius:50%; flex:0 0 auto;
-        background:radial-gradient(circle at 35% 30%, var(--pri-a), var(--pri-b) 60%, var(--pri-c));
-        border:1.5px solid var(--gold-3);
-        color:#241a02; font-weight:900; font-size:16px;
-        display:flex; align-items:center; justify-content:center;
-        box-shadow:0 3px 8px rgba(0,0,0,.45);
-      }
       .seat-side .seat-backs{ min-height:0; }
       .seat-side .mini-back{ width:23px; height:32px; border-radius:4px; }
       .seat-side .mini-back + .mini-back{ margin-inline-start:-10px; }
@@ -9544,13 +9531,12 @@
           <div class="table-zone">
           <!-- Left opponent (3 & 4 player games): seated ON the table's
                left frame — name pill over the avatar, then a slim
-               column hugging the frame: the captured-pile medallion,
-               the loss chip, the pile-count chip, and at the bottom a
-               neat horizontal row of card backs. -->
+               column hugging the frame: the loss chip, the
+               pile-count chip, and at the bottom a neat horizontal
+               row of card backs. -->
           <div class="seat player-zone seat-side seat-left" id="seat-left" style="display:none">
             <div class="name-pill"><span id="name-left">الكمبيوتر ٢</span><span class="turn-dot"></span></div>
             <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-left"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
-            <div class="pile-medal" aria-hidden="true">ك</div>
             <div class="seat-pile seat-loss" id="lossbox-left" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-left">0</span></div>
             <div class="seat-pile zero" id="pilebox-left"><span id="pile-left">0</span></div>
             <div class="seat-backs" id="backs-left"></div>
@@ -9562,7 +9548,6 @@
           <div class="seat player-zone seat-side seat-right" id="seat-right" style="display:none">
             <div class="name-pill"><span id="name-right">الكمبيوتر ٣</span><span class="turn-dot"></span></div>
             <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-right"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
-            <div class="pile-medal" aria-hidden="true">ك</div>
             <div class="seat-pile seat-loss" id="lossbox-right" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-right">0</span></div>
             <div class="seat-pile zero" id="pilebox-right"><span id="pile-right">0</span></div>
             <div class="seat-backs" id="backs-right"></div>
@@ -18376,7 +18361,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 103;
+    var APP_VERSION = 104;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
