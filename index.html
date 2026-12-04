@@ -563,13 +563,13 @@
       #pilebox-left .pile-ico::after{ animation-delay:3.9s; }
       #pilebox-right .pile-ico::after{ animation-delay:4.4s; }
       #pilebox-me .pile-ico::after{ animation-delay:4.9s; }
-      #topBacks .card.back:nth-child(2)::after, .seat-backs .mini-back:nth-child(2)::after{ animation-delay:.45s; }
-      #topBacks .card.back:nth-child(3)::after, .seat-backs .mini-back:nth-child(3)::after{ animation-delay:.9s; }
-      #topBacks .card.back:nth-child(4)::after, .seat-backs .mini-back:nth-child(4)::after{ animation-delay:1.35s; }
-      #topBacks .card.back:nth-child(5)::after, .seat-backs .mini-back:nth-child(5)::after{ animation-delay:1.8s; }
-      #topBacks .card.back:nth-child(6)::after, .seat-backs .mini-back:nth-child(6)::after{ animation-delay:2.25s; }
-      #topBacks .card.back:nth-child(7)::after, .seat-backs .mini-back:nth-child(7)::after{ animation-delay:2.7s; }
-      #topBacks .card.back:nth-child(8)::after, .seat-backs .mini-back:nth-child(8)::after{ animation-delay:3.15s; }
+      #topBacks .card.back:nth-child(2)::after, .seat-backs .card.back:nth-child(2)::after{ animation-delay:.45s; }
+      #topBacks .card.back:nth-child(3)::after, .seat-backs .card.back:nth-child(3)::after{ animation-delay:.9s; }
+      #topBacks .card.back:nth-child(4)::after, .seat-backs .card.back:nth-child(4)::after{ animation-delay:1.35s; }
+      #topBacks .card.back:nth-child(5)::after, .seat-backs .card.back:nth-child(5)::after{ animation-delay:1.8s; }
+      #topBacks .card.back:nth-child(6)::after, .seat-backs .card.back:nth-child(6)::after{ animation-delay:2.25s; }
+      #topBacks .card.back:nth-child(7)::after, .seat-backs .card.back:nth-child(7)::after{ animation-delay:2.7s; }
+      #topBacks .card.back:nth-child(8)::after, .seat-backs .card.back:nth-child(8)::after{ animation-delay:3.15s; }
       .theme-opt:nth-child(3n+2) .card.back::after{ animation-delay:1.2s; }
       .theme-opt:nth-child(3n) .card.back::after{ animation-delay:2.4s; }
       @keyframes backSheen{
@@ -8468,6 +8468,157 @@
         #startSetup .setup-head{ padding-bottom:2px; }
         #startSetup .start-go{ margin-top:2px; }
       }
+      /* ================= v101 — the table layout (rashed's own design) =====
+         The in-match table rebuilt to the three reference pictures
+         rashed drew himself (2, 3 and 4 players), شلّح proportions: the
+         table spans nearly the full screen width and most of the
+         height between the top seat and the hand. ONE seat composition
+         for every player: a dark name pill directly over a round
+         avatar, and the avatar STRADDLES the table frame (half over
+         the frame, half over the felt). Top seat: card backs in one
+         neat horizontal row on the frame to the avatar's left, the
+         loss chip on the frame to its right, and «النقاط» inside the
+         felt centred under the avatar. Side seats (3P: left only —
+         the right side stays completely empty; 4P: both) hug the side
+         frames: under the avatar a slim column — captured-pile
+         medallion, loss chip, pile-count chip, card backs. Bottom
+         seat: loss chip on the frame to the avatar's left, pile chip
+         directly under the avatar. The floor stays one centred grid
+         inside the felt (fitFloorCards keeps it inside, up to 12
+         cards); the hand is one neat UPRIGHT row under the table.
+         The top bar follows the same pictures: deck counter at the
+         start side with its «الكوتشينة» / «الجولة» chips, «خسرانة»
+         centred in gold, the «الهدف» / «الدك» gold chips under it and
+         the status line under them (the ☰ button stays fixed at the
+         top corner). Geometry only: every design keeps its own
+         colours, frame styling, card backs and button forms, and
+         there are no ground / collection squares anywhere. */
+
+      /* ---------- top bar ---------- */
+      .game-top{
+        display:grid; grid-template-columns:86px minmax(0,1fr) 58px;
+        direction:ltr; align-items:start; gap:0 4px;
+        position:relative; z-index:7;
+      }
+      .game-top .deck-hud{ position:static; }
+      .deck-hud .deck-label, .deck-hud .round-count{
+        background:rgba(8,10,11,.88); border:1px solid rgba(255,255,255,.35);
+        border-radius:999px; padding:1px 10px; text-shadow:none;
+      }
+      .deck-hud .round-count{ color:#e8ece9; }
+      .gt-centre{ direction:rtl; text-align:center; min-width:0; }
+      .gt-title{
+        font-family:"Amiri", serif; font-weight:700; font-size:29px; line-height:1.15;
+        color:var(--gold-2); text-shadow:0 2px 10px rgba(0,0,0,.6);
+      }
+      .gt-chips{ display:flex; justify-content:center; gap:8px; margin-top:3px; flex-wrap:wrap; }
+      .gt-chip{
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 60%, var(--pri-c));
+        color:#241a02; border:1px solid var(--gold-3); border-radius:999px;
+        padding:2px 14px; font-size:13.5px; font-weight:800; white-space:nowrap;
+        box-shadow:0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5);
+      }
+      .gt-chip b{ font-weight:900; }
+      .gt-centre .banner{ margin:5px auto 0; max-width:100%; font-size:13px; padding:6px 12px; }
+      .gt-spacer{ min-width:0; }
+
+      /* ---------- table zone ---------- */
+      .table-zone{ position:relative; flex:1; min-height:0; }
+      .table-zone .table3d{ width:auto; margin:0 3px; }
+      .stage.p3 .table-zone .table3d{ margin-left:31px; }
+      .stage.p4 .table-zone .table3d{ margin-left:31px; margin-right:31px; }
+      /* the felt's top padding clears the straddling avatar plus the
+         «النقاط» line under it; the bottom padding clears the human
+         seat's pill riding over the felt's bottom edge. fitFloorCards
+         measures the painted padding, so the floor grid stays inside
+         the felt at every card count. */
+      .felt{ padding:54px 16px 40px; }
+      .floor-zone{ margin-top:4px; }
+      .felt-points{
+        position:absolute; top:31px; left:50%; transform:translateX(-50%); z-index:2;
+        font-size:14.5px; font-weight:800; color:#eef2ee; white-space:nowrap;
+        text-shadow:0 2px 6px rgba(0,0,0,.6); pointer-events:none;
+      }
+      .felt-points b{ color:var(--gold-2); font-weight:900; }
+
+      /* ---------- top seat ---------- */
+      /* the negative bottom margin pulls the table up until its top
+         frame crosses the avatar's centre — the straddle. */
+      .seat-top{ margin-bottom:-27px; z-index:6; }
+      .seat-top-mid{ position:relative; display:flex; justify-content:center; }
+      .seat-top .cpu-backs{
+        position:absolute; top:50%; right:calc(50% + 35px); left:auto;
+        transform:translateY(-50%); z-index:2;
+      }
+      /* one neat row of backs: no fan, no tilt — slight overlap only */
+      .seat-top .cpu-backs .card{ --cw:clamp(36px, 9vw, 46px); transform:none; }
+      .seat-top .cpu-backs .card + .card{ margin-inline-start:calc(var(--cw) * -0.38); }
+      .seat-top .seat-loss{
+        position:absolute; top:50%; left:calc(50% + 35px); transform:translateY(-50%);
+      }
+
+      /* ---------- side seats ---------- */
+      .seat-side{
+        position:absolute; top:48%; width:62px; z-index:6; gap:4px;
+        transform:translateY(-32%);
+      }
+      .seat-left{ left:1px; }
+      .seat-right{ right:1px; }
+      .seat-side .name-pill{ max-width:104px; }
+      .seat-side .name-pill span:first-child{ overflow:hidden; text-overflow:ellipsis; min-width:0; }
+      /* the captured-pile medallion: a small round chip carrying the
+         game's own pile icon (the mini card back) */
+      .pile-medal{
+        width:33px; height:33px; border-radius:50%; flex:0 0 auto;
+        background:rgba(8,10,11,.92); border:1.5px solid var(--gold-dim);
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:0 3px 8px rgba(0,0,0,.45);
+      }
+      .pile-medal .pile-ico{
+        width:12px; height:17px; border-radius:2px; display:block;
+        background:var(--card-back-bg); border:1.2px solid var(--card-back-frame);
+      }
+      .seat-side .seat-backs{ min-height:0; }
+      .seat-side .mini-back{ width:23px; height:32px; border-radius:4px; }
+      .seat-side .mini-back + .mini-back{ margin-inline-start:-10px; }
+      /* v101 fix: the side seats' backs rows render the SAME branded
+         card-back element as the top seat (backCardEl / .card.back —
+         frame, suits row, «خسرانة» logo, KHASRANA line, per-skin
+         artwork), scaled to the side row's existing 23×32 footprint
+         with the same -10px overlap; only the fixed pixel trims
+         (padding / border / frame radius) shrink with the size. */
+      .seat-side .card.back.side-back{
+        --cw:23px; height:32px; padding:2px; border-width:1.3px; border-radius:4px;
+        box-shadow:0 2px 5px rgba(0,0,0,.5), inset 0 0 0 2px rgba(0,0,0,.3);
+      }
+      .seat-side .card.back.side-back .back-frame{ border-width:1px; border-radius:3px; padding:1px; }
+      .seat-side .card.back.side-back + .card.back.side-back{ margin-inline-start:-10px; }
+
+      /* ---------- bottom seat ---------- */
+      /* the negative top margin pulls the seat up until the table's
+         bottom frame crosses the avatar's centre. */
+      .seat-me{ margin-top:-56px; z-index:6; }
+      .seat-me-mid{ position:relative; display:flex; justify-content:center; }
+      .seat-me .seat-loss{
+        position:absolute; top:50%; right:calc(50% + 35px); transform:translateY(-50%);
+      }
+
+      /* ---------- the hand: one neat upright row ---------- */
+      .my-hand .card.face{ transform:translateY(var(--lift, 0px)); }
+
+      @media (max-width:560px){
+        .game-top{ grid-template-columns:74px minmax(0,1fr) 48px; }
+        .gt-title{ font-size:25px; }
+        .seat-top{ margin-bottom:-24px; }
+        .seat-me{ margin-top:-50px; }
+        .seat-side{ width:56px; }
+        .stage.p3 .table-zone .table3d{ margin-left:27px; }
+        .stage.p4 .table-zone .table3d{ margin-left:27px; margin-right:27px; }
+      }
+      @media (max-height:740px){
+        .seat-top{ margin-bottom:-22px; }
+        .seat-me{ margin-top:-47px; }
+      }
       /* ================= v82 — landscape compact tier =================
          Landscape phones (844×390 and friends): HEIGHT is the scarce
          axis, but every tier above sizes cards from the WIDTH (vw) —
@@ -8540,6 +8691,22 @@
         .seat-backs{ min-height:18px; }
         .mini-back{ width:11px; height:16px; }
         .mini-back + .mini-back{ margin-inline-start:-5px; }
+        /* v101: the new top bar and the frame seats, compacted for
+           this short screen — the bar shrinks to one slim stack, the
+           bottom seat keeps its straddle at the small avatar size,
+           and the side-seat columns scale down so they stay on the
+           table's frame instead of reaching the hand. */
+        .gt-title{ font-size:19px; line-height:1.05; }
+        .gt-chips{ margin-top:1px; }
+        .gt-chip{ font-size:11px; padding:1px 10px; }
+        .gt-centre .banner{ margin-top:2px; padding:3px 8px; font-size:11px; }
+        .seat-me{ margin-top:-30px; }
+        .seat-side{ transform:translateY(-32%) scale(.62); }
+        .felt-points{ top:5px; font-size:11px; }
+        .seat-top .cpu-backs{ right:calc(50% + 20px); }
+        .seat-top .cpu-backs .card{ --cw:clamp(22px, 7vh, 28px); }
+        .seat-top .seat-loss{ left:calc(50% + 20px); }
+        .seat-me .seat-loss{ right:calc(50% + 20px); }
       }
     </style>
     <script>
@@ -9202,48 +9369,84 @@
       </div>
 
       <div class="stage p2" id="stage">
-        <!-- deck HUD -->
-        <div class="deck-hud" aria-label="الكوتشينة">
-          <div class="deck-card"><span id="deckCount">0</span></div>
-          <div class="deck-label">الكوتشينة</div>
-          <div class="round-count">الجولة <b id="roundNum">1</b></div>
+        <!-- v101 top bar — rashed's own layout from his three reference
+             pictures: the deck counter at the start side, the «خسرانة»
+             title centred in gold with the «الهدف» / «الدك» chips under
+             it and the status line under them; the round ☰ menu button
+             stays fixed at the top corner as before. -->
+        <div class="game-top">
+          <!-- deck HUD -->
+          <div class="deck-hud" aria-label="الكوتشينة">
+            <div class="deck-card"><span id="deckCount">0</span></div>
+            <div class="deck-label">الكوتشينة</div>
+            <div class="round-count">الجولة <b id="roundNum">1</b></div>
+          </div>
+          <div class="gt-centre">
+            <div class="gt-title">خسرانة</div>
+            <div class="gt-chips">
+              <span class="gt-chip">الهدف: <b id="hudTarget">100</b></span>
+              <span class="gt-chip">الدك: <b id="hudDeck">0</b></span>
+            </div>
+            <div class="banner" id="banner" role="status"></div>
+          </div>
+          <div class="gt-spacer" aria-hidden="true"></div>
         </div>
 
         <div class="arena">
-          <!-- Top opponent -->
+          <!-- Top opponent (v101 seat composition — the same for every
+               player): the name pill directly over the avatar, and the
+               avatar straddles the table's top frame. His card backs
+               sit in one neat horizontal row on the frame to the
+               avatar's left, his loss chip on the frame to its right,
+               and his «النقاط» label lives inside the felt under the
+               avatar (see .felt-points in the table below). -->
           <div class="seat player-zone seat-top" id="seat-top">
-            <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-top"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
-            <div class="seat-row"><div class="name-pill"><span id="name-top">الكمبيوتر</span><span class="turn-dot"></span></div>
-            <div class="seat-pile zero" id="pilebox-top"><span class="pile-ico"></span><span id="pile-top">0</span></div>
-            <div class="seat-pile seat-loss" id="lossbox-top" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-top">0</span></div></div>
+            <div class="name-pill"><span id="name-top">الكمبيوتر</span><span class="turn-dot"></span></div>
+            <div class="seat-top-mid">
+              <div class="cpu-backs" id="topBacks"></div>
+              <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-top"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
+              <div class="seat-pile seat-loss" id="lossbox-top" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-top">0</span></div>
+            </div>
+            <!-- In rashed's layout the top seat carries no pile chip on
+                 the table (its count lives in the menu stats); the chip
+                 stays in the DOM, hidden, so the renderer keeps working
+                 exactly as before. -->
+            <div class="seat-pile zero" id="pilebox-top" style="display:none" aria-hidden="true"><span class="pile-ico"></span><span id="pile-top">0</span></div>
           </div>
 
-          <div class="table-row">
-          <!-- Left opponent (3 & 4 player games): seated at the table's left
-               edge — avatar, name, and his card backs underneath the avatar,
-               exactly like the top computer -->
+          <div class="table-zone">
+          <!-- Left opponent (3 & 4 player games): seated ON the table's
+               left frame — name pill over the avatar, then a slim
+               column hugging the frame: the captured-pile medallion,
+               the loss chip, the pile-count chip, and at the bottom a
+               neat horizontal row of card backs. -->
           <div class="seat player-zone seat-side seat-left" id="seat-left" style="display:none">
-            <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-left"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
             <div class="name-pill"><span id="name-left">الكمبيوتر ٢</span><span class="turn-dot"></span></div>
-            <div class="seat-backs" id="backs-left"></div>
-            <div class="seat-pile zero" id="pilebox-left"><span class="pile-ico"></span><span id="pile-left">0</span></div>
+            <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-left"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
+            <div class="pile-medal" aria-hidden="true"><span class="pile-ico"></span></div>
             <div class="seat-pile seat-loss" id="lossbox-left" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-left">0</span></div>
+            <div class="seat-pile zero" id="pilebox-left"><span id="pile-left">0</span></div>
+            <div class="seat-backs" id="backs-left"></div>
           </div>
 
-          <!-- Right opponent (4 player games): same seat at the table's right edge -->
+          <!-- Right opponent (4 player games): the mirror seat on the
+               table's right frame — in 3-player games this side of the
+               table stays completely empty. -->
           <div class="seat player-zone seat-side seat-right" id="seat-right" style="display:none">
-            <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-right"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
             <div class="name-pill"><span id="name-right">الكمبيوتر ٣</span><span class="turn-dot"></span></div>
-            <div class="seat-backs" id="backs-right"></div>
-            <div class="seat-pile zero" id="pilebox-right"><span class="pile-ico"></span><span id="pile-right">0</span></div>
+            <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-right"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
+            <div class="pile-medal" aria-hidden="true"><span class="pile-ico"></span></div>
             <div class="seat-pile seat-loss" id="lossbox-right" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-right">0</span></div>
+            <div class="seat-pile zero" id="pilebox-right"><span id="pile-right">0</span></div>
+            <div class="seat-backs" id="backs-right"></div>
           </div>
 
-          <!-- The 3D table -->
+          <!-- The 3D table: the shared floor cards in one centred grid
+               inside the felt — no per-player ground areas anywhere. -->
           <section class="table3d" aria-label="طاولة اللعب">
             <div class="felt">
               <div class="felt-logos" id="feltLogos" aria-hidden="true"></div>
-              <div class="cpu-backs" id="topBacks"></div>
+              <div class="felt-points" id="pointsTop">النقاط: <b id="pointsTopNum">0</b></div>
               <div class="floor-zone">
                 <span class="trap-chip" id="trapChip"></span>
                 <div class="floor-cards" id="floorCards"></div>
@@ -9252,16 +9455,21 @@
           </section>
           </div>
 
-          <!-- Player hand -->
-          <div class="hand my-hand" id="myHand"></div>
-
-          <!-- Player -->
+          <!-- Player (v101): the «إنت» pill over the avatar; the avatar
+               straddles the table's bottom frame, the loss chip sits on
+               the frame to the avatar's left, and the captured-pile
+               chip sits directly under the avatar. -->
           <div class="seat player-zone seat-me" id="seat-me">
-            <div class="av-wrap"><div class="avatar you-av">أنت</div><span class="turn-badge" id="badge-me"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
-            <div class="seat-row"><div class="name-pill gold"><span id="name-me">أنت</span><span class="turn-dot"></span></div>
-            <div class="seat-pile zero" id="pilebox-me" role="button" tabindex="0" aria-label="الورق اللي خدته"><span class="pile-ico"></span><span id="pile-me">0</span></div>
-            <div class="seat-pile seat-loss" id="lossbox-me" title="خسارتك في الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-me">0</span></div></div>
+            <div class="name-pill gold"><span id="name-me">أنت</span><span class="turn-dot"></span></div>
+            <div class="seat-me-mid">
+              <div class="av-wrap"><div class="avatar you-av">أنت</div><span class="turn-badge" id="badge-me"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
+              <div class="seat-pile seat-loss" id="lossbox-me" title="خسارتك في الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-me">0</span></div>
+            </div>
+            <div class="seat-pile zero" id="pilebox-me" role="button" tabindex="0" aria-label="الورق اللي خدته"><span id="pile-me">0</span></div>
           </div>
+
+          <!-- Player hand: one neat upright row under the table -->
+          <div class="hand my-hand" id="myHand"></div>
 
           <!-- v53: match-end result panel — sits in the CENTRE OF THE
                TABLE (inside the arena), never a full-screen modal: the
@@ -9290,7 +9498,6 @@
           </div>
         </div>
 
-        <div class="banner" id="banner" role="status"></div>
         <div class="voice-diag" id="voiceDiagGame" dir="ltr"></div>
 
         <div class="actions">
@@ -11189,6 +11396,9 @@
       var trapNow = komiTrapActive();
       $("roundNum").textContent = Math.max(1, S.round);
       $("deckCount").textContent = S.deck.length;
+      // v101 top bar: the «الهدف» / «الدك» chips carry the same values
+      $("hudTarget").textContent = (S.target || 100);
+      $("hudDeck").textContent = S.deck.length;
 
       // Seats: active glow, captured-count chips, card backs per position
       S.players.forEach(function(p, i){
@@ -11202,6 +11412,9 @@
         // them and the chip disagreed with the panel (60 vs 90).
         $("loss-" + p.seat).textContent = (p.total || 0);
         if (p.seat === "top"){
+          // v101: the top player's «النقاط» inside the felt — his
+          // current round points (Basra points so far this round)
+          $("pointsTopNum").textContent = (p.basraPts || 0);
           var tb = $("topBacks"); tb.innerHTML = "";
           var n = p.hand.length, mid = (n - 1) / 2;
           p.hand.forEach(function(c, j){
@@ -11214,9 +11427,7 @@
         } else if (!p.human){
           var sb = $("backs-" + p.seat); sb.innerHTML = "";
           p.hand.forEach(function(){
-            var d = document.createElement("div");
-            d.className = "mini-back";
-            sb.appendChild(d);
+            sb.appendChild(backCardEl(" side-back"));
           });
         }
       });
@@ -12554,6 +12765,8 @@
       // game): the server's total already includes the Basra points,
       // so total + basraPts double-counted them after every match.
       $("loss-" + seat).textContent = (p.total || 0);
+      // v101: the top player's «النقاط» inside the felt (online games)
+      if (seat === "top") $("pointsTopNum").textContent = (p.basraPts || 0);
       seatEl.classList.toggle("active", O.phase === "playing" && O.turn === abs);
       var dc = seatEl.querySelector(".dc-tag");
       if (p.connected === false){
@@ -12579,6 +12792,9 @@
       $("seat-right").style.display = roomSize >= 4 ? "" : "none";
       $("roundNum").textContent = Math.max(1, O.round || 1);
       $("deckCount").textContent = O.deckCount || 0;
+      // v101 top bar: the «الهدف» / «الدك» chips carry the same values
+      $("hudTarget").textContent = roomTarget;
+      $("hudDeck").textContent = O.deckCount || 0;
 
       // Re-resolve the selection against the fresh hand the server sent.
       var hand = O.yourHand || [];
@@ -12606,9 +12822,7 @@
         } else if (seat !== "me"){
           var sb = $("backs-" + seat); sb.innerHTML = "";
           for (var k = 0; k < (p.handCount || 0); k++){
-            var d = document.createElement("div");
-            d.className = "mini-back";
-            sb.appendChild(d);
+            sb.appendChild(backCardEl(" side-back"));
           }
         }
       });
@@ -17991,7 +18205,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 100;
+    var APP_VERSION = 101;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
