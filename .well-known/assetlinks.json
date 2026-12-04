@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ekaa2010.khasrana",
+      "sha256_cert_fingerprints": ["AE:93:35:2D:B7:56:2F:0C:D3:E7:FE:AE:01:E0:75:9F:D1:F7:CD:B6:DF:7D:12:30:3B:F1:05:E7:CA:32:34:02"]
+    }
+  }
+]
