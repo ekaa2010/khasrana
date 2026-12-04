@@ -9379,12 +9379,12 @@
             </button>
             <button type="button" class="choice count-choice" data-count="3">
               <span class="mini-table"><i class="dot d-top"></i><i class="dot d-left"></i><i class="dot d-bottom me"></i></span>
-              <span class="choice-name">٣ لاعبين</span>
+              <span class="choice-name">3 لاعبين</span>
               <span class="choice-desc">واحد فوق وواحد على الشمال</span>
             </button>
             <button type="button" class="choice count-choice" data-count="4">
               <span class="mini-table"><i class="dot d-top"></i><i class="dot d-left"></i><i class="dot d-right"></i><i class="dot d-bottom me"></i></span>
-              <span class="choice-name">٤ لاعبين</span>
+              <span class="choice-name">4 لاعبين</span>
               <span class="choice-desc">فوق وشمال ويمين — ترابيزة كاملة</span>
             </button>
           </div>
@@ -9475,11 +9475,11 @@
                 <span class="choice-desc">لاعبين</span>
               </button>
               <button type="button" class="choice online-count-choice" data-count="3">
-                <span class="choice-name">٣ لاعبين</span>
+                <span class="choice-name">3 لاعبين</span>
                 <span class="choice-desc">ترابيزة تلاتة</span>
               </button>
               <button type="button" class="choice online-count-choice" data-count="4">
-                <span class="choice-name">٤ لاعبين</span>
+                <span class="choice-name">4 لاعبين</span>
                 <span class="choice-desc">ترابيزة كاملة</span>
               </button>
             </div>
@@ -10555,6 +10555,48 @@
 
     <script>
     "use strict";
+    /* ================= v110: central number formatting =================
+       Every number the GAME renders goes through here, so it always
+       shows in Latin digits (0-9) on the Gregorian calendar, whatever
+       the device locale is (an ar-EG phone otherwise turns toLocale*
+       output into Arabic-Indic digits and some locales into a Hijri
+       year). Display layer only — no computed value changes anywhere.
+       fmtNum: plain digits for a dedicated number element. fmtNumI:
+       the same wrapped in Unicode bidi isolates (U+2066/U+2069) for
+       embedding inside an Arabic textContent sentence. fmtBdi: the
+       same wrapped in a <bdi> element for innerHTML strings. */
+    function fmtNum(n){
+      n = Number(n);
+      if (!isFinite(n)) return "0";
+      return String(n);
+    }
+    function fmtNumI(n){ return "\u2066" + fmtNum(n) + "\u2069"; }
+    function fmtBdi(n){ return "<bdi>" + fmtNum(n) + "</bdi>"; }
+    var FMT_DATE_FMT = null, FMT_TIME_FMT = null;
+    try {
+      FMT_DATE_FMT = new Intl.DateTimeFormat("ar-EG-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" });
+      FMT_TIME_FMT = new Intl.DateTimeFormat("ar-EG-u-ca-gregory-nu-latn", { hour: "numeric", minute: "2-digit" });
+    } catch(e){}
+    function fmtDate(d){
+      if (!d || isNaN(d.getTime())) return "";
+      try { if (FMT_DATE_FMT) return FMT_DATE_FMT.format(d); } catch(e){}
+      return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    }
+    function fmtTime(d){
+      if (!d || isNaN(d.getTime())) return "";
+      try { if (FMT_TIME_FMT) return FMT_TIME_FMT.format(d); } catch(e){}
+      var m = d.getMinutes(); return d.getHours() + ":" + (m < 10 ? "0" : "") + m;
+    }
+    /* Digit mapper (v110): Arabic-Indic (U+0660-U+0669) and Eastern
+       Arabic-Indic (U+06F0-U+06F9) digits become Latin 0-9. Used ONLY
+       for room-code inputs and for the game's own authored strings —
+       never for passwords, player names, chat, or stored data. */
+    function fmtDigits(s){
+      return String(s == null ? "" : s).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function(ch){
+        var c = ch.charCodeAt(0);
+        return String(c >= 0x6F0 ? c - 0x6F0 : c - 0x660);
+      });
+    }
     /* ================= Sound effects (WebAudio synthesis — no audio files) ================= */
     var audioCtx = null, soundOn = true, basraSoundOn = true;
     try {
@@ -10989,7 +11031,7 @@
       var seats = ["me", "top", "left", "right"].slice(0, playerCount);
       var names = playerCount === 2
         ? ["أنت", "الكمبيوتر"]
-        : ["أنت", "الكمبيوتر ١", "الكمبيوتر ٢", "الكمبيوتر ٣"];
+        : ["أنت", "الكمبيوتر 1", "الكمبيوتر 2", "الكمبيوتر 3"];
       // Characters: I play my picked avatar; the computers take the
       // remaining ones in order, by seat.
       var rest = AVATARS.map(function(a){ return a.id; }).filter(function(id){ return id !== myAvatar; });
@@ -11442,14 +11484,14 @@
         var awTied = awWinners.length > 1 && awWinners.some(function(p){ return p.human; });
         recordMatchResult(awWinners.length === 1 && !!awWinners[0].human, false, S.oppBasras || 0, awTied, S.matchId);
       }
-      var title = matchOver ? "نهاية الماتش!" : "نهاية الجولة " + S.round;
+      var title = matchOver ? "نهاية الماتش!" : "نهاية الجولة " + fmtNumI(S.round);
       var winnerLine = "";
       if (matchOver){
         var minT = Math.min.apply(null, S.players.map(function(p){ return p.total; }));
         var winners = S.players.filter(function(p){ return p.total === minT; });
-        if (winners.length === 1 && winners[0].human) winnerLine = "🏆 <span class='win-name'>كسبت الماتش!</span> انت الأقل خسارة (" + minT + ") — الباقيين لبسوا الخسارة الكبيرة.";
-        else if (winners.length === 1) winnerLine = "<span class='win-name'>" + winners[0].name + "</span> كسب الماتش بأقل خسارة (" + minT + "). المرة الجاية اعمل الفخ صح!";
-        else winnerLine = "تعادل في الخسارة على " + minT + " نقطة!";
+        if (winners.length === 1 && winners[0].human) winnerLine = "🏆 <span class='win-name'>كسبت الماتش!</span> انت الأقل خسارة <bdi>(" + fmtNum(minT) + ")</bdi> — الباقيين لبسوا الخسارة الكبيرة.";
+        else if (winners.length === 1) winnerLine = "<span class='win-name'>" + winners[0].name + "</span> كسب الماتش بأقل خسارة <bdi>(" + fmtNum(minT) + ")</bdi>. المرة الجاية اعمل الفخ صح!";
+        else winnerLine = "تعادل في الخسارة على " + fmtBdi(minT) + " نقطة!";
       }
       var head = "<tr><th></th>" + S.players.map(function(p){ return "<th>" + p.name + "</th>"; }).join("") + "</tr>";
       function mrow(label, fn){
@@ -11458,17 +11500,17 @@
       var html =
         (leftoverNote ? "<p style='font-weight:700;line-height:1.8'>" + leftoverNote + "</p>" : "") +
         "<table>" + head +
-        mrow("ورق مأكول", function(p){ return p.cap.length; }) +
-        mrow("نقاط البصرات", function(p){ return p.basraPts + " (" + p.basra + " بصرة)"; }) +
-        mrow("أكلة الأكتر (+30)", function(p, i){ return roundPts[i] - p.basraPts; }) +
-        mrow("خسارة الجولة", function(p, i){ return roundPts[i]; }) +
-        mrow("إجمالي الماتش", function(p){ return p.total; }) +
+        mrow("ورق مأكول", function(p){ return fmtNum(p.cap.length); }) +
+        mrow("نقاط البصرات", function(p){ return fmtBdi(p.basraPts) + " (" + fmtBdi(p.basra) + " بصرة)"; }) +
+        mrow("أكلة الأكتر (+30)", function(p, i){ return fmtNum(roundPts[i] - p.basraPts); }) +
+        mrow("خسارة الجولة", function(p, i){ return fmtNum(roundPts[i]); }) +
+        mrow("إجمالي الماتش", function(p){ return fmtNum(p.total); }) +
         "</table>" +
         (winnerLine ? "<p class='winner-line" + ((matchOver && winners && winners.length === 1) ? " win-celebrate" : "") + "'>" + winnerLine + "</p>"
           : "<p style='font-weight:700'>الأقل خسارة لحد دلوقتي: <b>" + (function(){
               var m = Math.min.apply(null, S.players.map(function(p){ return p.total; }));
               return S.players.filter(function(p){ return p.total === m; }).map(function(p){ return p.name; }).join(" و ");
-            })() + "</b> — واللي يوصل " + (S.target || 100) + " يخسر.</p>");
+            })() + "</b> — واللي يوصل " + fmtBdi(S.target || 100) + " يخسر.</p>");
       showModal(title, html, matchOver ? "ماتش جديد" : "الجولة اللي بعدها", matchOver,
         (matchOver && winners && winners.length === 1) ? winners[0].seat : null);
     }
@@ -11692,27 +11734,27 @@
     function render(){
       if (!S || !S.players.length) return;
       var trapNow = komiTrapActive();
-      $("roundNum").textContent = Math.max(1, S.round);
-      $("deckCount").textContent = S.deck.length;
+      $("roundNum").textContent = fmtNum(Math.max(1, S.round));
+      $("deckCount").textContent = fmtNum(S.deck.length);
       // v101 top bar: the «الهدف» / «الدك» chips carry the same values
-      $("hudTarget").textContent = (S.target || 100);
-      $("hudDeck").textContent = S.deck.length;
+      $("hudTarget").textContent = fmtNum(S.target || 100);
+      $("hudDeck").textContent = fmtNum(S.deck.length);
 
       // Seats: active glow, captured-count chips, card backs per position
       S.players.forEach(function(p, i){
         $("seat-" + p.seat).classList.toggle("active", S.turn === i && !S.over);
-        $("pile-" + p.seat).textContent = p.cap.length;
+        $("pile-" + p.seat).textContent = fmtNum(p.cap.length);
         $("pilebox-" + p.seat).classList.toggle("zero", p.cap.length === 0);
         // v85: the chip shows the seat's accumulated match total ONLY —
         // the same number the end panel's «إجمالي الماتش» row shows.
         // p.total already includes the Basra points once they land, so
         // adding p.basraPts on top (the v77 formula) double-counted
         // them and the chip disagreed with the panel (60 vs 90).
-        $("loss-" + p.seat).textContent = (p.total || 0);
+        $("loss-" + p.seat).textContent = fmtNum(p.total || 0);
         if (p.seat === "top"){
           // v101: the top player's «النقاط» inside the felt — his
           // current round points (Basra points so far this round)
-          $("pointsTopNum").textContent = (p.basraPts || 0);
+          $("pointsTopNum").textContent = fmtNum(p.basraPts || 0);
           var tb = $("topBacks"); tb.innerHTML = "";
           var n = p.hand.length, mid = (n - 1) / 2;
           p.hand.forEach(function(c, j){
@@ -11826,20 +11868,20 @@
         var who = document.createElement("span"); who.className = "who";
         who.textContent = p.human ? "خسارتك" : "خسارة " + p.name;
         var pts = document.createElement("span"); pts.className = "pts";
-        pts.innerHTML = p.total + " <small>نقطة</small>";
+        pts.innerHTML = fmtBdi(p.total) + " <small>نقطة</small>";
         d.appendChild(who); d.appendChild(pts);
         chips.appendChild(d);
       });
-      $("settingsLine").innerHTML = "اللاعبين: <b>" + playerCount + "</b> — مستوى الكمبيوتر: <b>" + DIFF_AR[difficulty] + "</b> — الهدف: <b>" + (S.target || 100) + "</b>";
-      $("targetNote").textContent = "اللي يوصل " + (S.target || 100) + " نقطة خسارة الأول يخسر الماتش — الأقل يكسب.";
+      $("settingsLine").innerHTML = "اللاعبين: <b>" + fmtBdi(playerCount) + "</b> — مستوى الكمبيوتر: <b>" + DIFF_AR[difficulty] + "</b> — الهدف: <b>" + fmtBdi(S.target || 100) + "</b>";
+      $("targetNote").textContent = "اللي يوصل " + fmtNumI(S.target || 100) + " نقطة خسارة الأول يخسر الماتش — الأقل يكسب.";
       var head = "<tr><th></th>" + S.players.map(function(p){ return "<th>" + p.name + "</th>"; }).join("") + "</tr>";
       function srow(label, fn){
         return "<tr><td>" + label + "</td>" + S.players.map(function(p){ return "<td>" + fn(p) + "</td>"; }).join("") + "</tr>";
       }
       $("statsTable").innerHTML = head +
-        srow("بصرات الجولة", function(p){ return p.basra; }) +
-        srow("خسارة البصرات", function(p){ return p.basraPts; }) +
-        srow("ورق مأكول", function(p){ return p.cap.length; });
+        srow("بصرات الجولة", function(p){ return fmtNum(p.basra); }) +
+        srow("خسارة البصرات", function(p){ return fmtNum(p.basraPts); }) +
+        srow("ورق مأكول", function(p){ return fmtNum(p.cap.length); });
       $("soundBtn").textContent = soundOn ? "الصوت: شغال" : "الصوت: مكتوم";
       $("settingsBtn").style.display = "";
       $("newMatchBtn").style.display = "";
@@ -12466,7 +12508,7 @@
       var mine = myTurnOnline();
       ["top", "left", "right", "me"].forEach(function(seat){
         var el = $("badge-" + seat); if (!el) return;
-        el.querySelector(".tb-num").textContent = secs;
+        el.querySelector(".tb-num").textContent = fmtNum(secs);
         el.classList.toggle("mine", mine);
         el.classList.toggle("low", secs <= 5);
       });
@@ -12673,14 +12715,14 @@
           : "غرفة خاصة — الدخول بالكود بس";
       }
       if (typeof m.turnTime === "number" && m.turnTime > 0){
-        $("lobbyTurnTime").textContent = "وقت الدور: " + (m.turnTime === 60 ? "دقيقة" : m.turnTime + " ثانية");
+        $("lobbyTurnTime").textContent = "وقت الدور: " + (m.turnTime === 60 ? "دقيقة" : fmtNumI(m.turnTime) + " ثانية");
       } else $("lobbyTurnTime").textContent = "";
       // The room's match target (v53): the host picked it at creation and
       // the server echoes it in the lobby payload, so joiners see it
       // before the match starts. No target in the payload (older server)
       // means the classic 100.
       roomTarget = (typeof m.target === "number" && (m.target === 50 || m.target === 150 || m.target === 200)) ? m.target : 100;
-      $("lobbyTarget").textContent = "الهدف: " + roomTarget;
+      $("lobbyTarget").textContent = "الهدف: " + fmtNumI(roomTarget);
       lobbyFillUsernames(m.seats);
       var joinedCount = 0;
       var list = $("lobbySeats"); list.innerHTML = "";
@@ -12808,11 +12850,11 @@
       });
     }
     $("joinRoomBtn").addEventListener("click", function(){
-      var code = $("joinCode").value.trim().toUpperCase();
+      var code = fmtDigits($("joinCode").value).trim().toUpperCase();
       if (code.length !== 6){ setOnlineErr("الكود 6 حروف — اكتبه زي ما وصلك بالظبط"); return; }
       joinRoomByCode(code);
     });
-    $("joinCode").addEventListener("input", function(){ this.value = this.value.toUpperCase(); });
+    $("joinCode").addEventListener("input", function(){ this.value = fmtDigits(this.value).toUpperCase(); });
     $("copyCodeBtn").addEventListener("click", function(){
       var note = $("copyNote");
       function done(){ note.textContent = "اتنسخ الكود ✓ ابعته لصحابك"; }
@@ -12842,7 +12884,7 @@
     var INVITE_TTL = 30 * 60 * 1000;
     var INVITE_CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
     function inviteNormCode(raw){
-      var c = String(raw == null ? "" : raw).trim().toUpperCase();
+      var c = fmtDigits(String(raw == null ? "" : raw)).trim().toUpperCase();
       return INVITE_CODE_RE.test(c) ? c : "";
     }
     function inviteGet(){
@@ -13096,12 +13138,12 @@
           seats.appendChild(s);
         }
         var occ = document.createElement("span"); occ.className = "room-occ";
-        occ.textContent = full ? "ممتلئة" : "متوفر " + joined + "/" + size;
+        occ.textContent = full ? "ممتلئة" : "متوفر \u2066" + fmtNum(joined) + "/" + fmtNum(size) + "\u2069";
         seats.appendChild(occ);
         card.appendChild(seats);
         if (typeof r.target === "number" && r.target > 0){
           var chip = document.createElement("div"); chip.className = "room-target-chip";
-          chip.textContent = "هدف " + r.target;
+          chip.textContent = "هدف " + fmtNumI(r.target);
           card.appendChild(chip);
         }
         if (full){
@@ -13238,14 +13280,14 @@
         paintAvatarEx(av, p.avatar, p.photoUrl, seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟"));
         kingMark(av, p.uid || null, p.username || null);
       }
-      $("pile-" + seat).textContent = p.capCount || 0;
+      $("pile-" + seat).textContent = fmtNum(p.capCount || 0);
       $("pilebox-" + seat).classList.toggle("zero", !p.capCount);
       // v85: accumulated match total ONLY (same fix as the computer
       // game): the server's total already includes the Basra points,
       // so total + basraPts double-counted them after every match.
-      $("loss-" + seat).textContent = (p.total || 0);
+      $("loss-" + seat).textContent = fmtNum(p.total || 0);
       // v101: the top player's «النقاط» inside the felt (online games)
-      if (seat === "top") $("pointsTopNum").textContent = (p.basraPts || 0);
+      if (seat === "top") $("pointsTopNum").textContent = fmtNum(p.basraPts || 0);
       seatEl.classList.toggle("active", O.phase === "playing" && O.turn === abs);
       var dc = seatEl.querySelector(".dc-tag");
       if (p.connected === false){
@@ -13269,11 +13311,11 @@
       $("seat-top").style.display = "";
       $("seat-left").style.display = roomSize >= 3 ? "" : "none";
       $("seat-right").style.display = roomSize >= 4 ? "" : "none";
-      $("roundNum").textContent = Math.max(1, O.round || 1);
-      $("deckCount").textContent = O.deckCount || 0;
+      $("roundNum").textContent = fmtNum(Math.max(1, O.round || 1));
+      $("deckCount").textContent = fmtNum(O.deckCount || 0);
       // v101 top bar: the «الهدف» / «الدك» chips carry the same values
-      $("hudTarget").textContent = roomTarget;
-      $("hudDeck").textContent = O.deckCount || 0;
+      $("hudTarget").textContent = fmtNum(roomTarget);
+      $("hudDeck").textContent = fmtNum(O.deckCount || 0);
 
       // Re-resolve the selection against the fresh hand the server sent.
       var hand = O.yourHand || [];
@@ -13419,19 +13461,19 @@
         var who = document.createElement("span"); who.className = "who";
         who.textContent = abs === mySeat ? "خسارتك" : "خسارة " + seatDispName(O.players, abs);
         var pts = document.createElement("span"); pts.className = "pts";
-        pts.innerHTML = (p.total || 0) + " <small>نقطة</small>";
+        pts.innerHTML = fmtBdi(p.total || 0) + " <small>نقطة</small>";
         d.appendChild(who); d.appendChild(pts);
         chips.appendChild(d);
       });
-      $("settingsLine").innerHTML = "وضع أونلاين — غرفة <b>" + escHtml(roomCode) + "</b> — اللاعبين: <b>" + roomSize + "</b>";
+      $("settingsLine").innerHTML = "وضع أونلاين — غرفة <b><bdi dir=\"ltr\">" + escHtml(roomCode) + "</bdi></b> — اللاعبين: <b>" + fmtBdi(roomSize) + "</b>";
       var head = "<tr><th></th>" + O.players.map(function(p, i){ return "<th>" + escHtml(seatDispName(O.players, i)) + "</th>"; }).join("") + "</tr>";
       function srow(label, fn){
         return "<tr><td>" + label + "</td>" + O.players.map(function(p){ return "<td>" + fn(p) + "</td>"; }).join("") + "</tr>";
       }
       $("statsTable").innerHTML = head +
-        srow("بصرات الجولة", function(p){ return p.basra || 0; }) +
-        srow("خسارة البصرات", function(p){ return p.basraPts || 0; }) +
-        srow("ورق مأكول", function(p){ return p.capCount || 0; });
+        srow("بصرات الجولة", function(p){ return fmtNum(p.basra || 0); }) +
+        srow("خسارة البصرات", function(p){ return fmtNum(p.basraPts || 0); }) +
+        srow("ورق مأكول", function(p){ return fmtNum(p.capCount || 0); });
       $("soundBtn").textContent = soundOn ? "الصوت: شغال" : "الصوت: مكتوم";
       $("settingsBtn").style.display = "none";   // no «تغيير الإعدادات» online
       $("newMatchBtn").style.display = "none";
@@ -15434,14 +15476,14 @@
       } else if (rs.totals && rs.totals.length){
         var minT = Math.min.apply(null, rs.totals);
         var leaders = O.players.filter(function(p, i){ return rs.totals[i] === minT; }).map(function(p, i, arr){ return escHtml(seatDispName(O.players, O.players.indexOf(p))); }).join(" و ");
-        html += "<p style='font-weight:700'>الأقل خسارة لحد دلوقتي: <b>" + leaders + "</b> — واللي يوصل " + roomTarget + " يخسر.</p>";
+        html += "<p style='font-weight:700'>الأقل خسارة لحد دلوقتي: <b>" + leaders + "</b> — واللي يوصل " + fmtBdi(roomTarget) + " يخسر.</p>";
       }
       /* v82: the end panel takes over the screen — the transient
          in-match lines (the forced-Basra banner, the «استنى…» waiting
          hint) must not remain visible underneath it. */
       hideBanner();
       var endHint = $("hint"); if (endHint) endHint.textContent = "";
-      showModal(matchOver ? "نهاية الماتش!" : "نهاية الجولة " + (rs.round || m.round), html, matchOver ? "ماتش جديد" : "الجولة اللي بعدها", matchOver,
+      showModal(matchOver ? "نهاية الماتش!" : "نهاية الجولة " + fmtNumI(rs.round || m.round), html, matchOver ? "ماتش جديد" : "الجولة اللي بعدها", matchOver,
         (matchOver && typeof rs.winner === "number") ? relSeat(rs.winner) : null);
     }
 
@@ -15587,9 +15629,9 @@
     function homeSetLevel(total){
       var lvl = levelOf(total);
       var pct = levelPct(total);
-      var b = $("homeLevel"); if (b) b.textContent = lvl;
+      var b = $("homeLevel"); if (b) b.textContent = fmtNum(lvl);
       var f = $("homeProgFill"); if (f) f.style.width = pct + "%";
-      var t = $("homeProgTxt"); if (t) t.textContent = pct + "%";
+      var t = $("homeProgTxt"); if (t) t.textContent = fmtNum(pct) + "%";
     }
     function homePaintLevel(){
       homeSetLevel(statsLoad().matches);
@@ -15922,15 +15964,15 @@
     function awardsList(){
       return [
         { id: "win1",    icon: "🏆", name: "أول انتصار",      desc: "اكسب أول ماتش ليك", stat: "wins", target: 1, rank: 1 },
-        { id: "play25",  icon: "🎖️", name: "لاعب مجتهد",      desc: "العب ٢٥ ماتش", stat: "matches", target: 25, rank: 2 },
-        { id: "win10",   icon: "🏆", name: "١٠ انتصارات",     desc: "اكسب ١٠ ماتشات", stat: "wins", target: 10, rank: 3 },
-        { id: "streak3", icon: "🔥", name: "سلسلة نارية",     desc: "اكسب ٣ ماتشات ورا بعض", stat: "bestStreak", target: 3, rank: 4 },
-        { id: "basra10", icon: "🐔", name: "صياد البصرة",     desc: "خلّي المنافسين ياخدوا ١٠ بصرات في ماتشاتك", stat: "oppBasras", target: 10, rank: 5 },
-        { id: "online5", icon: "🌐", name: "ملك الأونلاين",   desc: "اكسب ٥ ماتشات أونلاين", stat: "onlineWins", target: 5, rank: 6 },
-        { id: "win25",   icon: "🏆", name: "٢٥ انتصار",       desc: "اكسب ٢٥ ماتش — وافتح ستايل ورق «ذهبي الأبطال»", stat: "wins", target: 25, rank: 7, reward: "ستايل ورق «ذهبي الأبطال»" },
-        { id: "play100", icon: "🎖️", name: "مدمن خسرانة",    desc: "العب ١٠٠ ماتش", stat: "matches", target: 100, rank: 8 },
-        { id: "win50",   icon: "🏆", name: "٥٠ انتصار",       desc: "اكسب ٥٠ ماتش — وافتح ستايل ترابيزة «قاعة الأبطال»", stat: "wins", target: 50, rank: 9, reward: "ستايل ترابيزة «قاعة الأبطال»" },
-        { id: "win100",  icon: "👑", name: "أسطورة الخسرانة", desc: "اكسب ١٠٠ ماتش", stat: "wins", target: 100, rank: 10 }
+        { id: "play25",  icon: "🎖️", name: "لاعب مجتهد",      desc: "العب 25 ماتش", stat: "matches", target: 25, rank: 2 },
+        { id: "win10",   icon: "🏆", name: "10 انتصارات",     desc: "اكسب 10 ماتشات", stat: "wins", target: 10, rank: 3 },
+        { id: "streak3", icon: "🔥", name: "سلسلة نارية",     desc: "اكسب 3 ماتشات ورا بعض", stat: "bestStreak", target: 3, rank: 4 },
+        { id: "basra10", icon: "🐔", name: "صياد البصرة",     desc: "خلّي المنافسين ياخدوا 10 بصرات في ماتشاتك", stat: "oppBasras", target: 10, rank: 5 },
+        { id: "online5", icon: "🌐", name: "ملك الأونلاين",   desc: "اكسب 5 ماتشات أونلاين", stat: "onlineWins", target: 5, rank: 6 },
+        { id: "win25",   icon: "🏆", name: "25 انتصار",       desc: "اكسب 25 ماتش — وافتح ستايل ورق «ذهبي الأبطال»", stat: "wins", target: 25, rank: 7, reward: "ستايل ورق «ذهبي الأبطال»" },
+        { id: "play100", icon: "🎖️", name: "مدمن خسرانة",    desc: "العب 100 ماتش", stat: "matches", target: 100, rank: 8 },
+        { id: "win50",   icon: "🏆", name: "50 انتصار",       desc: "اكسب 50 ماتش — وافتح ستايل ترابيزة «قاعة الأبطال»", stat: "wins", target: 50, rank: 9, reward: "ستايل ترابيزة «قاعة الأبطال»" },
+        { id: "win100",  icon: "👑", name: "أسطورة الخسرانة", desc: "اكسب 100 ماتش", stat: "wins", target: 100, rank: 10 }
       ];
     }
     /* v89 (R08): the bounded set of match ids already counted into
@@ -16025,8 +16067,8 @@
        here is deleted, reset or re-keyed. The `rankLock` helpers stay
        for the rebuilt entries to use again. */
     var RANK_THEMES = {
-      warrior:  { key: "warrior",  icon: "⚔️", name: "المحارب الذهبي", maxRank: 10, cond: "أول ١٠ — يومين ورا بعض", why: "تحافظ على ترتيب أول ١٠ يومين ورا بعض" },
-      champion: { key: "champion", icon: "🏆", name: "نخبة الأبطال",   maxRank: 3,  cond: "أول ٣ — يومين ورا بعض",  why: "تحافظ على ترتيب أول ٣ يومين ورا بعض" },
+      warrior:  { key: "warrior",  icon: "⚔️", name: "المحارب الذهبي", maxRank: 10, cond: "أول 10 — يومين ورا بعض", why: "تحافظ على ترتيب أول 10 يومين ورا بعض" },
+      champion: { key: "champion", icon: "🏆", name: "نخبة الأبطال",   maxRank: 3,  cond: "أول 3 — يومين ورا بعض",  why: "تحافظ على ترتيب أول 3 يومين ورا بعض" },
       king:     { key: "king",     icon: "👑", name: "عرش الملك",      maxRank: 1,  cond: "المركز الأول — يومين ورا بعض", why: "تحافظ على المركز الأول يومين ورا بعض" }
     };
     function rankDaysLoad(){
@@ -16070,7 +16112,7 @@
     function awardDateText(iso){
       try {
         var d = new Date(iso + "T12:00:00");
-        if (!isNaN(d.getTime())) return d.toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
+        if (!isNaN(d.getTime())) return fmtDate(d);
       } catch(e){}
       return iso;
     }
@@ -16178,7 +16220,7 @@
         chips.innerHTML = [
           ["ماتشات", st.matches], ["انتصارات", st.wins],
           ["خسارات", Math.max(0, st.matches - st.wins - (st.ties || 0))], ["الليفل", levelOf(st.matches)]
-        ].map(function(c){ return "<div class='aw-chip'><b>" + c[1] + "</b><span>" + c[0] + "</span></div>"; }).join("");
+        ].map(function(c){ return "<div class='aw-chip'><b>" + fmtNum(c[1]) + "</b><span>" + c[0] + "</span></div>"; }).join("");
       }
       var list = $("awList");
       if (!list) return;
@@ -16191,8 +16233,8 @@
           "<div class='aw-main'>" +
             "<div class='aw-name'>" + a.name + (un ? "<span class='aw-check' aria-hidden='true'>✓</span>" : "") + "</div>" +
             "<div class='aw-desc'>" + a.desc + "</div>" +
-            "<div class='aw-bar'><span class='aw-bar-fill' style='width:" + pct + "%'></span><span class='aw-bar-txt'>" + cur + " / " + a.target + "</span></div>" +
-            (un ? "<div class='aw-date'>اتفتحت في " + awardDateText(st.unlocked[a.id]) + "</div>" : "") +
+            "<div class='aw-bar'><span class='aw-bar-fill' style='width:" + pct + "%'></span><span class='aw-bar-txt'><bdi>" + fmtNum(cur) + " / " + fmtNum(a.target) + "</bdi></span></div>" +
+            (un ? "<div class='aw-date'>اتفتحت في <bdi>" + awardDateText(st.unlocked[a.id]) + "</bdi></div>" : "") +
           "</div></div>";
       }).join("") +
       "<div class='aw-card soon'><div class='aw-ico' aria-hidden='true'>✨</div><div class='aw-main'>" +
@@ -16215,8 +16257,8 @@
           return "<div class='aw-show-card " + (locked ? "locked" : "unlocked") + "'>" +
             "<div class='aw-show-prev'>" + prev + "</div>" +
             "<div class='aw-show-name'>" + (kind === "table" ? "طاولة حصرية" : "ورق حصري") + " — " + entry.name + "</div>" +
-            "<div class='aw-show-cond'>" + (locked ? "🔒 تفتح عند " + target + " فوز" : "مفتوحة ✓ اخترها من الإعدادات") + "</div>" +
-            "<div class='aw-bar'><span class='aw-bar-fill' style='width:" + pct + "%'></span><span class='aw-bar-txt'>" + cur + " / " + target + "</span></div>" +
+            "<div class='aw-show-cond'>" + (locked ? "🔒 تفتح عند " + fmtBdi(target) + " فوز" : "مفتوحة ✓ اخترها من الإعدادات") + "</div>" +
+            "<div class='aw-bar'><span class='aw-bar-fill' style='width:" + pct + "%'></span><span class='aw-bar-txt'><bdi>" + fmtNum(cur) + " / " + fmtNum(target) + "</bdi></span></div>" +
           "</div>";
         }
         sc.innerHTML = showCard("table", tEnt, 50) + showCard("cards", cEnt, 25);
@@ -16869,7 +16911,7 @@
       tx.className = "lb-txt";
       var nm = document.createElement("div");
       nm.className = "lb-name";
-      nm.innerHTML = "<span class='nm'>" + escHtml(lbDispName(e)) + "</span><span class='lvl-badge'>ليفل <b>" + e.level + "</b></span>";
+      nm.innerHTML = "<span class='nm'>" + escHtml(lbDispName(e)) + "</span><span class='lvl-badge'>ليفل <b>" + fmtNum(e.level) + "</b></span>";
       tx.appendChild(nm);
       if (lbKingUid && e.uid === lbKingUid){
         var kg = document.createElement("div");
@@ -16879,15 +16921,15 @@
       }
       var sub = document.createElement("div");
       sub.className = "lb-sub";
-      sub.textContent = "كسب " + e.wins + " · خسر " + e.losses + " · لعب " + e.played;
+      sub.textContent = "كسب " + fmtNumI(e.wins) + " · خسر " + fmtNumI(e.losses) + " · لعب " + fmtNumI(e.played);
       tx.appendChild(sub);
       row.appendChild(tx);
       var mt = document.createElement("div");
       mt.className = "lb-metric";
-      if (lbTab === "wins") mt.innerHTML = "<b>" + e.wins + "</b><span>فوز</span>";
-      else if (lbTab === "level") mt.innerHTML = "<b>" + e.level + "</b><span>ليفل</span>";
-      else if (lbTab === "rate") mt.innerHTML = "<b>" + Math.round(e.rate * 100) + "%</b><span>نسبة فوز</span>";
-      else mt.innerHTML = "<b>" + e.points + "</b><span>نقطة</span>";
+      if (lbTab === "wins") mt.innerHTML = "<b>" + fmtNum(e.wins) + "</b><span>فوز</span>";
+      else if (lbTab === "level") mt.innerHTML = "<b>" + fmtNum(e.level) + "</b><span>ليفل</span>";
+      else if (lbTab === "rate") mt.innerHTML = "<b><bdi>" + fmtNum(Math.round(e.rate * 100)) + "%</bdi></b><span>نسبة فوز</span>";
+      else mt.innerHTML = "<b>" + fmtNum(e.points) + "</b><span>نقطة</span>";
       row.appendChild(mt);
       row.addEventListener("click", function(){
         plOpen({ uid: e.uid, name: e.name, avatar: e.avatar, photoUrl: e.photoUrl });
@@ -16946,7 +16988,7 @@
       }
       var sub = document.createElement("div");
       sub.className = "lb-sub";
-      sub.textContent = rank ? ("ترتيبك #" + rank + " — كسب " + me.wins + " · خسر " + me.losses) : "لسه مش مترتب هنا";
+      sub.textContent = rank ? ("ترتيبك #" + fmtNumI(rank) + " — كسب " + fmtNumI(me.wins) + " · خسر " + fmtNumI(me.losses)) : "لسه مش مترتب هنا";
       tx.appendChild(sub);
       bar.appendChild(tx);
       var mt = document.createElement("div");
@@ -16959,10 +17001,10 @@
     /* The metric cell for the current tab — same numbers lbRowEl
        prints, shared with the podium steps. */
     function lbMetricHTML(e){
-      if (lbTab === "wins") return "<b>" + e.wins + "</b><span>فوز</span>";
-      if (lbTab === "level") return "<b>" + e.level + "</b><span>ليفل</span>";
-      if (lbTab === "rate") return "<b>" + Math.round(e.rate * 100) + "%</b><span>نسبة فوز</span>";
-      return "<b>" + e.points + "</b><span>نقطة</span>";
+      if (lbTab === "wins") return "<b>" + fmtNum(e.wins) + "</b><span>فوز</span>";
+      if (lbTab === "level") return "<b>" + fmtNum(e.level) + "</b><span>ليفل</span>";
+      if (lbTab === "rate") return "<b><bdi>" + fmtNum(Math.round(e.rate * 100)) + "%</bdi></b><span>نسبة فوز</span>";
+      return "<b>" + fmtNum(e.points) + "</b><span>نقطة</span>";
     }
     /* v71 podium: the top three of the CURRENT tab's sorted rows on
        three steps — #1 raised and glowing in the centre with the
@@ -16981,7 +17023,7 @@
         if (!e){
           step.innerHTML = "<div class='pod-avw'><span class='avatar pod-av'>؟</span></div>" +
             "<div class='pod-name'>فارغ — قريباً</div>" +
-            "<div class='pod-block'><span>" + rank + "</span></div>";
+            "<div class='pod-block'><span>" + fmtNum(rank) + "</span></div>";
           pod.appendChild(step);
           return;
         }
@@ -17003,16 +17045,16 @@
           step.appendChild(kg);
         }
         var meta = document.createElement("div"); meta.className = "pod-meta";
-        meta.innerHTML = "<span class='lvl-badge'>ليفل <b>" + e.level + "</b></span>";
+        meta.innerHTML = "<span class='lvl-badge'>ليفل <b>" + fmtNum(e.level) + "</b></span>";
         step.appendChild(meta);
         var mt = document.createElement("div"); mt.className = "pod-metric";
         mt.innerHTML = lbMetricHTML(e);
         step.appendChild(mt);
         var sub = document.createElement("div"); sub.className = "pod-sub";
-        sub.textContent = "كسب " + e.wins + " · خسر " + e.losses + " · لعب " + e.played;
+        sub.textContent = "كسب " + fmtNumI(e.wins) + " · خسر " + fmtNumI(e.losses) + " · لعب " + fmtNumI(e.played);
         step.appendChild(sub);
         var blk = document.createElement("div"); blk.className = "pod-block";
-        blk.innerHTML = "<span>" + rank + "</span>";
+        blk.innerHTML = "<span>" + fmtNum(rank) + "</span>";
         step.appendChild(blk);
         step.addEventListener("click", function(){ plOpen({ uid: e.uid, name: e.name, avatar: e.avatar, photoUrl: e.photoUrl }); });
         pod.appendChild(step);
@@ -17025,8 +17067,8 @@
         b.classList.toggle("selected", b.getAttribute("data-lbtab") === lbTab);
       });
       note.textContent =
-        lbTab === "points" ? "النقط = نقطة على كل ماتش + ٣ نقط على كل فوز" :
-        lbTab === "rate" ? "بيظهر هنا بس اللي لعب ٥٠ ماتش على الأقل" :
+        lbTab === "points" ? "النقط = نقطة على كل ماتش + 3 نقط على كل فوز" :
+        lbTab === "rate" ? "بيظهر هنا بس اللي لعب 50 ماتش على الأقل" :
         lbTab === "friends" ? "ترتيبك انت وأصدقاؤك بالنقط" : "";
       if (!lbEntries){
         list.innerHTML = "";
@@ -17066,7 +17108,7 @@
       lbPaintPodium(sorted);
       sorted.slice(3, 50).forEach(function(e, i){ list.appendChild(lbRowEl(e, i + 4)); });
       if (sorted.length) st.textContent = "";
-      else if (lbTab === "rate") st.textContent = "مفيش لاعب كمّل ٥٠ ماتش لحد دلوقتي — لسان نسبة الفوز بيفتح من ٥٠ ماتش";
+      else if (lbTab === "rate") st.textContent = "مفيش لاعب كمّل 50 ماتش لحد دلوقتي — لسان نسبة الفوز بيفتح من 50 ماتش";
       else if (lbTab === "friends") st.textContent = "لسه مفيش ترتيب بينك وبين أصدقائك — العبوا ماتشات عشان تظهروا هنا";
       // v78: the crown rides inside a nowrap span with its word, so it
       // can never be left alone on a line of its own (the v77 title fix,
@@ -17778,17 +17820,17 @@
       var CIRC = 213.6;   // 2π × r(34) of the ring below
       box.innerHTML =
         "<div class='match-hero'>" +
-          "<div class='mh-side'><b>" + wins + "</b><span>انتصارات 🏆</span></div>" +
-          "<div class='mh-ring' role='img' aria-label='نسبة الفوز " + rate + "%'>" +
+          "<div class='mh-side'><b>" + fmtNum(wins) + "</b><span>انتصارات 🏆</span></div>" +
+          "<div class='mh-ring' role='img' aria-label='نسبة الفوز " + fmtNum(rate) + "%'>" +
             "<svg viewBox='0 0 84 84' aria-hidden='true'><circle class='mh-ring-bg' cx='42' cy='42' r='34'></circle>" +
             "<circle class='mh-ring-fg' cx='42' cy='42' r='34' stroke-dasharray='" + CIRC + "' stroke-dashoffset='" + (CIRC * (1 - rate / 100)).toFixed(1) + "'></circle></svg>" +
-            "<div class='mh-ring-txt'><b>" + rate + "%</b><span>نسبة الفوز</span></div>" +
+            "<div class='mh-ring-txt'><b><bdi>" + fmtNum(rate) + "%</bdi></b><span>نسبة الفوز</span></div>" +
           "</div>" +
-          "<div class='mh-side'><b>" + losses + "</b><span>خسارات</span></div>" +
-          "<div class='mh-total'>لعب <b>" + total + "</b> " + (total === 1 ? "مباراة" : "مباريات") + " متسجلة</div>" +
+          "<div class='mh-side'><b>" + fmtNum(losses) + "</b><span>خسارات</span></div>" +
+          "<div class='mh-total'>لعب <b>" + fmtNum(total) + "</b> " + (total === 1 ? "مباراة" : "مباريات") + " متسجلة</div>" +
         "</div>" +
-        "<div class='mlevel'>مستواك الحالي: <b>" + lvl + "</b> — فاضلك <b>" + left + "</b> " + (left === 1 ? "مباراة" : "مباريات") + " وتوصل للمستوى " + (lvl + 1) +
-        "<span class='home-progress'><span class='home-progress-fill' style='width:" + pct + "%'></span><span class='home-progress-txt'>" + pct + "%</span></span></div>";
+        "<div class='mlevel'>مستواك الحالي: <b>" + fmtNum(lvl) + "</b> — فاضلك <b>" + fmtNum(left) + "</b> " + (left === 1 ? "مباراة" : "مباريات") + " وتوصل للمستوى " + fmtNum(lvl + 1) +
+        "<span class='home-progress'><span class='home-progress-fill' style='width:" + pct + "%'></span><span class='home-progress-txt'><bdi>" + fmtNum(pct) + "%</bdi></span></span></div>";
     }
     function acctMatchEl(m){
       var d = document.createElement("div");
@@ -17798,18 +17840,18 @@
       var when = "";
       try {
         var dt = new Date(m.played_at);
-        if (!isNaN(dt.getTime())) when = dt.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) + " • " + dt.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+        if (!isNaN(dt.getTime())) when = fmtDate(dt) + " • " + fmtTime(dt);
       } catch(e){}
       var players = Array.isArray(m.players) ? m.players : [];
       var pchips = players.map(function(p){
-        return "<span class='match-chip'>" + escHtml(p && p.name != null ? p.name : "لاعب") + ": <b>" + (p && typeof p.score === "number" ? p.score : 0) + "</b></span>";
+        return "<span class='match-chip'>" + escHtml(p && p.name != null ? p.name : "لاعب") + ": <b>" + fmtNum(p && typeof p.score === "number" ? p.score : 0) + "</b></span>";
       }).join("");
       d.innerHTML =
         "<span class='match-ribbon " + (win ? "win" : (tie ? "tie" : "loss")) + "'>" + (win ? "فوز" : (tie ? "تعادل" : "خسارة")) + "</span>" +
         "<div class='match-top'><span class='match-mode'>" + (m.mode === "online" ? "🌐 أونلاين" : "ضد الكمبيوتر") + "</span></div>" +
-        "<div class='match-line'>نتيجتي: <b>" + (typeof m.my_score === "number" ? m.my_score : 0) + "</b>" +
+        "<div class='match-line'>نتيجتي: <b>" + fmtNum(typeof m.my_score === "number" ? m.my_score : 0) + "</b>" +
         (m.winner_name ? " — الفائز: <b>" + escHtml(m.winner_name) + "</b>" : "") + "</div>" +
-        (when ? "<div class='match-date-line'>" + escHtml(when) + "</div>" : "") +
+        (when ? "<div class='match-date-line'><bdi>" + escHtml(when) + "</bdi></div>" : "") +
         (pchips ? "<div class='match-chips'>" + pchips + "</div>" : "");
       return d;
     }
@@ -18310,18 +18352,18 @@
       // v85 (KH-05): losses exclude ties (ties have their own counter).
       var losses = Math.max(0, st.matches - st.wins - (st.ties || 0));
       var rate = st.matches ? Math.round((st.wins / st.matches) * 100) : 0;
-      var n = $("acctLevelNum"); if (n) n.textContent = lvl;
+      var n = $("acctLevelNum"); if (n) n.textContent = fmtNum(lvl);
       var f = $("acctLevelFill"); if (f) f.style.width = pct + "%";
-      var t = $("acctLevelTxt"); if (t) t.textContent = pct + "%";
+      var t = $("acctLevelTxt"); if (t) t.textContent = fmtNum(pct) + "%";
       var note = $("acctLevelNote");
       if (note){
         var left = 5 - (st.matches % 5);
-        note.textContent = "فاضلك " + left + " " + (left === 1 ? "مباراة" : "مباريات") + " وتوصل لليفل " + (lvl + 1);
+        note.textContent = "فاضلك " + fmtNumI(left) + " " + (left === 1 ? "مباراة" : "مباريات") + " وتوصل لليفل " + fmtNumI(lvl + 1);
       }
-      var sp = $("acctStatPlayed"); if (sp) sp.textContent = st.matches;
-      var sw = $("acctStatWins"); if (sw) sw.textContent = st.wins;
-      var sl = $("acctStatLosses"); if (sl) sl.textContent = losses;
-      var sr = $("acctStatRate"); if (sr) sr.textContent = rate + "%";
+      var sp = $("acctStatPlayed"); if (sp) sp.textContent = fmtNum(st.matches);
+      var sw = $("acctStatWins"); if (sw) sw.textContent = fmtNum(st.wins);
+      var sl = $("acctStatLosses"); if (sl) sl.textContent = fmtNum(losses);
+      var sr = $("acctStatRate"); if (sr) sr.textContent = fmtNum(rate) + "%";
       var tt = $("acctAwardTitle");
       if (tt){
         var best = null;
@@ -18801,7 +18843,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 109;
+    var APP_VERSION = 110;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -18809,15 +18851,15 @@
        «أنت على أحدث إصدار» dialog all read it from this one constant. */
     (function(){
       var about = $("setAboutVer");
-      if (about) about.textContent = "الإصدار " + APP_VERSION;
+      if (about) about.textContent = "الإصدار " + fmtNum(APP_VERSION);
       var hint = $("setUpdateHint");
       if (hint) hint.textContent = "دوس «تحقق» عشان تشوف لو في إصدار أجدد من " + APP_VERSION;
       var okVer = $("updOkVer");
       if (okVer) okVer.textContent = "إصدارك الحالي: " + APP_VERSION;
       var spVer = $("splashVer");
-      if (spVer) spVer.textContent = "الإصدار " + APP_VERSION;
+      if (spVer) spVer.textContent = "الإصدار " + fmtNum(APP_VERSION);
       var enVer = $("entryVer");
-      if (enVer) enVer.textContent = "الإصدار " + APP_VERSION;
+      if (enVer) enVer.textContent = "الإصدار " + fmtNum(APP_VERSION);
     })();
     /* v93: the game lives at khasrana.com now and the old GitHub Pages
        URL 301-redirects there — a cross-origin fetch cannot follow that
@@ -18909,7 +18951,7 @@
       try {
         localStorage.setItem("khasrana_last_changelog", JSON.stringify({ version: info.version, lines: info.changelog }));
       } catch(e){}
-      $("updVer").textContent = "الإصدار الجديد: " + info.version + " — إصدارك الحالي: " + APP_VERSION;
+      $("updVer").textContent = "الإصدار الجديد: " + fmtNum(info.version) + " — إصدارك الحالي: " + fmtNum(APP_VERSION);
       var sizeTxt = updFmtSize(info.apkBytes);
       $("updSize").textContent = sizeTxt;
       $("updSize").hidden = !sizeTxt;
@@ -19160,7 +19202,7 @@
     }
     function updShowProgress(info){
       updPermPending = false;   // a fresh download attempt supersedes any earlier permission interruption
-      $("updProgVer").textContent = "الإصدار الجديد: " + info.version;
+      $("updProgVer").textContent = "الإصدار الجديد: " + fmtNum(info.version);
       var progSizeTxt = updFmtSize(info.apkBytes);
       $("updProgSize").textContent = progSizeTxt;
       $("updProgSize").hidden = !progSizeTxt;
@@ -19361,7 +19403,7 @@
         }
       } catch(e){}
       if (!lines.length) lines = ["تحسينات وإصلاحات جديدة في اللعبة"];
-      $("updatedVer").textContent = "الإصدار الجديد: " + APP_VERSION;
+      $("updatedVer").textContent = "الإصدار الجديد: " + fmtNum(APP_VERSION);
       var ul = $("updatedList");
       ul.innerHTML = "";
       lines.forEach(function(line){
@@ -20205,11 +20247,11 @@
           var played = typeof ps.played === "number" ? ps.played : 0;
           var wins = typeof ps.wins === "number" ? ps.wins : 0;
           var losses = typeof ps.losses === "number" ? ps.losses : Math.max(0, played - wins - (typeof ps.ties === "number" ? ps.ties : 0));
-          $("plLevel").textContent = typeof ps.level === "number" ? ps.level : levelOf(played);
-          $("plPlayed").textContent = played;
-          $("plWins").textContent = wins;
-          $("plLosses").textContent = losses;
-          $("plRate").textContent = played ? Math.round((wins / played) * 100) + "%" : "—";
+          $("plLevel").textContent = fmtNum(typeof ps.level === "number" ? ps.level : levelOf(played));
+          $("plPlayed").textContent = fmtNum(played);
+          $("plWins").textContent = fmtNum(wins);
+          $("plLosses").textContent = fmtNum(losses);
+          $("plRate").textContent = played ? fmtNum(Math.round((wins / played) * 100)) + "%" : "—";
           st.textContent = "";
         } else st.textContent = "اللاعب ده لسه معندوش إحصائيات عامة";
         plPaintFriendBox();
@@ -20857,7 +20899,7 @@
       var now = Date.now();
       if (now - fxLastSentAt < FX_COOLDOWN){
         var note = $("plFxNote");
-        if (note) note.textContent = "استنى شوية بين التفاعلات ⏳ (" + Math.ceil((FX_COOLDOWN - (now - fxLastSentAt)) / 1000) + " ثواني)";
+        if (note) note.textContent = "استنى شوية بين التفاعلات ⏳ (" + fmtNumI(Math.ceil((FX_COOLDOWN - (now - fxLastSentAt)) / 1000)) + " ثواني)";
         return;
       }
       var tgt = plTarget;
@@ -21061,7 +21103,7 @@
           mine:  [tutC("2", 3), tutC("9", 2), tutC("Q", 0), tutC("4", 1)],
           bot:   [tutC("6", 3), tutC("8", 1), tutC("10", 0), tutC("K", 2)]
         });
-        tutCoach("دورك. الأرض فيها ٥ و٣، وإيدك مفيهاش أي ورقة تقدر تاكلهم. دبل كليك على أي ورقة من إيدك عشان ترميها بأمان.", null);
+        tutCoach("دورك. الأرض فيها 5 و3، وإيدك مفيهاش أي ورقة تقدر تاكلهم. دبل كليك على أي ورقة من إيدك عشان ترميها بأمان.", null);
         tutHl = { allHand: true };
         beginTurn();
       } else if (n === 3){
@@ -21070,7 +21112,7 @@
           mine:  [tutC("6", 2), tutC("A", 0), tutC("K", 1), tutC("5", 3)],
           bot:   [tutC("3", 3), tutC("8", 2), tutC("10", 1), tutC("Q", 2)]
         });
-        tutCoach("على الأرض ٤ و٢ و٩. الـ٤ والـ٢ مجموعهم ٦ — وانت معاك الـ٦! دبل كليك على الـ٦ ♦ وشوف الأكلة بتحصل إزاي.", null);
+        tutCoach("على الأرض 4 و2 و9. الـ4 والـ2 مجموعهم 6 — وانت معاك الـ6! دبل كليك على الـ6 ♦ وشوف الأكلة بتحصل إزاي.", null);
         tutHl = { hand: [tutC("6", 2).id], floor: [tutC("4", 0).id, tutC("2", 1).id] };
         beginTurn();
       } else if (n === 4){
@@ -21079,7 +21121,7 @@
           mine:  [tutC("8", 2), tutC("2", 3), tutC("K", 0), tutC("9", 1)],
           bot:   [tutC("4", 3), tutC("6", 1), tutC("10", 2), tutC("Q", 3)]
         });
-        tutCoach("الأرض ٥ و٣ — مجموعهم ٨ بالظبط. وانت معاك الـ٨ ♦. دبل كليك عليها وشوف هيحصل إيه لما تلمّ الأرض كلها…", null);
+        tutCoach("الأرض 5 و3 — مجموعهم 8 بالظبط. وانت معاك الـ8 ♦. دبل كليك عليها وشوف هيحصل إيه لما تلمّ الأرض كلها…", null);
         tutHl = { hand: [tutC("8", 2).id] };
         beginTurn();
       } else if (n === 5){
@@ -21088,7 +21130,7 @@
           mine:  [tutC("7", 2), tutC("9", 0), tutC("K", 3), tutC("3", 2)],
           bot:   [tutC("5", 3), tutC("8", 1), tutC("10", 2), tutC("Q", 1)]
         });
-        tutCoach("الأرض ٤ و٢ (مجموعهم ٦)، وانت معاك الكومي (٧ ♦) — والكومي بيقف مكان أي قيمة، فهو يقدر يلمّ الأرض كلها. لاحظ: ورقك التاني اتقفل ومفيش اختيار. دبل كليك على الكومي.", null);
+        tutCoach("الأرض 4 و2 (مجموعهم 6)، وانت معاك الكومي (7 ♦) — والكومي بيقف مكان أي قيمة، فهو يقدر يلمّ الأرض كلها. لاحظ: ورقك التاني اتقفل ومفيش اختيار. دبل كليك على الكومي.", null);
         tutHl = { hand: [tutC("7", 2).id] };
         beginTurn();
       } else if (n === 6){
@@ -21107,7 +21149,7 @@
         tut.scoreStep = 0;
         $("tutScore").hidden = false;
         tutScorePaint();
-        tutCoach("دي نتيجة جولة خلصانة، هنمشي عليها سطر سطر: البصرة العادية = ١٠ خسارة. انت عملت بصرة واحدة (١٠)، والكمبيوتر عمل اتنين (٢٠).", "اللي بعده");
+        tutCoach("دي نتيجة جولة خلصانة، هنمشي عليها سطر سطر: البصرة العادية = 10 خسارة. انت عملت بصرة واحدة (10)، والكمبيوتر عمل اتنين (20).", "اللي بعده");
       } else if (n === 8){
         tut.round = 1; tut.matchWon = false;
         tutMatchSetup(1);
@@ -21140,9 +21182,9 @@
     }
     function tutScoreNext(){
       tut.scoreStep++;
-      if (tut.scoreStep === 1) tutCoach("وفي بصرة تقيلة أوي: لو جاك لوحده على الأرض واتاخد بجاك، دي بصرة بـ٣٠ — أتقل بصرة في اللعبة، خد بالك منها.", "اللي بعده");
-      else if (tut.scoreStep === 2) tutCoach("وفي آخر الجولة: اللي أكل ورق أكتر من كل اللي على الترابيزة ياخد ٣٠ خسارة زيادة. انت أكلت ١٤ ورقة (الأكتر) فخدت الـ٣٠.", "اللي بعده");
-      else if (tut.scoreStep === 3) tutCoach("كده خسارة الجولة: انت ٤٠ والكمبيوتر ٢٠. والهدف: اللي يوصل لهدف الماتش (٥٠ أو ١٠٠ أو ١٥٠ أو ٢٠٠) الأول بيخسر الماتش — الأقل دايماً هو الكسبان.", "يلا نلعب");
+      if (tut.scoreStep === 1) tutCoach("وفي بصرة تقيلة أوي: لو جاك لوحده على الأرض واتاخد بجاك، دي بصرة بـ30 — أتقل بصرة في اللعبة، خد بالك منها.", "اللي بعده");
+      else if (tut.scoreStep === 2) tutCoach("وفي آخر الجولة: اللي أكل ورق أكتر من كل اللي على الترابيزة ياخد 30 خسارة زيادة. انت أكلت 14 ورقة (الأكتر) فخدت الـ30.", "اللي بعده");
+      else if (tut.scoreStep === 3) tutCoach("كده خسارة الجولة: انت 40 والكمبيوتر 20. والهدف: اللي يوصل لهدف الماتش (50 أو 100 أو 150 أو 200) الأول بيخسر الماتش — الأقل دايماً هو الكسبان.", "يلا نلعب");
       else { tutLesson(8); return; }
       tutScorePaint();
     }
@@ -21163,8 +21205,8 @@
       });
       tut.phase = "match"; tut.roundHandled = false; tut.lastHintKey = "";
       tutCoach(round === 1
-        ? "الماتش التدريبي: انت ضد الكمبيوتر، واللي يوصل ٢٠ خسارة الأول يخسر الماتش. العب عادي بإيدك — وهرشدك على خفيف وانت بتلعب."
-        : "جولة تانية في الماتش التدريبي — النقط بتتراكم، واللي يوصل ٢٠ الأول يخسر. كمّل بنفس الطريقة!", null);
+        ? "الماتش التدريبي: انت ضد الكمبيوتر، واللي يوصل 20 خسارة الأول يخسر الماتش. العب عادي بإيدك — وهرشدك على خفيف وانت بتلعب."
+        : "جولة تانية في الماتش التدريبي — النقط بتتراكم، واللي يوصل 20 الأول يخسر. كمّل بنفس الطريقة!", null);
       tut.snap = tutSnapshot();
       beginTurn();
     }
@@ -21200,10 +21242,10 @@
         if (cur.myCap > prev.myCap){
           var took = cur.myCap - prev.myCap - 1;
           tut.phase = "praise"; tutHl = null;
-          tutCoach("أكلت " + took + " ورقة بالـ٦ (٤+٢) وفضلت الـ٩ على الأرض — أكلة عادية، مش بصرة. بس خد بالك: كل ورقة بتاكلها بتتعد عليك في آخر الجولة.", "اللي بعده");
+          tutCoach("أكلت " + took + " ورقة بالـ6 (4+2) وفضلت الـ9 على الأرض — أكلة عادية، مش بصرة. بس خد بالك: كل ورقة بتاكلها بتتعد عليك في آخر الجولة.", "اللي بعده");
         } else {
           tut.phase = "waitcycle"; tut.retryTicks = 10;
-          tutCoach("دي كانت رمية مش أكلة. ركّز: الـ٤ والـ٢ على الأرض مجموعهم ٦، وانت معاك الـ٦ ♦. استنى الكمبيوتر يلعب وهنعيد المحاولة.", null);
+          tutCoach("دي كانت رمية مش أكلة. ركّز: الـ4 والـ2 على الأرض مجموعهم 6، وانت معاك الـ6 ♦. استنى الكمبيوتر يلعب وهنعيد المحاولة.", null);
         }
       }
       else if (tut.lesson === 3 && tut.phase === "waitcycle"){
@@ -21212,7 +21254,7 @@
       }
       else if (tut.lesson === 4 && tut.phase === "play" && played && cur.myBasraPts > prev.myBasraPts){
         tut.phase = "praise"; tutHl = null;
-        tutCoach("💥 كده عملت بصرة! لمّيت الأرض كلها بالـ٨ — ١٠ نقط خسارة عليك، والضفدع الأمير طلع يزعّق «ابلع!». البصرة متتعملش إلا مضطر.", "اللي بعده");
+        tutCoach("💥 كده عملت بصرة! لمّيت الأرض كلها بالـ8 — 10 نقط خسارة عليك، والضفدع الأمير طلع يزعّق «ابلع!». البصرة متتعملش إلا مضطر.", "اللي بعده");
       }
       else if (tut.lesson === 5 && tut.phase === "play" && played && cur.myBasraPts > prev.myBasraPts){
         tut.phase = "praise"; tutHl = null;
@@ -21221,7 +21263,7 @@
       else if (tut.lesson === 6 && tut.sub === "jack" && tut.phase === "play" && played){
         if (cur.myCap > prev.myCap && cur.myBasraPts === prev.myBasraPts){
           tut.phase = "praise"; tutHl = null;
-          tutCoach("تمام! الولد لمّ الأرض كلها ودي أكلة عادية بصفر — مش بصرة. الولد بيبقى بصرة بس لو خد ولد لوحده على الأرض (بـ٣٠!). دلوقتي شوف الكومي بيعمل إيه.", "اللي بعده");
+          tutCoach("تمام! الولد لمّ الأرض كلها ودي أكلة عادية بصفر — مش بصرة. الولد بيبقى بصرة بس لو خد ولد لوحده على الأرض (بـ30!). دلوقتي شوف الكومي بيعمل إيه.", "اللي بعده");
         } else if (cur.myCap === prev.myCap){
           tut.phase = "waitcycle"; tut.retryTicks = 10;
           tutCoach("دي كانت رمية عادية. المطلوب المرة دي: دبل كليك على الولد نفسه عشان يكنس الأرض. استنى الكمبيوتر يلعب وهنعيد.", null);
@@ -21242,7 +21284,7 @@
       }
       else if (tut.lesson === 6 && tut.sub === "komi" && tut.phase === "play" && played && cur.myBasraPts > prev.myBasraPts){
         tut.phase = "praise"; tutHl = null;
-        tutCoach("لبست بصرة الكومي المحروق (١٠) — وانت مالكش ذنب غير إنك اللي لعبت بعده. عشان كده الكومي أخطر ورقة في اللعبة: بيجبرك على البصرة، ولو اتحرق بيوقّع اللي بعده.", "اللي بعده");
+        tutCoach("لبست بصرة الكومي المحروق (10) — وانت مالكش ذنب غير إنك اللي لعبت بعده. عشان كده الكومي أخطر ورقة في اللعبة: بيجبرك على البصرة، ولو اتحرق بيوقّع اللي بعده.", "اللي بعده");
       }
       else if (tut.lesson === 8){
         if (tut.phase === "match" && cur.turn === 0 && prev.turn !== 0 && !cur.over) tutMatchHint();
