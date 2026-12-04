@@ -4370,10 +4370,7 @@
         .seat-me{ margin-top:2px; }
         .floor-zone{ margin-top:28px; }
         .floor-cards{ min-height:0; gap:8px; }
-        .floor-cards .card{ --cw: clamp(56px, 16.5vw, 80px); }
-        /* narrower felt in 3/4-player games: floor cards shrink a touch so
-           the row wraps inside the felt instead of spilling into the seats */
-        .stage.p3 .floor-cards .card, .stage.p4 .floor-cards .card{ --cw: clamp(48px, 14vw, 66px); }
+        .floor-cards .card{ --cw: clamp(50px, 15vw, 68px); }
         .my-hand{ min-height:120px; margin-top:2px; padding-top:22px; }
         .my-hand .card{ --cw: clamp(62px, 19vw, 80px); }
         .deck-hud{ transform:scale(.85); transform-origin:top left; }
@@ -4405,7 +4402,7 @@
         .felt{ min-height:0; padding-top:28px; padding-bottom:18px; }
         .floor-zone{ margin-top:22px; }
         .floor-cards{ min-height:0; }
-        .floor-cards .card{ --cw: clamp(52px, 15.5vw, 72px); }
+        .floor-cards .card{ --cw: clamp(50px, 15vw, 68px); }
         .my-hand{ min-height:104px; }
         .my-hand .card{ --cw: clamp(56px, 17.5vw, 76px); }
         .avatar{ width:44px; height:44px; font-size:14px; }
@@ -8565,18 +8562,19 @@
       .seat-left{ left:1px; }
       .seat-right{ right:1px; }
       .seat-side .name-pill{ max-width:104px; }
-      .seat-side .name-pill span:first-child{ overflow:hidden; text-overflow:ellipsis; min-width:0; }
+      .seat-side .name-pill span:first-child{ overflow:hidden; text-overflow:clip; min-width:0; }
       /* the captured-pile medallion: a small round chip carrying the
          game's own pile icon (the mini card back) */
+      /* v103: rashed's gold medallion — the letter «ك» on the skin's
+         own gold gradient (the same gold language as .name-pill.gold),
+         in the same 33×33 slot in the side column. */
       .pile-medal{
         width:33px; height:33px; border-radius:50%; flex:0 0 auto;
-        background:rgba(8,10,11,.92); border:1.5px solid var(--gold-dim);
+        background:radial-gradient(circle at 35% 30%, var(--pri-a), var(--pri-b) 60%, var(--pri-c));
+        border:1.5px solid var(--gold-3);
+        color:#241a02; font-weight:900; font-size:16px;
         display:flex; align-items:center; justify-content:center;
         box-shadow:0 3px 8px rgba(0,0,0,.45);
-      }
-      .pile-medal .pile-ico{
-        width:12px; height:17px; border-radius:2px; display:block;
-        background:var(--card-back-bg); border:1.2px solid var(--card-back-frame);
       }
       .seat-side .seat-backs{ min-height:0; }
       .seat-side .mini-back{ width:23px; height:32px; border-radius:4px; }
@@ -8809,6 +8807,34 @@
          side column's extent, centre and every element's position
          stay exactly as they were. */
       .seat-side .name-pill{ position:relative; z-index:3; }
+      /* ================= v103 — playtest fixes (rashed, on v102) =====
+         (1) side-seat name pills anchor INWARD: the left seat's pill
+         keeps its left edge flush with the seat column's left edge
+         and may only grow rightward (inward); the right seat's pill
+         keeps its right edge flush and may only grow leftward. The
+         seat is a column flex with direction:rtl, so its cross axis
+         runs right→left — flex-end is the physical LEFT edge and
+         flex-start the physical RIGHT edge. The old portrait
+         translateX nudges on the pills are dropped: the pill edge
+         now sits exactly on the column edge, so no name pill can
+         ever cross the viewport edge and the page can never scroll
+         sideways. Seat position/size and every other element in the
+         column stay exactly as they were. */
+      .seat-left .name-pill{ align-self:flex-end; transform:none; }
+      .seat-right .name-pill{ align-self:flex-start; transform:none; }
+      /* (5c) tall portrait phones (≥880px tall): the felt frame keeps
+         the v102 proportions — top ≈17% / bottom ≈72% of the screen
+         height. The top seat (and with it the frame's top edge, the
+         avatar still centred on it) moves 9px down, and the hand
+         zone hands 17px back so the frame's bottom edge rises by
+         that much; the table zone's flex absorbs both shifts, so
+         nothing else moves and the match still fits exactly one
+         screen. Below 880px nothing changes (the v102 values hold,
+         e.g. 17.3% / 71.7% at 390×844). */
+      @media (orientation: portrait) and (min-height:880px){
+        .seat-top{ margin-top:-4px; }
+        .my-hand{ min-height:136px; }
+      }
     </style>
     <script>
       /* Apply the saved appearance (table + card themes) before first paint,
@@ -9524,7 +9550,7 @@
           <div class="seat player-zone seat-side seat-left" id="seat-left" style="display:none">
             <div class="name-pill"><span id="name-left">الكمبيوتر ٢</span><span class="turn-dot"></span></div>
             <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-left"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
-            <div class="pile-medal" aria-hidden="true"><span class="pile-ico"></span></div>
+            <div class="pile-medal" aria-hidden="true">ك</div>
             <div class="seat-pile seat-loss" id="lossbox-left" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-left">0</span></div>
             <div class="seat-pile zero" id="pilebox-left"><span id="pile-left">0</span></div>
             <div class="seat-backs" id="backs-left"></div>
@@ -9536,7 +9562,7 @@
           <div class="seat player-zone seat-side seat-right" id="seat-right" style="display:none">
             <div class="name-pill"><span id="name-right">الكمبيوتر ٣</span><span class="turn-dot"></span></div>
             <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-right"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
-            <div class="pile-medal" aria-hidden="true"><span class="pile-ico"></span></div>
+            <div class="pile-medal" aria-hidden="true">ك</div>
             <div class="seat-pile seat-loss" id="lossbox-right" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-right">0</span></div>
             <div class="seat-pile zero" id="pilebox-right"><span id="pile-right">0</span></div>
             <div class="seat-backs" id="backs-right"></div>
@@ -9561,7 +9587,7 @@
                the frame to the avatar's left, and the captured-pile
                chip sits directly under the avatar. -->
           <div class="seat player-zone seat-me" id="seat-me">
-            <div class="name-pill gold"><span id="name-me">أنت</span><span class="turn-dot"></span></div>
+            <div class="name-pill gold"><span id="name-me">إنت</span><span class="turn-dot"></span></div>
             <div class="seat-me-mid">
               <div class="av-wrap"><div class="avatar you-av">أنت</div><span class="turn-badge" id="badge-me"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
               <div class="seat-pile seat-loss" id="lossbox-me" title="خسارتك في الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-me">0</span></div>
@@ -10876,7 +10902,7 @@
         $("seat-" + pair[0]).style.display = playerCount > pair[1] ? "" : "none";
       });
       S.players.forEach(function(p){
-        $("name-" + p.seat).textContent = p.name;
+        $("name-" + p.seat).textContent = p.seat === "me" ? "إنت" : p.name;
         var seatEl = $("seat-" + p.seat);
         if (seatEl) seatEl.classList.toggle("pl-openable", !p.human);   // computer seats open the profile sheet too (crazy reactions live there)
         var seatAv = seatEl ? seatEl.querySelector(".avatar") : null;
@@ -11582,7 +11608,7 @@
         var el = faceCardEl(c, cls);
         el.style.setProperty("--rot", ((i - midYou) * 5.5) + "deg");
         el.style.setProperty("--arc", (Math.abs(i - midYou) * 5) + "px");
-        el.style.zIndex = (selCard && selCard.id === c.id) ? 30 : i + 1;
+        el.style.zIndex = (selCard && selCard.id === c.id) ? 30 : (nYou - i);
         el.setAttribute("role", "button");
         el.setAttribute("aria-label", "ورقة في إيدك: " + cardName(c));
         // v80: the forced-Basra lock is a programmatic state too, not
@@ -11618,6 +11644,7 @@
 
       renderMenu();
       updateActions(myForced);
+      fitNamePills();
     }
     function renderMenu(){
       if (!S || !S.players.length) return;
@@ -12854,7 +12881,7 @@
       // name on the table opens his profile sheet.
       plSeatInfo[seat] = { uid: p.uid || null, name: p.name || "لاعب", avatar: p.avatar || null, photoUrl: p.photoUrl || null, bot: !!p.bot, fxAbs: abs, fxPos: seat, fxOnTable: true };
       seatEl.classList.toggle("pl-openable", seat !== "me");
-      $("name-" + seat).textContent = seatDispName(O.players, abs) + (p.bot ? " 🤖" : "");
+      $("name-" + seat).textContent = seat === "me" ? "إنت" : (seatDispName(O.players, abs) + (p.bot ? " 🤖" : ""));
       var av = seatEl.querySelector(".avatar");
       if (av){
         paintAvatarEx(av, p.avatar, p.photoUrl, seat === "me" ? "أنت" : (p.name ? p.name.charAt(0) : "؟"));
@@ -12979,7 +13006,7 @@
         var el = faceCardEl(c, cls);
         el.style.setProperty("--rot", ((i - midYou) * 5.5) + "deg");
         el.style.setProperty("--arc", (Math.abs(i - midYou) * 5) + "px");
-        el.style.zIndex = (selCard && selCard.id === c.id) ? 30 : i + 1;
+        el.style.zIndex = (selCard && selCard.id === c.id) ? 30 : (nYou - i);
         el.setAttribute("role", "button");
         el.setAttribute("aria-label", "ورقة في إيدك: " + cardName(c));
         // v80: same programmatic lock as the computer game — during a
@@ -13029,6 +13056,7 @@
       }
       renderOnlineMenu();
       updateOnlineActions();
+      fitNamePills();
     }
 
     function renderOnlineMenu(){
@@ -13296,6 +13324,48 @@
       for (var i = 0; i < n; i++) cards[i].style.setProperty("--cw", cw.toFixed(1) + "px");
     }
     window.addEventListener("resize", function(){ fitHandFan(); });
+
+    /* ================= v103: name pills shrink to fit =================
+       A name is NEVER clipped: for each seat's pill, the name span is
+       measured against the pill's available inline width (the pill's
+       client width minus its horizontal padding, minus the turn dot
+       and the flex gap while the dot is showing). When the text is
+       wider, the SPAN's font-size is reduced by the exact ratio
+       (×0.98 safety, one decimal, never below 6px — stepping down
+       in 0.5px steps if it still overflows) so the whole
+       name stays visible. Any inline size is cleared first, so every
+       call starts from the pill's own stylesheet size (11px base on
+       the side pills, 13.5px top/bottom, as each tier sets them). */
+    function fitNamePills(){
+      ["seat-top", "seat-left", "seat-right", "seat-me"].forEach(function(id){
+        var seatEl = document.getElementById(id);
+        if (!seatEl) return;
+        var pill = seatEl.querySelector(".name-pill");
+        if (!pill || !pill.clientWidth) return;   // hidden seat: nothing to fit
+        var span = pill.querySelector("span");
+        if (!span) return;
+        span.style.fontSize = "";
+        var cs = window.getComputedStyle(pill);
+        var avail = pill.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+        var dot = pill.querySelector(".turn-dot");
+        if (dot && window.getComputedStyle(dot).display !== "none"){
+          var gap = parseFloat(cs.columnGap);
+          if (isNaN(gap)) gap = 7;
+          avail -= (dot.offsetWidth || 0) + gap;
+        }
+        var w = span.scrollWidth;
+        if (w > avail && avail > 0){
+          var base = parseFloat(window.getComputedStyle(span).fontSize) || 13.5;
+          var size = Math.max(6, Math.floor(base * (avail / w) * 0.98 * 10) / 10);
+          span.style.fontSize = size.toFixed(1) + "px";
+          while (size > 6 && span.scrollWidth > avail){
+            size = Math.max(6, Math.round((size - 0.5) * 10) / 10);
+            span.style.fontSize = size.toFixed(1) + "px";
+          }
+        }
+      });
+    }
+    window.addEventListener("resize", function(){ fitNamePills(); });
 
     /* ================= v96: floor fit =================
        Floor cards used to be sized ONLY by the viewport CSS tiers,
@@ -18306,7 +18376,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 102;
+    var APP_VERSION = 103;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -20535,7 +20605,7 @@
       $("seat-top").style.display = "";
       $("seat-left").style.display = "none";
       $("seat-right").style.display = "none";
-      $("name-me").textContent = "أنت";
+      $("name-me").textContent = "إنت";
       $("name-top").textContent = "الكمبيوتر";
       S.players.forEach(function(p){
         var seatEl = $("seat-" + p.seat);
