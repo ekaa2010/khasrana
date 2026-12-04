@@ -8708,6 +8708,107 @@
         .seat-top .seat-loss{ left:calc(50% + 20px); }
         .seat-me .seat-loss{ right:calc(50% + 20px); }
       }
+      /* ================= v102 — table proportions (rashed's pictures) =====
+         SINGLE-PURPOSE geometry fix, portrait phones only. In v101 the
+         framed table rendered as a shallow mid-screen band (at 390×844:
+         x 39→351, y 174→526) with dead background bands between the top
+         seat and the frame and between the frame and the hand. Rashed's
+         own design pictures measure the table box at: top ≈146 (17.3%
+         of height), bottom ≈605 (71.7%), left ≈23 (5.9% of width),
+         right ≈367 (94.1%) — in 2P, 3P, 4P and every skin alike. The
+         space is reclaimed from the match screen's vertical budget
+         alone: the top bar's deck column gets a little shorter, the
+         top seat rides up over the header's empty centre so its
+         avatar stays centred on the frame's top edge (margin-bottom
+         −27 keeps avatar centre == felt top edge by construction),
+         the bottom seat straddles the frame's bottom edge («إنت» pill
+         inside the felt, avatar centre ≈20px above the edge, loss
+         chip at frame level, pile chip directly under the avatar),
+         the side seats straddle the side frames re-centred on the
+         taller table's midpoint, and the hand becomes one neat
+         upright row of ~70×99px cards directly under the seat
+         (fitHandFan's portrait cap matches: 86 → 70). Every skin
+         keeps its own frame/felt styling — the frame artwork is
+         painted by the felt's own gradients/shadows, so it stretches
+         with the box, no letterboxing. No element added or removed,
+         no game logic touched. Landscape keeps the v86/v101 geometry
+         exactly, so everything below is portrait-scoped. */
+      @media (orientation: portrait){
+        /* top bar: a shorter deck column hands its pixels to the table */
+        .deck-hud{ gap:3px; }
+        .deck-hud .deck-card{ width:42px; height:56px; font-size:16px; }
+        .deck-hud .deck-label{ font-size:12px; }
+        .deck-hud .round-count{ font-size:10.5px; }
+        /* the table box: near-full width in 2P, 3P and 4P alike */
+        .table-zone .table3d{ margin:0 11px; }
+        .stage.p3 .table-zone .table3d,
+        .stage.p4 .table-zone .table3d{ margin-left:11px; margin-right:11px; }
+        /* felt padding: the top clears the straddling avatar plus the
+           «النقاط» line under it; the bottom clears the «إنت» pill
+           riding inside the felt (fitFloorCards reads the painted
+           padding, so the floor grid stays inside at every count) */
+        .felt{ padding:54px 14px 56px; }
+        /* top seat: rides up over the header's dead centre space —
+           the avatar stays centred on the frame's top edge and no
+           dead band remains between the seat and the frame */
+        .seat-top{ margin-top:-13px; margin-bottom:-27px; }
+        /* bottom seat: straddles the frame's bottom edge — the dead
+           strip below the table is gone. My pile chip drops the
+           global 44px tap-target floor to its natural 26px here
+           (the same trick the landscape tier uses): the 18px saved
+           land in the table, and the avatar centre lands ≈17px
+           above the frame's bottom edge, as in rashed's pictures. */
+        .seat-me{ margin-top:-82px; }
+        #pilebox-me{ min-height:0; }
+        /* side seats: straddle the side frames (avatar centre on the
+           frame edge), column centred on the taller table's vertical
+           midpoint; the name pill nudges inward like in rashed's
+           pictures so it never clips off-screen, and the backs row
+           follows it by the same nudge */
+        .seat-side{ top:43%; }
+        .seat-left{ left:-10px; }
+        .seat-right{ right:-10px; }
+        .seat-side .name-pill{ font-size:10px; padding:1px 6px; }
+        .seat-left .name-pill{ transform:translateX(5px); }
+        .seat-right .name-pill{ transform:translateX(-5px); }
+        .seat-left .seat-backs{ transform:translateX(2px); }
+        .seat-right .seat-backs{ transform:translateX(-2px); }
+        /* the hand: one neat upright row directly below the bottom
+           seat — ~70px wide × ~99px tall cards */
+        .my-hand{ min-height:107px; padding-top:8px; margin-top:0; }
+        .my-hand .card{ --cw:clamp(64px, 19vw, 70px); }
+        /* ---- v102 fine-tune (same version, measured at 390×844) ----
+           The table box moves from y 140→615 to y 146→605 (height
+           475 → 459): the top seat's margin-top above already carries
+           the +6 top-edge shift (-19 → -13, the seat and the frame
+           move together so the avatar stays centred on the top edge),
+           and the bottom edge is pulled up 10 by the hand / action
+           bar reclaim below. The hand row rides up 24px in total
+           (cards y 649→748 → 625→724, same 70×99 size): its -14px
+           margin pulls it over the bottom seat's lower edge — the
+           seat (z-index 6) still paints above the hand (z-index 4),
+           so my pile chip stays on top of the hand's top edge, as in
+           rashed's pictures — and its min-height grows 107 → 119 so
+           the row's bottom stays flush with the action bar. The bar
+           itself gains 8px of height (padding) plus a 4px bottom
+           margin, landing at y 736→832; together the reclaimed
+           pixels are exactly the table's -16. Left/right edges,
+           seat composition and the bottom seat's -82 straddle (avatar
+           centre ≈585 against the new 605 bottom edge) are untouched. */
+        .my-hand{ min-height:119px; margin-top:-14px; }
+        .actions{ padding:9px 10px 10px; margin-bottom:4px; }
+      }
+      /* v102 fine-tune — side-seat name pills vs the avatar medallion:
+         every complete design (a13–a20) rings the avatar with an
+         ornate medallion (.av-wrap::before, inset:-11px) that spills
+         11px above the avatar — past the 4px gap — and, being a
+         positioned element, paints OVER the side seat's name pill,
+         hiding the middle of «الكمبيوتر ٢» / «الكمبيوتر ٣». Lifting
+         the pill itself above the ring (position + z-index only)
+         makes it fully readable in every skin; nothing moves — the
+         side column's extent, centre and every element's position
+         stay exactly as they were. */
+      .seat-side .name-pill{ position:relative; z-index:3; }
     </style>
     <script>
       /* Apply the saved appearance (table + card themes) before first paint,
@@ -13170,7 +13271,7 @@
          but left this tier's 48px cap and 40px floor exactly as
          v86 shipped them, so the landscape invariant is unchanged. */
       var landShort = !!(window.matchMedia && window.matchMedia("(orientation: landscape) and (max-height: 500px)").matches);
-      var maxCw = landShort ? 48 : (vh <= 640 ? 68 : (vh <= 740 ? 76 : 86));
+      var maxCw = landShort ? 48 : (vh <= 640 ? 68 : (vh <= 740 ? 76 : 70));
       var minCw = landShort ? 40 : 60;
       var cw, frac;
       if (n === 1){ cw = maxCw; frac = 0; }
@@ -18205,7 +18306,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 101;
+    var APP_VERSION = 102;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
