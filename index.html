@@ -7984,8 +7984,35 @@
       #menuPanel .mp-stats tr:last-child td, #menuPanel .mp-stats tr:last-child th{ border-bottom:none; }
       #menuPanel .mp-row{ gap:9px; margin:12px 0; }
       #menuPanel .mp-row .btn{ flex:1 1 40%; min-height:52px; font-size:15px; }
+      /* v100 FIX 2 — the menu action buttons form an equal-height grid:
+         stretch alignment makes every button in a row exactly as tall
+         as its neighbour, one shared padding / line-height applies to
+         all of them, and the long «العودة للقائمة الرئيسية» label
+         (text unchanged) sits on ONE line at a slightly smaller size.
+         Online, the two hidden buttons leave the grid, so «الصوت» and
+         «العودة» share the single remaining row, still equal height. */
+      #menuPanel .mp-actions{
+        display:grid; grid-template-columns:repeat(2, minmax(0,1fr));
+        gap:9px; align-items:stretch;
+      }
+      #menuPanel .mp-actions .btn{
+        flex:none; width:100%; height:100%; min-height:52px;
+        display:flex; align-items:center; justify-content:center;
+        padding:10px 6px; font-size:15px; line-height:1.25; text-align:center;
+      }
+      #menuPanel .mp-actions #homeBtn{ font-size:12.5px; white-space:nowrap; padding-inline:2px; }
       #menuPanel .appearance{ border-top:1.5px solid var(--panel-line); margin-top:16px; padding-top:14px; }
-      #menuPanel .appearance h3{ font-size:16px; text-align:start; margin:0 0 4px; }
+      /* v100 FIX 1 — the appearance pickers sit behind the «المظهر 🎨»
+         toggle: a full-width .btn, so it wears exactly the same
+         per-design button form as the action buttons above in every
+         skin; the picker body below it stays hidden until tapped. */
+      #menuPanel .appearance-toggle{
+        width:100%; min-height:52px;
+        display:flex; align-items:center; justify-content:center;
+        padding:10px 6px; font-size:15px; line-height:1.25; text-align:center;
+      }
+      #menuPanel .appearance-body{ margin-top:2px; }
+      #menuPanel .appearance-body[hidden]{ display:none; }
       #menuPanel .ap-sub{ font-size:13.5px; color:var(--gold-3); margin:13px 0 8px; }
       /* The menu's pickers take the Settings page's tile treatment
          verbatim (glossy tiles, double-frame pick, big ✓) */
@@ -9351,18 +9378,20 @@
         <p class="settings-line" id="settingsLine"></p>
         <p id="targetNote" style="text-align:center;font-size:12px;color:#9fb0a4;font-weight:600;margin:2px 0 6px">اللي يوصل 100 نقطة خسارة الأول يخسر الماتش — الأقل يكسب.</p>
         <table class="mp-stats" id="statsTable" aria-label="إحصائيات الجولة"></table>
-        <div class="mp-row">
+        <div class="mp-row mp-actions">
           <button class="btn" id="newMatchBtn" type="button">ماتش جديد</button>
           <button class="btn" id="settingsBtn" type="button">تغيير الإعدادات</button>
           <button class="btn" id="soundBtn" type="button">الصوت: شغال</button>
           <button class="btn" id="homeBtn" type="button">العودة للقائمة الرئيسية</button>
         </div>
         <section class="appearance" aria-label="المظهر">
-          <h3>🎨 المظهر</h3>
-          <div class="ap-sub">ستايل الطاولة</div>
-          <div class="theme-grid" id="tableThemeGrid" role="group" aria-label="ستايل الطاولة"></div>
-          <div class="ap-sub">ستايل الورق</div>
-          <div class="theme-grid" id="cardThemeGrid" role="group" aria-label="ستايل الورق"></div>
+          <button class="btn appearance-toggle" id="appearanceToggle" type="button" aria-expanded="false" aria-controls="appearanceBody">المظهر 🎨</button>
+          <div class="appearance-body" id="appearanceBody" hidden>
+            <div class="ap-sub">ستايل الطاولة</div>
+            <div class="theme-grid" id="tableThemeGrid" role="group" aria-label="ستايل الطاولة"></div>
+            <div class="ap-sub">ستايل الورق</div>
+            <div class="theme-grid" id="cardThemeGrid" role="group" aria-label="ستايل الورق"></div>
+          </div>
         </section>
         <section class="log" aria-label="أحداث اللعب">
           <h3>اللي حصل</h3>
@@ -11525,10 +11554,26 @@
       suggestMode = false; selFloor = new Set(); render();
     });
     $("newMatchBtn").addEventListener("click", function(){ hideModal(); hideMenu(); startMatch(); });
-    $("menuBtn").addEventListener("click", function(){ $("menuPanel").classList.add("show"); });
+    $("menuBtn").addEventListener("click", function(){ collapseAppearance(); $("menuPanel").classList.add("show"); });
     $("menuBackBtn").addEventListener("click", function(){ hideMenu(); });
     $("menuPanel").addEventListener("click", function(e){ if (e.target === this) hideMenu(); });
-    function hideMenu(){ $("menuPanel").classList.remove("show"); }
+    function hideMenu(){ collapseAppearance(); $("menuPanel").classList.remove("show"); }
+    /* v100: the ☰ menu's appearance pickers sit behind the «المظهر 🎨»
+       toggle — the block starts COLLAPSED every time the menu opens
+       (the open handler and hideMenu both reset it), and tapping the
+       toggle expands / collapses the exact same picker grids with
+       their exact same behaviour. */
+    function collapseAppearance(){
+      var apBody = $("appearanceBody"), apTog = $("appearanceToggle");
+      if (apBody) apBody.hidden = true;
+      if (apTog) apTog.setAttribute("aria-expanded", "false");
+    }
+    $("appearanceToggle").addEventListener("click", function(){
+      var apBody = $("appearanceBody");
+      if (!apBody) return;
+      apBody.hidden = !apBody.hidden;
+      this.setAttribute("aria-expanded", apBody.hidden ? "false" : "true");
+    });
     $("settingsBtn").addEventListener("click", function(){
       if (gameMode === "online") return; // no «تغيير الإعدادات» in online mode
       hideMenu();
@@ -17912,6 +17957,7 @@
     $("setRulesBtn").addEventListener("click", function(){
       ensureAudio(); playCardSound();
       closeSettings();
+      collapseAppearance();
       var mp = $("menuPanel");
       mp.classList.add("show", "over-start");
       renderMenu();
@@ -17945,7 +17991,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 99;
+    var APP_VERSION = 100;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the

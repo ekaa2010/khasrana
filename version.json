@@ -1,8 +1,1 @@
-{
-  "version": 99,
-  "apk_url": "https://khasrana.com/khasrana.apk",
-  "apkUrl": "https://khasrana.com/khasrana.apk",
-  "apkBytes": 718136,
-  "apkSha256": "e4c71b8fd84f7588627a3729c7e0da3633ee2c748405353ef6a221f71f46a835",
-  "notes": "نظام تفنيط ورق جديد: التوزيع بقى عادل ومظبوط — مفيش إيد هتاخد ٣ ولاد ولا ورق متكتّل"
-}
+{"apkBytes":718136,"apkSha256":"459f8cb85ec5978017b9440ad4c2330218dba67fb5007ccb527f151cc30575a3","apkUrl":"https://khasrana.com/khasrana.apk","apk_url":"https://khasrana.com/khasrana.apk","notes":"تنضيف قائمة اللعب: المظهر بقى زر بيفتح ويقفل، وأزرار القائمة بقت قد بعضها","version":100}
