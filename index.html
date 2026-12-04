@@ -760,6 +760,44 @@
       .match-panel .mp-btns{ flex:none; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding-top:12px; }
       .match-panel .mp-btns .btn{ flex:1 1 120px; margin-top:0; }
 
+      /* v113 — end-of-online-match level bar: a translucent glass strip
+         in the game's emerald/gold (a sibling of the home level bar),
+         sitting in normal flow between the result body and the panel
+         buttons. It fades/slides in once the panel settles; its fill
+         animates from the before-match % to the after-match %, and on
+         a level-up the badge pulses gold. It only ever receives taps
+         on itself (tap = dismiss) and never covers anything else. */
+      .match-panel .mp-level{
+        flex:none; margin-top:12px; padding:10px 12px 9px; cursor:pointer;
+        background:rgba(6,42,30,.55); border:1px solid rgba(201,162,39,.55);
+        border-radius:12px; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+        box-shadow:0 4px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+        opacity:0; transform:translateY(8px);
+        transition:opacity .35s ease, transform .35s ease;
+      }
+      .match-panel .mp-level[hidden]{ display:none; }
+      .match-panel .mp-level.on{ opacity:1; transform:translateY(0); }
+      .mp-level-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .mp-level-badge{
+        min-height:22px; padding:1px 8px; border-radius:7px; flex:0 0 auto;
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 70%, var(--pri-c)); color:#241a02;
+        font-weight:900; font-size:13px; display:inline-flex; align-items:center; gap:4px;
+        box-shadow:0 2px 6px rgba(0,0,0,.4);
+      }
+      .mp-level-badge.celebrate{ animation:mpLevelPulse 1s ease .1s 2; }
+      @keyframes mpLevelPulse{
+        0%,100%{ box-shadow:0 2px 6px rgba(0,0,0,.4); transform:scale(1); }
+        50%{ box-shadow:0 0 0 3px rgba(246,212,124,.85), 0 0 18px rgba(246,212,124,.9); transform:scale(1.12); }
+      }
+      .mp-level-points{ font-weight:900; font-size:15.5px; color:var(--gold-2); text-shadow:0 1px 3px rgba(0,0,0,.6); white-space:nowrap; }
+      .mp-level-track{ position:relative; margin-top:8px; height:12px; border-radius:999px; background:rgba(0,0,0,.55); border:1px solid rgba(201,162,39,.4); overflow:hidden; }
+      .mp-level-fill{ position:absolute; top:0; bottom:0; inset-inline-start:0; width:0%; background:linear-gradient(90deg, var(--pri-c), var(--pri-a)); }
+      .mp-level-sub{ margin:7px 0 0; font-size:12.5px; font-weight:800; color:#cfe3d4; text-align:center; line-height:1.6; }
+      @media (prefers-reduced-motion: reduce){
+        .match-panel .mp-level{ transition:none; transform:none; }
+        .mp-level-badge.celebrate{ animation:none; }
+      }
+
       /* v95 — online rematch consent: while a rematch ask is pending,
          this block replaces the panel's new-match button with the
          ask / answer / waiting line (plus the answer buttons when it
@@ -9789,6 +9827,19 @@
             <div class="m-logo">خسرانة</div>
             <h2 id="matchPanelTitle">نهاية الماتش!</h2>
             <div class="mp-body" id="matchPanelBody"></div>
+            <!-- v113: end-of-online-match level bar — translucent glass
+                 bar in normal flow between the result body and the
+                 buttons (never overlaps them or the rematch area below).
+                 Hidden by default; filled and shown by mpLevelBarShow()
+                 only after a fresh ranked read confirms the numbers. -->
+            <div class="mp-level" id="mpLevelBar" hidden>
+              <div class="mp-level-top">
+                <span class="mp-level-badge" id="mpLevelBadge">المستوى <bdi id="mpLevelNum">1</bdi></span>
+                <span class="mp-level-points" id="mpLevelPoints"></span>
+              </div>
+              <div class="mp-level-track"><span class="mp-level-fill" id="mpLevelFill"></span></div>
+              <p class="mp-level-sub" id="mpLevelSub"></p>
+            </div>
             <div class="mp-btns">
               <button class="btn primary" id="matchAgainBtn" type="button">العب جولة جديدة</button>
               <button class="btn" id="matchExitBtn" type="button">الخروج للرئيسية</button>
@@ -15853,6 +15904,14 @@
     function hideMatchPanel(){
       if (matchPanelTimer){ clearTimeout(matchPanelTimer); matchPanelTimer = null; }
       var mp = $("matchPanel");
+      // v113 fix: hiding a panel that is actually OPEN means the player is
+      // leaving the match-over screen — any pending level-bar schedule must
+      // be invalidated so the bar can never appear afterwards. When this
+      // runs as showMatchEnd's reset (panel NOT open — the normal online
+      // flow, where recordMatchResult scheduled the bar just before), the
+      // schedule must survive, so nothing is invalidated.
+      if (mp && mp.classList.contains("show")){ try { mpLevelInvalidateSchedule(); } catch(e){} }
+      try { mpLevelHide(); } catch(e){}   // v113: the level bar never outlives the panel
       if (mp) mp.classList.remove("show");
     }
     function showMatchEnd(title, html, winnerSeatPos){
@@ -16225,6 +16284,28 @@
       // a computer match NEVER triggers this — offline play cannot
       // move the online level.
       if (isOnline && typeof acctSession !== "undefined" && acctSession && acctSession.uid){ setTimeout(function(){ try { acctFetchOnlinePlayed(); } catch(e){} }, 3500); }
+      // v113: end-of-online-match level bar — snapshot the ranked state
+      // BEFORE this match from the cache, then (after the same ~3.5s the
+      // refresh above uses) confirm the new record with a fresh read and
+      // animate the bar. Online + signed-in only; offline guests have no
+      // session and computer matches never reach this branch.
+      if (isOnline && typeof acctSession !== "undefined" && acctSession && acctSession.uid && !acctIsOffline()){
+        try {
+          var snapPlayed = acctOnlinePlayed, snapWins = acctOnlineWins, snapExists = false;
+          if (snapPlayed >= 0) snapExists = true;
+          else {
+            try {
+              var snapCache = JSON.parse(lsGet(ONLINE_PLAYED_KEY) || "null");
+              if (snapCache && snapCache.uid === acctSession.uid && typeof snapCache.played === "number" && snapCache.played >= 0){
+                snapPlayed = Math.floor(snapCache.played);
+                snapWins = (typeof snapCache.wins === "number" && snapCache.wins >= 0) ? Math.floor(snapCache.wins) : -1;
+                snapExists = true;
+              }
+            } catch(e){}
+          }
+          mpLevelBarSchedule(!!won, { exists: snapExists, played: snapExists ? snapPlayed : 0, wins: snapExists ? snapWins : -1 });
+        } catch(e){}
+      }
     }
     /* The title under the home name: the highest-ranked unlocked award. */
     function paintHomeTitle(){
@@ -17666,6 +17747,7 @@
        never inherit each other's) and refreshed from the server. */
     var ONLINE_PLAYED_KEY = "khasrana_online_played";
     var acctOnlinePlayed = -1;
+    var acctOnlineWins = -1;   // v113: ranked wins, same cache; -1 = unknown
     function acctOnlinePlayedGet(){
       if (acctOnlinePlayed >= 0) return acctOnlinePlayed;
       try {
@@ -17677,19 +17759,156 @@
       } catch(e){}
       return 0;
     }
-    function acctFetchOnlinePlayed(){
-      if (!acctSession || !acctSession.uid || acctIsOffline()) return Promise.resolve(acctOnlinePlayedGet());
-      return sb("/rest/v1/ranked_stats?user_id=eq." + encodeURIComponent(acctSession.uid) + "&select=played").then(function(res){
+    function acctOnlineWinsGet(){
+      if (acctOnlineWins >= 0) return acctOnlineWins;
+      try {
+        var c = JSON.parse(lsGet(ONLINE_PLAYED_KEY) || "null");
+        if (c && acctSession && c.uid === acctSession.uid && typeof c.wins === "number" && c.wins >= 0){
+          acctOnlineWins = Math.floor(c.wins);
+          return acctOnlineWins;
+        }
+      } catch(e){}
+      return -1;   // unknown (an old cache record without wins stays valid for played)
+    }
+    /* v113: one ranked read for both counters. Resolves to
+       { ok, played, wins } — ok is true ONLY when a fresh ranked_stats
+       read succeeded, so callers can tell a failed read apart from a
+       real zero and never guess numbers. On success it updates the
+       in-memory values + the uid-keyed cache and repaints home/profile
+       exactly as acctFetchOnlinePlayed always did. */
+    function acctFetchRanked(){
+      if (!acctSession || !acctSession.uid || acctIsOffline()) return Promise.resolve({ ok: false, played: acctOnlinePlayedGet(), wins: acctOnlineWinsGet() });
+      return sb("/rest/v1/ranked_stats?user_id=eq." + encodeURIComponent(acctSession.uid) + "&select=played,wins").then(function(res){
         if (res && res.ok && Array.isArray(res.data)){
           var p = res.data.length ? Math.max(0, res.data[0].played | 0) : 0;
+          var w = res.data.length ? Math.max(0, res.data[0].wins | 0) : 0;
           acctOnlinePlayed = p;
-          try { lsSet(ONLINE_PLAYED_KEY, JSON.stringify({ uid: acctSession.uid, played: p })); } catch(e){}
+          acctOnlineWins = w;
+          try { lsSet(ONLINE_PLAYED_KEY, JSON.stringify({ uid: acctSession.uid, played: p, wins: w })); } catch(e){}
           if (typeof homePaintLevel === "function") homePaintLevel();
           if (typeof acctPaintProfileExtras === "function") acctPaintProfileExtras();
+          return { ok: true, played: p, wins: w };
         }
-        return acctOnlinePlayedGet();
-      }).catch(function(){ return acctOnlinePlayedGet(); });
+        return { ok: false, played: acctOnlinePlayedGet(), wins: acctOnlineWinsGet() };
+      }).catch(function(){ return { ok: false, played: acctOnlinePlayedGet(), wins: acctOnlineWinsGet() }; });
     }
+    function acctFetchOnlinePlayed(){
+      return acctFetchRanked().then(function(){ return acctOnlinePlayedGet(); });
+    }
+    /* ---- v113: end-of-online-match level bar ----
+       After an ONLINE match, once a FRESH ranked read confirms the new
+       record, a translucent level bar appears inside #matchPanel: the
+       progress fill animates from the before-match % to the after-match
+       % and the earned ranked points count up (points = played + 3×wins,
+       so a win earns 4, a loss/tie earns 1). Numbers come ONLY from the
+       ranked record — a failed read shows NO bar, never a guess. */
+    var mpLevelTimers = [];
+    function mpLevelLater(fn, ms){ var t = setTimeout(function(){ try { fn(); } catch(e){} }, ms); mpLevelTimers.push(t); return t; }
+    /* v113 fix: the SCHEDULE runs on its own timer chain (mpLevelSchedTimers)
+       that mpLevelHide() never touches — hideMatchPanel() fires mpLevelHide()
+       as showMatchEnd's reset AFTER recordMatchResult() has already
+       scheduled the bar, and sharing mpLevelTimers cancelled the pending
+       first attempt every time. mpLevelSeq guards against stale schedules:
+       every new schedule (and leaving an open match-over panel) bumps it,
+       and a show whose captured value is no longer current is dropped. */
+    var mpLevelSchedTimers = [];
+    var mpLevelSeq = 0;
+    function mpLevelSchedLater(fn, ms){ var t = setTimeout(function(){ try { fn(); } catch(e){} }, ms); mpLevelSchedTimers.push(t); return t; }
+    function mpLevelSchedClear(){ while (mpLevelSchedTimers.length){ try { clearTimeout(mpLevelSchedTimers.pop()); } catch(e){} } }
+    function mpLevelInvalidateSchedule(){ mpLevelSeq++; mpLevelSchedClear(); }
+    function mpLevelHide(){
+      while (mpLevelTimers.length){ try { clearTimeout(mpLevelTimers.pop()); } catch(e){} }
+      var bar = $("mpLevelBar");
+      if (bar){ bar.hidden = true; bar.classList.remove("on"); }
+      var badge = $("mpLevelBadge"); if (badge) badge.classList.remove("celebrate");
+    }
+    function mpLevelBarSchedule(won, snapshot){
+      mpLevelSchedClear();   // a new schedule supersedes any previous one — only the latest match's bar matters
+      var seq = ++mpLevelSeq;
+      var minPlayed = snapshot.exists ? snapshot.played + 1 : 1;
+      var retriedFail = false, retriedLag = false;
+      function attempt(){
+        if (seq !== mpLevelSeq) return;   // superseded or invalidated while waiting
+        acctFetchRanked().then(function(r){
+          if (seq !== mpLevelSeq) return;   // superseded or invalidated while fetching
+          if (!r.ok){
+            if (!retriedFail){ retriedFail = true; mpLevelSchedLater(attempt, 3500); }
+            return;   // second failure: no bar at all — never guess numbers
+          }
+          if (r.played < minPlayed && !retriedLag){
+            retriedLag = true; mpLevelSchedLater(attempt, 3500);   // the server record may not have landed yet
+            return;
+          }
+          mpLevelBarShow(won, snapshot, { played: r.played, wins: r.wins }, seq);
+        }).catch(function(){});
+      }
+      mpLevelSchedLater(attempt, 3500);
+    }
+    function mpLevelBarShow(won, snapshot, end, seq){
+      if (seq !== mpLevelSeq) return;   // stale schedule — never show
+      var mp = $("matchPanel");
+      if (!mp || !mp.classList.contains("show")){ mpLevelHide(); return; }   // panel already gone — drop silently
+      var winDelta = won ? 1 : 0;
+      var before;
+      if (snapshot.exists && end.played - snapshot.played === 1 && (snapshot.wins < 0 || end.wins - snapshot.wins === winDelta)){
+        before = { played: snapshot.played, wins: snapshot.wins < 0 ? Math.max(0, end.wins - winDelta) : snapshot.wins };
+      } else {
+        var bp = Math.max(0, end.played - 1);
+        before = { played: bp, wins: Math.min(Math.max(0, end.wins - winDelta), bp) };
+      }
+      var earned = (end.played + 3 * end.wins) - (before.played + 3 * before.wins);
+      var bar = $("mpLevelBar"), badge = $("mpLevelBadge"), numEl = $("mpLevelNum"),
+          fill = $("mpLevelFill"), ptsEl = $("mpLevelPoints"), subEl = $("mpLevelSub");
+      if (!bar || !fill || !ptsEl || !numEl) return;
+      var lvlBefore = levelOf(before.played), lvlAfter = levelOf(end.played);
+      var pctBefore = levelPct(before.played), pctAfter = levelPct(end.played);
+      var remaining = 5 - (end.played % 5);
+      numEl.textContent = fmtNum(lvlBefore);
+      if (badge) badge.classList.remove("celebrate");
+      ptsEl.textContent = "حصلت على +" + fmtNum(0) + (earned === 1 ? " نقطة" : " نقاط");
+      if (subEl) subEl.textContent = remaining === 1 ? "فاضل ماتش واحد للمستوى الجاي"
+        : remaining === 2 ? "فاضل ماتشين للمستوى الجاي"
+        : "فاضل " + fmtNum(remaining) + " ماتشات للمستوى الجاي";
+      fill.style.transition = "none";
+      fill.style.width = pctBefore + "%";
+      bar.hidden = false;
+      // fade/slide in shortly after the panel settles, then run the fill
+      mpLevelLater(function(){
+        bar.classList.add("on");
+        void fill.offsetWidth;   // commit the starting width before transitioning
+        var t0 = Date.now(), DUR = 900;
+        var countTimer = setInterval(function(){
+          var k = Math.min(1, (Date.now() - t0) / DUR);
+          var v = Math.round(earned * k);
+          ptsEl.textContent = "حصلت على +" + fmtNum(v) + (earned === 1 ? " نقطة" : " نقاط");
+          if (k >= 1) clearInterval(countTimer);
+        }, 40);
+        mpLevelTimers.push(countTimer);
+        if (lvlAfter > lvlBefore){
+          // level-up: fill to 100%, flip the badge with a gold pulse, then continue from 0
+          fill.style.transition = "width .9s ease";
+          fill.style.width = "100%";
+          mpLevelLater(function(){
+            numEl.textContent = fmtNum(lvlAfter);
+            if (badge) badge.classList.add("celebrate");
+            mpLevelLater(function(){
+              fill.style.transition = "none";
+              fill.style.width = "0%";
+              void fill.offsetWidth;
+              fill.style.transition = "width .9s ease";
+              fill.style.width = pctAfter + "%";
+              mpLevelLater(function(){ mpLevelLater(mpLevelHide, 5000); }, 950);
+            }, 350);
+          }, 950);
+        } else {
+          fill.style.transition = "width .9s ease";
+          fill.style.width = pctAfter + "%";
+          mpLevelLater(function(){ mpLevelLater(mpLevelHide, 5000); }, 950);
+        }
+      }, 250);
+    }
+    // v113: tapping the level bar dismisses it (it receives taps only on itself)
+    (function(){ var b = $("mpLevelBar"); if (b) b.addEventListener("click", function(){ mpLevelHide(); }); })();
     /* THE level rule (v112): signed-in → ranked online matches only;
        no account (signed out / offline guest) → the on-device track. */
     function acctLevelMatches(){
@@ -19098,7 +19317,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 112;
+    var APP_VERSION = 113;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
