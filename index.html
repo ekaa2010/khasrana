@@ -129,7 +129,9 @@
          seat's captured-cards chip. Every other screen is a fixed
          overlay with its own internal scroll, so nothing else needs
          the page itself to scroll. */
-      .wrap{ max-width:1060px; margin:0 auto; padding:6px 12px 14px; min-height:100dvh; height:100dvh; display:flex; flex-direction:column; }
+      /* v98: the wrap's own top/bottom padding is trimmed (6/14 → 5/8)
+         so the stage — and with it the felt — gets the pixels instead. */
+      .wrap{ max-width:1060px; margin:0 auto; padding:5px 12px 8px; min-height:100dvh; height:100dvh; display:flex; flex-direction:column; }
 
       .btn{
         font-family:inherit; font-weight:800; cursor:pointer; border-radius:var(--btn-radius);
@@ -156,7 +158,7 @@
       .score-chip.cpu .pts{ color:#ff9d8a; }
 
       /* ---------- Stage ---------- */
-      .stage{ position:relative; max-width:680px; margin:0 auto; padding-top:10px; width:100%; flex:1; min-height:0; display:flex; flex-direction:column; }
+      .stage{ position:relative; max-width:680px; margin:0 auto; padding-top:3px; width:100%; flex:1; min-height:0; display:flex; flex-direction:column; }
       .stage.p3, .stage.p4{ max-width:800px; }
       .arena{ position:relative; display:flex; flex-direction:column; flex:1; min-height:0; }
       /* 3/4-player games: the table row is a GRID — side seats are real
@@ -580,23 +582,29 @@
         .deck-hud .deck-card::after, .seat-pile .pile-ico::after{ animation:none; display:none; }
       }
 
-      /* ---------- Player hand: big fanned cards overlapping the table edge ---------- */
+      /* ---------- Player hand: fanned cards in their own zone below the table ----------
+         v97: the fan no longer rides up over the table edge — the cards
+         are smaller (86px cap, driven per render by fitHandFan()), the
+         overlap is shallower, and the zone's top padding (20px here,
+         22px in the ≤560px tier) absorbs the selected card's −16px
+         lift plus the fan rotation's rise, so the fan's bounding box
+         can never reach the felt above it. */
       .my-hand{
         display:flex; justify-content:center; align-items:flex-start;
-        min-height:140px; padding:8px 2px 0; margin-top:4px;
+        min-height:128px; padding:20px 2px 0; margin-top:4px;
         position:relative; z-index:4;
       }
       .my-hand .fan-note{ width:100%; text-align:center; color:#9fb0a4; font-weight:700; font-size:13.5px; padding:20px 0; }
-      .my-hand .card{ --cw: clamp(76px, 20vw, 110px); }
-      .my-hand .card + .card{ margin-inline-start:calc(var(--cw) * -0.34); }
+      .my-hand .card{ --cw: clamp(64px, 19vw, 86px); }
+      .my-hand .card + .card{ margin-inline-start:calc(var(--cw) * -0.28); }
       .my-hand .card.face{
         cursor:pointer; transform-origin:50% 105%;
         transform:rotate(var(--rot, 0deg)) translateY(calc(var(--arc, 0px) + var(--lift, 0px)));
         transition:transform .15s ease, box-shadow .15s ease;
         box-shadow:0 10px 22px rgba(0,0,0,.55), inset 0 0 0 1px var(--face-line), inset 0 0 0 4px var(--face-ring), inset 0 0 0 5.5px var(--face-line);
       }
-      .my-hand .card.face:hover{ --lift:-12px; }
-      .my-hand .card.face.selected{ --lift:-24px; box-shadow:0 0 0 3px var(--gold), 0 18px 30px rgba(0,0,0,.6); }
+      .my-hand .card.face:hover{ --lift:-8px; }
+      .my-hand .card.face.selected{ --lift:-16px; box-shadow:0 0 0 3px var(--gold), 0 18px 30px rgba(0,0,0,.6); }
       .my-hand .card.face.locked{ opacity:.45; filter:grayscale(.5); cursor:not-allowed; }
       .my-hand .card.face.locked:hover{ --lift:0px; }
       .my-hand .card.face.forced{ box-shadow:0 0 0 3px var(--danger), 0 0 18px rgba(228,87,61,.65); animation:forcedPulse 1s infinite; }
@@ -612,16 +620,33 @@
       .banner.forced-b{ background:linear-gradient(180deg, rgba(228,87,61,.4), rgba(228,87,61,.18)); border:1.5px solid #ff8a70; color:#ffe9e2; }
       .banner.good{ background:linear-gradient(180deg, rgba(63,174,114,.35), rgba(63,174,114,.14)); border:1.5px solid #5ec98d; color:#e2f7ea; }
       /* Action bar is pinned to the bottom of the screen: «اقترح أكلة» /
-         «تأكيد الأكلة» are always reachable — no scrolling mid-game. */
+         «تأكيد الأكلة» are always reachable — no scrolling mid-game.
+         v98 — the bar is compact so the table gets the height: padding
+         and gaps are trimmed to the minimum that stays comfortably
+         tappable (38px button row), the hint is set a touch tighter,
+         and the wide primary button may flex/shrink so the online
+         controls (chat / emote / mic) always share its row — the mic
+         never wraps alone onto a dead row of its own. The app themes'
+         decorative glyphs on primary buttons («• اقترح أكلة •») are
+         dropped inside the bar only; everywhere else they stay. The
+         bar hugs its content and stays pinned to the bottom, and every
+         pixel it saves flows into the flex:1 table row above it. */
       .actions{
-        display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center;
-        margin-top:auto; padding:9px 12px 10px;
+        display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:center;
+        margin-top:auto; padding:5px 10px 6px;
         position:sticky; bottom:8px; z-index:35;
         background:rgba(7,10,9,.92); backdrop-filter:blur(6px);
         border:1px solid rgba(201,162,39,.35); border-radius:16px;
         box-shadow:0 10px 26px rgba(0,0,0,.6);
       }
-      .hint{ font-size:12px; font-weight:600; color:#a7b5ab; line-height:1.5; flex:1 1 100%; text-align:center; order:-1; margin:0; }
+      .actions .btn{ min-height:38px; padding:7px 10px; }
+      .actions .btn.primary{
+        flex:0 1 auto; min-width:0; padding:7px 14px;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      html[data-app] .actions .btn.primary::before,
+      html[data-app] .actions .btn.primary::after{ display:none; }
+      .hint{ font-size:11.5px; font-weight:600; color:#a7b5ab; line-height:1.35; flex:1 1 100%; text-align:center; order:-1; margin:0; }
       .log{
         margin:18px auto 0; max-width:680px; background:var(--panel); border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:10px 14px;
       }
@@ -4349,12 +4374,12 @@
         /* narrower felt in 3/4-player games: floor cards shrink a touch so
            the row wraps inside the felt instead of spilling into the seats */
         .stage.p3 .floor-cards .card, .stage.p4 .floor-cards .card{ --cw: clamp(48px, 14vw, 66px); }
-        .my-hand{ min-height:126px; margin-top:2px; padding-top:6px; }
-        .my-hand .card{ --cw: clamp(66px, 20vw, 90px); }
+        .my-hand{ min-height:120px; margin-top:2px; padding-top:22px; }
+        .my-hand .card{ --cw: clamp(62px, 19vw, 80px); }
         .deck-hud{ transform:scale(.85); transform-origin:top left; }
         .score-chip{ padding:2px 10px; }
         .score-chip .pts{ font-size:15px; }
-        .actions{ bottom:6px; padding:8px 10px 9px; }
+        .actions{ bottom:6px; padding:5px 8px 6px; }
         .btn.primary{ font-size:14.5px; padding:9px 22px; }
         .stage.p3 .table-row{ grid-template-columns:70px minmax(0,1fr); }
         .stage.p4 .table-row{ grid-template-columns:70px minmax(0,1fr) 70px; }
@@ -4381,8 +4406,8 @@
         .floor-zone{ margin-top:22px; }
         .floor-cards{ min-height:0; }
         .floor-cards .card{ --cw: clamp(52px, 15.5vw, 72px); }
-        .my-hand{ min-height:110px; }
-        .my-hand .card{ --cw: clamp(60px, 18.5vw, 82px); }
+        .my-hand{ min-height:104px; }
+        .my-hand .card{ --cw: clamp(56px, 17.5vw, 76px); }
         .avatar{ width:44px; height:44px; font-size:14px; }
         .player-zone{ gap:3px; }
         .name-pill{ font-size:12.5px; padding:1px 16px; }
@@ -8317,9 +8342,9 @@
              wherever the room state carries one (seatDispName in JS);
          (5) the leaderboard empty-state crown can never wrap alone. */
 
-      /* (1) fan overlap now arrives per-render via --hfan (the -0.34
-         fallback is the pre-v78 fan, kept for any un-fitted paint). */
-      .my-hand .card + .card{ margin-inline-start:calc(var(--cw) * var(--hfan, -0.34)); }
+      /* (1) fan overlap now arrives per-render via --hfan (the -0.28
+         fallback is the v97 fan, kept for any un-fitted paint). */
+      .my-hand .card + .card{ margin-inline-start:calc(var(--cw) * var(--hfan, -0.28)); }
 
       /* (2) the sheet answers to the dynamic viewport height, so
          browser chrome shrinking the visible area shrinks the sheet
@@ -10569,6 +10594,110 @@
       for (var r = 0; r < 4; r++)
         for (var i = 0; i < S.players.length; i++)
           S.players[i].hand.push(S.deck.pop());
+      validateDeal();   // v99: no dealt hand may break the fairness caps
+    }
+    /* ---- v99: professional deal validation («نظام تفنيط الورق») ----
+       The shuffle itself is sound, but clustered luck still reads as a
+       rigged deal to the player who receives it (three Jacks in one hand
+       is exactly what was complained about). So EVERY local deal — the
+       opening deal of a round and every redeal, at any player count —
+       is checked against three fairness caps before play resumes:
+         • at most 2 Jacks in one hand;
+         • at most 2 cards of the same rank in one hand;
+         • at most 3 face cards (J/Q/K) in one hand.
+       A hand that breaks a cap is repaired in place — the floor is
+       never touched and no hand is ever re-dealt on the first pass: an
+       excess card is swapped for a random card from the undealt stock
+       (kept only if the swap leaves the hand strictly fairer); if the
+       stock cannot repair it, the swap partner comes from another
+       player's hand (kept only if that hand does not get less fair);
+       as a last resort the hands and stock of this deal are pooled,
+       reshuffled and re-dealt. Cards are only ever exchanged, never
+       created or destroyed, so the round still holds exactly 52 unique
+       cards — 4 of them Jacks. The tutorial builds its lesson states
+       directly and never deals, so it is untouched by this layer. */
+    function dealExcess(hand){
+      // Indices of the cards that break the caps (empty = a fair hand).
+      // The Jack cap needs no separate count: 3+ Jacks is 3+ of rank "J",
+      // which the per-rank cap already flags.
+      var byRank = {}, faces = [], excess = [];
+      for (var i = 0; i < hand.length; i++){
+        var c = hand[i];
+        (byRank[c.rank] || (byRank[c.rank] = [])).push(i);
+        if (c.value === null) faces.push(i);
+      }
+      for (var r in byRank){
+        var idxs = byRank[r];
+        for (var k = 2; k < idxs.length; k++) excess.push(idxs[k]);
+      }
+      for (var f = 3; f < faces.length; f++)
+        if (excess.indexOf(faces[f]) < 0) excess.push(faces[f]);
+      return excess;
+    }
+    function trySwapRepair(p){
+      // One repair step for player p: exchange ONE excess card for a
+      // card that leaves this hand strictly fairer. The undealt stock
+      // is tried first (in random order), then another player's hand.
+      // Returns true when a swap was made.
+      var hand = S.players[p].hand;
+      var excess = dealExcess(hand);
+      if (!excess.length) return true;
+      var ei = excess[0], outCard = hand[ei], cand, trial;
+      var order = [], si;
+      for (si = 0; si < S.deck.length; si++) order.push(si);
+      for (si = order.length - 1; si > 0; si--){
+        var sj = randBelow(si + 1), st = order[si]; order[si] = order[sj]; order[sj] = st;
+      }
+      for (si = 0; si < order.length; si++){
+        cand = S.deck[order[si]];
+        trial = hand.slice(); trial[ei] = cand;
+        if (dealExcess(trial).length < excess.length){
+          S.deck[order[si]] = outCard; hand[ei] = cand;
+          return true;
+        }
+      }
+      for (var q = 0; q < S.players.length; q++){
+        if (q === p) continue;
+        var other = S.players[q].hand, oExcess = dealExcess(other).length;
+        for (var oi = 0; oi < other.length; oi++){
+          cand = other[oi];
+          trial = hand.slice(); trial[ei] = cand;
+          if (dealExcess(trial).length >= excess.length) continue;
+          var oTrial = other.slice(); oTrial[oi] = outCard;
+          if (dealExcess(oTrial).length <= oExcess){
+            other[oi] = outCard; hand[ei] = cand;
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+    function poolRedeal(){
+      // Last resort: pool this deal's hands + the undealt stock,
+      // reshuffle the pool hard and deal the same counts back out.
+      // The floor is NOT part of the pool and never moves, and the
+      // stock keeps its exact size (a carried-Komi round's final
+      // undealt cards stay undealt).
+      var sizes = S.players.map(function(pl){ return pl.hand.length; });
+      var pool = S.deck.slice(), total = 0;
+      S.players.forEach(function(pl){
+        for (var i = 0; i < pl.hand.length; i++) pool.push(pl.hand[i]);
+        pl.hand = [];
+      });
+      sizes.forEach(function(n){ total += n; });
+      shuffle(pool);
+      for (var d = 0; d < total; d++)
+        S.players[d % S.players.length].hand.push(pool.pop());
+      S.deck = pool;
+    }
+    function validateDeal(){
+      for (var step = 0; step < 60; step++){
+        var bad = -1;
+        for (var p = 0; p < S.players.length; p++)
+          if (dealExcess(S.players[p].hand).length){ bad = p; break; }
+        if (bad < 0) return;   // every hand is within the caps
+        if (!trySwapRepair(bad)) poolRedeal();
+      }
     }
     /* ---- Smart opening floor («توزيع زكي») ----
        The four cards that open the round are NOT just the top of the deck.
@@ -11095,6 +11224,7 @@
           : "⚠ فخ جاهز: الأرض دي بصرة جاهزة — اللي معاه الورقة المطابقة أو الكومي هيلبسها";
         tc.classList.add("show");
       } else tc.classList.remove("show");
+      fitFloorCards();
 
       // My hand: a big fan below the table. While the burned-Komi trap is
       // active there is NO locking — any card may be played (as the sacrifice).
@@ -12472,6 +12602,7 @@
           : "⚠ فخ جاهز: الأرض دي بصرة جاهزة — اللي معاه الورقة المطابقة أو الكومي هيلبسها";
         tc.classList.add("show");
       } else tc.classList.remove("show");
+      fitFloorCards();
 
       // My hand — only mine is face-up. Forced-Basra cards glow red exactly
       // like the computer game; when it is not my turn the hand is locked.
@@ -12740,7 +12871,28 @@
        the cards' layout positions, so it follows the new spread with
        no changes. Card width is capped by viewport height too, so the
        one-screen table keeps fitting on short screens (the caps mirror
-       the max-width / max-height media queries' hand sizes). */
+       the max-width / max-height media queries' hand sizes).
+
+       ================= v97: hand fan retune =================
+       The v78 fan still rendered ~110px-wide cards whose rotated
+       bounding box (129×167px for a 4-card hand) towered over the
+       lower half of the play area and buried the covered cards.
+       The retune: the width cap drops to 86px on tall portrait
+       screens (76px at ≤740px viewport height, 68px at ≤640px —
+       the same proportional step-down the tiers always had; the
+       compact landscape tier keeps its v86 48px cap untouched),
+       and the fan no longer stretches to fill the row — the cards
+       sit at full cap width with a visible strip of ~72% of the
+       card, so a 4-card hand spans ~272px, centred in its zone,
+       every rank/suit corner readable. Only when the row is too
+       narrow for that does the strip give way (never below 58%
+       of the card before the cards themselves start shrinking,
+       and never below the 42% tappable-strip floor). The matching
+       CSS changes (smaller tier clamps, selected lift −24→−16px,
+       and 20–22px of top padding in the hand zone) keep the fan's
+       whole bounding box — rotation and selected lift included —
+       below the felt at all times. The v77 tap-strip router reads
+       layout positions, so it follows the new spread unchanged. */
     function fitHandFan(){
       var handEl = $("myHand");
       if (!handEl) return;
@@ -12751,30 +12903,139 @@
       if (avail < 120) return;                    // hidden / not laid out yet
       var vh = window.innerHeight || 844;
       /* v86 (KH-07): in the compact landscape tier the hand cap is
-         the tier's own 48px — the vh-only cap below (82px on short
-         screens) overrode the tier's CSS clamp with an inline --cw
-         and the 116px-tall fan starved the felt until floor cards
-         spilled over the hand. The 58px minimum strip width is
-         likewise a portrait rule; the tier's floor is 40px. Outside
-         this media query both numbers are exactly as before. */
+         the tier's own 48px — the vh-only cap below overrode the
+         tier's CSS clamp with an inline --cw and the 116px-tall fan
+         starved the felt until floor cards spilled over the hand.
+         The minimum card width is likewise a portrait rule; the
+         tier's floor is 40px. v97 lowered the portrait caps (above)
+         but left this tier's 48px cap and 40px floor exactly as
+         v86 shipped them, so the landscape invariant is unchanged. */
       var landShort = !!(window.matchMedia && window.matchMedia("(orientation: landscape) and (max-height: 500px)").matches);
-      var maxCw = landShort ? 48 : (vh <= 640 ? 82 : (vh <= 740 ? 92 : 110));
-      var minCw = landShort ? 40 : 58;
+      var maxCw = landShort ? 48 : (vh <= 640 ? 68 : (vh <= 740 ? 76 : 86));
+      var minCw = landShort ? 40 : 60;
       var cw, frac;
-      if (n === 1){ cw = Math.min(maxCw, 96); frac = 0; }
+      if (n === 1){ cw = maxCw; frac = 0; }
       else {
-        // Aim: visible strip ≈ 78% of the card, total span = full row.
-        cw = Math.min(maxCw, avail / (1 + 0.78 * (n - 1)));
-        if (cw < minCw) cw = minCw;
-        var strip = (avail - cw) / (n - 1);
-        if (strip > cw) strip = cw;               // cards would gap — let them touch
-        if (strip < cw * 0.42) strip = cw * 0.42; // very full hand: keep a tappable strip
+        // v97: full cap width, visible strip ≈ 72% of the card; the
+        // fan stays a compact centred row instead of stretching
+        // across the whole row. The strip (then the card) only
+        // shrinks when the row genuinely cannot hold that span.
+        cw = maxCw;
+        var strip = cw * 0.72;
+        if (cw + strip * (n - 1) > avail){
+          strip = Math.max(cw * 0.58, (avail - cw) / (n - 1));
+          if (cw + strip * (n - 1) > avail){
+            cw = Math.max(minCw, avail / (1 + 0.58 * (n - 1)));
+            strip = Math.min(cw * 0.72, (avail - cw) / (n - 1));
+            if (strip < cw * 0.42) strip = cw * 0.42; // very full hand: keep a tappable strip
+          }
+        }
         frac = -((cw - strip) / cw);
       }
       handEl.style.setProperty("--hfan", frac.toFixed(3));
       for (var i = 0; i < n; i++) cards[i].style.setProperty("--cw", cw.toFixed(1) + "px");
     }
     window.addEventListener("resize", function(){ fitHandFan(); });
+
+    /* ================= v96: floor fit =================
+       Floor cards used to be sized ONLY by the viewport CSS tiers,
+       so a floor that wrapped to a second row could spill past the
+       felt's inner edge — on the ornate tables (t18–t25) the last
+       row landed ON the gold frame band, which those themes paint
+       inside the felt's padding area (an inset box-shadow ring plus
+       ::before strips). Now, in the same spirit as fitHandFan(),
+       every render measures the painted floor cards against the
+       space actually available inside the felt — its content box,
+       further inset wherever the theme's frame band (the widest
+       inset box-shadow spread on .felt) reaches past the padding —
+       and shrinks the cards' --cw step by step until the whole
+       wrapped block sits fully inside, trap chip showing or not.
+       Where the band reaches past the side padding, the floor
+       row's own wrap width is capped to the band-safe width too.
+       Headroom is left at the top for the picked/hover lift
+       (--flift, up to −10px) and the Komi tag, and at the bottom
+       for the burned-Komi tag hanging below its card. Positions
+       are read through offsetTop/offsetLeft, which ignore CSS
+       transforms, so neither the lift nor the deal-in animation
+       can skew the measurement. The step only ever SHRINKS from
+       the size the current CSS tier gives: each call first clears
+       any inline --cw a previous fit left behind, so a smaller
+       floor (or a larger viewport) returns the cards to their
+       full tier size, never beyond it. */
+    function fitFloorCards(settlePass){
+      var fc = $("floorCards");
+      if (!fc) return;
+      var felt = fc.closest ? fc.closest(".felt") : null;
+      if (!felt || felt.clientWidth < 60 || felt.clientHeight < 60) return; // hidden / not laid out yet
+      var cs = window.getComputedStyle(felt);
+      var padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0,
+          padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+      // The ornate tables paint their frame band with an inset
+      // box-shadow ring on .felt (spread ≈27–30px) plus ::before
+      // strips of the same depth; the widest inset spread in the
+      // computed shadow is the band's reach in from each edge of
+      // the padding box.
+      var band = 0, bm, bRe = /(-?[\d.]+)px\s+inset/g;
+      while ((bm = bRe.exec(cs.boxShadow || "")) !== null){
+        var sp = parseFloat(bm[1]);
+        if (sp > band) band = sp;
+      }
+      // Where the band reaches past the padding, the wrapped rows
+      // themselves are capped to the band-safe width (never wider
+      // than the stylesheet's own 560px cap), so a full row can
+      // never lean on the side bands no matter the card size.
+      var safeW = felt.clientWidth - Math.max(padL, band) - Math.max(padR, band);
+      if ((band > padL || band > padR) && safeW > 0 && safeW < 560) fc.style.maxWidth = safeW + "px";
+      else fc.style.removeProperty("max-width");
+      var cards = fc.querySelectorAll(".card");
+      var n = cards.length, i;
+      if (n){
+        for (i = 0; i < n; i++) cards[i].style.removeProperty("--cw");
+        var limT = Math.max(padT, band) + 10;   // + headroom for the −10px lift / Komi tag above the top row
+        var limL = Math.max(padL, band);
+        var burnExtra = fc.querySelector(".card.burned") ? 10 : 0; // burn tag hangs ~9px below its card
+        // The limits are re-read on every check: the felt's height
+        // is partly content-driven, so it can settle (or hand room
+        // back) as the cards shrink and as the rest of the render
+        // lands — a limit frozen at entry would go stale mid-loop.
+        function fits(){
+          var limB = felt.clientHeight - Math.max(padB, band) - burnExtra;
+          var limR = felt.clientWidth - Math.max(padR, band);
+          for (var j = 0; j < n; j++){
+            var c = cards[j], x = 0, y = 0, node = c;
+            while (node && node !== felt){ x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
+            if (!node) return true;            // detached mid-render: nothing to fit
+            if (y < limT - 1 || y + c.offsetHeight > limB + 1 ||
+                x < limL - 1 || x + c.offsetWidth > limR + 1) return false;
+          }
+          return true;
+        }
+        if (!fits()){
+          var MIN_CW = 30;
+          var cw = cards[0].offsetWidth;
+          while (cw > MIN_CW){
+            var next = Math.max(MIN_CW, Math.floor(cw * 0.9));
+            if (next >= cw) next = cw - 1;
+            cw = next;
+            for (i = 0; i < n; i++) cards[i].style.setProperty("--cw", cw + "px");
+            if (fits()) break;
+          }
+        }
+      }
+      // The floor is painted mid-render: the hand, the banner and
+      // the action bar land after it and can hand height back to
+      // (or take it from) the felt, so once the frame settles the
+      // fit is checked once more against the final layout.
+      if (!settlePass && !fitFloorCards._queued){
+        fitFloorCards._queued = true;
+        requestAnimationFrame(function(){
+          fitFloorCards._queued = false;
+          fitFloorCards(true);
+        });
+      }
+    }
+    window.addEventListener("resize", function(){ fitFloorCards(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ fitFloorCards(); });
 
     /* ================= v77: hand tap targets =================
        The fan's VISUALS are unchanged — cards still overlap and lean
@@ -17684,7 +17945,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 95;
+    var APP_VERSION = 99;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the

@@ -1,1 +1,8 @@
-{"apkBytes":714040,"apkSha256":"7a9f6555de508ce9c2841b9dfc3d91e63a830c728ea5a1409428511246968d54","apkUrl":"https://khasrana.com/khasrana.apk","apk_url":"https://khasrana.com/khasrana.apk","notes":"الري ماتش بقى بموافقة الكل: لما حد يطلب ماتش جديد، باقي اللاعبين لازم يوافقوا الأول قبل ما يبدأ.","version":95}
+{
+  "version": 99,
+  "apk_url": "https://khasrana.com/khasrana.apk",
+  "apkUrl": "https://khasrana.com/khasrana.apk",
+  "apkBytes": 718136,
+  "apkSha256": "e4c71b8fd84f7588627a3729c7e0da3633ee2c748405353ef6a221f71f46a835",
+  "notes": "نظام تفنيط ورق جديد: التوزيع بقى عادل ومظبوط — مفيش إيد هتاخد ٣ ولاد ولا ورق متكتّل"
+}
