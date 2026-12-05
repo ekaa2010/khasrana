@@ -34,7 +34,7 @@ test("tournament tree has symmetric complete feeder rounds", () => {
   assert.throws(()=>geom(7));
 });
 test("approved embedded illustrations and button wiring exist", () => {
-  for(const name of ["ENTRY","RESET","SPLASH_BRAND","SPLASH_TABLE","STORE","CAFE","TROPHY"]){
+  for(const name of ["HOME_WORDMARK","ENTRY","RESET","SPLASH_BRAND","SPLASH_TABLE","STORE","CAFE","TROPHY"]){
     const match=html.match(new RegExp('var ASSET_'+name+'_IMG = "data:image/webp;base64,([^"]+)"'));
     assert.ok(match,name+" missing");
     const data=Buffer.from(match[1],"base64");
