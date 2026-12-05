@@ -4698,6 +4698,451 @@
       .upd-done-list li::marker{ color:var(--gold-2); }
       .upd-screen .btn{ margin-top:22px; min-width:170px; }
 
+      /* =====================================================================
+         KHASRANA DS — Modern Egyptian Luxury (v119)
+         ---------------------------------------------------------------------
+         This section is the game's unified design system: the single
+         source of truth for the new official identity, «KHASRANA —
+         Modern Egyptian Luxury», adopted by the owner in v119. The five
+         identity tokens (exact):
+
+           background   #1B110D   deep café brown-black
+           surfaces     #52321F   warm café brown
+           copper       #C66A2A   the primary buttons
+           online teal  #075B50   the online action
+           gold         #E9B954   trim, titles, featured accents
+
+         The DS is bound to the new app theme a21 «المقهى». Future
+         screens MUST be built from the .ds-* component classes below
+         (buttons, featured card, surface tiles, rows, icon buttons,
+         profile bar, bottom nav, header, inputs, segmented controls,
+         chips) instead of one-off styles, so every screen — current or
+         yet to come — lands at the same level of quality. Every rule
+         here is scoped to html[data-app="a21"], so the other complete
+         designs (a13–a20) and the emerald default (a1) keep their own
+         skins completely untouched. The HOME composition at the end of
+         this section is the flagship application of the system.
+         ===================================================================== */
+
+      /* ---------- (a) a21 «المقهى» — the identity variables ---------- */
+      html[data-app="a21"]{
+        --ds-bg:#1B110D; --ds-bg-deep:#120B08; --ds-surface:#52321F; --ds-surface-hi:#6B4226; --ds-surface-lo:#3A2317;
+        --ds-copper:#C66A2A; --ds-copper-hi:#E0863C; --ds-copper-lo:#9E5220;
+        --ds-teal:#075B50; --ds-teal-hi:#0B7A6A; --ds-teal-lo:#04332C;
+        --ds-gold:#E9B954; --ds-gold-2:#F5D67B; --ds-gold-3:#FBEBC0; --ds-gold-dim:#A87F35; --ds-cream:#F3E7CF;
+        --ds-pattern:repeating-linear-gradient(45deg, rgba(233,185,84,.05) 0 2px, transparent 2px 22px), repeating-linear-gradient(-45deg, rgba(233,185,84,.05) 0 2px, transparent 2px 22px);
+        --gold:var(--ds-gold); --gold-2:var(--ds-gold-2); --gold-3:var(--ds-gold-3); --gold-dim:var(--ds-gold-dim);
+        --panel-line:rgba(233,185,84,.45);
+        --pri-a:#F0A35E; --pri-b:var(--ds-copper); --pri-c:var(--ds-copper-lo);
+        --ui-deep-hi:var(--ds-surface-hi); --ui-deep-a:var(--ds-surface); --ui-deep-b:var(--ds-surface-lo);
+        --bg-tint:rgba(27,17,13,.55);
+        --btn-radius:16px; --panel-radius:20px; --panel-border-w:1.5px; --choice-radius:12px; --ui-border-style:solid; --card-radius-k:.10;
+        --ui-pattern:var(--ds-pattern);
+      }
+
+      /* ---------- (b) Café surfaces — the same surfaces the a1 block
+         styles, in café values ---------- */
+      html[data-app="a21"] body{
+        background:
+          var(--ds-pattern),
+          radial-gradient(60rem 30rem at 50% -6%, rgba(198,106,42,.20) 0%, transparent 55%),
+          radial-gradient(80rem 50rem at 50% 115%, rgba(233,185,84,.08) 0%, transparent 60%),
+          linear-gradient(180deg, #241209, #1B110D 55%, #120B08);
+      }
+      html[data-app="a21"] .page,
+      html[data-app="a21"] .start-view{
+        background:
+          var(--ds-pattern),
+          radial-gradient(60rem 30rem at 50% -6%, rgba(198,106,42,.20) 0%, transparent 55%),
+          radial-gradient(80rem 50rem at 50% 115%, rgba(233,185,84,.08) 0%, transparent 60%),
+          linear-gradient(180deg, #241209, #1B110D 55%, #120B08);
+      }
+      html[data-app="a21"] .start-sheet{
+        background:
+          radial-gradient(120% 52% at 50% -8%, rgba(198,106,42,.30), rgba(198,106,42,0) 60%),
+          var(--ds-pattern),
+          radial-gradient(90% 38% at 50% 112%, rgba(233,185,84,.16), rgba(233,185,84,0) 62%),
+          linear-gradient(180deg, #2A160B, #1B110D 55%, #120B08);
+      }
+      html[data-app="a21"] .splash, html[data-app="a21"] .upd-screen{
+        background:
+          radial-gradient(90% 60% at 50% 0%, rgba(198,106,42,.30), rgba(198,106,42,0) 60%),
+          var(--ds-pattern),
+          linear-gradient(180deg, #241209, #120B08);
+      }
+      /* App bars: deep café glass with a polished-gold hairline */
+      html[data-app="a21"] .page-bar, html[data-app="a21"] .setup-head{
+        background:linear-gradient(180deg, rgba(198,106,42,.16), rgba(0,0,0,.28)), rgba(24,13,7,.97);
+        border-bottom:1px solid rgba(233,185,84,.55);
+        box-shadow:0 6px 18px rgba(0,0,0,.45);
+      }
+      html[data-app="a21"] .page-title{ color:var(--gold-2); }
+      /* The «رجوع» pill in the café identity: glossy copper, gold trim */
+      html[data-app="a21"] .back-btn{
+        background:linear-gradient(180deg, var(--ds-copper-hi), var(--ds-copper) 60%, var(--ds-copper-lo));
+        border-color:var(--gold-2); color:#FFF6E3;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(233,185,84,.25), 0 4px 12px rgba(0,0,0,.5);
+        text-shadow:0 1px 2px rgba(0,0,0,.45);
+      }
+      /* Buttons: warm café glass with gold borders; primaries in copper */
+      html[data-app="a21"] .btn{
+        background:linear-gradient(180deg, rgba(198,106,42,.30), rgba(82,50,31,.34));
+        border-color:rgba(233,185,84,.6); color:var(--gold-3);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 4px 12px rgba(0,0,0,.35);
+      }
+      html[data-app="a21"] .btn:hover{ background:linear-gradient(180deg, rgba(198,106,42,.44), rgba(82,50,31,.45)); }
+      html[data-app="a21"] .btn.primary{
+        background:linear-gradient(180deg, var(--pri-a), var(--pri-b) 58%, var(--pri-c));
+        color:#FFF6E3; border-color:var(--gold-2);
+        box-shadow:0 6px 20px rgba(198,106,42,.35), inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(0,0,0,.22);
+      }
+      html[data-app="a21"] .menu-btn{
+        background:linear-gradient(180deg, var(--ds-copper-hi), var(--ds-copper) 65%, var(--ds-copper-lo));
+        border:1.5px solid rgba(233,185,84,.7); color:#FFF6E3;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 4px 14px rgba(0,0,0,.55);
+      }
+      /* Panels & dialogs: warm café glass, gold trim, an inner gold
+         hairline ring and a soft copper glow underneath */
+      html[data-app="a21"] .modal{
+        background:
+          var(--ds-pattern),
+          linear-gradient(170deg, rgba(198,106,42,.16), rgba(255,255,255,.02) 42%, rgba(0,0,0,.30)),
+          linear-gradient(180deg, #54341d, #241209);
+        border-color:var(--gold-2);
+        box-shadow:inset 0 0 0 1px rgba(233,185,84,.35), inset 0 1px 0 rgba(255,255,255,.14), 0 24px 60px rgba(0,0,0,.7), 0 0 34px rgba(198,106,42,.16);
+      }
+      html[data-app="a21"] .chat-panel{
+        background:
+          var(--ds-pattern),
+          linear-gradient(180deg, #54341d, #241209);
+        border-color:var(--gold-2);
+      }
+      html[data-app="a21"] .chat-msg{ background:rgba(198,106,42,.14); border-color:rgba(233,185,84,.30); }
+      html[data-app="a21"] .start-overlay.home-mode{ background:var(--ds-bg); }
+
+      /* ---------- (c) DS components — build future screens from these,
+         never from one-off styles ---------- */
+      /* Primary action: copper */
+      html[data-app="a21"] .ds-btn-copper{
+        min-height:58px; border-radius:18px; cursor:pointer; font-family:inherit;
+        background:linear-gradient(180deg, var(--ds-copper-hi), var(--ds-copper) 55%, var(--ds-copper-lo));
+        border:1px solid rgba(245,214,123,.55); color:#FFF6E3; font-weight:900;
+        box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -8px 16px rgba(0,0,0,.22);
+        text-shadow:0 1px 3px rgba(0,0,0,.35);
+      }
+      html[data-app="a21"] .ds-btn-copper:active{ transform:scale(.98); }
+      /* The online action: teal, same shape */
+      html[data-app="a21"] .ds-btn-teal{
+        min-height:58px; border-radius:18px; cursor:pointer; font-family:inherit;
+        background:linear-gradient(180deg, var(--ds-teal-hi), var(--ds-teal) 55%, var(--ds-teal-lo));
+        border:1px solid rgba(94,196,178,.5); color:#FFF6E3; font-weight:900;
+        box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -8px 16px rgba(0,0,0,.22);
+        text-shadow:0 1px 3px rgba(0,0,0,.35);
+      }
+      html[data-app="a21"] .ds-btn-teal:active{ transform:scale(.98); }
+      /* Featured card: deep green under a glowing gold frame */
+      html[data-app="a21"] .ds-card-gold{
+        display:flex; align-items:center; gap:14px; width:100%; padding:12px 18px; border-radius:18px;
+        background:radial-gradient(120% 160% at 85% 50%, rgba(233,185,84,.22), rgba(233,185,84,0) 55%), linear-gradient(160deg, #0C4633, #06231A);
+        border:1.5px solid var(--ds-gold);
+        box-shadow:0 0 22px rgba(233,185,84,.28), 0 12px 26px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18);
+        color:var(--gold-3); text-align:start; cursor:pointer; font-family:inherit;
+      }
+      html[data-app="a21"] .ds-card-gold-ico{ display:flex; flex:0 0 auto; color:var(--ds-gold); }
+      html[data-app="a21"] .ds-card-gold-ico svg{ width:54px; height:54px; filter:drop-shadow(0 0 10px rgba(233,185,84,.55)); }
+      html[data-app="a21"] .ds-card-gold-title{ font-size:22px; font-weight:900; color:var(--gold-3); display:block; }
+      html[data-app="a21"] .ds-card-gold-sub{ font-size:13px; font-weight:700; color:#D8C49A; display:block; margin-top:2px; }
+      /* Surface tile */
+      html[data-app="a21"] .ds-card{
+        background:linear-gradient(180deg, var(--ds-surface-hi), var(--ds-surface-lo));
+        border:1px solid rgba(233,185,84,.4); border-radius:16px; color:var(--gold-3);
+        box-shadow:0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.10);
+      }
+      /* List row */
+      html[data-app="a21"] .ds-row{
+        background:linear-gradient(180deg, rgba(107,66,38,.55), rgba(58,35,23,.55));
+        border:1px solid rgba(233,185,84,.38); border-radius:14px; color:var(--ds-cream);
+      }
+      /* Round icon button */
+      html[data-app="a21"] .ds-icon-btn{
+        width:40px; height:40px; border-radius:50%;
+        background:radial-gradient(circle at 32% 26%, var(--ds-surface-hi), #2A170D 78%);
+        border:1.5px solid rgba(233,185,84,.6); color:var(--gold-2);
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:0 4px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
+      }
+      /* Profile bar */
+      html[data-app="a21"] .ds-profile{
+        background:linear-gradient(180deg, var(--ds-surface-hi), var(--ds-surface-lo));
+        border:1.5px solid rgba(233,185,84,.65); border-radius:999px;
+        box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+      }
+      /* Bottom navigation bar */
+      html[data-app="a21"] .ds-nav{
+        background:linear-gradient(180deg, rgba(27,17,13,.88), #120B08);
+        border-top:1px solid rgba(233,185,84,.5);
+        box-shadow:0 -6px 18px rgba(0,0,0,.4);
+      }
+      /* Page header — the .page-bar paint, for future screens */
+      html[data-app="a21"] .ds-header{
+        background:linear-gradient(180deg, rgba(198,106,42,.16), rgba(0,0,0,.28)), rgba(24,13,7,.97);
+        border-bottom:1px solid rgba(233,185,84,.55);
+        box-shadow:0 6px 18px rgba(0,0,0,.45);
+      }
+      /* Text input */
+      html[data-app="a21"] .ds-input{
+        background:rgba(0,0,0,.35); border:1.5px solid rgba(233,185,84,.45); border-radius:12px;
+        color:var(--ds-cream); padding:10px 14px; font-family:inherit;
+      }
+      /* Segmented control: the pick fills with copper */
+      html[data-app="a21"] .ds-segmented{
+        display:flex; gap:0; padding:4px; border:1.5px solid rgba(233,185,84,.45);
+        border-radius:999px; background:rgba(0,0,0,.4);
+      }
+      html[data-app="a21"] .ds-segmented button{
+        flex:1; background:transparent; border:none; border-radius:999px; cursor:pointer;
+        color:var(--ds-cream); font-family:inherit; font-weight:800; padding:8px 10px;
+      }
+      html[data-app="a21"] .ds-segmented button.selected{
+        background:linear-gradient(180deg, var(--ds-copper-hi), var(--ds-copper) 55%, var(--ds-copper-lo));
+        color:#FFF6E3;
+      }
+      /* Small gold chip */
+      html[data-app="a21"] .ds-chip{
+        display:inline-flex; align-items:center; gap:5px;
+        background:linear-gradient(180deg, var(--gold-2), var(--gold)); color:#3A2317;
+        font-weight:900; font-size:11.5px; padding:2px 10px; border-radius:999px;
+        box-shadow:0 2px 6px rgba(0,0,0,.4);
+      }
+
+      /* ---------- (d) HOME — the flagship application of the DS ----------
+         The wordmark, the café hero, the DS play icons, the Arabic nav
+         labels and the tournaments card exist in the markup for every
+         theme but render ONLY under a21; every other design keeps the
+         home screen it already has. */
+      .ds-wordmark, .ds-hero{ display:none; }
+      .home-tourney{ display:none; }
+      .home-play .ico-ds{ display:none; }
+      .home-nav-item .nav-ar{ display:none; }
+
+      html[data-app="a21"] .home-wrap{
+        background:
+          radial-gradient(120% 34% at 50% 0%, rgba(233,185,84,.10), rgba(233,185,84,0) 60%),
+          var(--ds-pattern);
+      }
+      /* Top bar: DS icon buttons around the DS profile pill */
+      html[data-app="a21"] .home-top .home-icon-btn{
+        width:40px; height:40px; border-radius:50%;
+        background:radial-gradient(circle at 32% 26%, var(--ds-surface-hi), #2A170D 78%);
+        border:1.5px solid rgba(233,185,84,.6); color:var(--gold-2);
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:0 4px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
+      }
+      html[data-app="a21"] .home-profile{
+        background:linear-gradient(180deg, var(--ds-surface-hi), var(--ds-surface-lo));
+        border:1.5px solid rgba(233,185,84,.65); border-radius:999px;
+        box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+        padding:6px 10px;
+      }
+      html[data-app="a21"] .home-top .home-av{ width:48px; height:48px; border:2px solid var(--ds-gold); }
+      html[data-app="a21"] .home-pname{ color:#FFF6E3; }
+      html[data-app="a21"] .home-pinfo{ position:relative; }
+      /* The award title rides as a gold chip at the pill's top corner */
+      html[data-app="a21"] .home-ptitle{
+        display:inline-flex; align-items:center; gap:5px;
+        background:linear-gradient(180deg, var(--gold-2), var(--gold)); color:#3A2317;
+        font-weight:900; font-size:11.5px; padding:2px 10px; border-radius:999px;
+        box-shadow:0 2px 6px rgba(0,0,0,.4);
+        position:absolute; top:0; inset-inline-end:2px; margin:0; max-width:46%;
+      }
+      html[data-app="a21"] .home-ptitle[hidden]{ display:none; }
+      html[data-app="a21"] .home-plus{ display:none; }
+      /* The level reads as text («المستوى N») with the progress bar on
+         its own full-width row beneath */
+      html[data-app="a21"] .home-level-badge{
+        background:none; box-shadow:none; color:var(--gold-2); min-width:0; height:auto;
+        padding:0; font-size:12.5px; border-radius:0;
+      }
+      html[data-app="a21"] .home-level-badge::before{ content:"المستوى "; font-weight:800; color:#D8C49A; }
+      html[data-app="a21"] .home-level-row{ flex-wrap:wrap; row-gap:5px; }
+      html[data-app="a21"] .home-progress{
+        order:5; flex:1 1 100%; max-width:none; height:15px;
+        background:rgba(0,0,0,.5); border-color:rgba(233,185,84,.35);
+      }
+      html[data-app="a21"] .home-progress-fill{ background:linear-gradient(90deg, var(--ds-copper-lo), var(--ds-copper-hi)); }
+
+      /* The wordmark: spade, «خسرانة» in Amiri, a gold flourish */
+      html[data-app="a21"] .ds-wordmark{ display:block; text-align:center; margin-top:8px; }
+      html[data-app="a21"] .ds-wordmark .wm-spade{ display:block; color:var(--ds-gold); font-size:19px; line-height:1; text-shadow:0 0 12px rgba(233,185,84,.6); }
+      html[data-app="a21"] .ds-wordmark .wm-name{ display:block; font-family:"Amiri", serif; font-weight:700; font-size:41px; line-height:1.3; color:var(--gold-3); text-shadow:0 3px 14px rgba(0,0,0,.6), 0 0 26px rgba(233,185,84,.25); }
+      html[data-app="a21"] .ds-wordmark .wm-flourish{ display:flex; align-items:center; justify-content:center; gap:8px; margin-top:1px; }
+      html[data-app="a21"] .ds-wordmark .wm-flourish i{ display:block; width:64px; height:2px; background:linear-gradient(90deg, transparent, var(--ds-gold)); }
+      html[data-app="a21"] .ds-wordmark .wm-flourish i:last-child{ background:linear-gradient(90deg, var(--ds-gold), transparent); }
+      html[data-app="a21"] .ds-wordmark .wm-flourish b{ width:8px; height:8px; background:var(--ds-gold); transform:rotate(45deg); display:block; }
+      /* The old fan retires under a21 — the hero carries its own */
+      html[data-app="a21"] .home-fan{ display:none; }
+
+      /* The café hero: a woven chair behind a green café table — the
+         card fan, the deck and a tea glass on the felt, a lantern and
+         a woven throw beside the chair. Pure CSS + hand-drawn SVG. */
+      html[data-app="a21"] .ds-hero{ display:block; position:relative; height:178px; margin-top:4px; flex:0 0 auto; }
+      html[data-app="a21"] .ds-hero-chair{
+        position:absolute; left:50%; top:0; transform:translateX(-50%); width:204px; height:128px;
+        border-radius:100px 100px 16px 16px; border:9px solid #4A2C17; border-bottom:none;
+        background:repeating-linear-gradient(45deg, rgba(233,185,84,.13) 0 2px, transparent 2px 16px), repeating-linear-gradient(-45deg, rgba(198,106,42,.16) 0 2px, transparent 2px 16px), linear-gradient(180deg, #5A3A1E, #3A2317);
+        box-shadow:inset 0 0 24px rgba(0,0,0,.45);
+      }
+      html[data-app="a21"] .ds-hero-chair::before, html[data-app="a21"] .ds-hero-chair::after{
+        content:""; position:absolute; top:-13px; width:15px; height:15px; border-radius:50%;
+        background:radial-gradient(circle at 34% 30%, #8A5A2E, #4A2C17); box-shadow:0 2px 5px rgba(0,0,0,.5);
+      }
+      html[data-app="a21"] .ds-hero-chair::before{ inset-inline-start:-9px; }
+      html[data-app="a21"] .ds-hero-chair::after{ inset-inline-end:-9px; }
+      html[data-app="a21"] .ds-hero-throw{
+        position:absolute; top:16px; inset-inline-start:calc(50% - 128px); width:40px; height:74px;
+        border-radius:7px; transform:rotate(7deg);
+        background:repeating-linear-gradient(0deg, #7A2E22 0 9px, #C66A2A 9px 13px, #2E6E5E 13px 22px, #E9B954 22px 25px);
+        box-shadow:0 4px 10px rgba(0,0,0,.45); opacity:.95;
+      }
+      html[data-app="a21"] .ds-hero-lantern{ position:absolute; top:30px; inset-inline-end:0; width:46px; filter:drop-shadow(0 0 14px rgba(240,163,94,.45)); }
+      html[data-app="a21"] .ds-hero-table{
+        position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:min(348px, 94%); height:126px;
+        border-radius:50%;
+        background:radial-gradient(ellipse 62% 58% at 50% 42%, #116149, #0A4633 58%, #052A1F);
+        box-shadow:0 0 0 9px #5A3A1E, 0 0 0 11px #2E1C0E, 0 20px 32px rgba(0,0,0,.55), inset 0 0 42px rgba(0,0,0,.5);
+      }
+      html[data-app="a21"] .ds-hero-tea{ position:absolute; inset-inline-start:26px; bottom:30px; width:42px; filter:drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+      html[data-app="a21"] .ds-hero-deck{
+        --cw:57px; position:absolute; inset-inline-end:34px; bottom:26px; transform:rotate(-9deg);
+        box-shadow:-3px 3px 0 #0A3527, -6px 6px 0 #07271C, 0 12px 18px rgba(0,0,0,.5);
+      }
+      html[data-app="a21"] .ds-hero .fan-card{ --cw:63px; position:absolute; bottom:30px; left:50%; animation:none; }
+      html[data-app="a21"] .ds-hero .ds-fan-l{ transform:translateX(-118%) rotate(-14deg); transform-origin:50% 100%; z-index:1; }
+      html[data-app="a21"] .ds-hero .ds-fan-c{ transform:translateX(-50%); z-index:2; }
+      html[data-app="a21"] .ds-hero .ds-fan-r{ transform:translateX(18%) rotate(14deg); transform-origin:50% 100%; z-index:1; }
+      @media (min-height:880px){
+        html[data-app="a21"] .ds-hero{ height:202px; }
+        html[data-app="a21"] .ds-hero-table{ height:140px; }
+      }
+      /* The two play actions become wide stacked DS bars: icon, a hair
+         divider, then the centred label */
+      html[data-app="a21"] .home-play-zone{ flex:none; min-height:0; }
+      html[data-app="a21"] .home-play-cards{ flex-direction:column; flex:none; margin-top:10px; gap:9px; }
+      html[data-app="a21"] .home-play{
+        flex-direction:row; justify-content:flex-start; min-height:58px; padding:8px 16px;
+        gap:12px; font-size:19px; border-radius:18px; position:relative;
+      }
+      html[data-app="a21"] .home-play span{ flex:1; text-align:center; }
+      html[data-app="a21"] .home-play::after{
+        content:""; position:absolute; top:20%; bottom:20%; inset-inline-start:60px; width:1px;
+        background:rgba(255,246,227,.35);
+      }
+      html[data-app="a21"] .home-play svg{ width:29px; height:29px; }
+      html[data-app="a21"] .home-play.cpu{
+        background:linear-gradient(180deg, var(--ds-copper-hi), var(--ds-copper) 55%, var(--ds-copper-lo));
+        border:1px solid rgba(245,214,123,.55); color:#FFF6E3;
+        box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -8px 16px rgba(0,0,0,.22);
+        text-shadow:0 1px 3px rgba(0,0,0,.35);
+      }
+      html[data-app="a21"] .home-play.cpu svg{ color:var(--gold-2); }
+      html[data-app="a21"] .home-play.online{
+        background:linear-gradient(180deg, var(--ds-teal-hi), var(--ds-teal) 55%, var(--ds-teal-lo));
+        border:1px solid rgba(94,196,178,.5); color:#FFF6E3;
+        box-shadow:0 10px 22px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -8px 16px rgba(0,0,0,.22);
+        text-shadow:0 1px 3px rgba(0,0,0,.35);
+      }
+      html[data-app="a21"] .home-play.online svg{ color:var(--gold-2); }
+      html[data-app="a21"] .home-play .ico-ds{ display:block; }
+      html[data-app="a21"] .home-play .ico-legacy{ display:none; }
+
+      /* The featured tournaments card (the .ds-card-gold paint) */
+      html[data-app="a21"] .home-tourney{
+        display:flex; align-items:center; gap:14px; width:100%; padding:12px 18px; border-radius:18px;
+        background:radial-gradient(120% 160% at 85% 50%, rgba(233,185,84,.22), rgba(233,185,84,0) 55%), linear-gradient(160deg, #0C4633, #06231A);
+        border:1.5px solid var(--ds-gold);
+        box-shadow:0 0 22px rgba(233,185,84,.28), 0 12px 26px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18);
+        color:var(--gold-3); text-align:start; cursor:pointer; font-family:inherit;
+        margin-top:11px; flex:0 0 auto;
+      }
+
+      /* The three shortcuts become DS surface tiles in a row */
+      html[data-app="a21"] .home-circles{ margin-top:11px; gap:10px; justify-content:space-between; }
+      html[data-app="a21"] .home-circle-btn{
+        background:linear-gradient(180deg, var(--ds-surface-hi), var(--ds-surface-lo));
+        border:1px solid rgba(233,185,84,.4); border-radius:16px; color:var(--gold-3);
+        box-shadow:0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.10);
+        flex:1; padding:11px 2px 9px; gap:6px; font-size:14px;
+      }
+      html[data-app="a21"] .home-circle-ico{ width:auto; height:auto; background:none; border:none; box-shadow:none; color:var(--ds-gold); }
+      html[data-app="a21"] .home-circle-ico svg{ width:29px; height:29px; }
+      html[data-app="a21"] .home-circle-btn .home-badge{ top:-6px; inset-inline-end:6px; }
+
+      /* The list rows become DS rows with a gold chevron */
+      html[data-app="a21"] .home-rows{ margin-top:11px; gap:8px; }
+      html[data-app="a21"] .home-rows .home-sub-btn{
+        background:linear-gradient(180deg, rgba(107,66,38,.55), rgba(58,35,23,.55));
+        border:1px solid rgba(233,185,84,.38); border-radius:14px; color:var(--ds-cream);
+        min-height:46px; font-size:15px;
+      }
+      html[data-app="a21"] .home-rows .home-sub-btn::after{
+        content:"‹"; margin-inline-start:auto; font-size:23px; font-weight:900; color:var(--ds-gold); line-height:1;
+      }
+
+      /* Bottom nav: DS bar, Arabic labels, a glowing active underline */
+      html[data-app="a21"] .home-nav{
+        background:linear-gradient(180deg, rgba(27,17,13,.88), #120B08);
+        border-top:1px solid rgba(233,185,84,.5);
+        box-shadow:0 -6px 18px rgba(0,0,0,.4);
+      }
+      html[data-app="a21"] .home-nav-item{ color:#B9A888; }
+      html[data-app="a21"] .home-nav-item.active{ color:var(--gold-2); }
+      html[data-app="a21"] .home-nav-item.active::after{
+        content:""; position:absolute; bottom:1px; left:50%; transform:translateX(-50%);
+        width:46px; height:3px; border-radius:99px;
+        background:linear-gradient(90deg, var(--ds-copper-hi), var(--ds-gold));
+        box-shadow:0 0 10px rgba(233,185,84,.7);
+      }
+      html[data-app="a21"] .home-nav-item .nav-en{ display:none; }
+      html[data-app="a21"] .home-nav-item .nav-ar{ display:block; }
+
+      /* ---------- (e) Tournaments placeholder dialog ---------- */
+      html[data-app="a21"] .ds-tourney-modal{ text-align:center; }
+      html[data-app="a21"] .ds-tourney-ico{ display:flex; justify-content:center; }
+      html[data-app="a21"] .ds-tourney-ico svg{ width:76px; height:76px; color:var(--gold); filter:drop-shadow(0 0 16px rgba(233,185,84,.5)); }
+      html[data-app="a21"] .ds-tourney-sizes{ display:flex; gap:8px; justify-content:center; margin:12px 0 4px; }
+      html[data-app="a21"] .ds-tourney-sizes .ds-chip{ font-size:13px; padding:5px 14px; }
+
+      /* Short screens: the flagship column compacts — smaller hero and
+         wordmark, tighter gaps — so the bottom nav always stays on
+         screen; the design's proportions hold, only the air goes.
+         (Kept LAST in the DS section so these rules win the cascade
+         over the (d) rules above at equal specificity.) */
+      @media (max-height:879px){
+        html[data-app="a21"] .ds-wordmark{ margin-top:2px; }
+        html[data-app="a21"] .ds-wordmark .wm-name{ font-size:35px; }
+        html[data-app="a21"] .ds-hero{ height:144px; margin-top:2px; }
+        html[data-app="a21"] .ds-hero-table{ height:110px; }
+        html[data-app="a21"] .ds-hero .fan-card{ --cw:56px; bottom:24px; }
+        html[data-app="a21"] .ds-hero-deck{ --cw:50px; bottom:20px; }
+        html[data-app="a21"] .ds-hero-tea{ bottom:24px; }
+        html[data-app="a21"] .home-play-cards{ margin-top:8px; }
+        html[data-app="a21"] .home-tourney{ margin-top:8px; }
+        html[data-app="a21"] .home-circles{ margin-top:8px; }
+        html[data-app="a21"] .home-circle-btn{ padding:9px 2px 8px; }
+        html[data-app="a21"] .home-rows{ margin-top:8px; }
+      }
+      @media (max-height:720px){
+        html[data-app="a21"] .ds-wordmark .wm-name{ font-size:30px; }
+        html[data-app="a21"] .ds-wordmark .wm-spade{ font-size:16px; }
+        html[data-app="a21"] .ds-hero{ height:118px; }
+        html[data-app="a21"] .ds-hero-chair{ width:180px; height:104px; }
+        html[data-app="a21"] .ds-hero-table{ height:94px; }
+        html[data-app="a21"] .ds-hero .fan-card{ --cw:48px; bottom:18px; }
+        html[data-app="a21"] .ds-hero-deck{ --cw:44px; bottom:15px; inset-inline-end:26px; }
+        html[data-app="a21"] .ds-hero-tea{ bottom:18px; width:36px; }
+        html[data-app="a21"] .ds-hero-lantern{ width:38px; top:22px; }
+      }
+
       /* ---------- New home screen (Jawaker-style, خسرانة emerald/gold) ----------
          The start overlay switches to .home-mode while the home screen is
          up. The sheet is a full-screen, always-dark, no-scroll page in
@@ -9069,12 +9514,13 @@
            removed ID never lingers in storage.
            v70: the standalone app styles (a2–a6) are retired too —
            «مظهر التطبيق» is gone, so the only surviving app picks are
-           the new default (a1) and the complete designs' skins
-           (a13–a20). Any older saved value falls back to a1 here,
+           the default and the complete designs' skins (a13–a20).
+           v119: the café identity (a21) joins the survivors as the new
+           default — any older saved value falls back to a21 here,
            before first paint, exactly like a pruned table pick. */
         if (!/^t(1|2|3|4|5|6|7|8|10|11|18|19|20|21|22|23|24|25)$/.test(_tt || "")) _tt = "t1";
         if (!/^c(1|2|3|4|5|6|11|18|19|20|21|22|23|24|25)$/.test(_ct || "")) _ct = "c1";
-        if (!/^a(1|13|14|15|16|17|18|19|20)$/.test(_at || "")) _at = "a1";
+        if (!/^a(1|13|14|15|16|17|18|19|20|21)$/.test(_at || "")) _at = "a21";
         try {
           if (localStorage.getItem("khasrana_table_theme") !== _tt) localStorage.setItem("khasrana_table_theme", _tt);
           if (localStorage.getItem("khasrana_card_theme") !== _ct) localStorage.setItem("khasrana_card_theme", _ct);
@@ -9301,7 +9747,7 @@
               <!-- v71 layout: slim top bar — profile pill one side, the
                    notification bells and the settings gear the other. -->
               <div class="home-top">
-                <button class="home-profile" id="homeProfileBtn" type="button" aria-label="حسابي">
+                <button class="home-profile ds-profile" id="homeProfileBtn" type="button" aria-label="حسابي">
                   <span class="avatar home-av" id="homeAvatar">؟</span>
                   <span class="home-pinfo">
                     <span class="home-pname" id="homeName">لاعب</span>
@@ -9314,16 +9760,36 @@
                   <span class="home-plus" aria-hidden="true">+</span>
                 </button>
                 <div class="home-notifs">
-                  <button class="home-icon-btn" id="homeNotifFriends" type="button" aria-label="طلبات الصداقة الواردة">
+                  <button class="home-icon-btn ds-icon-btn" id="homeNotifFriends" type="button" aria-label="طلبات الصداقة الواردة">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.2 19.2c.7-3.4 3-5.2 5.8-5.2s5.1 1.8 5.8 5.2"/><circle cx="17.2" cy="9.2" r="2.7"/><path d="M16 14.3c2.2.4 3.9 2 4.4 4.9"/></svg>
                     <span class="home-badge" id="homeReqBadge" hidden>0</span>
                   </button>
-                  <button class="home-icon-btn" id="homeNotifInvites" type="button" aria-label="دعوات الغرف الواردة">
+                  <button class="home-icon-btn ds-icon-btn" id="homeNotifInvites" type="button" aria-label="دعوات الغرف الواردة">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M4 7.5l8 6 8-6"/></svg>
                     <span class="home-badge" id="homeInvBadge" hidden>0</span>
                   </button>
                 </div>
-                <button class="home-icon-btn" id="homeGearBtn" type="button" aria-label="الإعدادات"><span class="gear-glyph" aria-hidden="true">⚙</span></button>
+                <button class="home-icon-btn ds-icon-btn" id="homeGearBtn" type="button" aria-label="الإعدادات"><span class="gear-glyph" aria-hidden="true">⚙</span></button>
+              </div>
+
+              <!-- v119 (a21 «المقهى» only): the DS wordmark and the café
+                   hero — a woven chair behind a green café table with
+                   the card fan, the deck and a tea glass on the felt, a
+                   glowing lantern and a woven throw beside the chair.
+                   Pure CSS + hand-drawn SVG; hidden under every other
+                   app theme by the DS base states. -->
+              <div class="ds-wordmark" aria-hidden="true"><span class="wm-spade">♠</span><span class="wm-name">خسرانة</span><span class="wm-flourish"><i></i><b></b><i></i></span></div>
+              <div class="ds-hero" aria-hidden="true">
+                <div class="ds-hero-chair"></div>
+                <div class="ds-hero-throw"></div>
+                <svg class="ds-hero-lantern" viewBox="0 0 48 64" aria-hidden="true"><defs><linearGradient id="dsLanternGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9B0"/><stop offset=".55" stop-color="#F5A83C"/><stop offset="1" stop-color="#C46A1B"/></linearGradient><linearGradient id="dsLanternMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5A2E"/><stop offset="1" stop-color="#4A2C17"/></linearGradient></defs><circle cx="24" cy="5" r="3.4" fill="none" stroke="url(#dsLanternMetal)" stroke-width="2.4"/><path d="M24 8.4V12" stroke="#4A2C17" stroke-width="2.4"/><path d="M13 19c1.6-4.6 5.6-7 11-7s9.4 2.4 11 7z" fill="url(#dsLanternMetal)"/><circle cx="24" cy="10.4" r="1.8" fill="#E9B954"/><rect x="11" y="19" width="26" height="3.4" rx="1.6" fill="url(#dsLanternMetal)"/><path d="M15.5 22.4h17l-2.6 21.1H18.1z" fill="url(#dsLanternGlass)" stroke="#4A2C17" stroke-width="1.6"/><path d="M20.2 22.4l1.5 21.1M27.8 22.4l-1.5 21.1M24 22.4v21.1" stroke="rgba(74,44,23,.5)" stroke-width="1.3" fill="none"/><ellipse cx="24" cy="33" rx="4.6" ry="7.6" fill="#FFF3C4" opacity=".7"/><rect x="14.5" y="43.5" width="19" height="3.6" rx="1.7" fill="url(#dsLanternMetal)"/><path d="M19 47.1h10l-1.7 4.6h-6.6z" fill="url(#dsLanternMetal)"/><circle cx="24" cy="54.2" r="1.9" fill="#E9B954"/></svg>
+                <div class="ds-hero-table">
+                  <span class="card back ds-hero-deck"><span class="back-frame"><span class="back-suits">♠ ♥ ♣ ♦</span><span class="back-logo">خسرانة</span><span class="back-div"></span><span class="back-en">KHASRANA</span></span></span>
+                  <span class="card face red fan-card ds-fan-l"><span class="corner tl"><b>J</b><i>♥</i></span><span class="face-art"><span class="face-letter">J</span><span class="face-suit">♥</span></span><span class="corner br"><b>J</b><i>♥</i></span></span>
+                  <span class="card face fan-card ds-fan-c"><span class="corner tl"><b>2</b><i>♣</i></span><span class="big-suit">♣</span><span class="corner br"><b>2</b><i>♣</i></span></span>
+                  <span class="card face red fan-card ds-fan-r"><span class="corner tl"><b>10</b><i>♦</i></span><span class="big-suit">♦</span><span class="corner br"><b>10</b><i>♦</i></span></span>
+                  <svg class="ds-hero-tea" viewBox="0 0 48 40" aria-hidden="true"><defs><linearGradient id="dsTeaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D97B2B"/><stop offset="1" stop-color="#7E2F0D"/></linearGradient><linearGradient id="dsTeaGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5D67B"/><stop offset="1" stop-color="#A87F35"/></linearGradient></defs><ellipse cx="24" cy="35.4" rx="17" ry="3.2" fill="url(#dsTeaGold)"/><ellipse cx="24" cy="34.6" rx="12.5" ry="2.2" fill="#6B4226"/><path d="M14 4.5h20c-.4 4.4-1.7 6.9-2.9 9.7-1 2.4-1.8 4.5-1.8 7 0 3.9-2.3 6.3-5.3 6.3s-5.3-2.4-5.3-6.3c0-2.5-.8-4.6-1.8-7C15.7 11.4 14.4 8.9 14 4.5z" fill="rgba(255,246,227,.14)" stroke="rgba(245,214,123,.75)" stroke-width="1.4"/><path d="M15.6 8h16.8c-.5 3.2-1.6 5.3-2.6 7.7-.9 2.2-1.6 4.1-1.6 6.3 0 3-1.8 4.9-4.2 4.9s-4.2-1.9-4.2-4.9c0-2.2-.7-4.1-1.6-6.3C17.2 13.3 16.1 11.2 15.6 8z" fill="url(#dsTeaFill)"/><path d="M17.5 9.5c.4 2.6 1.3 4.6 2.1 6.7" stroke="rgba(255,255,255,.35)" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+                </div>
               </div>
 
               <!-- v71 layout: two TALL play cards filling the middle,
@@ -9336,61 +9802,74 @@
                   <div class="card face red fan-card fan-r"><span class="corner tl"><b>10</b><i>♦</i></span><span class="big-suit">♦</span><span class="corner br"><b>10</b><i>♦</i></span></div>
                 </div>
                 <div class="home-play-cards">
-                  <button class="home-play cpu" id="playCpuBtn" type="button">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V9a5 5 0 0 1-10 0V3.5z"/><path d="M7 4.8H3.8a3.2 3.2 0 0 0 3.4 4.4M17 4.8h3.2a3.2 3.2 0 0 1-3.4 4.4"/><path d="M12 14v2.6"/><path d="M9.8 20.5l.8-3.9h2.8l.8 3.9z"/></svg>
+                  <button class="home-play cpu ds-btn-copper" id="playCpuBtn" type="button">
+                    <svg class="ico-legacy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V9a5 5 0 0 1-10 0V3.5z"/><path d="M7 4.8H3.8a3.2 3.2 0 0 0 3.4 4.4M17 4.8h3.2a3.2 3.2 0 0 1-3.4 4.4"/><path d="M12 14v2.6"/><path d="M9.8 20.5l.8-3.9h2.8l.8 3.9z"/></svg>
+                    <svg class="ico-ds" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.6V3.6"/><circle cx="12" cy="2.6" r="1" fill="currentColor" stroke="none"/><rect x="4.6" y="5.6" width="14.8" height="11.6" rx="3.6"/><path d="M2.9 10.4v2.8M21.1 10.4v2.8"/><circle cx="9.4" cy="10.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="14.6" cy="10.8" r="1.15" fill="currentColor" stroke="none"/><path d="M9.9 14.3h4.2"/><path d="M10.2 17.2v3.2M13.8 17.2v3.2M8.8 20.4h6.4"/></svg>
                     <span>العب مع الكمبيوتر</span>
                   </button>
-                  <button class="home-play online" id="onlineBtn" type="button">
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10-6.8c.6-.4.6-1.3 0-1.7l-10-6.9c-.7-.5-1.6 0-1.6.9z"/></svg>
+                  <button class="home-play online ds-btn-teal" id="onlineBtn" type="button">
+                    <svg class="ico-legacy" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10-6.8c.6-.4.6-1.3 0-1.7l-10-6.9c-.7-.5-1.6 0-1.6.9z"/></svg>
+                    <svg class="ico-ds" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9.6" r="6.9"/><path d="M5.1 9.6h13.8M12 2.7c1.9 1.9 2.8 4.2 2.8 6.9s-.9 5-2.8 6.9c-1.9-1.9-2.8-4.2-2.8-6.9S10.1 4.6 12 2.7z"/></g><g fill="currentColor"><circle cx="8.1" cy="15.7" r="2.2"/><path d="M3.3 21.7c.6-2.7 2.4-4.1 4.8-4.1s4.2 1.4 4.8 4.1z"/><circle cx="16.5" cy="16" r="1.9"/><path d="M12.5 21.7c.5-2.3 2-3.5 4-3.5s3.5 1.2 4 3.5z"/></g></svg>
                     <span>العب أونلاين</span>
                   </button>
                 </div>
               </div>
 
+              <!-- v119 (a21 «المقهى» only): the featured tournaments card
+                   (.ds-card-gold) — opens the tournaments placeholder
+                   dialog until the real tournament system lands. -->
+              <button class="ds-card-gold home-tourney" id="homeTourneyBtn" type="button">
+                <span class="ds-card-gold-txt"><span class="ds-card-gold-title">البطولات</span><span class="ds-card-gold-sub">نافس على الكأس</span></span>
+                <span class="ds-card-gold-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V9a5 5 0 0 1-10 0V3.5z"/><path d="M7 4.8H3.8a3.2 3.2 0 0 0 3.4 4.4M17 4.8h3.2a3.2 3.2 0 0 1-3.4 4.4"/><path d="M12 14v2.6"/><path d="M9.8 20.5l.8-3.9h2.8l.8 3.9z"/></svg></span>
+              </button>
+
               <div class="home-circles">
-                <button class="home-circle-btn" id="homeFriendsBtn" type="button">
+                <button class="home-circle-btn ds-card" id="homeFriendsBtn" type="button">
                   <span class="home-circle-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.2 19.2c.7-3.4 3-5.2 5.8-5.2s5.1 1.8 5.8 5.2"/><circle cx="17.2" cy="9.2" r="2.7"/><path d="M16 14.3c2.2.4 3.9 2 4.4 4.9"/></svg></span>
                   <span>الأصدقاء</span>
                   <span class="home-badge" id="homeReqBadge2" hidden>0</span>
                 </button>
-                <button class="home-circle-btn" id="homeMatchesBtn" type="button">
+                <button class="home-circle-btn ds-card" id="homeMatchesBtn" type="button">
                   <span class="home-circle-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3.5L14 13"/><path d="M11.4 12.6l2.2-2.2"/><path d="M14 13l2.6 2.6"/><circle cx="17.4" cy="16.4" r="1.1"/><path d="M19.5 3.5L10 13"/><path d="M12.6 12.6l-2.2-2.2"/><path d="M10 13l-2.6 2.6"/><circle cx="6.6" cy="16.4" r="1.1"/></svg></span>
                   <span>المباريات</span>
                 </button>
-                <button class="home-circle-btn" id="homePrizesBtn" type="button">
+                <button class="home-circle-btn ds-card" id="homePrizesBtn" type="button">
                   <span class="home-circle-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V9a5 5 0 0 1-10 0V3.5z"/><path d="M7 4.8H3.8a3.2 3.2 0 0 0 3.4 4.4M17 4.8h3.2a3.2 3.2 0 0 1-3.4 4.4"/><path d="M12 14v2.6"/><path d="M9.8 20.5l.8-3.9h2.8l.8 3.9z"/></svg></span>
                   <span>الجوائز</span>
                 </button>
               </div>
 
               <div class="home-rows">
-                <button class="home-sub-btn" id="homeLeaderBtn" type="button">
+                <button class="home-sub-btn ds-row" id="homeLeaderBtn" type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 20v-5.5M9.8 20V9M15 20v-8.5M20.2 20V4.8"/></svg>
                   <span>المتصدرين</span>
                 </button>
-                <button class="home-sub-btn" id="homeRulesBtn" type="button">
+                <button class="home-sub-btn ds-row" id="homeRulesBtn" type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9L19 7.5v13H6z"/><path d="M14.5 3.5v4.5H19"/><path d="M9 12h6M9 15.5h6"/></svg>
                   <span>قواعد اللعبة</span>
                 </button>
-                <button class="home-sub-btn" id="homeTutorialBtn" type="button">
+                <button class="home-sub-btn ds-row" id="homeTutorialBtn" type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5L21 9l-9 4.5L3 9z"/><path d="M6.5 11.2V16c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4.8"/><path d="M21 9v5"/></svg>
                   <span>اتعلّم اللعب</span>
                 </button>
               </div>
 
-              <nav class="home-nav" aria-label="التنقل الرئيسي">
+              <nav class="home-nav ds-nav" aria-label="التنقل الرئيسي">
                 <button class="home-nav-item" id="homeStoreBtn" type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.1 12.2a1.5 1.5 0 0 1-1.5 1.3H7.6a1.5 1.5 0 0 1-1.5-1.3L5 8z"/><path d="M9 10.5V6.5a3 3 0 0 1 6 0v4"/></svg>
-                  <span>Store</span>
+                  <span class="nav-en">Store</span>
+                  <span class="nav-ar">المتجر</span>
                   <span class="soon-ribbon">قريباً</span>
                 </button>
                 <button class="home-nav-item active" id="homeHomeBtn" type="button" aria-current="page">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 18.5L1.2 7.8l5.6 3.7L12 4.6l5.2 6.9 5.6-3.7-1.3 10.7h-19z"/><rect x="3" y="20" width="18" height="1.8" rx=".9"/></svg>
-                  <span>Home</span>
+                  <span class="nav-en">Home</span>
+                  <span class="nav-ar">الرئيسية</span>
                 </button>
                 <button class="home-nav-item" id="homeFriendsNavBtn" type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.2 19.2c.7-3.4 3-5.2 5.8-5.2s5.1 1.8 5.8 5.2"/><circle cx="17.2" cy="9.2" r="2.7"/><path d="M16 14.3c2.2.4 3.9 2 4.4 4.9"/></svg>
-                  <span>Friends</span>
+                  <span class="nav-en">Friends</span>
+                  <span class="nav-ar">الأصدقاء</span>
                 </button>
               </nav>
 
@@ -10158,6 +10637,21 @@
         <div class="mp-row">
           <button class="btn primary" id="homeConfirmYes" type="button">أيوه، ارجع للقائمة الرئيسية</button>
           <button class="btn" id="homeConfirmNo" type="button">لا، كمّل اللعب</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tournaments placeholder (v119): the featured gold card on the
+         café home opens this «coming soon» dialog until the real
+         tournament system lands. Mirrors the homeConfirm dialog. -->
+    <div class="overlay" id="tourneyOverlay" style="z-index:290">
+      <div class="modal ds-tourney-modal">
+        <span class="ds-tourney-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10V9a5 5 0 0 1-10 0V3.5z"/><path d="M7 4.8H3.8a3.2 3.2 0 0 0 3.4 4.4M17 4.8h3.2a3.2 3.2 0 0 1-3.4 4.4"/><path d="M12 14v2.6"/><path d="M9.8 20.5l.8-3.9h2.8l.8 3.9z"/></svg></span>
+        <h2>البطولات</h2>
+        <p>نافس على الكأس 🏆 بطولات خسرانة جاية قريباً — جهّز نفسك من دلوقتي.</p>
+        <div class="ds-tourney-sizes"><span class="ds-chip">4 لاعبين</span><span class="ds-chip">8 لاعبين</span><span class="ds-chip">16 لاعباً</span></div>
+        <div class="mp-row">
+          <button class="btn primary" id="tourneyBackBtn" type="button">رجوع</button>
         </div>
       </div>
     </div>
@@ -15938,6 +16432,14 @@
       paintPrizes();
       $("prizesOverlay").classList.add("show");
     });
+    /* v119: the featured tournaments card (café home) opens the
+       tournaments placeholder dialog; back button and backdrop close it. */
+    $("homeTourneyBtn").addEventListener("click", function(){
+      ensureAudio(); playCardSound();
+      $("tourneyOverlay").classList.add("show");
+    });
+    $("tourneyBackBtn").addEventListener("click", function(){ $("tourneyOverlay").classList.remove("show"); });
+    $("tourneyOverlay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("show"); });
     $("homeLeaderBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); lbOpen(); });
     $("homeStoreBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); homeToast("قريباً"); });
     $("homeRulesBtn").addEventListener("click", function(){ ensureAudio(); playCardSound(); $("rulesOverlay").classList.add("show"); });
@@ -16682,6 +17184,7 @@
        account settings payload is applied — with no errors. */
     var APP_THEMES = [
       { id: "a1", name: "الزمردي الملكي — الجيل الجديد", dots: ["#0b3d27", "#c9a227", "#e8cf7a"] },   // the new default skin (v70)
+      { id: "a21", name: "المقهى — Modern Egyptian Luxury", dots: ["#1B110D", "#C66A2A", "#E9B954"] },   // v119: the new official identity / default skin (the KHASRANA DS)
       { id: "a13", name: "الفرعوني", dots: ["#0a1c42", "#d4af37", "#eed688"] },   // Pharaonic Royal (v60) — free for everyone, no lock
       { id: "a14", name: "ليالي القاهرة", dots: ["#0a1730", "#c9a24a", "#e8cf85"] },   // Cairo Nights (v63) — free for everyone, no lock
       { id: "a15", name: "حرب الملوك", dots: ["#14231b", "#c9973f", "#e8c476"] },   // War of Kings (v64) — free for everyone, no lock
@@ -16755,12 +17258,14 @@
     function bundleActive(d){ return tableTheme === d.table && cardTheme === d.cards && appTheme === d.app; }
     /* v70: with the standalone app-style picker gone, the app skin is
        DERIVED from the bundle state — it is the active bundle's skin
-       while a bundle's table+cards are both picked, and the new
-       default (a1) otherwise. Called at the end of setTableTheme /
-       setCardTheme and once at boot, so changing a single pick after
-       applying a bundle not only clears the bundle's active state
-       (the v62 behaviour) but also returns the app itself to the new
-       default skin — there is no other app picker left to do it.
+       while a bundle's table+cards are both picked, and the derived
+       default otherwise. v119: that derived default is now the café
+       identity a21 «المقهى» (the KHASRANA DS skin); a1 remains in the
+       catalog as the previous default. Called at the end of
+       setTableTheme / setCardTheme and once at boot, so changing a
+       single pick after applying a bundle not only clears the bundle's
+       active state (the v62 behaviour) but also returns the app itself
+       to the café skin — there is no other app picker left to do it.
        applyBundle() is unaffected: its three setters run in order and
        the final setAppTheme(d.app) lands exactly where this sync
        points anyway. The account-settings apply keeps the last word
@@ -16770,7 +17275,7 @@
       var match = null;
       COMPLETE_DESIGNS.forEach(function(d){ if (d.table === tableTheme && d.cards === cardTheme) match = d; });
       if (match){ if (appTheme !== match.app) setAppTheme(match.app); }
-      else if (appTheme !== "a1") setAppTheme("a1");
+      else if (appTheme !== "a21") setAppTheme("a21");
     }
     function paintBundleGrid(){
       var box = $("bundleGrid"); if (!box) return;
@@ -16801,8 +17306,8 @@
         show.innerHTML =
           "<span class='bs-prev'><span class='sw-table tt-" + tableTheme.slice(1) + "'></span>" + miniBackHTML("ct-" + cardTheme.slice(1)) + "</span>" +
           "<span class='bs-txt'><span class='bs-kicker'>التصميم النشط حالياً</span>" +
-          "<span class='bs-name'>الزمردي الملكي — الجيل الجديد</span>" +
-          "<span class='bs-desc'>التصميم الأصلي الجديد للتطبيق — زمردي غامق بزخارف عربية ذهبية. اختر أي تصميم كامل من تحت عشان تطبّقه كله بضغطة واحدة.</span></span>";
+          "<span class='bs-name'>المقهى — Modern Egyptian Luxury</span>" +
+          "<span class='bs-desc'>الهوية الرسمية الجديدة للعبة — بنيّات المقاهي المصرية الفاخرة بنحاسي وذهبي. اختر أي تصميم كامل من تحت عشان تطبّقه كله بضغطة واحدة.</span></span>";
       }
     }
     function applyBundle(d){
@@ -19769,7 +20274,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 118;
+    var APP_VERSION = 119;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
