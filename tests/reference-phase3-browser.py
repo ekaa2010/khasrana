@@ -91,6 +91,6 @@ with sync_playwright() as p:
  check('alternate skin original setup note and flow',"getComputedStyle($('acctSetupNote')).display!=='none'&&getComputedStyle(document.querySelector('.rv4-setup-short')).display==='none'")
  ev("document.documentElement.dataset.app='a21';acctGate=false;$('acctOverlay').classList.remove('gate');acctProfile={id:'fixture',username:'fixture_name',display_name:'Ahmed Rashed',avatar:'moalem',settings:{}};acctShowView('acctIn')")
  pg.wait_for_timeout(300)
- check('profile unaffected by auth-specific scope',"$('acctOverlay').dataset.rv4View==='acctIn'&&$('acctSetup').hidden&&getComputedStyle($('acctTitle')).color!=='rgba(0, 0, 0, 0)'")
+ check('profile unaffected by auth-specific scope',"$('acctOverlay').dataset.rv4View==='acctIn'&&$('acctSetup').hidden&&getComputedStyle($('acctOverlay')).getPropertyValue('--rv4-title').trim()===''&&getComputedStyle($('acctOverlay')).getPropertyValue('--rv5-title').trim()===getComputedStyle(document.documentElement).getPropertyValue('--rv5-account-title').trim()&&getComputedStyle($('acctTitle')).backgroundImage!=='none'")
  print('PAGE_ERRORS',json.dumps(errors,ensure_ascii=False),flush=True);assert not errors,errors
  b.close()

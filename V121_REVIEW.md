@@ -22,3 +22,10 @@ Offline commands:
 - `python tests/visual-capture.py . ./visual-captures`: fixture screenshots of the extended app.
 
 Only home and collapsed online overview were rebuilt in this phase. Other approved screens still need the same reference-driven treatment. This is a draft only; no release version, APK, main branch, production server or database changes.
+
+## Reference rebuild, phases 2-4
+- Phase 2: room creation, open room filtering, code entry and lobby preserve the original native inputs, live room data, invitation and start routes.
+- Phase 3: splash, sign-in, password recovery, account setup reuse isolated approved art; selected avatars/Google photos and account gate remain dynamic.
+- Phase 4: account, friends, leaderboard and prizes use localized reference art (43 independent WebP components), proportional layouts and actual profile, friend/request, presence, ranking and achievement data. Guest/email linkage and user photo controls are retained; the cafe leaderboard repeats the actual top three rows under the podium while the other skins retain the original list. Awards preserve the existing requirements, unlock state, progress and exclusive rewards. The reference's five-online-match copy conflicts with the existing five-online-win award and was not substituted. The four initial prize cards follow the reference order; other awards remain scrollable.
+- Reproduce with `CHROMIUM_PATH=/path/to/chromium python tests/reference-phase4-browser.py . ./reference-phase4-captures`. Fixtures explicitly avoid live network requests and WebSocket connections. Run all earlier reference browser suites and `node --test tests/v121-design-check.js`.
+- 14/28 screens are included in the reference rebuild so far. Still a draft; no main merge, APK, website deployment, server, database or version change.

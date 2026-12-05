@@ -106,3 +106,22 @@ test("phase 3 authenticates through existing native controls and individual comp
   }
   assert.match(html,/Math\.floor\(\(now-startedAt\)\*100\/introMs\)/);
 });
+
+test("phase 4 uses independent artwork and preserves real social/progress controls", () => {
+  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,"reference-phase4-assets.json"),"utf8"));
+  assert.equal(Object.keys(manifest).length,43);
+  for(const [name,{crop}] of Object.entries(manifest)){
+    const [x1,y1,x2,y2]=crop;
+    assert.ok(x1>=0&&x2<=444&&y1>=0&&y2<=887&&x2>x1&&y2>y1);
+    assert.ok((x2-x1)*(y2-y1)<444*887*.17,name);
+    const asset=html.match(new RegExp('--rv5-'+name+':url\\("data:image/webp;base64,([^"]+)"\\)'));
+    assert.ok(asset,name);
+    const data=Buffer.from(asset[1],"base64");
+    assert.equal(data.subarray(0,4).toString(),"RIFF");
+    assert.equal(data.subarray(8,12).toString(),"WEBP");
+  }
+  for(const id of ["acctCopyCodeBtn","acctMatchesBtn","acctFriendsBtn","acctPrizesBtn","acctPhotoBtn","acctLogoutBtn","frCopyCodeBtn","frSearchBtn","leaderBackBtn","prizesBackBtn"]){
+    assert.equal([...html.matchAll(new RegExp('<button[^>]*id="'+id+'"[^>]*>','g'))].length,1,id);
+  }
+  assert.match(html,/stat: "onlineWins", target: 5/);
+});
