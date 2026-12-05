@@ -9514,9 +9514,9 @@
             <div class="view-body">
             <p class="start-sub">اعمل غرفة وابعث الكود لصحابك، أو ادخل غرفة بكود وصلك.</p>
 
-            <div class="start-sec">اسمك في اللعبة</div>
-            <input class="online-input" id="onlineName" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" />
-            <p class="start-sub" style="margin-top:6px">ده اسمك في اللعبة — بيظهر بالاسم ده في كل مكان: في الغرف وعند صحابك وفي الليدربورد.</p>
+            <div class="start-sec" id="onlineNameLabel">اسمك في اللعبة</div>
+            <input class="online-input" id="onlineName" type="text" maxlength="20" placeholder="اكتب اسمك" autocomplete="off" />
+            <p class="start-sub" id="onlineNameHint" style="margin-top:6px">ده اسمك في اللعبة — بيظهر بالاسم ده في كل مكان: في الغرف وعند صحابك وفي الليدربورد.</p>
             <p class="online-status" id="onlineNameLock" hidden style="margin-top:6px"></p>
 
             <div class="start-sec">شخصيتك</div>
@@ -12375,6 +12375,10 @@
       if (kind === "join" && roomsOpen) $("roomsStatus").textContent = "جاري الانضمام للغرفة…";
     }
     function getOnlineName(){
+      // v117: a profile player's seat name is their @username, taken
+      // straight from the profile — the box is never read and
+      // khasrana_name is never written for them.
+      if (typeof acctOnlineUsername === "function" && acctOnlineUsername()) return acctOnlineName();
       var v = $("onlineName").value.trim();
       if (v) lsSet("khasrana_name", v);   // the name is remembered between visits
       return v;
@@ -16982,7 +16986,7 @@
         if (played < 1) return;   // the board is for players with at least one match
         var losses = (typeof r.losses === "number" && r.losses >= 0) ? Math.floor(r.losses) : Math.max(0, played - wins - lbNum(r.ties));
         out.push({
-          uid: p.id, name: p.display_name || "لاعب", username: p.username || "",
+          uid: p.id, name: p.username || p.display_name || "لاعب", username: p.username || "",
           avatar: p.avatar || null, photoUrl: p.photo_url || null,
           played: played, wins: wins, losses: losses, level: levelOf(played),
           points: played + 3 * wins, rate: played ? wins / played : 0
@@ -17108,7 +17112,10 @@
       return dup;
     }
     function lbDispName(e){
-      return (e && e.username && lbDupMap[e.name]) ? e.name + " (@" + e.username + ")" : (e ? e.name : "");
+      // v117: the board shows the @username; the display name only
+      // stands in for a player who has no username yet.
+      if (!e) return "";
+      return e.username ? ("@" + e.username) : (e.name || "");
     }
     function lbRowEl(e, rank){
       var row = document.createElement("div");
@@ -17190,9 +17197,8 @@
       tx.className = "lb-txt";
       var nm = document.createElement("div");
       nm.className = "lb-name";
-      // v80: my own pinned bar disambiguates too — against the whole
-      // board, not just the current tab's slice.
-      var meDisp = (me.username && lbDupOf(lbEntries)[me.name]) ? me.name + " (@" + me.username + ")" : me.name;
+      // v117: my own pinned bar follows the same @username rule.
+      var meDisp = me.username ? ("@" + me.username) : me.name;
       nm.innerHTML = "<span class='nm'>" + escHtml(meDisp) + "</span><span class='lvl-badge'>ليفل <b>" + me.level + "</b></span>";
       tx.appendChild(nm);
       if (lbKingUid && me.uid === lbKingUid){
@@ -17553,6 +17559,19 @@
       try { if (acctSession && acctProfile && acctProfile.display_name) return acctProfile.display_name; } catch(e){}
       return null;
     }
+    /* v117: a player with a real server profile is known online by
+       their @username — the name field above stays for everyone else
+       (signed out, offline guest, profile not loaded yet). */
+    function acctHasServerProfile(){
+      try { return !!(acctSession && acctProfile && !acctProfile._offline && acctProfile.username); } catch(e){ return false; }
+    }
+    function acctOnlineUsername(){
+      return acctHasServerProfile() ? acctProfile.username : "";
+    }
+    function acctOnlineName(){
+      var u = acctOnlineUsername();
+      return u || acctMyDisplayName();
+    }
     /* Lock / unlock the online name box to match the account state:
        signed in → the box shows the account name, read-only, with a
        note saying so; signed out → a normal free-text box again. */
@@ -17560,6 +17579,26 @@
       try {
         var inp = $("onlineName"); if (!inp) return;
         var note = $("onlineNameLock");
+        var lbl = $("onlineNameLabel"), hint = $("onlineNameHint");
+        /* v117: with a server profile the box IS the username —
+           editable, saved to the account on change, never mirrored
+           into khasrana_name. */
+        if (acctHasServerProfile()){
+          if (document.activeElement !== inp) inp.value = acctProfile.username;
+          inp.readOnly = false;
+          inp.classList.remove("locked");
+          if (lbl) lbl.textContent = "اسم المستخدم";
+          if (hint) hint.textContent = "ده اسم المستخدم اللي كل الناس هتشوفك بيه في الأونلاين: في الغرف وعند صحابك وفي الليدربورد. لو غيّرته وطلعت من الخانة هيتحفظ على طول.";
+          if (note){
+            note.textContent = acctIsGoogle()
+              ? "الاسم اللي بيظهر في الأونلاين هو اسم المستخدم بتاعك — صورتك بس هي اللي من حساب جوجل"
+              : "الاسم اللي بيظهر في الأونلاين هو اسم المستخدم بتاعك — لو غيّرته هيتحفظ على حسابك";
+            note.hidden = false;
+          }
+          return;
+        }
+        if (lbl) lbl.textContent = "اسمك في اللعبة";
+        if (hint) hint.textContent = "ده اسمك في اللعبة — بيظهر بالاسم ده في كل مكان: في الغرف وعند صحابك وفي الليدربورد.";
         var ln = acctLockedName();
         if (ln){
           inp.value = ln;
@@ -17568,7 +17607,7 @@
           inp.classList.add("locked");
           if (note){
             note.textContent = acctIsGoogle()
-              ? "🔒 انت داخل بجوجل — اسمك وصورتك من حساب جوجل، وهما اللي بيظهروا في الأونلاين"
+              ? "الاسم اللي بيظهر في الأونلاين هو اسم المستخدم بتاعك — صورتك بس هي اللي من حساب جوجل"
               : "🔒 ده اسم حسابك — هو اللي بيظهر بيه في الأونلاين";
             note.hidden = false;
           }
@@ -18084,7 +18123,9 @@
       var g = acctGoogleName();
       if (g) return g;   // a Google player's name is their Google name — always
       var v = (lsGet("khasrana_name") || "").trim();
-      if (!v){ var inp = $("onlineName"); if (inp) v = inp.value.trim(); }
+      // v117: for a profile player the box holds a username, not a
+      // display name — never read it as one.
+      if (!v){ var inp = $("onlineName"); if (inp && !acctHasServerProfile()) v = inp.value.trim(); }
       if (!v && acctProfile && acctProfile.display_name) v = acctProfile.display_name;
       return v || "لاعب";
     }
@@ -18170,9 +18211,60 @@
     });
     var acctNameInput = $("onlineName");
     if (acctNameInput) acctNameInput.addEventListener("input", function(){
+      // v117: for a profile player the box is the username field —
+      // typing must not touch khasrana_name or schedule a settings sync.
+      if (acctHasServerProfile()) return;
       var v = acctNameInput.value.trim();
       if (v) lsSet("khasrana_name", v);
       acctScheduleSync();
+    });
+    /* v117: committing the username field (change = the edit is done)
+       renames the account's username on the server — same rules and
+       same error strings as the profile setup save. */
+    var acctNameChangeBusy = false;
+    if (acctNameInput) acctNameInput.addEventListener("change", function(){
+      if (!acctHasServerProfile() || acctNameChangeBusy) return;
+      var u = acctNameInput.value.trim();
+      var note = $("onlineNameLock");
+      function fail(msg){
+        if (note){ note.textContent = msg; note.hidden = false; }
+        acctNameInput.value = acctProfile.username;
+      }
+      if (u === acctProfile.username){ acctApplyNameLock(); return; }
+      if (u.length < 3 || u.length > 20){ fail("اسم المستخدم لازم من 3 لـ 20 حرف"); return; }
+      if (/\s/.test(u)){ fail("اسم المستخدم من غير مسافات"); return; }
+      acctNameChangeBusy = true;
+      sb("/rest/v1/profiles?username=eq." + encodeURIComponent(u) + "&select=id").then(function(res){
+        if (!res || !res.ok){
+          acctNameChangeBusy = false;
+          fail("مش قادر أتأكد من الاسم دلوقتي — اتأكد من النت وجرّب تاني");
+          return;
+        }
+        var taken = false;
+        if (Array.isArray(res.data)) res.data.forEach(function(r){ if (r && r.id !== acctSession.uid) taken = true; });
+        if (taken){
+          acctNameChangeBusy = false;
+          fail("اسم المستخدم ده محجوز — اختر اسم تاني");
+          return;
+        }
+        return sb("/rest/v1/profiles?id=eq." + encodeURIComponent(acctSession.uid), { method: "PATCH", body: { username: u } }).then(function(res2){
+          acctNameChangeBusy = false;
+          if (res2 && res2.ok){
+            acctProfile.username = u;
+            acctApplyNameLock();
+            acctRenderInView();
+            acctRenderChip();
+            if (typeof rtTrack === "function") rtTrack();
+            if (note){ note.textContent = "اتغيّر اسم المستخدم وبقى @" + u + " ✓"; note.hidden = false; }
+            return;
+          }
+          if (res2 && res2.status === 409){ fail("اسم المستخدم ده محجوز — اختر اسم تاني"); return; }
+          fail("مش قادر أغيّر الاسم دلوقتي — اتأكد من النت وجرّب تاني");
+        });
+      }).catch(function(){
+        acctNameChangeBusy = false;
+        fail("مش قادر أغيّر الاسم دلوقتي — اتأكد من النت وجرّب تاني");
+      });
     });
 
     /* Repaint my own seat (and the profile card) — photo first, then the
@@ -18882,7 +18974,7 @@
         // the setup only asks them for a username.
         var sn = $("acctSetupNote"), gn = acctGoogleName();
         if (sn) sn.textContent = gn
-          ? "أهلاً بيك يا " + gn + " 👋 انت داخل بحساب جوجل — اسمك وصورتك من جوجل هيظهروا في اللعبة زي ما هما ومش هيتغيروا من هنا. اختر بس اسم مستخدم خاص بيك (هو اللي صحابك هيلاقوك بيه)، وكود الصديق بتاعك هيتولّد لوحده."
+          ? "أهلاً بيك يا " + gn + " 👋 انت داخل بحساب جوجل — صورتك من جوجل، واسم المستخدم اللي هتختاره هنا هو الاسم اللي هيظهر في الأونلاين. اختر اسم مستخدم خاص بيك (هو اللي صحابك هيلاقوك بيه)، وكود الصديق بتاعك هيتولّد لوحده."
           : "أهلاً بيك! اختر اسم مستخدم خاص بيك (هو اللي صحابك هيلاقوك بيه)، وكود الصديق بتاعك هيتولّد لوحده. اسم العرض وشخصيتك هيتاخدوا من اختياراتك الحالية في اللعبة.";
       }
     }
@@ -19655,7 +19747,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 116;
+    var APP_VERSION = 117;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -20283,7 +20375,7 @@
     function rtPayloadMine(){
       return {
         username: acctProfile ? (acctProfile.username || "") : "",
-        name: (typeof acctMyDisplayName === "function") ? acctMyDisplayName() : (acctProfile ? (acctProfile.display_name || "لاعب") : "لاعب"),
+        name: (typeof acctOnlineName === "function") ? acctOnlineName() : ((typeof acctMyDisplayName === "function") ? acctMyDisplayName() : (acctProfile ? (acctProfile.display_name || "لاعب") : "لاعب")),
         avatar: acctProfile ? acctProfileAvatar() : myAvatar,
         photo_url: (typeof acctMyPhotoUrl === "function") ? acctMyPhotoUrl() : (acctProfile ? (acctProfile.photo_url || null) : null),
         status: presStatus, room: presRoom
@@ -20507,7 +20599,7 @@
         rtSendRaw({
           topic: topic, event: "broadcast",
           payload: { type: "broadcast", event: "room-invite",
-            payload: { fromUid: acctSession.uid, fromName: acctProfile.display_name || ("@" + (acctProfile.username || "")), code: roomCode } },
+            payload: { fromUid: acctSession.uid, fromName: acctProfile.username ? ("@" + acctProfile.username) : (acctProfile.display_name || ("@" + (acctProfile.username || ""))), code: roomCode } },
           ref: bref, join_ref: rtJoined[topic]
         });
       };
@@ -20621,18 +20713,18 @@
       row.className = "fr-row pl-openable";
       var av = document.createElement("span");
       av.className = "avatar";
-      paintAvatarEx(av, profile.avatar, profile.photo_url, (profile.display_name || "؟").charAt(0));
+      paintAvatarEx(av, profile.avatar, profile.photo_url, (profile.username || profile.display_name || "؟").charAt(0));
       row.appendChild(av);
       var tx = document.createElement("div");
       tx.className = "fr-txt";
       var nm = document.createElement("div");
       nm.className = "fr-name";
-      nm.textContent = profile.display_name || "لاعب";
+      // v117: the headline IS the @username — no duplicate handle in the sub-line.
+      nm.textContent = profile.username ? ("@" + profile.username) : (profile.display_name || "لاعب");
       var sub = document.createElement("div");
       sub.className = "fr-sub";
       var pst = (profile.settings && typeof profile.settings === "object") ? profile.settings.stats : null;
       sub.innerHTML = "<span class='pres-dot' data-pres='" + escHtml(profile.id) + "'></span>" +
-        "<span>@" + escHtml(profile.username || "") + "</span>" +
         (pst && typeof pst.level === "number" ? "<span class='lvl-badge'>ليفل <b>" + pst.level + "</b></span>" : "") +
         "<span data-pres-label='" + escHtml(profile.id) + "'></span>";
       tx.appendChild(nm); tx.appendChild(sub);
@@ -20641,7 +20733,7 @@
       // Tapping the row (not its action buttons) opens his profile sheet.
       row.addEventListener("click", function(e){
         if (e.target && e.target.closest && e.target.closest("button")) return;
-        plOpen({ uid: profile.id, name: profile.display_name || "لاعب", avatar: profile.avatar, photoUrl: profile.photo_url });
+        plOpen({ uid: profile.id, name: profile.username || profile.display_name || "لاعب", avatar: profile.avatar, photoUrl: profile.photo_url });
       });
       return row;
     }
@@ -21050,9 +21142,14 @@
         var rows = res && res.ok && Array.isArray(res.data) ? res.data : null;
         if (!rows || !rows.length){ st.textContent = "مش قادر أحمّل ملفه دلوقتي"; plPaintFriendBox(); return; }
         var p = rows[0];
-        if (p.display_name) $("plName").textContent = p.display_name;
-        $("plUser").textContent = p.username ? "@" + p.username : "";
-        paintAvatarEx($("plAvatar"), p.avatar || plTarget.avatar, p.photo_url || plTarget.photoUrl, (p.display_name || plTarget.name || "؟").charAt(0));
+        // v117: the headline carries the @username when there is one,
+        // so the plUser line stays empty in that case.
+        if (p.username){ $("plName").textContent = "@" + p.username; $("plUser").textContent = ""; }
+        else {
+          if (p.display_name) $("plName").textContent = p.display_name;
+          $("plUser").textContent = p.username ? "@" + p.username : "";
+        }
+        paintAvatarEx($("plAvatar"), p.avatar || plTarget.avatar, p.photo_url || plTarget.photoUrl, (p.username || p.display_name || plTarget.name || "؟").charAt(0));
         kingMark($("plAvatar"), plTarget.uid, p.username || null);
         var ps = (p.settings && typeof p.settings === "object") ? p.settings.stats : null;
         if (ps && typeof ps === "object"){
