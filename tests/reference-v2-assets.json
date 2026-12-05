@@ -1,0 +1,281 @@
+{
+  "home-gear": {
+    "reference": "home-approved.png",
+    "crop": [
+      53,
+      59,
+      133,
+      141
+    ]
+  },
+  "home-envelope": {
+    "reference": "home-approved.png",
+    "crop": [
+      137,
+      59,
+      218,
+      141
+    ]
+  },
+  "home-notification": {
+    "reference": "home-approved.png",
+    "crop": [
+      220,
+      59,
+      301,
+      141
+    ]
+  },
+  "home-cpu": {
+    "reference": "home-approved.png",
+    "crop": [
+      34,
+      616,
+      865,
+      749
+    ]
+  },
+  "home-online": {
+    "reference": "home-approved.png",
+    "crop": [
+      34,
+      753,
+      865,
+      888
+    ]
+  },
+  "home-tournament": {
+    "reference": "home-approved.png",
+    "crop": [
+      20,
+      886,
+      878,
+      1060
+    ]
+  },
+  "home-prizes": {
+    "reference": "home-approved.png",
+    "crop": [
+      34,
+      1062,
+      310,
+      1214
+    ]
+  },
+  "home-matches": {
+    "reference": "home-approved.png",
+    "crop": [
+      314,
+      1062,
+      586,
+      1214
+    ]
+  },
+  "home-friends": {
+    "reference": "home-approved.png",
+    "crop": [
+      588,
+      1062,
+      867,
+      1214
+    ]
+  },
+  "home-leader": {
+    "reference": "home-approved.png",
+    "crop": [
+      32,
+      1228,
+      868,
+      1321
+    ]
+  },
+  "home-rules": {
+    "reference": "home-approved.png",
+    "crop": [
+      32,
+      1322,
+      868,
+      1415
+    ]
+  },
+  "home-tutorial": {
+    "reference": "home-approved.png",
+    "crop": [
+      32,
+      1417,
+      868,
+      1509
+    ]
+  },
+  "home-nav-friends": {
+    "reference": "home-approved.png",
+    "crop": [
+      25,
+      1580,
+      290,
+      1745
+    ]
+  },
+  "home-nav-home": {
+    "reference": "home-approved.png",
+    "crop": [
+      308,
+      1580,
+      590,
+      1745
+    ]
+  },
+  "home-nav-store": {
+    "reference": "home-approved.png",
+    "crop": [
+      610,
+      1578,
+      872,
+      1745
+    ]
+  },
+  "home-corner-tl": {
+    "reference": "home-approved.png",
+    "crop": [
+      0,
+      0,
+      104,
+      102
+    ]
+  },
+  "home-corner-tr": {
+    "reference": "home-approved.png",
+    "crop": [
+      794,
+      0,
+      898,
+      102
+    ]
+  },
+  "home-corner-bl": {
+    "reference": "home-approved.png",
+    "crop": [
+      0,
+      1490,
+      104,
+      1570
+    ]
+  },
+  "home-corner-br": {
+    "reference": "home-approved.png",
+    "crop": [
+      794,
+      1490,
+      898,
+      1570
+    ]
+  },
+  "online-title": {
+    "reference": "online-approved.png",
+    "crop": [
+      205,
+      47,
+      655,
+      142
+    ]
+  },
+  "online-back": {
+    "reference": "online-approved.png",
+    "crop": [
+      770,
+      62,
+      846,
+      139
+    ]
+  },
+  "online-photo-edit": {
+    "reference": "online-approved.png",
+    "crop": [
+      92,
+      203,
+      338,
+      267
+    ]
+  },
+  "online-headline": {
+    "reference": "online-approved.png",
+    "crop": [
+      170,
+      545,
+      725,
+      673
+    ]
+  },
+  "online-tournament": {
+    "reference": "online-approved.png",
+    "crop": [
+      17,
+      674,
+      882,
+      961
+    ]
+  },
+  "online-create": {
+    "reference": "online-approved.png",
+    "crop": [
+      22,
+      977,
+      878,
+      1169
+    ]
+  },
+  "online-rooms": {
+    "reference": "online-approved.png",
+    "crop": [
+      22,
+      1177,
+      878,
+      1370
+    ]
+  },
+  "online-code": {
+    "reference": "online-approved.png",
+    "crop": [
+      22,
+      1380,
+      878,
+      1569
+    ]
+  },
+  "online-corner-tl": {
+    "reference": "online-approved.png",
+    "crop": [
+      0,
+      0,
+      128,
+      128
+    ]
+  },
+  "online-corner-tr": {
+    "reference": "online-approved.png",
+    "crop": [
+      770,
+      0,
+      898,
+      128
+    ]
+  },
+  "online-corner-bl": {
+    "reference": "online-approved.png",
+    "crop": [
+      0,
+      1591,
+      135,
+      1751
+    ]
+  },
+  "online-corner-br": {
+    "reference": "online-approved.png",
+    "crop": [
+      763,
+      1591,
+      898,
+      1751
+    ]
+  }
+}

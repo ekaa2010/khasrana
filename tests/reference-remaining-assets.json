@@ -1,0 +1,242 @@
+{
+  "game-title": {
+    "panel": "table4",
+    "crop": [
+      174,
+      21,
+      278,
+      57
+    ],
+    "kind": "matte"
+  },
+  "game-robot": {
+    "panel": "table4",
+    "crop": [
+      198,
+      183,
+      253,
+      238
+    ],
+    "kind": "circle"
+  },
+  "cardback": {
+    "panel": "table2",
+    "crop": [
+      147,
+      197,
+      174,
+      237
+    ],
+    "kind": "full"
+  },
+  "felt": {
+    "panel": "table4",
+    "crop": [
+      154,
+      291,
+      275,
+      370
+    ],
+    "kind": "tile"
+  },
+  "settings-title": {
+    "panel": "settings",
+    "crop": [
+      125,
+      29,
+      319,
+      83
+    ],
+    "kind": "matte"
+  },
+  "history-title": {
+    "panel": "history",
+    "crop": [
+      116,
+      29,
+      328,
+      85
+    ],
+    "kind": "matte"
+  },
+  "player-title": {
+    "panel": "player",
+    "crop": [
+      116,
+      29,
+      328,
+      85
+    ],
+    "kind": "matte"
+  },
+  "settings-account": {
+    "panel": "settings",
+    "crop": [
+      50,
+      287,
+      85,
+      326
+    ],
+    "kind": "matte"
+  },
+  "settings-sound": {
+    "panel": "settings",
+    "crop": [
+      153,
+      287,
+      196,
+      326
+    ],
+    "kind": "matte"
+  },
+  "settings-look": {
+    "panel": "settings",
+    "crop": [
+      253,
+      284,
+      298,
+      325
+    ],
+    "kind": "matte"
+  },
+  "settings-designs": {
+    "panel": "settings",
+    "crop": [
+      360,
+      286,
+      401,
+      327
+    ],
+    "kind": "matte"
+  },
+  "history-laurel": {
+    "panel": "history",
+    "crop": [
+      140,
+      113,
+      305,
+      231
+    ],
+    "kind": "ring"
+  },
+  "player-laurel": {
+    "panel": "player",
+    "crop": [
+      102,
+      98,
+      340,
+      276
+    ],
+    "kind": "ring"
+  },
+  "player-scene": {
+    "panel": "player",
+    "crop": [
+      0,
+      574,
+      443,
+      880
+    ],
+    "kind": "scene"
+  },
+  "store-title": {
+    "panel": "store",
+    "crop": [
+      110,
+      107,
+      336,
+      238
+    ],
+    "kind": "matte"
+  },
+  "store-scene": {
+    "panel": "store",
+    "crop": [
+      12,
+      240,
+      429,
+      573
+    ],
+    "kind": "scene"
+  },
+  "store-soon": {
+    "panel": "store",
+    "crop": [
+      74,
+      591,
+      367,
+      667
+    ],
+    "kind": "matte"
+  },
+  "tourney-title": {
+    "panel": "tourney",
+    "crop": [
+      106,
+      105,
+      337,
+      195
+    ],
+    "kind": "matte"
+  },
+  "tourney-cup": {
+    "panel": "tourney",
+    "crop": [
+      84,
+      190,
+      355,
+      308
+    ],
+    "kind": "scene"
+  },
+  "menu-title": {
+    "panel": "menu",
+    "crop": [
+      151,
+      26,
+      290,
+      96
+    ],
+    "kind": "matte"
+  },
+  "nav-friends": {
+    "panel": "store",
+    "crop": [
+      62,
+      819,
+      107,
+      852
+    ],
+    "kind": "matte"
+  },
+  "nav-home": {
+    "panel": "store",
+    "crop": [
+      190,
+      821,
+      235,
+      849
+    ],
+    "kind": "matte"
+  },
+  "nav-store": {
+    "panel": "store",
+    "crop": [
+      313,
+      816,
+      357,
+      855
+    ],
+    "kind": "matte"
+  },
+  "settings-preview": {
+    "panel": "settings",
+    "crop": [
+      28,
+      447,
+      222,
+      562
+    ],
+    "kind": "scene"
+  }
+}

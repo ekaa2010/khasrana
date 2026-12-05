@@ -1,0 +1,496 @@
+{
+  "account-title": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      125,
+      25,
+      318,
+      83
+    ]
+  },
+  "friends-title": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      125,
+      15,
+      322,
+      62
+    ]
+  },
+  "leader-title": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      107,
+      15,
+      329,
+      65
+    ]
+  },
+  "prizes-title": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "prizes",
+    "crop": [
+      80,
+      12,
+      372,
+      65
+    ]
+  },
+  "left-back": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      30,
+      37,
+      88,
+      79
+    ]
+  },
+  "right-back": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      389,
+      23,
+      419,
+      53
+    ]
+  },
+  "moalem": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      160,
+      102,
+      281,
+      224
+    ]
+  },
+  "ostaz": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      181,
+      171,
+      265,
+      252
+    ]
+  },
+  "basha": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      312,
+      202,
+      389,
+      280
+    ]
+  },
+  "set": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      60,
+      210,
+      131,
+      280
+    ]
+  },
+  "omda": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      365,
+      727,
+      420,
+      781
+    ]
+  },
+  "laurel-l": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      111,
+      279,
+      142,
+      335
+    ]
+  },
+  "laurel-r": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      306,
+      280,
+      336,
+      335
+    ]
+  },
+  "google": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      348,
+      560,
+      399,
+      611
+    ]
+  },
+  "check": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      52,
+      571,
+      84,
+      601
+    ]
+  },
+  "verified": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      250,
+      256,
+      272,
+      279
+    ]
+  },
+  "copy": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      358,
+      356,
+      383,
+      382
+    ]
+  },
+  "matches": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      375,
+      640,
+      409,
+      674
+    ]
+  },
+  "friends": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      374,
+      697,
+      412,
+      727
+    ]
+  },
+  "prizes": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      374,
+      752,
+      412,
+      786
+    ]
+  },
+  "logout": {
+    "source_board": "exec-57d4c55e-172c-423e-bea0-a8622d1e4385.png",
+    "panel": "account",
+    "crop": [
+      375,
+      813,
+      409,
+      848
+    ]
+  },
+  "add": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      376,
+      97,
+      415,
+      132
+    ]
+  },
+  "search": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      377,
+      160,
+      407,
+      193
+    ]
+  },
+  "request": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      390,
+      599,
+      423,
+      632
+    ]
+  },
+  "trash": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      77,
+      382,
+      97,
+      410
+    ]
+  },
+  "rank1": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      374,
+      414,
+      413,
+      459
+    ]
+  },
+  "rank2": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      374,
+      469,
+      413,
+      507
+    ]
+  },
+  "rank3": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      374,
+      521,
+      413,
+      559
+    ]
+  },
+  "award-crown": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "prizes",
+    "crop": [
+      81,
+      405,
+      166,
+      474
+    ]
+  },
+  "award-cup": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "prizes",
+    "crop": [
+      300,
+      410,
+      364,
+      464
+    ]
+  },
+  "award-wifi": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "prizes",
+    "crop": [
+      90,
+      617,
+      156,
+      671
+    ]
+  },
+  "stat-played": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "prizes",
+    "crop": [
+      366,
+      227,
+      407,
+      260
+    ]
+  },
+  "stat-wins": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "prizes",
+    "crop": [
+      262,
+      227,
+      294,
+      260
+    ]
+  },
+  "stat-losses": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "prizes",
+    "crop": [
+      157,
+      227,
+      191,
+      259
+    ]
+  },
+  "stat-level": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "prizes",
+    "crop": [
+      54,
+      227,
+      88,
+      260
+    ]
+  },
+  "achievement": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "prizes",
+    "crop": [
+      384,
+      338,
+      422,
+      377
+    ]
+  },
+  "hero": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "prizes",
+    "crop": [
+      16,
+      71,
+      430,
+      218
+    ]
+  },
+  "pod-gold": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      157,
+      326,
+      290,
+      406
+    ]
+  },
+  "pod-silver": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      291,
+      346,
+      414,
+      406
+    ]
+  },
+  "pod-bronze": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      33,
+      346,
+      154,
+      406
+    ]
+  },
+  "pod-laurel": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      154,
+      140,
+      290,
+      251
+    ]
+  },
+  "pod-silver-crown": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      324,
+      176,
+      378,
+      207
+    ]
+  },
+  "award-locked": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "prizes",
+    "crop": [
+      300,
+      616,
+      365,
+      673
+    ]
+  },
+  "corner-tl": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      9,
+      4,
+      61,
+      53
+    ],
+    "flip_x": false
+  },
+  "corner-tr": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      9,
+      4,
+      61,
+      53
+    ],
+    "flip_x": true
+  },
+  "corner-bl": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      9,
+      824,
+      62,
+      885
+    ],
+    "flip_x": false
+  },
+  "corner-br": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      9,
+      824,
+      62,
+      885
+    ],
+    "flip_x": true
+  },
+  "pod-specks-l": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      31,
+      151,
+      154,
+      209
+    ]
+  },
+  "pod-specks-r": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      298,
+      143,
+      423,
+      177
+    ]
+  }
+}
