@@ -83,3 +83,26 @@ test("phase 2 preserves semantic controls and uses only individual reference art
   }
   assert.equal([...html.matchAll(/<input[^>]*id="joinCode"/g)].length,1);
 });
+
+test("phase 3 authenticates through existing native controls and individual component art", () => {
+  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,"reference-phase3-assets.json"),"utf8"));
+  assert.equal(Object.keys(manifest).length,26);
+  for(const [name,{crop}] of Object.entries(manifest)){
+    const [x1,y1,x2,y2]=crop;
+    assert.ok(x1>=0&&y1>=0&&x2<=441&&y2<=892&&x2>x1&&y2>y1);
+    // The largest component is the independent decorative café scene.
+    assert.ok((x2-x1)*(y2-y1)<441*892*.36,name);
+    const asset=html.match(new RegExp('--rv4-'+name+':url\\("data:image/webp;base64,([^"]+)"\\)'));
+    assert.ok(asset,name);
+    const data=Buffer.from(asset[1],"base64");
+    assert.equal(data.subarray(0,4).toString(),"RIFF");
+    assert.equal(data.subarray(8,12).toString(),"WEBP");
+  }
+  for(const id of ["acctGoogleBtn","acctGuestBtn","acctContinueBtn","acctLoginBtn","acctSignupBtn","acctForgotBtn","acctSetupBtn","acctResetSaveBtn","acctResetSendBtn","acctResetBackBtn"]){
+    assert.equal([...html.matchAll(new RegExp('<button[^>]*id="'+id+'"[^>]*>','g'))].length,1,id);
+  }
+  for(const id of ["acctEmail","acctPass","acctUsername","acctResetPass","acctResetPass2","acctResetEmail"]){
+    assert.equal([...html.matchAll(new RegExp('<input[^>]*id="'+id+'"[^>]*>','g'))].length,1,id);
+  }
+  assert.match(html,/Math\.floor\(\(now-startedAt\)\*100\/introMs\)/);
+});

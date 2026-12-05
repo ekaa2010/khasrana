@@ -1,0 +1,262 @@
+{
+  "corner-tl": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      10,
+      8,
+      67,
+      68
+    ]
+  },
+  "corner-tr": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      375,
+      8,
+      435,
+      67
+    ]
+  },
+  "corner-bl": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      10,
+      820,
+      67,
+      884
+    ]
+  },
+  "corner-br": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      374,
+      820,
+      435,
+      884
+    ]
+  },
+  "splash-brand": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "splash",
+    "crop": [
+      65,
+      100,
+      380,
+      450
+    ]
+  },
+  "splash-table": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "splash",
+    "crop": [
+      7,
+      451,
+      432,
+      743
+    ]
+  },
+  "splash-label": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "splash",
+    "crop": [
+      132,
+      747,
+      312,
+      784
+    ]
+  },
+  "signin-title": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      123,
+      22,
+      318,
+      86
+    ]
+  },
+  "signin-brand": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      124,
+      92,
+      317,
+      299
+    ]
+  },
+  "signin-welcome": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      100,
+      299,
+      342,
+      338
+    ]
+  },
+  "google": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      31,
+      376,
+      411,
+      436
+    ]
+  },
+  "guest": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      31,
+      441,
+      412,
+      502
+    ]
+  },
+  "email": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      30,
+      677,
+      411,
+      737
+    ]
+  },
+  "signup": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      32,
+      745,
+      411,
+      803
+    ]
+  },
+  "forgot": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      145,
+      809,
+      297,
+      846
+    ]
+  },
+  "email-icon": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      362,
+      564,
+      394,
+      591
+    ]
+  },
+  "lock-icon": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "signin",
+    "crop": [
+      365,
+      620,
+      393,
+      652
+    ]
+  },
+  "reset-title": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "reset",
+    "crop": [
+      115,
+      38,
+      325,
+      108
+    ]
+  },
+  "reset-back": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "reset",
+    "crop": [
+      29,
+      44,
+      83,
+      97
+    ]
+  },
+  "reset-hero": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "reset",
+    "crop": [
+      26,
+      140,
+      414,
+      361
+    ]
+  },
+  "reset-save": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "reset",
+    "crop": [
+      29,
+      636,
+      412,
+      704
+    ]
+  },
+  "reset-return": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "reset",
+    "crop": [
+      103,
+      739,
+      343,
+      778
+    ]
+  },
+  "setup-title": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "setup",
+    "crop": [
+      126,
+      39,
+      318,
+      108
+    ]
+  },
+  "person-icon": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "setup",
+    "crop": [
+      359,
+      477,
+      395,
+      515
+    ]
+  },
+  "setup-save": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "setup",
+    "crop": [
+      29,
+      629,
+      414,
+      702
+    ]
+  },
+  "moalem": {
+    "source_board": "exec-39d2161e-a5b1-4e72-a33b-8be3da59d928.png",
+    "panel": "setup",
+    "crop": [
+      142,
+      145,
+      298,
+      302
+    ]
+  }
+}
