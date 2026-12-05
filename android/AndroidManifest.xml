@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.ekaa2010.khasrana"
-    android:versionCode="84"
-    android:versionName="84">
+    android:versionCode="114"
+    android:versionName="114">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -34,6 +34,20 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="khasrana" android:host="auth-callback" />
+            </intent-filter>
+            <!-- v108: verified Android App Links — https://khasrana.com/?room=CODE
+                 (the shared room-invite link) opens the app when installed.
+                 Verification is via /.well-known/assetlinks.json on the same
+                 host, signed with this app's certificate. No path restriction
+                 on purpose: the invite link is the bare root URL (its path is
+                 empty), and a pathPrefix would fail to match it; with no path
+                 attributes the filter matches every path on the host. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="khasrana.com" />
+                <data android:scheme="https" android:host="www.khasrana.com" />
             </intent-filter>
         </activity>
         <receiver
