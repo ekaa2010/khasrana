@@ -109,7 +109,7 @@ test("phase 3 authenticates through existing native controls and individual comp
 
 test("phase 4 uses independent artwork and preserves real social/progress controls", () => {
   const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,"reference-phase4-assets.json"),"utf8"));
-  assert.equal(Object.keys(manifest).length,43);
+  assert.equal(Object.keys(manifest).length,49);
   for(const [name,{crop}] of Object.entries(manifest)){
     const [x1,y1,x2,y2]=crop;
     assert.ok(x1>=0&&x2<=444&&y1>=0&&y2<=887&&x2>x1&&y2>y1);

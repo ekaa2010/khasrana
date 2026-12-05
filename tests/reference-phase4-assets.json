@@ -373,30 +373,30 @@
     "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
     "panel": "leaderboard",
     "crop": [
-      155,
+      157,
       326,
       290,
-      402
+      406
     ]
   },
   "pod-silver": {
     "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
     "panel": "leaderboard",
     "crop": [
-      292,
+      291,
       346,
-      412,
-      402
+      414,
+      406
     ]
   },
   "pod-bronze": {
     "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
     "panel": "leaderboard",
     "crop": [
-      31,
+      33,
       346,
-      153,
-      402
+      154,
+      406
     ]
   },
   "pod-laurel": {
@@ -427,6 +427,70 @@
       616,
       365,
       673
+    ]
+  },
+  "corner-tl": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      9,
+      4,
+      61,
+      53
+    ],
+    "flip_x": false
+  },
+  "corner-tr": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      9,
+      4,
+      61,
+      53
+    ],
+    "flip_x": true
+  },
+  "corner-bl": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      9,
+      824,
+      62,
+      885
+    ],
+    "flip_x": false
+  },
+  "corner-br": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "friends",
+    "crop": [
+      9,
+      824,
+      62,
+      885
+    ],
+    "flip_x": true
+  },
+  "pod-specks-l": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      31,
+      151,
+      154,
+      209
+    ]
+  },
+  "pod-specks-r": {
+    "source_board": "exec-a5bd43e0-8ec5-4ff7-bb88-310427a3f7f2.png",
+    "panel": "leaderboard",
+    "crop": [
+      298,
+      143,
+      423,
+      177
     ]
   }
 }
