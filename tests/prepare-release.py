@@ -63,7 +63,7 @@ def main():
         "apkUrl": "https://khasrana.com/khasrana.apk",
         "apkBytes": len(payload),
         "apkSha256": hashlib.sha256(payload).hexdigest(),
-        "notes": "إعادة تصميم واجهات خسرانة الـ28 بهوية المقهى، وتحسين الخامات والألوان وطاولة اللعب والنتائج والتنقل."
+        "notes": "إصلاح استرجاع التصميم القديم بعد التحديث وتسجيل الدخول، وتفعيل هوية المقهى المعتمدة تلقائياً مع الحفاظ على التصميمات الخاصة المختارة وإتاحة التصميم الافتراضي في الإعدادات."
     }
     if args.stage:
         (ROOT / "khasrana.apk").write_bytes(payload)
