@@ -16,7 +16,7 @@
      fallback. Pre-cached shell assets are cache-first.
    The cache name carries the app version; on activate every older
    cache is deleted, so an upgrade can never serve a stale shell. */
-var CACHE = "khasrana-v115";
+var CACHE = "khasrana-v116";
 var SHELL = [
   "/",
   "/index.html",

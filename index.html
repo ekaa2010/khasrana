@@ -4272,6 +4272,7 @@
       .google-btn:hover{ background:#f4f7fb; }
       .google-btn .g-ico{ flex:0 0 auto; display:block; }
       .acct-note{ font-size:13px; font-weight:600; color:#cfe0d2; line-height:1.85; margin:4px 0 10px; }
+      .acct-forgot{ display:block; margin:8px auto 0; background:none; border:none; padding:2px 8px; font:inherit; font-size:13px; color:var(--gold-2); text-decoration:underline; cursor:pointer; }
       .acct-sep{
         display:flex; align-items:center; gap:10px; margin:16px 0 8px;
         color:var(--gold-2); font-size:12.5px; font-weight:900;
@@ -10343,6 +10344,8 @@
             <button class="btn primary" id="acctLoginBtn" type="button">دخول بالإيميل</button>
             <button class="btn" id="acctSignupBtn" type="button">حساب جديد بالإيميل</button>
           </div>
+          <button class="acct-forgot" id="acctForgotBtn" type="button">نسيت كلمة السر؟</button>
+          <p class="online-status" id="acctForgotNote"></p>
           <p class="online-err" id="acctErr"></p>
         </div>
 
@@ -10353,6 +10356,25 @@
           <p class="online-status" id="acctSetupHint"></p>
           <button class="btn primary start-go" id="acctSetupBtn" type="button" style="margin-top:8px">احفظ وابدأ</button>
           <p class="online-err" id="acctSetupErr"></p>
+        </div>
+
+        <!-- v116: password reset — reached only from a recovery link
+             return (or its expired state); never a normal entry path. -->
+        <div id="acctReset" hidden>
+          <div id="acctResetForm">
+            <p class="acct-note">اكتب كلمة سر جديدة لحسابك — وبمجرد ما تحفظها هتدخل على طول.</p>
+            <input class="online-input acct-in" id="acctResetPass" type="password" placeholder="كلمة السر الجديدة" autocomplete="new-password" />
+            <input class="online-input acct-in" id="acctResetPass2" type="password" placeholder="أكّد كلمة السر" autocomplete="new-password" />
+            <button class="btn primary start-go" id="acctResetSaveBtn" type="button" style="margin-top:8px">احفظ وادخل</button>
+          </div>
+          <div id="acctResetExpired" hidden>
+            <p class="acct-note">اللينك ده انتهى أو مش صالح — اطلب لينك جديد وهيوصلك على إيميلك.</p>
+            <input class="online-input acct-in" id="acctResetEmail" type="email" placeholder="الإيميل" autocomplete="email" />
+            <button class="btn primary start-go" id="acctResetSendBtn" type="button" style="margin-top:8px">ابعت لينك جديد</button>
+            <p class="online-status" id="acctResetNote"></p>
+          </div>
+          <p class="online-err" id="acctResetErr"></p>
+          <button class="acct-forgot" id="acctResetBackBtn" type="button">رجوع لصفحة الدخول</button>
         </div>
 
         <!-- Logged in: the full profile — big card (photo/character,
@@ -17677,7 +17699,7 @@
     /* Supabase error bodies → clear Arabic messages. */
     function acctErrText(data, fallback){
       var raw = "";
-      if (data) raw = data.msg || data.error_description || data.message || (typeof data.error === "string" ? data.error : "") || "";
+      if (data) raw = (data.msg || data.error_description || data.message || (typeof data.error === "string" ? data.error : "") || "") + " " + (data.error_code || "");
       var m = String(raw).toLowerCase();
       if (m.indexOf("invalid login credentials") >= 0) return "الإيميل أو الباسورد غلط — راجعهم وجرّب تاني";
       if (m.indexOf("already registered") >= 0 || m.indexOf("already exists") >= 0 || m.indexOf("already been registered") >= 0) return "الإيميل ده مسجل قبل كده — جرّب «دخول بالإيميل»";
@@ -18804,7 +18826,7 @@
     /* ---- Account panel UI ---- */
     function acctSetErr(id, t){ var e = $(id); if (e){ e.textContent = t || ""; e.classList.toggle("show", !!t); } }
     function acctBusyAll(on){
-      ["acctGoogleBtn", "acctGuestBtn", "acctContinueBtn", "acctLoginBtn", "acctSignupBtn", "acctSetupBtn", "acctLinkBtn"].forEach(function(id){
+      ["acctGoogleBtn", "acctGuestBtn", "acctContinueBtn", "acctLoginBtn", "acctSignupBtn", "acctSetupBtn", "acctLinkBtn", "acctForgotBtn", "acctResetSaveBtn", "acctResetSendBtn"].forEach(function(id){
         var b = $(id); if (b) b.disabled = !!on;
       });
     }
@@ -18849,8 +18871,8 @@
       try { if (typeof inviteApplyAfterEntry === "function") inviteApplyAfterEntry(); } catch(e){}
     }
     function acctShowView(which){
-      ["acctOut", "acctSetup", "acctIn", "acctMatches", "acctFriends"].forEach(function(id){ $(id).hidden = id !== which; });
-      $("acctTitle").textContent = which === "acctMatches" ? "مبارياتي" : (which === "acctFriends" ? "الأصدقاء" : "حسابي");
+      ["acctOut", "acctSetup", "acctReset", "acctIn", "acctMatches", "acctFriends"].forEach(function(id){ $(id).hidden = id !== which; });
+      $("acctTitle").textContent = which === "acctMatches" ? "مبارياتي" : (which === "acctFriends" ? "الأصدقاء" : (which === "acctReset" ? "كلمة سر جديدة" : "حسابي"));
       if (which === "acctOut"){ try { acctPaintEntryBtns(); } catch(e){} }
       // Entry complete (sign-in / sign-up / guest / setup finished):
       // landing on the profile view while the gate is up passes it.
@@ -19040,6 +19062,186 @@
       }
       return null;
     }
+    /* ---- v116: password reset («نسيت كلمة السر؟») ----
+       The forgot button asks Supabase to email a recovery link whose
+       return lands back on this page with type=recovery in the hash.
+       That return ALSO carries access_token+refresh_token, so
+       acctRecoveryReturn() must run BEFORE acctGoogleReturn() at boot
+       and on hashchange (see the two interception points) — otherwise
+       the Google handler would swallow it as a Google return. The
+       recovery tokens live in memory only (acctRecovery) and are
+       never persisted; the only storage trace is the pending flag,
+       which lets an expired-link error hash be recognised as a
+       recovery error (rather than a Google one) for up to an hour. */
+    var acctRecovery = null;  // { access_token, refresh_token } from a recovery return — memory only, never persisted
+    var RESET_PENDING_KEY = "khasrana_reset_pending";
+    function acctResetPendingGet(){
+      try {
+        var o = JSON.parse(lsGet(RESET_PENDING_KEY) || "null");
+        return (o && o.ts) ? o : null;
+      } catch(e){ return null; }
+    }
+    function acctResetPendingSet(email){
+      lsSet(RESET_PENDING_KEY, JSON.stringify({ ts: Date.now(), email: email || "" }));
+    }
+    function acctResetPendingClear(){ lsDel(RESET_PENDING_KEY); }
+    function acctResetRedirectTo(){
+      if (window.AndroidBridge && typeof window.AndroidBridge.openGoogleLogin === "function") return "khasrana://auth-callback";
+      return location.protocol + "//" + location.host + location.pathname;
+    }
+    /* Direct fetch, NOT sb() — no session token may ride on this call. */
+    function acctRequestReset(email){
+      return fetch(SB_URL + "/auth/v1/recover?redirect_to=" + encodeURIComponent(acctResetRedirectTo()), {
+        method: "POST",
+        headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email })
+      }).then(function(r){
+        return r.text().then(function(t){ return { ok: r.ok, status: r.status, data: acctParseJson(t) }; });
+      });
+    }
+    function acctForgotPassword(){
+      var email = $("acctEmail").value.trim();
+      acctSetErr("acctErr", "");
+      var note = $("acctForgotNote"); if (note) note.textContent = "";
+      if (!/.+@.+\..+/.test(email)){ acctSetErr("acctErr", "اكتب إيميلك الأول وبعدين دوس «نسيت كلمة السر؟»"); return; }
+      var btn = $("acctForgotBtn"); if (btn) btn.disabled = true;
+      acctRequestReset(email).then(function(res){
+        if (btn) btn.disabled = false;
+        if (res && res.ok){
+          acctResetPendingSet(email);
+          // Never confirm the account exists — same note either way.
+          if (note) note.textContent = "لو الإيميل ده مسجّل عندنا، هيوصلك لينك تغيير كلمة السر على إيميلك — افتح اللينك من نفس الجهاز وكمل من هنا";
+        } else {
+          acctSetErr("acctErr", acctErrText(res && res.data, "مش قادر أبعت لينك التغيير — جرّب تاني"));
+        }
+      }).catch(function(){
+        if (btn) btn.disabled = false;
+        acctSetErr("acctErr", "مش قادر أوصل لخدمة الحسابات — اتأكد من النت وجرّب تاني");
+      });
+    }
+    /* Mirrors acctGoogleReturn's contract: "pending" while a recovery
+       return is being presented, "error" for a recovery failure,
+       null when the hash is not a recovery return at all (the Google
+       handler then proceeds untouched). */
+    function acctRecoveryReturn(){
+      var p = acctParseHash();
+      if (p.error || p.error_code){
+        var pend = acctResetPendingGet();
+        var fresh = !!(pend && (Date.now() - pend.ts < 3600000));
+        if (p.type === "recovery" || p.error_code === "otp_expired" || fresh){
+          acctCleanHash();
+          acctRecovery = null;
+          acctResetPresent("expired");
+          return "error";
+        }
+        return null;
+      }
+      if (p.type === "recovery" && p.access_token){
+        acctCleanHash();
+        acctRecovery = { access_token: p.access_token, refresh_token: p.refresh_token || "" };
+        acctResetPresent("form");
+        return "pending";
+      }
+      return null;
+    }
+    function acctResetPresent(mode){
+      var pend = acctResetPendingGet();
+      var pendEmail = pend ? (pend.email || "") : "";
+      acctResetPendingClear();
+      $("acctResetForm").hidden = mode !== "form";
+      $("acctResetExpired").hidden = mode !== "expired";
+      acctSetErr("acctResetErr", "");
+      var note = $("acctResetNote"); if (note) note.textContent = "";
+      $("acctResetPass").value = "";
+      $("acctResetPass2").value = "";
+      var em = $("acctResetEmail");
+      if (em && !em.value) em.value = pendEmail || $("acctEmail").value.trim();
+      var ov = $("acctOverlay");
+      if (!acctSession){
+        acctGate = true;
+        ov.classList.add("show");
+        ov.classList.add("gate");
+      } else {
+        ov.classList.add("show");
+      }
+      acctShowView("acctReset");
+    }
+    function acctResetSave(){
+      acctSetErr("acctResetErr", "");
+      if (!acctRecovery){ acctResetPresent("expired"); return; }
+      var p1 = $("acctResetPass").value, p2 = $("acctResetPass2").value;
+      if (!p1 || p1.length < 6){ acctSetErr("acctResetErr", "كلمة السر قصيرة — لازم 6 حروف على الأقل"); return; }
+      if (p1 !== p2){ acctSetErr("acctResetErr", "كلمة السر والتأكيد مش زي بعض — راجعهم"); return; }
+      acctBusyAll(true);
+      // Direct fetch, NOT sb() — the bearer must be the recovery token.
+      fetch(SB_URL + "/auth/v1/user", {
+        method: "PUT",
+        headers: { apikey: SB_KEY, Authorization: "Bearer " + acctRecovery.access_token, "Content-Type": "application/json" },
+        body: JSON.stringify({ password: p1 })
+      }).then(function(r){
+        return r.text().then(function(t){ return { ok: r.ok, status: r.status, data: acctParseJson(t) }; });
+      }).then(function(res){
+        acctBusyAll(false);
+        if (res && res.ok && res.data && res.data.id){
+          var tok = acctRecovery;
+          acctRecovery = null;
+          acctSession = { access_token: tok.access_token, refresh_token: tok.refresh_token || "", uid: res.data.id, guest: false };
+          acctApplyGoogleUser(res.data);
+          acctProfileLoaded = false;
+          acctSaveSession();
+          acctAfterLogin();
+          return;
+        }
+        if (res && (res.status === 401 || res.status === 403)){
+          acctRecovery = null;
+          acctResetPresent("expired");
+          acctSetErr("acctResetErr", "اللينك انتهى — اطلب لينك جديد من تحت");
+          return;
+        }
+        acctSetErr("acctResetErr", acctErrText(res && res.data, "مش قادر أحفظ كلمة السر — جرّب تاني"));
+      }).catch(function(){
+        acctBusyAll(false);
+        acctSetErr("acctResetErr", "مش قادر أوصل لخدمة الحسابات — اتأكد من النت وجرّب تاني");
+      });
+    }
+    function acctResetResend(){
+      var email = $("acctResetEmail").value.trim();
+      acctSetErr("acctResetErr", "");
+      var note = $("acctResetNote"); if (note) note.textContent = "";
+      if (!/.+@.+\..+/.test(email)){ acctSetErr("acctResetErr", "اكتب إيميل صح الأول"); return; }
+      var btn = $("acctResetSendBtn"); if (btn) btn.disabled = true;
+      acctRequestReset(email).then(function(res){
+        if (btn) btn.disabled = false;
+        if (res && res.ok){
+          acctResetPendingSet(email);
+          if (note) note.textContent = "لو الإيميل ده مسجّل عندنا، هيوصلك لينك جديد على إيميلك";
+        } else {
+          acctSetErr("acctResetErr", acctErrText(res && res.data, "مش قادر أبعت لينك جديد — جرّب تاني"));
+        }
+      }).catch(function(){
+        if (btn) btn.disabled = false;
+        acctSetErr("acctResetErr", "مش قادر أوصل لخدمة الحسابات — اتأكد من النت وجرّب تاني");
+      });
+    }
+    function acctResetBack(){
+      acctRecovery = null;
+      acctSetErr("acctResetErr", "");
+      if (acctSession){
+        if (acctGate) acctGateEnter();
+        else $("acctOverlay").classList.remove("show");
+        return;
+      }
+      acctLoadSession();
+      if (acctSession){
+        acctFetchProfile().then(function(){
+          if (acctProfile) acctApplyProfile();
+          acctRenderChip();
+        });
+        acctGateEnter();
+        return;
+      }
+      acctGateShow();
+    }
     function acctGuestLogin(){
       acctSetErr("acctErr", "");
       acctBusyAll(true);
@@ -19135,6 +19337,12 @@
     $("acctGuestBtn").addEventListener("click", acctGuestLogin);
     $("acctLoginBtn").addEventListener("click", function(){ acctEmailAuth(false); });
     $("acctSignupBtn").addEventListener("click", function(){ acctEmailAuth(true); });
+    $("acctForgotBtn").addEventListener("click", acctForgotPassword);
+    $("acctResetSaveBtn").addEventListener("click", acctResetSave);
+    $("acctResetSendBtn").addEventListener("click", acctResetResend);
+    $("acctResetBackBtn").addEventListener("click", acctResetBack);
+    $("acctResetPass2").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); acctResetSave(); } });
+    $("acctResetEmail").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); acctResetResend(); } });
     $("acctPass").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); acctEmailAuth(false); } });
     $("acctSetupBtn").addEventListener("click", acctSetupSave);
     $("acctUsername").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); acctSetupSave(); } });
@@ -19205,6 +19413,12 @@
         // session: its tokens are in the URL hash. "pending" means the
         // session is being built from them and acctAfterLogin() takes
         // over from there; "error" means Google sent back a failure.
+        // v116: a password-recovery return is intercepted FIRST — its
+        // hash also carries access_token+refresh_token, which the
+        // Google handler below would otherwise swallow as a Google
+        // return. acctRecoveryReturn() presents the reset view itself.
+        var rRet = acctRecoveryReturn();
+        if (rRet){ acctRenderChip(); return; }
         var gRet = acctGoogleReturn();
         if (gRet === "pending"){ acctRenderChip(); return; }
         acctLoadSession();
@@ -19280,6 +19494,11 @@
        changes are ignored — acctGoogleReturn() returns null for
        them, exactly as at boot. */
     window.addEventListener("hashchange", function(){
+      // v116: a recovery return arriving via the app deep link is
+      // intercepted before the Google handler, exactly as at boot.
+      var rRet = null;
+      try { rRet = acctRecoveryReturn(); } catch(e){}
+      if (rRet) return;
       var gRet = null;
       try { gRet = acctGoogleReturn(); } catch(e){}
       if (gRet === "error"){ acctGoogleFailed(); return; }
@@ -19436,7 +19655,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 115;
+    var APP_VERSION = 116;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
