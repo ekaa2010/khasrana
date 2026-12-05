@@ -43,7 +43,7 @@
     <meta property="og:title" content="خسرانة — بصرة مقلوبة" />
     <meta property="og:description" content="بصرة مقلوبة: اللي بياكل بيخسر، والأقل خسارة هو اللي يكسب! العب خسرانة مع صحابك أونلاين." />
     <meta property="og:url" content="https://khasrana.com/" />
-    <meta property="og:image" content="https://khasrana.com/og-image.jpg" />
+    <meta property="og:image" content="https://khasrana.com/og-image.jpg?v=1" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -51,7 +51,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="خسرانة — بصرة مقلوبة" />
     <meta name="twitter:description" content="بصرة مقلوبة: اللي بياكل بيخسر، والأقل خسارة هو اللي يكسب! العب خسرانة مع صحابك أونلاين." />
-    <meta name="twitter:image" content="https://khasrana.com/og-image.jpg" />
+    <meta name="twitter:image" content="https://khasrana.com/og-image.jpg?v=1" />
     <meta name="twitter:image:alt" content="تاج خسرانة الذهبي وكلمة خسرانة على خلفية زمردية — بصرة مقلوبة، اللي بياكل بيخسر" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -637,6 +637,10 @@
       .banner.info{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.2); }
       .banner.forced-b{ background:linear-gradient(180deg, rgba(228,87,61,.4), rgba(228,87,61,.18)); border:1.5px solid #ff8a70; color:#ffe9e2; }
       .banner.good{ background:linear-gradient(180deg, rgba(63,174,114,.35), rgba(63,174,114,.14)); border:1.5px solid #5ec98d; color:#e2f7ea; }
+      /* v115: opponent-disconnect notice — same header column as #banner,
+         the .dc-tag palette; visibility is driven by the hidden attribute. */
+      .banner.dc-notice{ background:rgba(146,42,22,.35); border:1.5px solid #ff8a70; color:#ffe9e2; }
+      .banner.dc-notice:not([hidden]){ display:block; }
       /* Action bar is pinned to the bottom of the screen: «اقترح أكلة» /
          «تأكيد الأكلة» are always reachable — no scrolling mid-game.
          v98 — the bar is compact so the table gets the height: padding
@@ -1013,6 +1017,8 @@
         font-size:11px; font-weight:900; color:#ffb4a3; line-height:1.5;
         background:rgba(120,34,18,.85); border:1px solid #ff8a70; border-radius:999px; padding:1px 10px;
       }
+      /* v115: a disconnected opponent's seat dims while the bot covers. */
+      .seat-dc .avatar{ opacity:.45; filter:grayscale(.8); }
       .bot-badge{
         font-size:11px; font-weight:900; color:#d9f7e6; line-height:1.5;
         background:rgba(20,70,45,.9); border:1px solid #5ec98d; border-radius:999px; padding:1px 10px;
@@ -4541,6 +4547,7 @@
       .lvl-badge.big{ font-size:13px; padding:3px 13px; }
       .lvl-badge b{ font-size:1.12em; }
       .prof-stats{ margin:0 0 14px; }
+      .prof-stats-cap{ margin:-6px 0 12px; text-align:center; font-size:11.5px; font-weight:700; color:#9fb0a4; }
       .prof-stats .mstat{
         background:linear-gradient(165deg, rgba(255,255,255,.06), rgba(0,0,0,.24));
         border:1px solid var(--panel-line); border-radius:14px;
@@ -4880,6 +4887,7 @@
       .award-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
       .award-toast[hidden]{ display:none; }
       .aw-stats{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:16px; }
+      .aw-stats-cap{ margin:-6px 0 14px; text-align:center; font-size:11.5px; font-weight:700; color:#9fb0a4; }
       .aw-chip{
         background:rgba(255,255,255,.05); border:1px solid var(--panel-line); border-radius:12px;
         padding:8px 13px; text-align:center; min-width:96px;
@@ -9736,6 +9744,7 @@
               <span class="gt-chip">الدك: <b id="hudDeck">0</b></span>
             </div>
             <div class="banner" id="banner" role="status"></div>
+            <div class="banner dc-notice" id="dcBanner" hidden role="status"></div>
           </div>
           <div class="gt-spacer" aria-hidden="true"></div>
         </div>
@@ -10378,6 +10387,7 @@
             <div class="mstat"><b id="acctStatWins">0</b><span>انتصارات</span></div>
             <div class="mstat"><b id="acctLevelNum">1</b><span>الليفل</span></div>
           </div>
+          <p class="prof-stats-cap">الماتشات والانتصارات على الجهاز ده — كمبيوتر + أونلاين</p>
           <div class="acct-google-status" id="acctGoogleStatus" hidden></div>
           <div class="acct-actions">
             <button class="acct-act-row" id="acctMatchesBtn" type="button"><span class="aar-ico" aria-hidden="true">🏆</span><span class="aar-txt">مبارياتي</span><span class="aar-chev" aria-hidden="true">‹</span></button>
@@ -10554,6 +10564,7 @@
       </div>
       <div class="page-body">
         <div class="aw-stats" id="awStats"></div>
+        <p class="aw-stats-cap">الماتشات والانتصارات والخسارات على الجهاز ده — كمبيوتر + أونلاين</p>
         <div class="aw-list" id="awList"></div>
         <!-- v71: the two exclusive unlockable designs as showcase
              cards under the medal grid — painted by paintPrizes()
@@ -12615,6 +12626,7 @@
       onlinePhase = "idle";
       gameMode = "cpu";
       lastEventKey = ""; lastTurnBannerKey = ""; shownSummaryKey = "";
+      dcResetTracking();   // v115: disconnect tracking + notice die with the room
       clearSelection();
       clearChat(); chatRoomCode = "";   // the room's chat dies with the room
       setOnlineBusy(null);
@@ -13356,6 +13368,7 @@
       // v101: the top player's «النقاط» inside the felt (online games)
       if (seat === "top") $("pointsTopNum").textContent = fmtNum(p.basraPts || 0);
       seatEl.classList.toggle("active", O.phase === "playing" && O.turn === abs);
+      seatEl.classList.toggle("seat-dc", p.connected === false);
       var dc = seatEl.querySelector(".dc-tag");
       if (p.connected === false){
         if (!dc){
@@ -13364,6 +13377,60 @@
           seatEl.appendChild(dc);
         }
       } else if (dc) dc.remove();
+    }
+
+    /* ---- v115: opponent disconnect notice ----
+       Tracks every opponent seat across state messages. A seat counts
+       as a HUMAN seat once seen with bot falsy; per absolute seat index
+       the classification is "human" (present & connected), "dc" (human
+       & connected===false), "gone" (was human, now bot===true) or "bot"
+       (a bot from first sight). #dcBanner mirrors the worst current
+       state; my own seat is always ignored. ---- */
+    var dcSeatClass = {}, dcSeenHuman = {}, dcBackUntil = 0, dcBackTimer = null;
+    function dcSetNotice(text){
+      var b = $("dcBanner"); if (!b) return;
+      if (text){ b.textContent = text; b.hidden = false; }
+      else { b.textContent = ""; b.hidden = true; }
+    }
+    function dcSyncNotice(){
+      var anyDc = false, anyGone = false;
+      Object.keys(dcSeatClass).forEach(function(k){
+        if (dcSeatClass[k] === "dc") anyDc = true;
+        else if (dcSeatClass[k] === "gone") anyGone = true;
+      });
+      if (anyDc){ dcBackUntil = 0; dcSetNotice("الخصم فصل — الكمبيوتر بيكمل مكانه لحد ما يرجع"); return; }
+      if (Date.now() < dcBackUntil){ dcSetNotice("الخصم رجع"); return; }
+      if (anyGone){ dcSetNotice("الخصم خرج — الكمبيوتر هيكمل مكانه للآخر"); return; }
+      dcSetNotice("");
+    }
+    function dcTrackSeats(){
+      if (!O || !O.players) return;
+      var reconnected = false;
+      O.players.forEach(function(p, abs){
+        if (abs === mySeat) return;
+        var prev = dcSeatClass[abs] || "";
+        var cls;
+        if (p.bot){
+          cls = dcSeenHuman[abs] ? "gone" : "bot";
+        } else {
+          dcSeenHuman[abs] = true;
+          cls = (p.connected === false) ? "dc" : "human";
+        }
+        if (prev === "dc" && cls === "human") reconnected = true;
+        dcSeatClass[abs] = cls;
+      });
+      var anyDc = Object.keys(dcSeatClass).some(function(k){ return dcSeatClass[k] === "dc"; });
+      if (reconnected && !anyDc){
+        dcBackUntil = Date.now() + 3000;
+        if (dcBackTimer) clearTimeout(dcBackTimer);
+        dcBackTimer = setTimeout(function(){ dcBackTimer = null; dcBackUntil = 0; dcSyncNotice(); }, 3050);
+      }
+      dcSyncNotice();
+    }
+    function dcResetTracking(){
+      dcSeatClass = {}; dcSeenHuman = {}; dcBackUntil = 0;
+      if (dcBackTimer){ clearTimeout(dcBackTimer); dcBackTimer = null; }
+      dcSetNotice("");
     }
 
     function renderOnline(){
@@ -13517,6 +13584,7 @@
       renderOnlineMenu();
       updateOnlineActions();
       fitNamePills();
+      dcTrackSeats();   // v115: keep the disconnect notice in sync
     }
 
     function renderOnlineMenu(){
@@ -16236,6 +16304,26 @@
        match's. A call with NO id (legacy path) falls back to the
        previous behaviour: the callers' own signature / once-per-match
        guards decide, and the count proceeds as it always did. */
+    /* v115: one source of truth for an award's progress value. Every
+       award reads its on-device stat EXCEPT «ملك الأونلاين» (online5):
+       for a player signed in with a real session it follows the
+       server-ranked online wins, so the prizes display, the unlock
+       check and the account page all agree. Signed-out / offline-guest
+       players (or an unknown ranked value) keep the on-device track. */
+    function awardStatValue(st, a){
+      if (a && a.id === "online5"){
+        try {
+          if (typeof acctSession !== "undefined" && acctSession && acctSession.uid &&
+              typeof acctIsOffline === "function" && !acctIsOffline() &&
+              typeof acctOnlineWinsGet === "function"){
+            var rw = acctOnlineWinsGet();
+            if (typeof rw === "number" && rw >= 0) return rw;
+          }
+        } catch(e){}
+        return st.onlineWins || 0;
+      }
+      return (st && a) ? (st[a.stat] || 0) : 0;
+    }
     function recordMatchResult(won, isOnline, oppBasras, tied, matchId){
       var st = statsLoad();
       var mid = matchId ? String(matchId) : "";
@@ -16260,7 +16348,7 @@
       }
       var today = new Date().toISOString().slice(0, 10), fresh = [];
       awardsList().forEach(function(a){
-        if (!st.unlocked[a.id] && st[a.stat] >= a.target){
+        if (!st.unlocked[a.id] && awardStatValue(st, a) >= a.target){
           st.unlocked[a.id] = today;
           fresh.push(a);
         }
@@ -16324,14 +16412,14 @@
         // v71: one slim strip of four mini counters.
         chips.innerHTML = [
           ["ماتشات", st.matches], ["انتصارات", st.wins],
-          ["خسارات", Math.max(0, st.matches - st.wins - (st.ties || 0))], ["الليفل", levelOf(st.matches)]
+          ["خسارات", Math.max(0, st.matches - st.wins - (st.ties || 0))], ["الليفل", levelOf((typeof acctLevelMatches === "function") ? acctLevelMatches() : st.matches)]
         ].map(function(c){ return "<div class='aw-chip'><b>" + fmtNum(c[1]) + "</b><span>" + c[0] + "</span></div>"; }).join("");
       }
       var list = $("awList");
       if (!list) return;
       list.innerHTML = awardsList().map(function(a){
         var un = !!st.unlocked[a.id];
-        var cur = Math.min(st[a.stat] || 0, a.target);
+        var cur = Math.min(awardStatValue(st, a), a.target);
         var pct = Math.round((cur / a.target) * 100);
         return "<div class='aw-card " + (un ? "unlocked" : "locked") + "'>" +
           "<div class='aw-ico' aria-hidden='true'>" + a.icon + "</div>" +
@@ -17315,6 +17403,14 @@
     function acctKillSession(){
       acctSession = null; acctProfile = null; acctProfileLoaded = false;
       acctSaveSession();
+      // v115: identity must die with the session — otherwise the previous
+      // account's name/avatar survive in localStorage and bleed into the
+      // next account on this device. Device-track stats, themes and
+      // preferences deliberately stay (they belong to the device).
+      lsDel("khasrana_name"); lsDel("khasrana_avatar");
+      myAvatar = validAvatar(null);
+      var nameInp = $("onlineName"); if (nameInp) nameInp.value = "";
+      if (typeof acctRefreshPickerSel === "function") acctRefreshPickerSel();
       acctApplyNameLock();   // signed out — the name box is free text again
       acctRenderChip();
       // Presence + friends die with the session (defined in the friends
@@ -17787,6 +17883,22 @@
           try { lsSet(ONLINE_PLAYED_KEY, JSON.stringify({ uid: acctSession.uid, played: p, wins: w })); } catch(e){}
           if (typeof homePaintLevel === "function") homePaintLevel();
           if (typeof acctPaintProfileExtras === "function") acctPaintProfileExtras();
+          // v115: fresh ranked wins may already earn «ملك الأونلاين» —
+          // re-run its unlock check against the ranked value so the
+          // award lands even when no local match-end check saw it.
+          try {
+            if (typeof statsLoad === "function" && typeof awardStatValue === "function" && typeof awardsList === "function"){
+              var rst = statsLoad(), raw = null;
+              awardsList().forEach(function(a){ if (a.id === "online5") raw = a; });
+              if (raw && !rst.unlocked.online5 && awardStatValue(rst, raw) >= raw.target){
+                rst.unlocked.online5 = new Date().toISOString().slice(0, 10);
+                statsSave(rst);
+                if (typeof showAwardToast === "function") showAwardToast("🏆 جايزة جديدة: ملك الأونلاين");
+                if (typeof applyThemes === "function") applyThemes();
+                if (typeof paintHomeTitle === "function") paintHomeTitle();
+              }
+            }
+          } catch(e){}
           return { ok: true, played: p, wins: w };
         }
         return { ok: false, played: acctOnlinePlayedGet(), wins: acctOnlineWinsGet() };
@@ -18116,10 +18228,17 @@
     }
     function acctCreateProfile(username){
       acctFreshFriendCode(0).then(function(code){
+        // v115: a fresh sign-up whose resolved name fell through to the
+        // generic «لاعب» fallback (no saved name on this device) must
+        // still carry the username the player just chose as their
+        // display name — and the same name rides in settings.name.
+        var dn = acctMyDisplayName();
+        if (dn === "لاعب" && !(lsGet("khasrana_name") || "").trim()) dn = username;
+        var settings = acctCurrentSettings(); settings.name = dn;
         var body = {
           id: acctSession.uid, username: username, friend_code: code,
-          display_name: acctMyDisplayName(), avatar: myAvatar, photo_url: acctGooglePhoto() || null,
-          settings: acctCurrentSettings()
+          display_name: dn, avatar: myAvatar, photo_url: acctGooglePhoto() || null,
+          settings: settings
         };
         return sb("/rest/v1/profiles", { method: "POST", body: body, headers: { Prefer: "return=representation" } }).then(function(res){
           acctBusyAll(false);
@@ -19317,7 +19436,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 114;
+    var APP_VERSION = 115;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
