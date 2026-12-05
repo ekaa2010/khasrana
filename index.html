@@ -8919,6 +8919,10 @@
         .seat-top .cpu-backs .card{ --cw:clamp(22px, 7vh, 28px); }
         .seat-top .seat-loss{ left:calc(50% + 20px); }
         .seat-me .seat-loss{ right:calc(50% + 20px); }
+        /* v118: the match-end panel is centred on the arena, whose
+           height in this tier is only ~217px — cap it by the viewport
+           instead so its body keeps a usable scroll area. */
+        .match-panel{ position:fixed; inset:0; margin:auto; transform:none; height:max-content; max-height:calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 12px); }
       }
       /* ================= v102 — table proportions (rashed's pictures) =====
          SINGLE-PURPOSE geometry fix, portrait phones only. In v101 the
@@ -12350,8 +12354,26 @@
        comes back, the connection fails, or the player leaves — it can
        never outlive the wait it describes. */
     var onlineBusyKind = null;   // "create" | "join" | null
+    var onlineBusyWatchdog = null;   // v118: waking-server note timer
     function setOnlineBusy(kind){
       onlineBusyKind = kind;
+      if (onlineBusyWatchdog){ clearTimeout(onlineBusyWatchdog); onlineBusyWatchdog = null; }
+      if (kind){
+        onlineBusyWatchdog = setTimeout(function(){
+          onlineBusyWatchdog = null;
+          if (!onlineBusyKind) return;
+          var wake = "بنصحّي السيرفر… ثواني ويبقى جاهز";
+          if (onlineBusyKind === "create"){
+            var wcB = $("createBusy"); if (wcB) wcB.innerHTML = "<span class='spin' aria-hidden='true'></span>" + wake;
+          } else if (onlineBusyKind === "join"){
+            var wjB = $("joinBusy"); if (wjB) wjB.innerHTML = "<span class='spin' aria-hidden='true'></span>" + wake;
+            if (roomsOpen){ var wrs = $("roomsStatus"); if (wrs) wrs.textContent = wake; }
+          }
+        }, 4000);
+      } else {
+        var dcB = $("createBusy"); if (dcB) dcB.innerHTML = "<span class='spin' aria-hidden='true'></span>جاري إنشاء الغرفة…";
+        var djB = $("joinBusy"); if (djB) djB.innerHTML = "<span class='spin' aria-hidden='true'></span>جاري الانضمام للغرفة…";
+      }
       var cb = $("createRoomBtn");
       if (cb){
         var con = kind === "create";
@@ -19747,7 +19769,7 @@
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 117;
+    var APP_VERSION = 118;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
