@@ -64,3 +64,22 @@ test("reference-v2 rebuild uses individual component textures, never a full scre
     assert.match(html,new RegExp('<button[^>]*class="[^"]*rv2-sprite[^"]*"[^>]*id="'+id+'"'));
   }
 });
+
+test("phase 2 preserves semantic controls and uses only individual reference artwork", () => {
+  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,"reference-phase2-assets.json"),"utf8"));
+  assert.equal(Object.keys(manifest).length,42);
+  for(const [name,{crop}] of Object.entries(manifest)){
+    const [x1,y1,x2,y2]=crop;
+    assert.ok(x1>=0&&y1>=0&&x2<=444&&y2<=898&&x2>x1&&y2>y1);
+    assert.ok((x2-x1)*(y2-y1)<444*898*.16,name);
+    const asset=html.match(new RegExp('--rv3-'+name+':url\\("data:image/webp;base64,([^"]+)"\\)'));
+    assert.ok(asset,name);
+    const data=Buffer.from(asset[1],"base64");
+    assert.equal(data.subarray(0,4).toString(),"RIFF");
+    assert.equal(data.subarray(8,12).toString(),"WEBP");
+  }
+  for(const id of ["createRoomBtn","joinRoomBtn","copyCodeBtn","copyLinkBtn","shareWaBtn","lobbyStartBtn","lobbyBotsBtn","roomTblPrev","roomTblNext","roomCrdPrev","roomCrdNext","roomsRefreshBtn"]){
+    assert.equal([...html.matchAll(new RegExp('<button[^>]*id="'+id+'"[^>]*>','g'))].length,1,id);
+  }
+  assert.equal([...html.matchAll(/<input[^>]*id="joinCode"/g)].length,1);
+});
