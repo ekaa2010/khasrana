@@ -12790,7 +12790,10 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
            before first paint, exactly like a pruned table pick. */
         if (!/^t(1|2|3|4|5|6|7|8|10|11|18|19|20|21|22|23|24|25)$/.test(_tt || "")) _tt = "t1";
         if (!/^c(1|2|3|4|5|6|11|18|19|20|21|22|23|24|25)$/.test(_ct || "")) _ct = "c1";
-        if (!/^a(1|13|14|15|16|17|18|19|20|21)$/.test(_at || "")) _at = "a21";
+        // v122: derive the app skin from the saved table/card pair before first paint.
+        // A legacy a1 or inconsistent cloud/device appTheme must never hide the café.
+        _at = /^t(18|19|20|21|22|23|24|25)$/.test(_tt) && _ct === "c" + _tt.slice(1)
+          ? "a" + (Number(_tt.slice(1)) - 5) : "a21";
         try {
           if (localStorage.getItem("khasrana_table_theme") !== _tt) localStorage.setItem("khasrana_table_theme", _tt);
           if (localStorage.getItem("khasrana_card_theme") !== _ct) localStorage.setItem("khasrana_card_theme", _ct);
@@ -13909,7 +13912,7 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
 
         <section class="set-sec set-panel" data-setpanel="designs" aria-label="تصميمات كاملة" hidden>
           <h3>👑 تصميمات كاملة</h3>
-          <p class="bundle-note">تصميم واحد جاهز يظبط الطاولة والورق وشكل التطبيق مع بعض بضغطة واحدة — وهو الطريقة الوحيدة لتغيير شكل التطبيق: من غير تصميم مفعّل، التطبيق شغال بالتصميم الأصلي الجديد.</p>
+          <p class="bundle-note">المقهى هو التصميم الافتراضي لخسرانة. اختره للرجوع للهوية الرسمية، أو اختار أي تصميم كامل تاني عشان تغيّر الطاولة والورق وواجهة التطبيق مع بعض بضغطة واحدة.</p>
           <div class="bundle-grid" id="bundleGrid" role="group" aria-label="تصميمات كاملة"></div>
         </section>
 
@@ -21008,8 +21011,8 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
        validTheme() — here, in the <head> bootstrap, and when an old
        account settings payload is applied — with no errors. */
     var APP_THEMES = [
-      { id: "a1", name: "الزمردي الملكي — الجيل الجديد", dots: ["#0b3d27", "#c9a227", "#e8cf7a"] },   // the new default skin (v70)
-      { id: "a21", name: "المقهى — Modern Egyptian Luxury", dots: ["#1B110D", "#C66A2A", "#E9B954"] },   // v119: the new official identity / default skin (the KHASRANA DS)
+      { id: "a21", name: "المقهى — Modern Egyptian Luxury", dots: ["#1B110D", "#C66A2A", "#E9B954"] },   // official identity and first-entry fallback
+      { id: "a1", name: "الزمردي الملكي — الجيل الجديد", dots: ["#0b3d27", "#c9a227", "#e8cf7a"] },   // legacy skin retained for compatibility, not the default
       { id: "a13", name: "الفرعوني", dots: ["#0a1c42", "#d4af37", "#eed688"] },   // Pharaonic Royal (v60) — free for everyone, no lock
       { id: "a14", name: "ليالي القاهرة", dots: ["#0a1730", "#c9a24a", "#e8cf85"] },   // Cairo Nights (v63) — free for everyone, no lock
       { id: "a15", name: "حرب الملوك", dots: ["#14231b", "#c9973f", "#e8c476"] },   // War of Kings (v64) — free for everyone, no lock
@@ -21063,6 +21066,8 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
        bundle's active state on its own. This is where future full
        designs land; «الفرعوني» is the first. */
     var COMPLETE_DESIGNS = [
+      { id: "cafe", name: "المقهى — التصميم الافتراضي", table: "t1", cards: "c1", app: "a21",
+        desc: "الهوية الرسمية لخسرانة: تصميم المقهى المعتمد، طاولة زمردية وورق زمردي ذهبي. ارجع إليه بضغطة واحدة." },
       { id: "pharaonic", name: "الفرعوني", table: "t18", cards: "c18", app: "a13",
         desc: "تصميم كامل: طاولة هيروغليفية + ورق لازوردي بالجعران وعين حورس + شكل التطبيق الذهبي" },
       { id: "cairo", name: "ليالي القاهرة", table: "t19", cards: "c19", app: "a14",
@@ -21093,9 +21098,9 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
        to the café skin — there is no other app picker left to do it.
        applyBundle() is unaffected: its three setters run in order and
        the final setAppTheme(d.app) lands exactly where this sync
-       points anyway. The account-settings apply keeps the last word
-       too: it calls setAppTheme(st.appTheme) AFTER the other two
-       setters, exactly as before. */
+       points anyway. v122: account restoration uses this same derivation
+       after restoring the table and cards; obsolete or inconsistent saved
+       appTheme values must not override the current official identity. */
     function syncBundleAppSkin(){
       var match = null;
       COMPLETE_DESIGNS.forEach(function(d){ if (d.table === tableTheme && d.cards === cardTheme) match = d; });
@@ -21107,7 +21112,9 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
       box.querySelectorAll(".bundle-opt").forEach(function(b){
         var d = null;
         COMPLETE_DESIGNS.forEach(function(x){ if (x.id === b.getAttribute("data-bundle")) d = x; });
-        b.classList.toggle("selected", !!(d && bundleActive(d)));
+        var selected = !!(d && bundleActive(d));
+        b.classList.toggle("selected", selected);
+        b.setAttribute("aria-pressed", String(selected));
       });
       paintBundleShowcase();
     }
@@ -22486,7 +22493,7 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
       return v || "لاعب";
     }
     function acctCurrentSettings(){
-      var s = { name: acctMyDisplayName(), avatar: myAvatar, tableTheme: tableTheme, cardTheme: cardTheme, appTheme: (typeof appTheme !== "undefined" ? appTheme : "a1") };
+      var s = { name: acctMyDisplayName(), avatar: myAvatar, tableTheme: tableTheme, cardTheme: cardTheme, appTheme: (typeof appTheme !== "undefined" ? appTheme : "a21") };
       // v83: no stats ride along any more — the client publishes no
       // stats into profiles.settings (the board reads ranked_stats).
       return s;
@@ -22521,7 +22528,10 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
         }
         if (st.tableTheme) setTableTheme(st.tableTheme);
         if (st.cardTheme) setCardTheme(st.cardTheme);
-        if (st.appTheme && typeof setAppTheme === "function") setAppTheme(st.appTheme);
+        // v122: appTheme is derived from the user's table/card choices.
+        // The old account setting can contain a1 and previously restored the
+        // obsolete UI after login despite the installed build being v121.
+        syncBundleAppSkin();
       } catch(e){}
       acctApplying = false;
       acctRepaintMySeat();
@@ -24120,7 +24130,7 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 121;
+    var APP_VERSION = 122;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
