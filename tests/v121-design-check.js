@@ -45,3 +45,22 @@ test("approved embedded illustrations and button wiring exist", () => {
   assert.match(html,/\$\("homeStoreBtn"\)\.addEventListener\("click", function\(\)\{[\s\S]*?\$\("storeOverlay"\)\.classList\.add\("show"\)/);
   assert.match(html,/التسجيل أونلاين لسه مش متاح/);
 });
+
+test("reference-v2 rebuild uses individual component textures, never a full screen", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname,"reference-v2-assets.json"),"utf8"));
+  assert.equal(Object.keys(manifest).length,31);
+  for(const [name,a] of Object.entries(manifest)){
+    const [x1,y1,x2,y2]=a.crop;
+    assert.ok(x1>=0&&x2<=898&&y1>=0&&y2<=1751&&x2>x1&&y2>y1);
+    assert.ok((x2-x1)*(y2-y1)<898*1751*.17, name+" is not an individual component");
+    const asset=html.match(new RegExp('--rv2-'+name+':url\\("data:image/webp;base64,([^"]+)"\\)'));
+    assert.ok(asset,name);
+    const data=Buffer.from(asset[1],"base64");
+    assert.equal(data.subarray(0,4).toString(),"RIFF");
+    assert.equal(data.subarray(8,12).toString(),"WEBP");
+  }
+  for(const id of ["homeGearBtn","homeNotifInvites","homeNotifFriends","playCpuBtn","onlineBtn","homeTourneyBtn","homePrizesBtn","homeMatchesBtn","homeFriendsBtn","homeLeaderBtn","homeRulesBtn","homeTutorialBtn","homeFriendsNavBtn","homeHomeBtn","homeStoreBtn","onlineBackBtn","hubTourneyBtn","hubGoCreate","hubGoRooms","hubGoCode"]){
+    assert.equal([...html.matchAll(new RegExp('<button[^>]*id="'+id+'"[^>]*>','g'))].length,1,id);
+    assert.match(html,new RegExp('<button[^>]*class="[^"]*rv2-sprite[^"]*"[^>]*id="'+id+'"'));
+  }
+});
