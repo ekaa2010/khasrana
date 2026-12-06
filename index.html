@@ -18491,6 +18491,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
 
     /* ================= Core play ================= */
     function doPlay(p, card, capture){
+       try{ khThrow.arm(p, card, capture); }catch(e){}
       var hand = handOf(p);
       var idx = hand.indexOf(card);
       if (idx < 0) return;
@@ -19814,6 +19815,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
         if (reconnecting){ stopReconnect(); }
         if (restoringRoom) stopRestore();   // v79: a state can be the rejoin's first answer too
         $("startMenu").classList.remove("show");
+        try{ khThrow.armOnline(m); }catch(e){}
         renderOnline();
         trackMyCap(m, prevOFloor);
         handleLastEvent(m);
@@ -27180,7 +27182,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 130;
+    var APP_VERSION = 131;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -30211,6 +30213,143 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
   var ss = document.getElementById("startSetup");
   if (ss && window.MutationObserver) new MutationObserver(syncAll).observe(ss, { attributes: true, attributeFilter: ["hidden"] });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncAll); else syncAll();
+})();
+</script>
+<script id="kh131throw">
+/* v131 — card throw animation. Every played card flies from its player's
+   hand/seat to its place on the table: the human's double-tap play, bot
+   plays, and online plays (via the state's lastEvent). Presentation only —
+   the two hooks snapshot geometry around the game's own play paths; no
+   state, rules, timing or network behaviour changes. */
+var khThrow = (function(){
+  var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var lastKey = null;
+  function R(el){ return el ? el.getBoundingClientRect() : null; }
+  function floorEl(id){ return document.querySelector('#floorCards .card[data-id="' + id + '"]'); }
+  function seatRect(seat){ return seat ? R(document.getElementById("seat-" + seat)) : null; }
+  // A bot/opponent flight starts from one of the seat's real card backs
+  // (card-sized), never from the whole seat box.
+  function seatCardRect(seat){
+    if (!seat) return null;
+    var seatEl = document.getElementById("seat-" + seat);
+    var b = null;
+    if (seatEl) b = seatEl.querySelector(".card.back");
+    if (!b && seat === "top") b = document.querySelector("#topBacks .card.back");
+    if (!b && (seat === "left" || seat === "right")) b = document.querySelector("#backs-" + seat + " .card.back");
+    if (!b) b = document.querySelector("#stage .card.back");
+    if (b) return R(b);
+    var r = seatRect(seat);
+    if (!r) return null;
+    return { left: r.left + r.width / 2 - 27, top: r.top + 6, width: 54, height: 76 };
+  }
+  function centre(rs){
+    var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    rs.forEach(function(r){ x1 = Math.min(x1, r.left); y1 = Math.min(y1, r.top); x2 = Math.max(x2, r.right); y2 = Math.max(y2, r.bottom); });
+    return { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+  }
+  function fly(clone, from, to, fadeOut, done){
+    clone.style.position = "fixed"; clone.style.zIndex = "9999"; clone.style.pointerEvents = "none";
+    clone.style.margin = "0"; clone.style.left = from.left + "px"; clone.style.top = from.top + "px";
+    clone.style.width = from.width + "px"; clone.style.height = from.height + "px";
+    document.body.appendChild(clone);
+    var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    var dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    var sc = Math.max(0.5, Math.min(1.6, to.width / from.width));
+    var rot = Math.round(Math.random() * 10 - 5);
+    var frames = [
+      { transform: "translate(0px,0px) rotate(0deg) scale(1)", opacity: 1 },
+      { transform: "translate(" + (dx * 0.55) + "px," + (dy * 0.55 - 30) + "px) rotate(" + (rot * 0.7) + "deg) scale(" + (1 + (sc - 1) * 0.5 + 0.05) + ")", opacity: 1, offset: 0.55 },
+      { transform: "translate(" + dx + "px," + dy + "px) rotate(" + rot + "deg) scale(" + sc + ")", opacity: 1 }
+    ];
+    if (fadeOut) frames.push({ transform: "translate(" + dx + "px," + dy + "px) rotate(" + rot + "deg) scale(" + (sc * 0.7) + ")", opacity: 0 });
+    var anim = null;
+    try { anim = clone.animate(frames, { duration: fadeOut ? 430 : 320, easing: "cubic-bezier(.25,.7,.3,1)", fill: "forwards" }); } catch(e){}
+    var finished = false;
+    var fin = function(){ if (finished) return; finished = true; if (clone.parentNode) clone.parentNode.removeChild(clone); if (done) done(); };
+    if (anim && anim.finished) anim.finished.then(fin).catch(fin);
+    setTimeout(fin, (fadeOut ? 430 : 320) + 120);
+  }
+  // The skin's card-back artwork is scoped to .stage, so a body-level clone
+  // would fall back to the old emerald back. Copy the resolved back art from
+  // a real back on the table so the flying card matches the active design.
+  function paintBack(clone){
+    try {
+      var donor = document.querySelector("#stage .card.back");
+      if (!donor) return;
+      var cs = getComputedStyle(donor);
+      clone.style.backgroundImage = cs.backgroundImage;
+      clone.style.backgroundColor = cs.backgroundColor;
+      clone.style.backgroundSize = cs.backgroundSize;
+      clone.style.backgroundPosition = cs.backgroundPosition;
+      clone.style.backgroundRepeat = cs.backgroundRepeat;
+      clone.style.borderColor = cs.borderColor;
+      var df = donor.querySelector(".back-frame"), cf = clone.querySelector(".back-frame");
+      if (df && cf){
+        var fs = getComputedStyle(df);
+        cf.style.backgroundImage = fs.backgroundImage;
+        cf.style.backgroundColor = fs.backgroundColor;
+        cf.style.borderColor = fs.borderColor;
+      }
+    } catch(e){}
+  }
+  function play(job){
+    var to = null, targetEl = null;
+    if (!job.isCap){
+      targetEl = floorEl(job.card.id);
+      if (targetEl) to = R(targetEl);
+    }
+    if (!to && job.capC){
+      to = { left: job.capC.x - job.src.width / 2, top: job.capC.y - job.src.height / 2, width: job.src.width, height: job.src.height };
+      job.isCap = true;
+    }
+    if (!to) return;
+    var clone = job.face ? faceCardEl(job.card) : backCardEl();
+    if (!job.face) paintBack(clone);
+    if (targetEl) targetEl.style.visibility = "hidden";
+    fly(clone, job.src, to, job.isCap, function(){ if (targetEl) targetEl.style.visibility = ""; });
+    if (targetEl) setTimeout(function(){ targetEl.style.visibility = ""; }, 700);
+  }
+  function arm(p, card, capture){
+    if (reduced || !card) return;
+    var src = null, face = false;
+    if (p === 0){
+      var el = document.querySelector('.card.face[data-id="' + card.id + '"]');
+      if (el){ src = R(el); face = true; }
+    }
+    if (!src && typeof S !== "undefined" && S && S.players && S.players[p]) src = seatCardRect(S.players[p].seat);
+    if (!src) return;
+    var capC = null;
+    if (capture && capture.length){
+      var rs = [];
+      capture.forEach(function(fc){ var e = floorEl(fc.id); if (e) rs.push(R(e)); });
+      if (rs.length) capC = centre(rs);
+    }
+    var job = { card: card, src: src, face: face, capC: capC, isCap: !!capC };
+    setTimeout(function(){ play(job); }, 0);
+  }
+  function armOnline(m){
+    if (reduced || !m || m.phase !== "playing") return;
+    var le = m.lastEvent;
+    if (!le || !le.card) return;
+    var key = (m.round || 0) + "|" + le.player + "|" + le.card.id + "|" + le.kind;
+    if (key === lastKey) return;
+    lastKey = key;
+    var src = null, face = false;
+    if (typeof mySeat !== "undefined" && le.player === mySeat){
+      var el = document.querySelector('.card.face[data-id="' + le.card.id + '"]');
+      if (el){ src = R(el); face = true; }
+    }
+    if (!src && typeof relSeat === "function") src = seatCardRect(relSeat(le.player));
+    if (!src) return;
+    var fr = R(document.getElementById("floorCards"));
+    var capC = fr ? { x: fr.left + fr.width / 2, y: fr.top + fr.height / 2 } : null;
+    var job = { card: le.card, src: src, face: face, capC: null, isCap: false };
+    setTimeout(function(){
+      if (floorEl(job.card.id)) play(job);
+      else if (capC){ job.capC = capC; job.isCap = true; play(job); }
+    }, 0);
+  }
+  return { arm: arm, armOnline: armOnline };
 })();
 </script>
 </body>
