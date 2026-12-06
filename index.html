@@ -12772,6 +12772,14 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
  html[data-app="a21"] body.tut-on .stage .gt-centre{padding-bottom:9px}
  html[data-app="a21"] body.tut-on .stage .seat-top{margin-top:0}
  }
+/* v125: cafe is the only design — every appearance-choice surface is
+   removed (menu section, start-screen cyclers, settings design tiles
+   and panels). The elements stay in the DOM so existing wiring keeps
+   working; the cafe look itself is unchanged. */
+section.appearance{display:none !important}
+.ap-compact{display:none !important}
+.set-tile[data-settile="designs"],.set-tile[data-settile="look"]{display:none !important}
+section[data-setpanel="designs"],section[data-setpanel="look"]{display:none !important}
 </style>
     <script>
       /* Apply the saved appearance (table + card themes) before first paint,
@@ -12796,8 +12804,8 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
            removed ID never lingers in storage.
            The saved table/card selections decide the application skin;
            the obsolete a1/other standalone values cannot override it. */
-        if (!/^t(1|2|3|4|5|6|7|8|10|11|18|19|20|21|22|23|24|25)$/.test(_tt || "")) _tt = "t1";
-        if (!/^c(1|2|3|4|5|6|11|18|19|20|21|22|23|24|25)$/.test(_ct || "")) _ct = "c1";
+        if (!/^t1$/.test(_tt || "")) _tt = "t1";   // v125: cafe is the only table design
+        if (!/^c1$/.test(_ct || "")) _ct = "c1";   // v125: cafe is the only card design
         var _at = appSkinForPicks(_tt, _ct);
         try {
           if (localStorage.getItem("khasrana_table_theme") !== _tt) localStorage.setItem("khasrana_table_theme", _tt);
@@ -13439,8 +13447,8 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
                 <span class="choice-name">200</span>
               </button>
             </div></div>
-            <div class="start-sec">ثيم الغرفة</div>
-            <div class="room-theme-cards" aria-label="ثيم الغرفة">
+            <div class="start-sec" style="display:none">ثيم الغرفة</div>
+            <div class="room-theme-cards" aria-label="ثيم الغرفة" style="display:none">
               <div class="room-theme-card">
                 <span class="rtc-label">الطاولة</span>
                 <span class="rtc-prev"><span class="sw-table tt-1" id="roomTblSwatch"></span></span>
@@ -20847,37 +20855,13 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
        records (khasrana_rank_themes) are NOT touched: they survive so
        their holders re-gain the rebuilt sets automatically. */
     var TABLE_THEMES = [
-      { id: "t1", name: "زمردي ملكي" }, { id: "t2", name: "أحمر مخملي" },
-      { id: "t3", name: "أزرق ملكي" }, { id: "t4", name: "بنفسجي ليلي" },
-      { id: "t5", name: "أسود فحمي" }, { id: "t6", name: "بني جلدي" },
-      { id: "t7", name: "ذهبي رملي" }, { id: "t8", name: "فيروزي" },
-      { id: "t10", name: "خشب كلاسيك" },
-      { id: "t11", name: "قاعة الأبطال", lock: "win50" },   // exclusive: opens with the «٥٠ انتصار» award
-      { id: "t18", name: "الفرعوني" },   // Pharaonic Royal (v60) — free for everyone, no lock
-      { id: "t19", name: "ليالي القاهرة" },   // Cairo Nights (v63) — free for everyone, no lock
-      { id: "t20", name: "حرب الملوك" },   // War of Kings (v64) — free for everyone, no lock
-      { id: "t21", name: "الضفدع الأمير" },   // Frog Prince (v65) — free for everyone, no lock
-      { id: "t22", name: "الأميرة الوردية" },   // Princess Pink (v66) — free for everyone, no lock
-      { id: "t23", name: "واحة الصحراء" },   // Desert Oasis (v67) — free for everyone, no lock
-      { id: "t24", name: "تاج الملكة" },   // Queen's Crown (v68) — free for everyone, no lock
-      { id: "t25", name: "شبابي الشارع" }   // Street Style (v69) — free for everyone, no lock
+      { id: "t1", name: "زمردي ملكي" }   // v125: the only table design (cafe bundle t1/c1/a21)
     ];
     /* v61 prune: «وردي هادي», «نيون أركيد», «عتيق», «أبيض مينيمال», the pastel
        trio and the rank sets left the catalog; IDs stay stable and a
        removed pick falls back to c1 exactly like the tables above. */
     var CARD_THEMES = [
-      { id: "c1", name: "زمردي ملكي ذهبي" }, { id: "c2", name: "ليلي ذهبي" },
-      { id: "c3", name: "أحمر كلاسيك" }, { id: "c4", name: "أزرق محيطي" },
-      { id: "c5", name: "بنفسجي ملكي" }, { id: "c6", name: "ذهبي فاخر" },
-      { id: "c11", name: "ذهبي الأبطال", lock: "win25" },   // exclusive: opens with the «٢٥ انتصار» award
-      { id: "c18", name: "الفرعوني" },   // Pharaonic Royal (v60) — free for everyone, no lock
-      { id: "c19", name: "ليالي القاهرة" },   // Cairo Nights (v63) — free for everyone, no lock
-      { id: "c20", name: "حرب الملوك" },   // War of Kings (v64) — free for everyone, no lock
-      { id: "c21", name: "الضفدع الأمير" },   // Frog Prince (v65) — free for everyone, no lock
-      { id: "c22", name: "الأميرة الوردية" },   // Princess Pink (v66) — free for everyone, no lock
-      { id: "c23", name: "واحة الصحراء" },   // Desert Oasis (v67) — free for everyone, no lock
-      { id: "c24", name: "تاج الملكة" },   // Queen's Crown (v68) — free for everyone, no lock
-      { id: "c25", name: "شبابي الشارع" }   // Street Style (v69) — free for everyone, no lock
+      { id: "c1", name: "زمردي ملكي ذهبي" }   // v125: the only card design (cafe bundle t1/c1/a21)
     ];
     function validTheme(list, id){
       for (var i = 0; i < list.length; i++) if (list[i].id === id) return id;
@@ -20994,16 +20978,7 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
        device and derived from the selected table/card pair both at
        first paint and when preferences arrive from the account. */
     var APP_THEMES = [
-      { id: DEFAULT_DESIGN.app, name: DEFAULT_DESIGN.name, dots: ["#1B110D", "#C66A2A", "#E9B954"] },
-      { id: "a13", name: "الفرعوني", dots: ["#0a1c42", "#d4af37", "#eed688"] },   // Pharaonic Royal (v60) — free for everyone, no lock
-      { id: "a14", name: "ليالي القاهرة", dots: ["#0a1730", "#c9a24a", "#e8cf85"] },   // Cairo Nights (v63) — free for everyone, no lock
-      { id: "a15", name: "حرب الملوك", dots: ["#14231b", "#c9973f", "#e8c476"] },   // War of Kings (v64) — free for everyone, no lock
-      { id: "a16", name: "الضفدع الأمير", dots: ["#083d29", "#d9b64a", "#eed284"] },   // Frog Prince (v65) — free for everyone, no lock
-      { id: "a17", name: "الأميرة الوردية", dots: ["#4d0a26", "#e7548f", "#ff9ec2"] },   // Princess Pink (v66) — free for everyone, no lock
-      { id: "a18", name: "واحة الصحراء", dots: ["#3d2412", "#c1502e", "#2a9db0"] },   // Desert Oasis (v67) — free for everyone, no lock
-      { id: "a19", name: "تاج الملكة", dots: ["#2a0a30", "#b76e79", "#f6e3d7"] },   // Queen's Crown (v68) — free for everyone, no lock
-      { id: "a20", name: "شبابي الشارع", dots: ["#17171c", "#ffb300", "#14c8b8"] }   // Street Style (v69) — free for everyone, no lock
-      // Removed or unknown app skins fall back to the café.
+      { id: DEFAULT_DESIGN.app, name: DEFAULT_DESIGN.name, dots: ["#1B110D", "#C66A2A", "#E9B954"] }   // v125: cafe is the only app skin
     ];
     var appTheme = appSkinForPicks(tableTheme, cardTheme);
     /* v70: the settings «مظهر التطبيق» grid no longer exists, so this
@@ -21046,23 +21021,7 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
        bundle's active state on its own. This is where future full
        designs land; «الفرعوني» is the first. */
     var COMPLETE_DESIGNS = [
-      DEFAULT_DESIGN,
-      { id: "pharaonic", name: "الفرعوني", table: "t18", cards: "c18", app: "a13",
-        desc: "تصميم كامل: طاولة هيروغليفية + ورق لازوردي بالجعران وعين حورس + شكل التطبيق الذهبي" },
-      { id: "cairo", name: "ليالي القاهرة", table: "t19", cards: "c19", app: "a14",
-        desc: "تصميم كامل: طاولة كحلية بحافة مشربية ذهبية نجوم وأهلة + ورق كحلي بنجمة المشربية وهلالها + شكل التطبيق بأزرار على هيئة عقود القاهرة القديمة" },
-      { id: "war", name: "حرب الملوك", table: "t20", cards: "c20", app: "a15",
-        desc: "تصميم كامل: طاولة خريطة حرب خضراء فحمية بحافة برونزية محفورة دروع وسيوف ورايات + ورق فولاذي غامق بدرع وسيوف متقاطعة ذهبية + شكل التطبيق بلوحات وميداليات عسكرية برونزية" },
-      { id: "frog", name: "الضفدع الأمير", table: "t21", cards: "c21", app: "a16",
-        desc: "تصميم كامل: طاولة بركة زمردية بحافة زنابق ولوتس ذهبية + ورق زمردي بالضفدع الأمير المتوّج + شكل التطبيق بأزرار ورقة زنبق ذهبية وميداليات بركة" },
-      { id: "princess", name: "الأميرة الوردية", table: "t22", cards: "c22", app: "a17",
-        desc: "تصميم كامل: طاولة مخملية وردية غنية بحافة ذهبية مزخرفة بالورد والفيونكات والقلوب + ورق وردي غامق بشعار وردة وفيونكة تحت تاج صغير + شكل التطبيق بحلوى وردية وذهبية وميداليات بفيونكة" },
-      { id: "oasis", name: "واحة الصحراء", table: "t23", cards: "c23", app: "a18",
-        desc: "تصميم كامل: طاولة رملية بحافة كليم منسوجة فيروزية وطينية معينات وزجزاج + ورق رملي بتطريز هندسي وميدالية معين الكليم + شكل التطبيق بجلد مخيّط طيني وفيروزي وميداليات خشب منحوتة بترصيع فيروزي" },
-      { id: "queens", name: "تاج الملكة", table: "t24", cards: "c24", app: "a19",
-        desc: "تصميم كامل: طاولة بنفسجية ملكية غامقة بحافة روز جولد عريضة مرصّعة باللؤلؤ ومحفورة بالورد وريش الطاووس + ورق بنفسجي غامق بشعار لؤلؤ وورد تحت تاج صغير + شكل التطبيق بروز جولد مصقول مرصّع باللؤلؤ وميداليات أفاتار بتاج صغير" },
-      { id: "street", name: "شبابي الشارع", table: "t25", cards: "c25", app: "a20",
-        desc: "تصميم كامل: طاولة أسفلت بحافة جرافيتي ملونة نجوم ورش ألوان برتقالي وفيروزي وأصفر + ورق غامق بنجمة جرافيتي وبراندنج بخط الرش + شكل التطبيق بأشكال سميكة بألوان الشارع وإطارات ملصقات للأفاتارات" }
+      DEFAULT_DESIGN   // v125: cafe is the only complete design
     ];
     function bundleActive(d){ return tableTheme === d.table && cardTheme === d.cards && appTheme === d.app; }
     function syncBundleAppSkin(){
@@ -24092,7 +24051,7 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 124;
+    var APP_VERSION = 125;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
