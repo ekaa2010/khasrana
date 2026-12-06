@@ -15839,6 +15839,93 @@ html.kh-web-viewport[data-app="a21"] #startHome .home-nav{flex-shrink:0;}
   html[data-app="a21"] #startHome .home-nav{flex-shrink:0;}
 }
 </style>
+<style id="kh130setup">
+/* v130 — computer-setup screen redesign (owner package, café master reference).
+   ONE shared layout for café / Rose Café / Carnival; only paint tokens differ.
+   Scoped to #startSetup: no other screen, no logic, no values change. */
+#startSetup{display:flex;flex-direction:column;height:100%;}
+#startSetup .setup-head{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px 2px;}
+#startSetup .setup-head .start-sec{flex:1;text-align:center;font-size:21px;font-weight:900;margin:0;}
+#startSetup .setup-head .start-sec::after{content:none!important;}
+#startSetup .setup-head .back-btn{min-height:44px;flex:none;}
+#startSetup .view-body{flex:1 1 auto;min-height:0;width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:9px;padding:6px 16px calc(10px + env(safe-area-inset-bottom));overflow:hidden;}
+#startSetup .start-sub{text-align:center;font-size:14.5px;opacity:.88;margin:0;line-height:1.6;}
+#startSetup .view-body>.start-sec{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;margin:2px 0 0;text-align:start;}
+#startSetup .view-body>.start-sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--kh-accent,#c9a227) 30%,transparent);opacity:.55;}
+#startSetup .choice{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:5px;border-radius:14px!important;padding:9px 6px!important;margin:0!important;width:auto!important;min-width:0;color:var(--kh-text,#f3e7cf)!important;text-align:center;cursor:pointer;background:var(--kh-panel,#241407)!important;border:1.5px solid rgba(201,162,39,.28)!important;box-shadow:0 3px 10px rgba(0,0,0,.3)!important;}
+#startSetup .choice .choice-name{font-size:16px;font-weight:800;line-height:1.25;color:inherit!important;background:none!important;-webkit-text-fill-color:currentColor;}
+#startSetup .choice .choice-desc{font-size:11.5px;line-height:1.5;opacity:.82;color:inherit!important;background:none!important;-webkit-text-fill-color:currentColor;}
+#startSetup #countChoices{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1.15 1 0;min-height:0;}
+#startSetup .count-choice{min-height:96px;}
+#startSetup .count-choice .choice-name{order:1;}
+#startSetup .count-choice .mini-table{order:2;}
+#startSetup .count-choice .choice-desc{order:3;}
+#startSetup .mini-table{position:relative;width:60px;height:40px;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,#177a4b,#0a4a2b);border:2px solid rgba(233,185,84,.5);flex:none;}
+#startSetup .mini-table .dot{position:absolute;width:11px;height:11px;border-radius:50%;background:#f3e7cf;border:1.5px solid rgba(0,0,0,.35);}
+#startSetup .mini-table .d-top{top:-6px;left:50%;transform:translateX(-50%);}
+#startSetup .mini-table .d-bottom{bottom:-6px;left:50%;transform:translateX(-50%);}
+#startSetup .mini-table .d-left{left:-6px;top:50%;transform:translateY(-50%);}
+#startSetup .mini-table .d-right{right:-6px;top:50%;transform:translateY(-50%);}
+#startSetup .mini-table .dot.me{background:#e9b954;box-shadow:0 0 0 2px rgba(233,185,84,.35);}
+#startSetup #diffChoices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:2 1 0;min-height:0;}
+#startSetup .diff-choice{min-height:72px;}
+#startSetup .diff-stars{font-size:15px;letter-spacing:2px;line-height:1;}
+#startSetup .diff-stars b{color:#e9b954;font-weight:400;}
+#startSetup .diff-stars i{color:rgba(243,231,207,.35);font-style:normal;}
+#startSetup .diff-desc-line{display:flex;align-items:center;gap:10px;text-align:center;justify-content:center;font-size:13px;opacity:.92;margin:0;line-height:1.6;}
+#startSetup .diff-desc-line::before,#startSetup .diff-desc-line::after{content:"";width:34px;height:1px;background:var(--kh-accent,#c9a227);opacity:.5;flex:none;}
+#startSetup #targetChoices{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:none;}
+#startSetup .target-choice{min-height:54px;gap:1px;}
+#startSetup .target-choice .choice-name{font-size:20px;font-weight:900;}
+#startSetup .target-choice .choice-desc{font-size:11px;}
+#startSetup .target-sub{font-size:12.5px;}
+#startSetup #startBtn{flex:none;width:100%;min-height:56px;border-radius:16px!important;font-size:21px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:2px;}
+#startSetup #startBtn .cta-cards{flex:none;}
+/* selected states — café (copper + gold) */
+#startSetup .choice.selected{background:linear-gradient(180deg,#cf7433,#9e4f16)!important;border-color:#e9b954!important;color:#fff6e3!important;}
+#startSetup .count-choice.selected::after,#startSetup .diff-choice.selected::after{content:"✓";position:absolute;top:6px;inset-inline-end:6px;width:21px;height:21px;border-radius:50%;background:#e9b954;color:#2a1602;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(0,0,0,.3);z-index:3;}
+#startSetup .choice:focus-visible{outline:2.5px solid var(--kh-accent,#e9b954);outline-offset:2px;}
+/* the DS paints a baked "★★★★" strip on diff cards (::before) for the old
+   full-width rows — the redesign has its own star row, so remove the strip. */
+#startSetup .diff-choice::before{content:none!important;display:none!important;}
+#startSetup .diff-choice::after{content:none!important;display:none!important;}
+#startSetup .count-choice.selected::after,#startSetup .diff-choice.selected::after{content:"✓"!important;display:flex!important;}
+/* readability overlay on the bright Rose / Carnival artworks (spec: the
+   background stays visible, with a gradient keeping text clear) */
+html[data-skin="a22"] #startSetup{background:linear-gradient(180deg,rgba(24,4,14,.42),rgba(24,4,14,.16) 38%,rgba(24,4,14,.40));}
+html[data-skin="a23"] #startSetup{background:linear-gradient(180deg,rgba(2,18,26,.40),rgba(2,18,26,.15) 38%,rgba(2,18,26,.38));}
+/* selected states — Rose Café */
+html[data-skin="a22"] #startSetup .choice.selected{background:linear-gradient(180deg,#e05a83,#a52d55)!important;border-color:#f2a0bb!important;color:#fff6f9!important;}
+html[data-skin="a22"] #startSetup .count-choice.selected::after,html[data-skin="a22"] #startSetup .diff-choice.selected::after{background:#ffd9e4;color:#57182f;}
+html[data-skin="a22"] #startSetup .mini-table .dot.me{background:#f2a0bb;box-shadow:0 0 0 2px rgba(242,160,187,.35);}
+/* selected states — Carnival */
+html[data-skin="a23"] #startSetup .choice.selected{background:linear-gradient(180deg,#ba50eb,#0e8aae)!important;border-color:#7fe3ff!important;color:#f4fdff!important;}
+html[data-skin="a23"] #startSetup .count-choice.selected::after,html[data-skin="a23"] #startSetup .diff-choice.selected::after{background:#d8f4ff;color:#07303e;}
+html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-shadow:0 0 0 2px rgba(127,227,255,.35);}
+/* compact tiers for short screens */
+@media (max-height:680px){
+  #startSetup .view-body{gap:6px;padding-top:2px;}
+  #startSetup .count-choice{min-height:92px;}
+  #startSetup .diff-choice{min-height:62px;}
+  #startSetup .target-choice{min-height:48px;}
+  #startSetup #startBtn{min-height:50px;font-size:19px;}
+  #startSetup .start-sub{font-size:13px;}
+  #startSetup .view-body>.start-sec{font-size:15.5px;}
+}
+@media (max-height:580px){
+  #startSetup .count-choice{min-height:90px;padding-top:13px!important;}
+  #startSetup .count-choice .choice-desc{font-size:10.5px;line-height:1.45;}
+  #startSetup .count-choice.selected::after,#startSetup .diff-choice.selected::after{width:18px;height:18px;font-size:11px;top:4px;inset-inline-end:4px;}
+  #startSetup .diff-choice{min-height:58px;}
+  #startSetup .mini-table{width:46px;height:31px;}
+  #startSetup .mini-table .dot{width:9px;height:9px;}
+  #startSetup .diff-desc-line{font-size:12px;}
+  #startSetup .target-sub{font-size:11.5px;}
+}
+@media (max-height:500px){
+  #startSetup .view-body{overflow-y:auto;}
+}
+</style>
 </head>
   <body>
     <!-- ============ Splash: shown once per page load, ~2s, then fades ============ -->
@@ -16239,72 +16326,78 @@ html.kh-web-viewport[data-app="a21"] #startHome .home-nav{flex-shrink:0;}
           <div class="start-view" id="startSetup" hidden>
             <div class="setup-head">
               <button class="back-btn" id="backHomeBtn" type="button" aria-label="رجوع لاختيار طريقة اللعب"><span class="bb-arrow" aria-hidden="true">→</span> رجوع</button>
-              <div class="start-sec">العب مع الكمبيوتر — ظبّط جيمك</div>
+              <div class="start-sec">اللعب مع الكمبيوتر</div>
             </div>
             <div class="view-body">
-            <p class="start-sub">اختر هتلعب كام لاعب، والكمبيوتر يلعب بمستوى إيه، والماتش يخلص عند هدف كام.</p>
+            <p class="start-sub">ظبّط الماتش على مزاجك</p>
 
           <div class="start-sec">عدد اللاعبين</div>
-          <div class="choice-row" id="countChoices" role="group" aria-label="عدد اللاعبين">
+          <div class="choice-row" id="countChoices" role="radiogroup" aria-label="عدد اللاعبين">
             <button type="button" class="choice count-choice selected" data-count="2">
               <span class="mini-table"><i class="dot d-top"></i><i class="dot d-bottom me"></i></span>
               <span class="choice-name">زوجي</span>
-              <span class="choice-desc">لاعبين — انت ضد الكمبيوتر</span>
+              <span class="choice-desc">أنت ضد الكمبيوتر</span>
             </button>
             <button type="button" class="choice count-choice" data-count="3">
               <span class="mini-table"><i class="dot d-top"></i><i class="dot d-left"></i><i class="dot d-bottom me"></i></span>
               <span class="choice-name">3 لاعبين</span>
-              <span class="choice-desc">واحد فوق وواحد على الشمال</span>
+              <span class="choice-desc">أنت + 2 كمبيوتر</span>
             </button>
             <button type="button" class="choice count-choice" data-count="4">
               <span class="mini-table"><i class="dot d-top"></i><i class="dot d-left"></i><i class="dot d-right"></i><i class="dot d-bottom me"></i></span>
               <span class="choice-name">4 لاعبين</span>
-              <span class="choice-desc">فوق وشمال ويمين — ترابيزة كاملة</span>
+              <span class="choice-desc">أنت + 3 كمبيوتر</span>
             </button>
           </div>
 
           <div class="start-sec">مستوى الكمبيوتر</div>
-          <div class="choice-grid" id="diffChoices" role="group" aria-label="مستوى الكمبيوتر">
+          <div class="choice-grid" id="diffChoices" role="radiogroup" aria-label="مستوى الكمبيوتر">
             <button type="button" class="choice diff-choice" data-diff="easy">
               <span class="choice-name">سهل</span>
-              <span class="choice-desc">لعب عادي بسيط — لا فخاخ ولا عدّ ورق، وأحياناً ياكل وهو يقدر يفلت</span>
+              <span class="diff-stars" aria-hidden="true"><b>★</b><i>☆☆☆</i></span>
+              <span class="choice-desc">لعب بسيط</span>
             </button>
             <button type="button" class="choice diff-choice" data-diff="medium">
               <span class="choice-name">متوسط</span>
-              <span class="choice-desc">لعب معقول — يتجنب الأكلات والبصرات الواضحة، وبياخد باله من الولد والكومي</span>
+              <span class="diff-stars" aria-hidden="true"><b>★★</b><i>☆☆</i></span>
+              <span class="choice-desc">لعب متوازن</span>
             </button>
             <button type="button" class="choice diff-choice selected" data-diff="hard">
               <span class="choice-name">صعب</span>
-              <span class="choice-desc">بيعرف يعمل فخاخ، يحمي الولد والكومي، ويراقب مجموع الأرض وسباق الورق</span>
+              <span class="diff-stars" aria-hidden="true"><b>★★★</b><i>☆</i></span>
+              <span class="choice-desc">لعب تكتيكي</span>
             </button>
             <button type="button" class="choice diff-choice" data-diff="pro">
               <span class="choice-name">محترف</span>
-              <span class="choice-desc">الأقوى — بيعدّ الورق اللي اتلعب، يقرأ اللي ممكن يكون في إيدك، ويظبط فخاخه وآخر الجولة بالمللي</span>
+              <span class="diff-stars" aria-hidden="true"><b>★★★★</b></span>
+              <span class="choice-desc">أعلى مستوى</span>
             </button>
           </div>
+          <p class="diff-desc-line" id="diffDescLine">بيعمل فخاخ، ويراقب الورق ومجموع الأرض</p>
 
           <div class="start-sec">هدف الماتش</div>
-          <p class="start-sub target-sub">اللي يوصل لهدف الخسارة الأول يخسر الماتش — وصاحب أقل خسارة هو الكسبان.</p>
-          <div class="choice-row tt-row" id="targetChoices" role="group" aria-label="هدف الماتش">
+          <div class="choice-row tt-row" id="targetChoices" role="radiogroup" aria-label="هدف الماتش">
             <button type="button" class="choice target-choice" data-target="50">
               <span class="choice-name">50</span>
-              <span class="choice-desc">ماتش سريع</span>
+              <span class="choice-desc">سريع</span>
             </button>
             <button type="button" class="choice target-choice selected" data-target="100">
               <span class="choice-name">100</span>
-              <span class="choice-desc">الافتراضي</span>
+              <span class="choice-desc">افتراضي</span>
             </button>
             <button type="button" class="choice target-choice" data-target="150">
               <span class="choice-name">150</span>
-              <span class="choice-desc">ماتش طويل</span>
+              <span class="choice-desc">طويل</span>
             </button>
             <button type="button" class="choice target-choice" data-target="200">
               <span class="choice-name">200</span>
-              <span class="choice-desc">ماتش ماراثون</span>
+              <span class="choice-desc">ماراثون</span>
             </button>
           </div>
 
-          <button class="btn primary start-go" id="startBtn" type="button">ابدأ اللعب</button>
+          <p class="start-sub target-sub">اللي يوصل لهدف الخسارة الأول يخسر الماتش — وصاحب أقل خسارة هو الكسبان.</p>
+
+          <button class="btn primary start-go" id="startBtn" type="button"><svg class="cta-cards" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.2" y="6.5" width="12" height="16" rx="2" transform="rotate(-11 9.2 14.5)"/><rect x="9" y="4.5" width="12" height="16" rx="2" transform="rotate(9 15 12.5)" fill="rgba(0,0,0,.18)"/></g><path d="M15.2 9.2c.9 1.7 2.6 2.4 2.6 2.4s-1.5 1-2.6 2.7c-1.1-1.7-2.6-2.7-2.6-2.7s1.7-.7 2.6-2.4z" fill="currentColor"/></svg> ابدأ اللعب</button>
             </div>
           </div>
 
@@ -27087,7 +27180,7 @@ html.kh-web-viewport[data-app="a21"] #startHome .home-nav{flex-shrink:0;}
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 129;
+    var APP_VERSION = 130;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -30085,6 +30178,39 @@ html.kh-web-viewport[data-app="a21"] #startHome .home-nav{flex-shrink:0;}
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
   window.addEventListener("pagehide",stop);
   window.KHFX3D={play,stop,version:1,get renderer(){return gl?"webgl":soft?"software-3d":"none";}};
+})();
+</script>
+<script id="kh130setup-js">
+/* v130 — setup screen: live difficulty description line + radio semantics.
+   Display only: reads the game's own `difficulty` state after the original
+   wireChoices handlers run; never writes game state. */
+(function(){
+  var LINES = {
+    easy: "لعب بسيط — من غير فخاخ ولا عدّ ورق",
+    medium: "يتجنب الأكلات والبصرات الواضحة، وينتبه للولد والكومي",
+    hard: "بيعمل فخاخ، ويراقب الورق ومجموع الأرض",
+    pro: "بيعدّ الورق اللي اتلعب، ويقرأ اللي ممكن يكون في إيدك"
+  };
+  function syncAria(id){
+    var box = document.getElementById(id); if (!box) return;
+    box.querySelectorAll(".choice").forEach(function(b){
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", b.classList.contains("selected") ? "true" : "false");
+    });
+  }
+  function syncAll(){
+    try {
+      var el = document.getElementById("diffDescLine");
+      if (el && typeof difficulty !== "undefined" && LINES[difficulty]) el.textContent = LINES[difficulty];
+    } catch(e){}
+    syncAria("countChoices"); syncAria("diffChoices"); syncAria("targetChoices");
+  }
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest && e.target.closest("#startSetup")) setTimeout(syncAll, 0);
+  }, true);
+  var ss = document.getElementById("startSetup");
+  if (ss && window.MutationObserver) new MutationObserver(syncAll).observe(ss, { attributes: true, attributeFilter: ["hidden"] });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncAll); else syncAll();
 })();
 </script>
 </body>
