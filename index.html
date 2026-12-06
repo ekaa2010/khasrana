@@ -27182,7 +27182,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 132;
+    var APP_VERSION = 133;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -30474,6 +30474,275 @@ var khThrow = (function(){
   window.addEventListener("pointermove", onMove, { passive: false });
   window.addEventListener("pointerup", onUp);
   window.addEventListener("pointercancel", onCancel);
+})();
+</script>
+<script id="kh133deal">
+/* v133 — deal animation. When a fresh deal lands (match start, a new round,
+   or a mid-round redeal), the deck appears in the middle of the felt, does a
+   quick riffle shuffle, then deals card by card: floor cards first (only
+   when the deal actually dealt the floor), then round-robin to every seat.
+   Pure overlay replay over the already-dealt table — the module polls for
+   the all-hands-empty -> all-hands-full signature and animates clones to
+   the real cards' places, revealing each as its clone lands. Any play (or
+   leaving the table) cancels it instantly and restores every card. */
+(function(){
+  var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (reduced) return;
+  var prevLocal = null, prevOnline = null, running = false;
+  function R(el){ return el ? el.getBoundingClientRect() : null; }
+  function paintBack(clone){
+    try {
+      var donor = document.querySelector("#stage .card.back") || document.querySelector(".card.back");
+      if (!donor) return;
+      var cs = getComputedStyle(donor);
+      clone.style.backgroundImage = cs.backgroundImage;
+      clone.style.backgroundColor = cs.backgroundColor;
+      clone.style.backgroundSize = cs.backgroundSize;
+      clone.style.backgroundPosition = cs.backgroundPosition;
+      clone.style.backgroundRepeat = cs.backgroundRepeat;
+      clone.style.borderColor = cs.borderColor;
+      var df = donor.querySelector(".back-frame"), cf = clone.querySelector(".back-frame");
+      if (df && cf){
+        var fs = getComputedStyle(df);
+        cf.style.backgroundImage = fs.backgroundImage;
+        cf.style.backgroundColor = fs.backgroundColor;
+        cf.style.borderColor = fs.borderColor;
+      }
+    } catch(e){}
+  }
+  function seatBacks(seat){
+    var els = [];
+    if (seat === "top") els = document.querySelectorAll("#topBacks .card.back");
+    else if (seat === "left" || seat === "right") els = document.querySelectorAll("#backs-" + seat + " .card.back");
+    if (!els.length){
+      var se = document.getElementById("seat-" + seat);
+      if (se) els = se.querySelectorAll(".card.back");
+    }
+    return Array.prototype.slice.call(els);
+  }
+  function collectTargets(mode){
+    var floor = Array.prototype.slice.call(document.querySelectorAll("#floorCards .card"));
+    var mine = Array.prototype.slice.call(document.querySelectorAll("#myHand .card.face"));
+    var seats = [];
+    if (mode === "local" && typeof S !== "undefined" && S){
+      S.players.forEach(function(p, i){ if (i !== 0) seats.push(seatBacks(p.seat)); });
+    } else if (mode === "online" && typeof O !== "undefined" && O && O.players){
+      O.players.forEach(function(p, abs){ var rs = (typeof relSeat === "function") ? relSeat(abs) : null; if (rs && rs !== "me") seats.push(seatBacks(rs)); });
+    }
+    return { floor: floor, mine: mine, seats: seats };
+  }
+  function cancelKey(mode){
+    try {
+      if (mode === "local" && typeof S !== "undefined" && S) return "L" + S.lastPlayedId;
+      if (mode === "online" && typeof O !== "undefined" && O && O.lastEvent && O.lastEvent.card) return "O" + O.lastEvent.card.id + "|" + O.lastEvent.player;
+    } catch(e){}
+    return "";
+  }
+  function runDeal(mode, withFloor){
+    if (running) return;
+    var felt = document.querySelector(".felt");
+    if (!felt) return;
+    var T = collectTargets(mode);
+    var totalHands = T.mine.length + T.seats.reduce(function(a, b){ return a + b.length; }, 0);
+    if (totalHands < 4) return;
+    running = true;
+    var key0 = cancelKey(mode);
+    var hidden = [];
+    function hide(el){ if (el && el.style.visibility !== "hidden"){ el.style.visibility = "hidden"; hidden.push(el); } }
+    function reveal(el){ if (el) el.style.visibility = ""; }
+    if (withFloor) T.floor.forEach(hide);
+    T.mine.forEach(hide);
+    T.seats.forEach(function(list){ list.forEach(hide); });
+    var fr = felt.getBoundingClientRect();
+    var cx = fr.left + fr.width / 2, cy = fr.top + fr.height / 2;
+    var cardW = 62, cardH = 88;
+    if (T.floor.length){ var r0 = R(T.floor[0]); if (r0){ cardW = r0.width; cardH = r0.height; } }
+    var layer = document.createElement("div");
+    layer.style.cssText = "position:fixed;inset:0;z-index:9998;pointer-events:none;";
+    document.body.appendChild(layer);
+    var done = false;
+    function finish(){
+      if (done) return; done = true;
+      if (layer.parentNode) layer.parentNode.removeChild(layer);
+      hidden.forEach(reveal);
+      running = false;
+    }
+    var guard = setInterval(function(){
+      if (cancelKey(mode) !== key0 || !document.querySelector(".felt")){ clearInterval(guard); finish(); }
+    }, 90);
+    setTimeout(function(){ clearInterval(guard); finish(); }, 4200);
+    function mkBack(left, top, w, h, z){
+      var d = backCardEl();
+      paintBack(d);
+      d.style.cssText += ";position:fixed;z-index:" + (z || 9998) + ";pointer-events:none;margin:0;left:" + left + "px;top:" + top + "px;width:" + w + "px;height:" + h + "px;";
+      layer.appendChild(d);
+      return d;
+    }
+    var deckEls = [];
+    for (var di = 2; di >= 0; di--) deckEls.push(mkBack(cx - cardW / 2 + di * 2, cy - cardH / 2 - di * 2, cardW, cardH));
+    function deckShow(v){ deckEls.forEach(function(d){ d.style.visibility = v ? "" : "hidden"; }); }
+    function rifflePass(startAt){
+      var halves = [];
+      [-1, 1].forEach(function(side){
+        for (var k = 0; k < 4; k++){
+          var el = mkBack(cx - cardW / 2 + side * (10 + k * 5), cy - cardH / 2 - k * 2, cardW, cardH);
+          el.style.opacity = "0";
+          halves.push({ el: el, side: side, k: k });
+        }
+      });
+      setTimeout(function(){ deckShow(false); }, startAt);
+      halves.forEach(function(hh){
+        var el = hh.el;
+        setTimeout(function(){
+          el.style.opacity = "1";
+          try {
+            el.animate([
+              { transform: "translate(0px,0px) rotate(0deg)" },
+              { transform: "translate(" + (hh.side * 16) + "px,-6px) rotate(" + (hh.side * 9) + "deg)" }
+            ], { duration: 130, easing: "ease-out", fill: "forwards" });
+          } catch(e){}
+        }, startAt + hh.k * 22);
+        var order = hh.side < 0 ? hh.k * 2 : hh.k * 2 + 1;
+        setTimeout(function(){
+          try {
+            el.animate([
+              { transform: "translate(" + (hh.side * 16) + "px,-6px) rotate(" + (hh.side * 9) + "deg)", opacity: 1 },
+              { transform: "translate(" + (-hh.side * (10 + hh.k * 5)) + "px," + (hh.k * 2 - 6) + "px) rotate(0deg)", opacity: 1 }
+            ], { duration: 170, easing: "cubic-bezier(.3,.7,.4,1)", fill: "forwards" });
+          } catch(e){}
+        }, startAt + 190 + order * 34);
+        setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, startAt + 560);
+      });
+      setTimeout(function(){ deckShow(true); }, startAt + 545);
+      return startAt + 580;
+    }
+    function cutDeck(startAt){
+      var topHalf = mkBack(cx - cardW / 2, cy - cardH / 2 - 5, cardW, cardH);
+      try {
+        topHalf.animate([
+          { transform: "translate(0px,0px)" },
+          { transform: "translate(" + (cardW + 14) + "px,-4px)", offset: 0.45 },
+          { transform: "translate(" + (cardW + 14) + "px," + (cardH * 0.28) + "px)", offset: 0.7 },
+          { transform: "translate(2px,3px)" }
+        ], { duration: 300, easing: "ease-in-out", fill: "forwards" });
+      } catch(e){}
+      setTimeout(function(){ if (topHalf.parentNode) topHalf.parentNode.removeChild(topHalf); }, startAt + 320);
+      return startAt + 330;
+    }
+    var t = 60;
+    if (withFloor){
+      t = rifflePass(t);
+      t = rifflePass(t + 40);
+      t = cutDeck(t + 30);
+    } else {
+      t = rifflePass(t);
+    }
+    var dealStart = t + 70;
+    function flyTo(targetEl, delay){
+      setTimeout(function(){
+        if (done || !targetEl || !targetEl.isConnected) { reveal(targetEl); return; }
+        var tr = R(targetEl);
+        if (!tr) { reveal(targetEl); return; }
+        var c = mkBack(cx - cardW / 2, cy - cardH / 2, cardW, cardH);
+        var dx = (tr.left + tr.width / 2) - cx, dy = (tr.top + tr.height / 2) - cy;
+        var sc = Math.max(0.4, Math.min(1.5, tr.width / cardW));
+        var anim = null;
+        try {
+          anim = c.animate([
+            { transform: "translate(0px,0px) rotate(0deg) scale(1)", opacity: 1 },
+            { transform: "translate(" + (dx * 0.6) + "px," + (dy * 0.6 - 18) + "px) rotate(3deg) scale(" + (1 + (sc - 1) * 0.5) + ")", opacity: 1, offset: 0.6 },
+            { transform: "translate(" + dx + "px," + dy + "px) rotate(0deg) scale(" + sc + ")", opacity: 1 }
+          ], { duration: 250, easing: "cubic-bezier(.25,.7,.3,1)", fill: "forwards" });
+        } catch(e){}
+        var landed = false;
+        var land = function(){
+          if (landed) return; landed = true;
+          if (c.parentNode) c.parentNode.removeChild(c);
+          reveal(targetEl);
+        };
+        if (anim && anim.finished) anim.finished.then(land).catch(land);
+        setTimeout(land, 290);
+      }, delay);
+    }
+    var ft = dealStart;
+    if (withFloor) T.floor.forEach(function(el, i){ flyTo(el, ft + i * 55); });
+    if (withFloor) ft += T.floor.length * 55 + 60;
+    var rounds = Math.max(T.mine.length, T.seats.reduce(function(a, b){ return Math.max(a, b.length); }, 0));
+    for (var k = 0; k < rounds; k++){
+      if (T.mine[k]){ flyTo(T.mine[k], ft); ft += 48; }
+      for (var si = 0; si < T.seats.length; si++){
+        if (T.seats[si][k]){ flyTo(T.seats[si][k], ft); ft += 48; }
+      }
+    }
+    setTimeout(function(){ deckShow(false); deckEls.forEach(function(d){ if (d.parentNode) d.parentNode.removeChild(d); }); }, ft + 120);
+    setTimeout(function(){ clearInterval(guard); finish(); }, ft + 460);
+  }
+  function sigLocal(){
+    try {
+      if (typeof S === "undefined" || !S || !S.players || !S.players.length) return null;
+      if (typeof gameStarted !== "undefined" && !gameStarted) return null;
+      return {
+        round: S.round || 1,
+        deck: (S.deck || []).length,
+        hands: S.players.map(function(p){ return (p.hand || []).length; }),
+        handIds: S.players.map(function(p){ return (p.hand || []).map(function(c){ return c.id; }).join(","); }).join("|"),
+        floorIds: (S.floor || []).map(function(c){ return c.id; }).join(","),
+        over: !!S.over
+      };
+    } catch(e){ return null; }
+  }
+  function sigOnline(){
+    try {
+      if (typeof O === "undefined" || !O || !O.players) return null;
+      return {
+        phase: O.phase,
+        round: O.round || 1,
+        hands: O.players.map(function(p){ return p.handCount || 0; }),
+        mine: (O.yourHand || []).length,
+        handIds: (O.yourHand || []).map(function(c){ return c.id; }).join(","),
+        floorIds: (O.floor || []).map(function(c){ return c.id; }).join(",")
+      };
+    } catch(e){ return null; }
+  }
+  function disjoint(a, b){
+    if (!a || !b) return false;
+    var set = {};
+    a.split(/[|,]/).forEach(function(x){ if (x !== "") set[x] = 1; });
+    return b.split(/[|,]/).every(function(x){ return x === "" || !set[x]; });
+  }
+  var pendingInitial = false, pendingInitialAt = 0;
+  document.addEventListener("click", function(e){
+    var t = e.target && e.target.closest ? e.target.closest("#startBtn, #lobbyStartBtn") : null;
+    if (t){ pendingInitial = true; pendingInitialAt = Date.now(); }
+  }, true);
+  setInterval(function(){
+    if (running) return;
+    var sl = sigLocal();
+    if (sl){
+      var allFour = sl.hands.length >= 2 && sl.hands.every(function(h){ return h === 4; });
+      if (allFour && !sl.over && prevLocal){
+        var n = sl.hands.length;
+        if (pendingInitial && Date.now() - pendingInitialAt < 3000){
+          pendingInitial = false; prevLocal = sl; runDeal("local", true); return;
+        }
+        if (sl.round !== prevLocal.round){ prevLocal = sl; runDeal("local", true); return; }
+        if (prevLocal.deck - sl.deck >= 4 * n){ prevLocal = sl; runDeal("local", false); return; }
+        if (disjoint(prevLocal.handIds, sl.handIds) && disjoint(prevLocal.floorIds, sl.floorIds)){ prevLocal = sl; runDeal("local", true); return; }
+      }
+      if (pendingInitial && Date.now() - pendingInitialAt >= 3000) pendingInitial = false;
+      prevLocal = sl;
+    }
+    var so = sigOnline();
+    if (so){
+      var allFourO = so.hands.length >= 2 && so.hands.every(function(h){ return h === 4; }) && so.mine === 4;
+      if (allFourO && so.phase === "playing" && (!prevOnline || prevOnline.phase !== "playing")){ prevOnline = so; runDeal("online", true); return; }
+      if (allFourO && prevOnline){
+        if (so.round !== prevOnline.round){ prevOnline = so; runDeal("online", true); return; }
+        if (disjoint(prevOnline.handIds, so.handIds) && so.phase === "playing"){ prevOnline = so; runDeal("online", false); return; }
+      }
+      prevOnline = so;
+    }
+  }, 120);
 })();
 </script>
 </body>
