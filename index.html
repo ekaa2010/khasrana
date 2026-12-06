@@ -15729,6 +15729,51 @@ html[data-skin="a23"] .pod-step.empty .pod-av{background:#0a4a5a!important;color
 .ds-hero-img{object-fit:contain!important}
 html[data-skin="a22"] .ds-prizes-hero,html[data-skin="a23"] .ds-prizes-hero{background-size:contain!important;background-repeat:no-repeat!important;background-position:center bottom!important}
 </style>
+<style id="kh128fix">
+/* ===== KH-128 fix layer (v127 retest) — café (a21) rendering untouched except the structural home-scroll rule ===== */
+/* KH-126-13: the home scroll must let the LAST element clear the sticky
+   bottom nav at every size — at 1363x936 the tutorial button ended 43px
+   UNDER the nav. Bottom padding on the scroller extends its range. */
+#startHome .ref-v2-home-scroll{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}
+/* KH-126-05: lobby + hub remnants under the new skins. The café sprite
+   buttons (transparent DOM text over a baked café image) are repainted
+   with each skin's own tokens; the WhatsApp share button keeps its
+   platform green on purpose and is NOT touched. */
+html[data-skin="a22"] #copyLinkBtn{background:linear-gradient(180deg,rgb(225,90,131),rgb(165,45,81) 58%,rgb(106,21,46))!important;color:#fff6e3!important;border:1.5px solid rgba(255,214,228,.55)!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
+html[data-skin="a23"] #copyLinkBtn{background:linear-gradient(180deg,rgb(186,80,235),rgb(36,142,174) 58%,rgb(14,90,113))!important;color:#fff6e3!important;border:1.5px solid rgba(190,240,255,.5)!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
+html[data-skin="a22"] #copyCodeBtn{background:#57182f!important;color:#ffd9e4!important;border:1.5px solid rgba(255,214,228,.5)!important;border-radius:12px!important}
+html[data-skin="a23"] #copyCodeBtn{background:#0a4a5a!important;color:#d8f4ff!important;border:1.5px solid rgba(190,240,255,.5)!important;border-radius:12px!important}
+html[data-skin="a22"] #copyCodeBtn svg,html[data-skin="a23"] #copyCodeBtn svg{opacity:1!important}
+html[data-skin="a22"] #lobbyBackBtn,html[data-skin="a23"] #lobbyBackBtn{background:#2a0e1a!important;color:#ffe9f1!important;border:1.5px solid rgba(255,214,228,.45)!important}
+html[data-skin="a22"] #lobbyBackBtn .bb-arrow,html[data-skin="a23"] #lobbyBackBtn .bb-arrow{display:inline-block!important;font-size:19px!important}
+html[data-skin="a23"] #lobbyBackBtn{background:#07303e!important;color:#e6f7ff!important;border-color:rgba(190,240,255,.45)!important}
+html[data-skin="a22"] .hub-photo-btn[data-hub-nameedit],html[data-skin="a23"] .hub-photo-btn[data-hub-nameedit]{background:#57182f!important;color:#ffd9e4!important;border:1.5px solid rgba(255,214,228,.5)!important;border-radius:999px!important;width:auto!important;height:auto!important;padding:7px 16px!important}
+html[data-skin="a23"] .hub-photo-btn[data-hub-nameedit]{background:#0a4a5a!important;color:#d8f4ff!important;border-color:rgba(190,240,255,.5)!important}
+html[data-skin="a22"] .hub-photo-btn[data-hub-nameedit]>*,html[data-skin="a23"] .hub-photo-btn[data-hub-nameedit]>*{opacity:1!important}
+/* KH-126-07: carnival store — white text on the yellow back pill was
+   unreadable; dark text on the yellow gradient (4.5:1+ on every stop). */
+html[data-skin="a23"] #storeBackBtn{color:#3a2403!important}
+/* KH-126-10: podium steps under the new skins — the baked step sprites
+   were stretched (100% 100%) and their corner laurel was cut by the
+   sprite canvas. Pure CSS metal steps: nothing to stretch or clip,
+   the three ranks fully separate, numerals dark on their metal. */
+html[data-skin="a22"] .pod-block,html[data-skin="a23"] .pod-block{background-image:none!important}
+html[data-skin="a22"] .pod-1 .pod-block,html[data-skin="a23"] .pod-1 .pod-block{background:linear-gradient(180deg,#f6d67c,#dfae45 55%,#a8741f)!important;border-color:#f9e29a!important}
+html[data-skin="a22"] .pod-2 .pod-block,html[data-skin="a23"] .pod-2 .pod-block{background:linear-gradient(180deg,#eef1f6,#bcc6d2 55%,#8b96a5)!important;border-color:#e2e9f1!important}
+html[data-skin="a22"] .pod-3 .pod-block,html[data-skin="a23"] .pod-3 .pod-block{background:linear-gradient(180deg,#e5a96e,#b06a35 55%,#7e4517)!important;border-color:#f0c491!important}
+html[data-skin="a22"] .pod-block span,html[data-skin="a23"] .pod-block span{color:#3a2703!important;font-size:23px!important;font-weight:900!important;text-shadow:none!important}
+html[data-skin="a22"] .pod-1 .pod-block span,html[data-skin="a23"] .pod-1 .pod-block span{font-size:28px!important}
+html[data-skin="a22"] .pod-2 .pod-block span,html[data-skin="a23"] .pod-2 .pod-block span{color:#232a33!important}
+/* KH-126-11: small/faint texts that sat directly on the decorative
+   backgrounds get a solid chip surface + full-strength cream text. */
+html[data-skin="a22"] #lbNote,html[data-skin="a23"] #lbNote{display:block;width:fit-content;max-width:92%;margin:6px auto 10px!important;padding:5px 14px;border-radius:999px;font-size:11.5px!important;line-height:1.7!important}
+html[data-skin="a22"] #lbNote{background:rgba(42,10,24,.92)!important;color:#ffe9f1!important}
+html[data-skin="a23"] #lbNote{background:rgba(4,34,44,.92)!important;color:#e6f7ff!important}
+html[data-skin="a22"] #lbNote:empty,html[data-skin="a23"] #lbNote:empty{background:none!important;padding:0!important;min-height:0!important}
+html[data-skin="a22"] .prof-level-note,html[data-skin="a23"] .prof-level-note,html[data-skin="a22"] .prof-stats-cap,html[data-skin="a23"] .prof-stats-cap,html[data-skin="a22"] .aw-stats-cap,html[data-skin="a23"] .aw-stats-cap{opacity:1!important;border-radius:10px;padding:5px 12px;line-height:1.7!important}
+html[data-skin="a22"] .prof-level-note,html[data-skin="a22"] .prof-stats-cap,html[data-skin="a22"] .aw-stats-cap{background:rgba(42,10,24,.88)!important;color:#ffe9f1!important}
+html[data-skin="a23"] .prof-level-note,html[data-skin="a23"] .prof-stats-cap,html[data-skin="a23"] .aw-stats-cap{background:rgba(4,34,44,.88)!important;color:#e6f7ff!important}
+</style>
 </head>
   <body>
     <!-- ============ Splash: shown once per page load, ~2s, then fades ============ -->
@@ -18783,7 +18828,7 @@ html[data-skin="a22"] .ds-prizes-hero,html[data-skin="a23"] .ds-prizes-hero{back
         var el = faceCardEl(c, cls);
         el.style.setProperty("--rot", ((i - midYou) * 5.5) + "deg");
         el.style.setProperty("--arc", (Math.abs(i - midYou) * 5) + "px");
-        el.style.zIndex = (selCard && selCard.id === c.id) ? 30 : (nYou - i);
+        el.style.zIndex = (selCard && selCard.id === c.id) ? 30 : (i + 1); /* KH-128 (KH-126-12): stacking ascends toward the corner side; the old (nYou - i) order put the top corner of each card under its neighbour */
         el.setAttribute("role", "button");
         el.setAttribute("aria-label", "ورقة في إيدك: " + cardName(c));
         // v80: the forced-Basra lock is a programmatic state too, not
@@ -20606,7 +20651,7 @@ html[data-skin="a22"] .ds-prizes-hero,html[data-skin="a23"] .ds-prizes-hero{back
         var el = faceCardEl(c, cls);
         el.style.setProperty("--rot", ((i - midYou) * 5.5) + "deg");
         el.style.setProperty("--arc", (Math.abs(i - midYou) * 5) + "px");
-        el.style.zIndex = (selCard && selCard.id === c.id) ? 30 : (nYou - i);
+        el.style.zIndex = (selCard && selCard.id === c.id) ? 30 : (i + 1); /* KH-128 (KH-126-12): stacking ascends toward the corner side; the old (nYou - i) order put the top corner of each card under its neighbour */
         el.setAttribute("role", "button");
         el.setAttribute("aria-label", "ورقة في إيدك: " + cardName(c));
         // v80: same programmatic lock as the computer game — during a
@@ -24476,6 +24521,19 @@ html[data-skin="a22"] .ds-prizes-hero,html[data-skin="a23"] .ds-prizes-hero{back
         step.addEventListener("click", function(){ plOpen({ uid: e.uid, name: e.name, avatar: e.avatar, photoUrl: e.photoUrl }); });
         pod.appendChild(step);
       });
+      /* KH-128 (KH-126-10): podium names shrink to fit their step —
+         a long name was cut with an ellipsis (@abdelrah…); reduce the
+         font until the whole name fits (floor 10px), never clip. */
+      pod.querySelectorAll(".pod-name").forEach(function(nmEl){
+        var span = nmEl.querySelector(".nm");
+        if (!span) return;
+        var size = parseFloat(getComputedStyle(nmEl).fontSize) || 13;
+        var floor = 10;
+        while (span.scrollWidth > nmEl.clientWidth && size > floor){
+          size -= 0.5;
+          nmEl.style.fontSize = size + "px";
+        }
+      });
     }
     function lbRender(){
       var st = $("lbStatus"), list = $("lbList"), note = $("lbNote");
@@ -26964,7 +27022,7 @@ html[data-skin="a22"] .ds-prizes-hero,html[data-skin="a23"] .ds-prizes-hero{back
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 127;
+    var APP_VERSION = 128;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
