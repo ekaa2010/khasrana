@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-app="a21" data-table="t1" data-cards="c1">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -9686,12 +9686,6 @@
          the felt at every card count. */
       .felt{ padding:54px 16px 40px; }
       .floor-zone{ margin-top:4px; }
-      .felt-points{
-        position:absolute; top:31px; left:50%; transform:translateX(-50%); z-index:2;
-        font-size:14.5px; font-weight:800; color:#eef2ee; white-space:nowrap;
-        text-shadow:0 2px 6px rgba(0,0,0,.6); pointer-events:none;
-      }
-      .felt-points b{ color:var(--gold-2); font-weight:900; }
 
       /* ---------- top seat ---------- */
       /* the negative bottom margin pulls the table up until its top
@@ -9705,8 +9699,35 @@
       /* one neat row of backs: no fan, no tilt — slight overlap only */
       .seat-top .cpu-backs .card{ --cw:clamp(36px, 9vw, 46px); transform:none; }
       .seat-top .cpu-backs .card + .card{ margin-inline-start:calc(var(--cw) * -0.38); }
-      .seat-top .seat-loss{
-        position:absolute; top:50%; left:calc(50% + 35px); transform:translateY(-50%);
+      /* One centred pill, with captured cards on the visual left.
+         The player's pile segment keeps its existing button behaviour. */
+      .seat-score-strip{
+        display:inline-flex; align-items:stretch; direction:ltr; width:max-content;
+        align-self:center; gap:0; white-space:nowrap;
+      }
+      .seat-top .seat-score-strip{
+        position:absolute; left:50%; top:max(calc(100% + 2px), calc(50% + 28px)); transform:translateX(-50%);
+      }
+      .seat-me .seat-score-strip{ position:relative; }
+      .seat-score-strip > .seat-pile{
+        direction:rtl; position:static; margin:0; min-height:0;
+        padding:3px 8px; line-height:1; height:26px;
+        display:flex; align-items:center; justify-content:center;
+        box-sizing:border-box;
+      }
+      .seat-score-strip > .seat-pile:first-child{ border-radius:999px 0 0 999px; }
+      .seat-score-strip > .seat-pile:last-child{ border-radius:0 999px 999px 0; border-left-width:0; }
+      .seat-score-strip :is(#pilebox-me,#pilebox-top) .rv6-pile-label{ display:inline; }
+      .seat-score-strip #pilebox-me:active{ transform:none; filter:brightness(1.16); }
+      @media(orientation:portrait) and (min-height:701px){
+        html:not([data-app="a21"]) .seat-me .seat-score-strip{ margin-bottom:9px; }
+      }
+      @media(orientation:portrait) and (max-height:700px){
+        .seat-me .seat-score-strip{ top:-3px; margin-bottom:6px; }
+      }
+      @media(orientation:landscape) and (max-height:500px){
+        .seat-score-strip > .seat-pile{ height:22px; padding:2px 6px; }
+        .seat-top .seat-score-strip{ left:calc(50% + 28px); top:0; transform:none; }
       }
 
       /* ---------- side seats ---------- */
@@ -9739,9 +9760,6 @@
          bottom frame crosses the avatar's centre. */
       .seat-me{ margin-top:-56px; z-index:6; }
       .seat-me-mid{ position:relative; display:flex; justify-content:center; }
-      .seat-me .seat-loss{
-        position:absolute; top:50%; right:calc(50% + 35px); transform:translateY(-50%);
-      }
 
       /* ---------- the hand: one neat upright row ---------- */
       .my-hand .card.face{ transform:translateY(var(--lift, 0px)); }
@@ -9842,11 +9860,8 @@
         .gt-centre .banner{ margin-top:2px; padding:3px 8px; font-size:11px; }
         .seat-me{ margin-top:-30px; }
         .seat-side{ transform:translateY(-32%) scale(.62); }
-        .felt-points{ top:5px; font-size:11px; }
         .seat-top .cpu-backs{ right:calc(50% + 20px); }
         .seat-top .cpu-backs .card{ --cw:clamp(22px, 7vh, 28px); }
-        .seat-top .seat-loss{ left:calc(50% + 20px); }
-        .seat-me .seat-loss{ right:calc(50% + 20px); }
         /* v118: the match-end panel is centred on the arena, whose
            height in this tier is only ~217px — cap it by the viewport
            instead so its body keeps a usable scroll area. */
@@ -10040,7 +10055,6 @@
       }
       html[data-app="a21"] .seat-pile .loss-lbl{ color:#D8C9A8; }
       html[data-app="a21"] .seat-pile .loss-num{ color:#FF9D8A; }
-      html[data-app="a21"] .felt-points{ color:var(--ds-gold-2); text-shadow:0 2px 6px rgba(0,0,0,.7); }
 
       /* ---------- 2. Top HUD (reference strip) ---------- */
       html[data-app="a21"] .deck-hud .deck-card{
@@ -12469,11 +12483,7 @@ html[data-app="a21"] .stage .actions .hint{color:#e9d7b7;font-weight:700}
  html[data-app="a21"] .stage[data-rv6-mode="cpu"] .deck-hud .round-count{position:absolute;top:77px;left:50%;transform:translateX(-50%);min-width:104px;text-align:center;background:var(--rv6-panel)}
  html[data-app="a21"] .stage[data-rv6-mode="cpu"] .seat-top{margin-top:-12px;margin-bottom:-32px}
  html[data-app="a21"] .stage[data-rv6-mode="cpu"] .seat-top .cpu-backs .card{--cw:clamp(25px,7.1vw,36px)}
- html[data-app="a21"] .stage[data-rv6-mode="cpu"] .seat-top .seat-loss{top:auto;bottom:-28px;left:calc(50% + 5px);transform:none}
- html[data-app="a21"] .stage[data-rv6-mode="cpu"] .felt-points{top:68px;left:50%;transform:translateX(-100%);padding:3px 9px;border-radius:12px 0 0 12px;background:#11321f;border:1px solid #ac8547;font-size:12px}
  html[data-app="a21"] .stage[data-rv6-mode="cpu"] .felt{padding-top:89px}
- html[data-app="a21"] .stage .seat-me .seat-loss{top:auto;bottom:-12px;right:auto;left:calc(50% + 30px);transform:none}
- html[data-app="a21"] .stage #pilebox-me{margin-top:0;transform:translateX(-60px)}
  html[data-app="a21"] .stage .my-hand{margin-top:-7px;min-height:112px}
  html[data-app="a21"] .stage .my-hand .card + .card{margin-inline-start:4px}
 }
@@ -12692,12 +12702,8 @@ html[data-app="a21"] .stage .actions .hint{font-size:12px;line-height:1.52}
  html[data-app="a21"] .stage[data-rv6-mode="cpu"] .deck-hud .round-count{top:65px;min-width:104px}
  html[data-app="a21"] .stage[data-rv6-mode="cpu"] .seat-top .avatar{width:54px;height:54px}
  html[data-app="a21"] .stage[data-rv6-mode="cpu"] .seat-top .name-pill{padding:1px 17px;min-height:25px}
- html[data-app="a21"] .stage[data-rv6-mode="cpu"] .felt-points{top:34px;height:26px;font-size:12px;display:flex;align-items:center;gap:4px;line-height:1;padding:0 8px}
  html[data-app="a21"] .stage[data-rv6-mode="cpu"] .felt{padding-top:68px}
- html[data-app="a21"] .stage[data-rv6-mode="cpu"] .seat-top .seat-loss{left:calc(50% + 1px);bottom:-28px;border-radius:0 12px 12px 0}
  html[data-app="a21"] .stage[data-rv6-mode="cpu"] .seat-me .avatar{width:54px;height:54px}
- html[data-app="a21"] .stage .seat-me .seat-loss{bottom:-12px;left:calc(50% + 28px)}
- html[data-app="a21"] .stage #pilebox-me{top:-19px;transform:translateX(-57px)}
  html[data-app="a21"] body:not(.tut-on) .stage[data-rv6-mode="cpu"] .actions{flex-wrap:nowrap;gap:8px}
  html[data-app="a21"] body:not(.tut-on) .stage[data-rv6-mode="cpu"] .actions .hint{flex:1 1 auto;text-align:right;min-width:0}
  html[data-app="a21"] body:not(.tut-on) .stage[data-rv6-mode="cpu"] .actions .btn{flex:none;min-height:44px;padding:6px 12px;font-size:13px}
@@ -12765,32 +12771,34 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
  html[data-app="a21"] body.tut-on .stage .game-top .deck-hud{display:none}
  html[data-app="a21"] body.tut-on .stage .gt-centre{padding-bottom:9px}
  html[data-app="a21"] body.tut-on .stage .seat-top{margin-top:0}
- html[data-app="a21"] body.tut-on .stage .seat-top .seat-loss{top:50%;bottom:auto;left:calc(50% + 35px);transform:translateY(-50%);border-radius:10px}
- html[data-app="a21"] body.tut-on .stage .felt-points{top:33px;transform:translateX(-50%);border-radius:999px}
-}
+ }
 </style>
     <script>
       /* Apply the saved appearance (table + card themes) before first paint,
          so the table never flashes in the default style. The full theme
          system lives in the main script at the end of the body. */
+      var DEFAULT_DESIGN = { id: "cafe", name: "المقهى", table: "t1", cards: "c1", app: "a21",
+        desc: "التصميم الافتراضي لخسرانة، بألوان المقاهي المصرية والنحاسي والذهبي." };
+      // Only a matching pair selects an alternate full design. Old account
+      // and device appTheme values were derived, not independently chosen.
+      function appSkinForPicks(table, cards){
+        var bundle = /^t(1[89]|2[0-5])$/.exec(table || "");
+        if (bundle && cards === "c" + bundle[1]) return "a" + (Number(bundle[1]) - 5);
+        return DEFAULT_DESIGN.app;
+      }
       try {
         var _tt = localStorage.getItem("khasrana_table_theme");
         var _ct = localStorage.getItem("khasrana_card_theme");
-        var _at = localStorage.getItem("khasrana_app_theme");
         /* v61: the catalogs were pruned — only the surviving IDs are
            valid now; anything else (a removed theme included) falls
            back to the default BEFORE first paint, so there is no flash
            of a dead style, and the fallback is written back so the
            removed ID never lingers in storage.
-           v70: the standalone app styles (a2–a6) are retired too —
-           «مظهر التطبيق» is gone, so the only surviving app picks are
-           the default and the complete designs' skins (a13–a20).
-           v119: the café identity (a21) joins the survivors as the new
-           default — any older saved value falls back to a21 here,
-           before first paint, exactly like a pruned table pick. */
+           The saved table/card selections decide the application skin;
+           the obsolete a1/other standalone values cannot override it. */
         if (!/^t(1|2|3|4|5|6|7|8|10|11|18|19|20|21|22|23|24|25)$/.test(_tt || "")) _tt = "t1";
         if (!/^c(1|2|3|4|5|6|11|18|19|20|21|22|23|24|25)$/.test(_ct || "")) _ct = "c1";
-        if (!/^a(1|13|14|15|16|17|18|19|20|21)$/.test(_at || "")) _at = "a21";
+        var _at = appSkinForPicks(_tt, _ct);
         try {
           if (localStorage.getItem("khasrana_table_theme") !== _tt) localStorage.setItem("khasrana_table_theme", _tt);
           if (localStorage.getItem("khasrana_card_theme") !== _ct) localStorage.setItem("khasrana_card_theme", _ct);
@@ -13620,25 +13628,17 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
         </div>
 
         <div class="arena">
-          <!-- Top opponent (v101 seat composition — the same for every
-               player): the name pill directly over the avatar, and the
-               avatar straddles the table's top frame. His card backs
-               sit in one neat horizontal row on the frame to the
-               avatar's left, his loss chip on the frame to its right,
-               and his «النقاط» label lives inside the felt under the
-               avatar (see .felt-points in the table below). -->
+          <!-- Top seat: shared captured-cards / loss strip. -->
           <div class="seat player-zone seat-top" id="seat-top">
             <div class="name-pill"><span id="name-top">الكمبيوتر</span><span class="turn-dot"></span></div>
             <div class="seat-top-mid">
               <div class="cpu-backs" id="topBacks"></div>
               <div class="av-wrap"><div class="avatar">ك</div><span class="turn-badge" id="badge-top"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
-              <div class="seat-pile seat-loss" id="lossbox-top" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-top">0</span></div>
+              <div class="seat-score-strip">
+                <div class="seat-pile zero" id="pilebox-top" title="الورق اللي الخصم لمّه"><span class="rv6-pile-label" aria-hidden="true">ورق:</span><span id="pile-top">0</span></div>
+                <div class="seat-pile seat-loss" id="lossbox-top" title="خسارة الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-top">0</span></div>
+              </div>
             </div>
-            <!-- In rashed's layout the top seat carries no pile chip on
-                 the table (its count lives in the menu stats); the chip
-                 stays in the DOM, hidden, so the renderer keeps working
-                 exactly as before. -->
-            <div class="seat-pile zero" id="pilebox-top" style="display:none" aria-hidden="true"><span class="pile-ico"></span><span id="pile-top">0</span></div>
           </div>
 
           <div class="table-zone">
@@ -13671,7 +13671,6 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
           <section class="table3d" aria-label="طاولة اللعب">
             <div class="felt">
               <div class="felt-logos" id="feltLogos" aria-hidden="true"></div>
-              <div class="felt-points" id="pointsTop">النقاط: <b id="pointsTopNum">0</b></div>
               <div class="floor-zone">
                 <span class="trap-chip" id="trapChip"></span>
                 <div class="floor-cards" id="floorCards"></div>
@@ -13680,17 +13679,16 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
           </section>
           </div>
 
-          <!-- Player (v101): the «إنت» pill over the avatar; the avatar
-               straddles the table's bottom frame, the loss chip sits on
-               the frame to the avatar's left, and the captured-pile
-               chip sits directly under the avatar. -->
+          <!-- Local player: same score strip, with an operable captured pile. -->
           <div class="seat player-zone seat-me" id="seat-me">
             <div class="name-pill gold"><span id="name-me">إنت</span><span class="turn-dot"></span></div>
             <div class="seat-me-mid">
               <div class="av-wrap"><div class="avatar you-av">أنت</div><span class="turn-badge" id="badge-me"><span class="tb-ico" aria-hidden="true">⏱</span><span class="tb-num"></span></span></div>
+            </div>
+            <div class="seat-score-strip">
+              <div class="seat-pile zero" id="pilebox-me" role="button" tabindex="0" aria-label="الورق اللي خدته"><span class="rv6-pile-label" aria-hidden="true">ورق:</span><span id="pile-me">0</span></div>
               <div class="seat-pile seat-loss" id="lossbox-me" title="خسارتك في الماتش لحد دلوقتي"><span class="loss-lbl">خسارة</span><span class="loss-num" id="loss-me">0</span></div>
             </div>
-            <div class="seat-pile zero" id="pilebox-me" role="button" tabindex="0" aria-label="الورق اللي خدته"><span class="rv6-pile-label" aria-hidden="true">ورق:</span><span id="pile-me">0</span></div>
           </div>
 
           <!-- Player hand: one neat upright row under the table -->
@@ -15820,9 +15818,6 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
         // them and the chip disagreed with the panel (60 vs 90).
         $("loss-" + p.seat).textContent = fmtNum(p.total || 0);
         if (p.seat === "top"){
-          // v101: the top player's «النقاط» inside the felt — his
-          // current round points (Basra points so far this round)
-          $("pointsTopNum").textContent = fmtNum(p.basraPts || 0);
           var tb = $("topBacks"); tb.innerHTML = "";
           var n = p.hand.length, mid = (n - 1) / 2;
           p.hand.forEach(function(c, j){
@@ -17545,8 +17540,6 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
       // game): the server's total already includes the Basra points,
       // so total + basraPts double-counted them after every match.
       $("loss-" + seat).textContent = fmtNum(p.total || 0);
-      // v101: the top player's «النقاط» inside the felt (online games)
-      if (seat === "top") $("pointsTopNum").textContent = fmtNum(p.basraPts || 0);
       seatEl.classList.toggle("active", O.phase === "playing" && O.turn === abs);
       seatEl.classList.toggle("seat-dc", p.connected === false);
       var dc = seatEl.querySelector(".dc-tag");
@@ -20998,18 +20991,10 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
        The app-wide skin, applied through the data-app attribute —
        completely separate from the table/card themes above, which
        keep governing the felt and the cards in play. Saved per
-       device, applied before first paint by the <head> script, and
-       synced into the account settings like the other picks.
-       v70: the standalone «مظهر التطبيق» picker is GONE — this
-       catalog now holds only the new default (a1) and the eight
-       complete designs' skins (a13–a20), which are applied solely
-       through «تصميمات كاملة». The retired standalone styles
-       (a2–a6, and a7–a12 before them) fall back to a1 through
-       validTheme() — here, in the <head> bootstrap, and when an old
-       account settings payload is applied — with no errors. */
+       device and derived from the selected table/card pair both at
+       first paint and when preferences arrive from the account. */
     var APP_THEMES = [
-      { id: "a1", name: "الزمردي الملكي — الجيل الجديد", dots: ["#0b3d27", "#c9a227", "#e8cf7a"] },   // the new default skin (v70)
-      { id: "a21", name: "المقهى — Modern Egyptian Luxury", dots: ["#1B110D", "#C66A2A", "#E9B954"] },   // v119: the new official identity / default skin (the KHASRANA DS)
+      { id: DEFAULT_DESIGN.app, name: DEFAULT_DESIGN.name, dots: ["#1B110D", "#C66A2A", "#E9B954"] },
       { id: "a13", name: "الفرعوني", dots: ["#0a1c42", "#d4af37", "#eed688"] },   // Pharaonic Royal (v60) — free for everyone, no lock
       { id: "a14", name: "ليالي القاهرة", dots: ["#0a1730", "#c9a24a", "#e8cf85"] },   // Cairo Nights (v63) — free for everyone, no lock
       { id: "a15", name: "حرب الملوك", dots: ["#14231b", "#c9973f", "#e8c476"] },   // War of Kings (v64) — free for everyone, no lock
@@ -21018,11 +21003,9 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
       { id: "a18", name: "واحة الصحراء", dots: ["#3d2412", "#c1502e", "#2a9db0"] },   // Desert Oasis (v67) — free for everyone, no lock
       { id: "a19", name: "تاج الملكة", dots: ["#2a0a30", "#b76e79", "#f6e3d7"] },   // Queen's Crown (v68) — free for everyone, no lock
       { id: "a20", name: "شبابي الشارع", dots: ["#17171c", "#ffb300", "#14c8b8"] }   // Street Style (v69) — free for everyone, no lock
-      // v61 prune: the pastel trio (a7–a9) and the rank sets (a10–a12) left this
-      // catalog too; v70 retired the standalone styles (a2–a6) the same way —
-      // any removed pick falls back to a1 through validTheme().
+      // Removed or unknown app skins fall back to the café.
     ];
-    var appTheme = validTheme(APP_THEMES, lsGet("khasrana_app_theme"));
+    var appTheme = appSkinForPicks(tableTheme, cardTheme);
     /* v70: the settings «مظهر التطبيق» grid no longer exists, so this
        painter (still called by setAppTheme and the account repaint)
        simply no-ops — the bundle grid + showcase carry the state. */
@@ -21063,6 +21046,7 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
        bundle's active state on its own. This is where future full
        designs land; «الفرعوني» is the first. */
     var COMPLETE_DESIGNS = [
+      DEFAULT_DESIGN,
       { id: "pharaonic", name: "الفرعوني", table: "t18", cards: "c18", app: "a13",
         desc: "تصميم كامل: طاولة هيروغليفية + ورق لازوردي بالجعران وعين حورس + شكل التطبيق الذهبي" },
       { id: "cairo", name: "ليالي القاهرة", table: "t19", cards: "c19", app: "a14",
@@ -21081,33 +21065,18 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
         desc: "تصميم كامل: طاولة أسفلت بحافة جرافيتي ملونة نجوم ورش ألوان برتقالي وفيروزي وأصفر + ورق غامق بنجمة جرافيتي وبراندنج بخط الرش + شكل التطبيق بأشكال سميكة بألوان الشارع وإطارات ملصقات للأفاتارات" }
     ];
     function bundleActive(d){ return tableTheme === d.table && cardTheme === d.cards && appTheme === d.app; }
-    /* v70: with the standalone app-style picker gone, the app skin is
-       DERIVED from the bundle state — it is the active bundle's skin
-       while a bundle's table+cards are both picked, and the derived
-       default otherwise. v119: that derived default is now the café
-       identity a21 «المقهى» (the KHASRANA DS skin); a1 remains in the
-       catalog as the previous default. Called at the end of
-       setTableTheme / setCardTheme and once at boot, so changing a
-       single pick after applying a bundle not only clears the bundle's
-       active state (the v62 behaviour) but also returns the app itself
-       to the café skin — there is no other app picker left to do it.
-       applyBundle() is unaffected: its three setters run in order and
-       the final setAppTheme(d.app) lands exactly where this sync
-       points anyway. The account-settings apply keeps the last word
-       too: it calls setAppTheme(st.appTheme) AFTER the other two
-       setters, exactly as before. */
     function syncBundleAppSkin(){
-      var match = null;
-      COMPLETE_DESIGNS.forEach(function(d){ if (d.table === tableTheme && d.cards === cardTheme) match = d; });
-      if (match){ if (appTheme !== match.app) setAppTheme(match.app); }
-      else if (appTheme !== "a21") setAppTheme("a21");
+      var next = appSkinForPicks(tableTheme, cardTheme);
+      if (appTheme !== next) setAppTheme(next);
     }
     function paintBundleGrid(){
       var box = $("bundleGrid"); if (!box) return;
       box.querySelectorAll(".bundle-opt").forEach(function(b){
         var d = null;
         COMPLETE_DESIGNS.forEach(function(x){ if (x.id === b.getAttribute("data-bundle")) d = x; });
-        b.classList.toggle("selected", !!(d && bundleActive(d)));
+        var selected = !!(d && bundleActive(d));
+        b.classList.toggle("selected", selected);
+        b.setAttribute("aria-pressed", String(selected));
       });
       paintBundleShowcase();
     }
@@ -21124,15 +21093,15 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
       if (active){
         show.innerHTML =
           "<span class='bs-prev'><span class='sw-table tt-" + active.table.slice(1) + "'></span>" + miniBackHTML("ct-" + active.cards.slice(1)) + "</span>" +
-          "<span class='bs-txt'><span class='bs-kicker'>التصميم النشط حالياً ✓</span>" +
+          "<span class='bs-txt'><span class='bs-kicker'>" + (active === DEFAULT_DESIGN ? "التصميم الافتراضي • مُفعّل" : "التصميم النشط حالياً ✓") + "</span>" +
           "<span class='bs-name'>" + active.name + "</span>" +
           "<span class='bs-desc'>" + active.desc + "</span></span>";
       } else {
         show.innerHTML =
           "<span class='bs-prev'><span class='sw-table tt-" + tableTheme.slice(1) + "'></span>" + miniBackHTML("ct-" + cardTheme.slice(1)) + "</span>" +
           "<span class='bs-txt'><span class='bs-kicker'>التصميم النشط حالياً</span>" +
-          "<span class='bs-name'>المقهى — Modern Egyptian Luxury</span>" +
-          "<span class='bs-desc'>الهوية الرسمية الجديدة للعبة — بنيّات المقاهي المصرية الفاخرة بنحاسي وذهبي. اختر أي تصميم كامل من تحت عشان تطبّقه كله بضغطة واحدة.</span></span>";
+          "<span class='bs-name'>المقهى بتخصيصك</span>" +
+          "<span class='bs-desc'>اختيارات الطاولة والورق محفوظة. اختار «المقهى (الافتراضي)» لو عايز ترجع للتصميم الكامل.</span></span>";
       }
     }
     function applyBundle(d){
@@ -21146,9 +21115,10 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
       COMPLETE_DESIGNS.forEach(function(d){
         var b = document.createElement("button");
         b.type = "button"; b.className = "bundle-opt"; b.setAttribute("data-bundle", d.id);
-        b.setAttribute("aria-label", "تصميم كامل: " + d.name);
+        var label = d === DEFAULT_DESIGN ? d.name + " (الافتراضي)" : d.name;
+        b.setAttribute("aria-label", "تصميم كامل: " + label);
         b.innerHTML = "<span class='sw-table tt-" + d.table.slice(1) + "'></span>" + miniBackHTML("ct-" + d.cards.slice(1)) +
-          "<span class='b-txt'><span class='b-name'>" + d.name + "</span><span class='b-desc'>" + d.desc + "</span></span>";
+          "<span class='b-txt'><span class='b-name'>" + label + "</span><span class='b-desc'>" + d.desc + "</span></span>";
         b.addEventListener("click", function(){ applyBundle(d); playCardSound(); });
         box.appendChild(b);
       });
@@ -22486,7 +22456,7 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
       return v || "لاعب";
     }
     function acctCurrentSettings(){
-      var s = { name: acctMyDisplayName(), avatar: myAvatar, tableTheme: tableTheme, cardTheme: cardTheme, appTheme: (typeof appTheme !== "undefined" ? appTheme : "a1") };
+      var s = { name: acctMyDisplayName(), avatar: myAvatar, tableTheme: tableTheme, cardTheme: cardTheme, appTheme: appSkinForPicks(tableTheme, cardTheme) };
       // v83: no stats ride along any more — the client publishes no
       // stats into profiles.settings (the board reads ranked_stats).
       return s;
@@ -22521,7 +22491,9 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
         }
         if (st.tableTheme) setTableTheme(st.tableTheme);
         if (st.cardTheme) setCardTheme(st.cardTheme);
-        if (st.appTheme && typeof setAppTheme === "function") setAppTheme(st.appTheme);
+        // Legacy profiles may still contain a1 with the old default
+        // pair. Never let that cached value override the selected design.
+        syncBundleAppSkin();
       } catch(e){}
       acctApplying = false;
       acctRepaintMySeat();
@@ -24120,7 +24092,7 @@ html[data-app="a21"] #settingsOverlay #bundleShowcase::before{content:"ثيم ا
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 121;
+    var APP_VERSION = 124;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
