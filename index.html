@@ -15708,6 +15708,27 @@ section[data-setpanel="designs"]:not([hidden]),section[data-setpanel="look"]:not
    (tt-26/tt-27 swatches are already skin-independent constants) */
 .sw-table.tt-1{background-image:radial-gradient(95% 72% at 50% 36%, rgb(30,138,91) 0%, rgb(20,104,69) 46%, rgb(11,74,48) 78%, rgb(7,58,38) 100%) !important}
 </style>
+
+<style id="kh127fix">
+/* ===== KH-126 fix layer (v127 candidate) — cafe rendering untouched ===== */
+.prof-title[hidden]{display:none!important}
+html[data-skin="a22"] .start-overlay .choice{background-color:#32101e!important}
+html[data-skin="a23"] .start-overlay .choice{background-color:#073b4a!important}
+html[data-skin="a22"] .ds-btn-copper{background-image:linear-gradient(rgb(225,90,131),rgb(165,45,81) 58%,rgb(106,21,46))!important}
+html[data-skin="a22"] .ds-btn-copper{color:#fff6e3!important}
+html[data-skin="a23"] .ds-btn-copper{background-image:linear-gradient(rgb(186,80,235),rgb(36,142,174) 58%,rgb(14,90,113))!important}
+html[data-skin="a23"] .ds-btn-copper{color:#fff6e3!important}
+html[data-skin="a22"] #tourneyBracket rect{fill:#5c1a30!important}
+html[data-skin="a23"] #tourneyBracket rect{fill:#0a4a5a!important}
+html[data-skin="a23"] .v121-tourney-name{color:#3a2403!important}
+html[data-skin="a23"] #tourneyOverlay .selected{color:#3a2403!important}
+html[data-skin="a22"] .lb-podium{background:rgba(50,16,30,.88)!important;border-radius:18px;padding:10px 8px 4px}
+html[data-skin="a23"] .lb-podium{background:rgba(7,59,74,.88)!important;border-radius:18px;padding:10px 8px 4px}
+html[data-skin="a22"] .pod-step.empty .pod-av{background:#57182f!important;color:#ffd9e4!important}
+html[data-skin="a23"] .pod-step.empty .pod-av{background:#0a4a5a!important;color:#d8f4ff!important}
+.ds-hero-img{object-fit:contain!important}
+html[data-skin="a22"] .ds-prizes-hero,html[data-skin="a23"] .ds-prizes-hero{background-size:contain!important;background-repeat:no-repeat!important;background-position:center bottom!important}
+</style>
 </head>
   <body>
     <!-- ============ Splash: shown once per page load, ~2s, then fades ============ -->
@@ -16657,7 +16678,7 @@ section[data-setpanel="designs"]:not([hidden]),section[data-setpanel="look"]:not
         <table aria-label="مثال على تسجيل جولة">
           <tr><th></th><th>أنت</th><th>الكمبيوتر</th></tr>
           <tr data-hl="1"><td>البصرات</td><td>١ بصرة = ١٠</td><td>٢ بصرة = ٢٠</td></tr>
-          <tr data-hl="3"><td>أكتر ورق</td><td>١٤ ورقة — الأكتر +٣٠</td><td>٩ ورقات</td></tr>
+          <tr data-hl="3"><td>أكتر ورق</td><td>٣٠ ورقة — الأكتر +٣٠</td><td>٢٢ ورقة</td></tr>
           <tr data-hl="4"><td>خسارة الجولة</td><td>٤٠</td><td>٢٠</td></tr>
         </table>
         <p class="tut-score-note" data-hl="2">⚠ بصرة الجاك: جاك لوحده على الأرض ياخده جاك = ٣٠ خسارة — أتقل بصرة في اللعبة.</p>
@@ -17223,7 +17244,7 @@ section[data-setpanel="designs"]:not([hidden]),section[data-setpanel="look"]:not
             <div class="prof-level-row">
               <span class="rv5-xp-label" aria-hidden="true">XP</span><span class="home-progress"><span class="home-progress-fill" id="acctLevelFill"></span><span class="home-progress-txt" id="acctLevelTxt">0%</span></span><span id="rv5AcctLevel" class="rv5-level-pill"></span>
             </div>
-            <div class="prof-level-note" id="acctLevelNote"></div>
+            <div class="prof-level-note" id="acctLevelNote"></div><div class="prof-level-note" style="opacity:.85">مستوى الأونلاين التنافسي — بيزيد بماتشات الأونلاين المسجلة بس</div>
           </div>
           <div class="mstats prof-stats">
             <div class="mstat"><b id="acctStatPlayed">0</b><span>ماتشات</span></div>
@@ -25671,7 +25692,7 @@ section[data-setpanel="designs"]:not([hidden]),section[data-setpanel="look"]:not
           "<div class='mh-side'><b>" + fmtNum(losses) + "</b><span>خسارات</span></div>" +
           "<div class='mh-total'>لعب <b>" + fmtNum(total) + "</b> " + (total === 1 ? "مباراة" : "مباريات") + " متسجلة</div>" +
         "</div>" +
-        "<div class='mlevel'>مستواك الحالي: <b>" + fmtNum(lvl) + "</b> — فاضلك <b>" + fmtNum(left) + "</b> " + (left === 1 ? "مباراة" : "مباريات") + " وتوصل للمستوى " + fmtNum(lvl + 1) +
+        "<div class='mlevel'>مستوى الجهاز (كمبيوتر + أونلاين): <b>" + fmtNum(lvl) + "</b> — فاضلك <b>" + fmtNum(left) + "</b> " + (left === 1 ? "مباراة" : "مباريات") + " وتوصل للمستوى " + fmtNum(lvl + 1) +
         "<span class='home-progress'><span class='home-progress-fill' style='width:" + pct + "%'></span><span class='home-progress-txt'><bdi>" + fmtNum(pct) + "%</bdi></span></span></div>";
     }
     function acctMatchEl(m){
@@ -26943,7 +26964,7 @@ section[data-setpanel="designs"]:not([hidden]),section[data-setpanel="look"]:not
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 126;
+    var APP_VERSION = 127;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -29442,7 +29463,7 @@ section[data-setpanel="designs"]:not([hidden]),section[data-setpanel="look"]:not
     function tutScoreNext(){
       tut.scoreStep++;
       if (tut.scoreStep === 1) tutCoach("وفي بصرة تقيلة أوي: لو جاك لوحده على الأرض واتاخد بجاك، دي بصرة بـ30 — أتقل بصرة في اللعبة، خد بالك منها.", "اللي بعده");
-      else if (tut.scoreStep === 2) tutCoach("وفي آخر الجولة: اللي أكل ورق أكتر من كل اللي على الترابيزة ياخد 30 خسارة زيادة. انت أكلت 14 ورقة (الأكتر) فخدت الـ30.", "اللي بعده");
+      else if (tut.scoreStep === 2) tutCoach("وفي آخر الجولة: اللي أكل ورق أكتر من كل اللي على الترابيزة ياخد 30 خسارة زيادة. انت أكلت 30 ورقة (الأكتر) فخدت الـ30.", "اللي بعده");
       else if (tut.scoreStep === 3) tutCoach("كده خسارة الجولة: انت 40 والكمبيوتر 20. والهدف: اللي يوصل لهدف الماتش (50 أو 100 أو 150 أو 200) الأول بيخسر الماتش — الأقل دايماً هو الكسبان.", "يلا نلعب");
       else { tutLesson(8); return; }
       tutScorePaint();
