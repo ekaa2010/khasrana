@@ -27182,7 +27182,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 131;
+    var APP_VERSION = 132;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -30350,6 +30350,130 @@ var khThrow = (function(){
     }, 0);
   }
   return { arm: arm, armOnline: armOnline };
+})();
+</script>
+<style id="kh132drag-css">
+#myHand .card{ touch-action:none; }
+#myHand .card.kh-dragging{ transition:none !important; z-index:60 !important; box-shadow:0 18px 34px rgba(0,0,0,.55) !important; }
+#myHand .card.kh-snapback{ transition:transform .18s ease; }
+.felt.kh-drop-hot{ outline:3px solid rgba(233,185,84,.85); outline-offset:-3px; }
+</style>
+<script id="kh132drag">
+/* v132 — drag-and-drop play. Press a hand card and drag it onto the felt to
+   play it; release anywhere else and it snaps back. The drop calls the same
+   play entry points as the double-tap (playSelectedCard / onlinePlaySelected),
+   so every rule check — forced Basra locks, sweeper burns, the Komi trap —
+   behaves identically, and the v131 throw animation starts from the drop
+   point. Plain taps and double-taps are untouched: a drag only begins after
+   a 12px move on your own turn, and the click that follows a real drag is
+   swallowed once so it cannot select or re-play. */
+(function(){
+  var THRESH = 12;
+  var drag = null;         // { id, el, x0, y0, active }
+  var suppressUntil = 0;
+  function feltEl(){ return document.querySelector(".felt"); }
+  function myTurn(){
+    try {
+      if (typeof gameMode !== "undefined" && gameMode === "online") return typeof myTurnOnline === "function" && myTurnOnline();
+      return typeof myTurnActive === "function" && myTurnActive();
+    } catch(e){ return false; }
+  }
+  function handCard(id){
+    try {
+      if (typeof gameMode !== "undefined" && gameMode === "online"){
+        var oh = (typeof O !== "undefined" && O && O.yourHand) || [];
+        for (var i = 0; i < oh.length; i++) if (oh[i].id === id) return oh[i];
+      } else if (typeof S !== "undefined" && S && S.players && S.players[0]){
+        var lh = S.players[0].hand || [];
+        for (var j = 0; j < lh.length; j++) if (lh[j].id === id) return lh[j];
+      }
+    } catch(e){}
+    return null;
+  }
+  function cleanup(snap){
+    if (!drag) return;
+    var el = drag.el;
+    if (el && el.isConnected){
+      if (snap && drag.active){
+        el.classList.add("kh-snapback");
+        el.style.transform = "";
+        setTimeout(function(){ el.classList.remove("kh-snapback"); }, 200);
+      } else {
+        el.style.transform = "";
+      }
+      el.classList.remove("kh-dragging");
+    }
+    var f = feltEl(); if (f) f.classList.remove("kh-drop-hot");
+    drag = null;
+  }
+  function onDown(e){
+    if (drag) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    var t = e.target && e.target.closest ? e.target.closest("#myHand .card.face") : null;
+    if (!t) return;
+    drag = { id: +t.dataset.id, el: t, x0: e.clientX, y0: e.clientY, active: false };
+  }
+  function onMove(e){
+    if (!drag) return;
+    var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.active){
+      if (Math.abs(dx) + Math.abs(dy) < THRESH) return;
+      if (!myTurn() || (typeof suggestMode !== "undefined" && suggestMode)){ drag = null; return; }
+      var card = handCard(drag.id);
+      if (!card){ drag = null; return; }
+      drag.active = true;
+      try { selCard = card; selFloor = new Set(); lastTap = { id: -1, t: 0 }; } catch(err){}
+      drag.el.classList.add("kh-dragging");
+      var f = feltEl(); if (f) f.classList.add("kh-drop-hot");
+    }
+    drag.el.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.07) rotate(-2deg)";
+    if (e.cancelable) e.preventDefault();
+  }
+  function onUp(e){
+    if (!drag) return;
+    var wasActive = drag.active, el = drag.el;
+    var f = feltEl();
+    var overFelt = false;
+    if (wasActive && f){
+      var r = f.getBoundingClientRect();
+      overFelt = e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6;
+    }
+    if (wasActive){
+      suppressUntil = Date.now() + 400;
+      if (overFelt){
+        try {
+          if (typeof gameMode !== "undefined" && gameMode === "online") onlinePlaySelected();
+          else playSelectedCard();
+        } catch(err){}
+        // If the play was rejected (a lock banner), the hand may not have
+        // re-rendered — snap the card back shortly after.
+        var stuck = el;
+        setTimeout(function(){
+          if (stuck && stuck.isConnected){ stuck.style.transform = ""; stuck.classList.remove("kh-dragging"); }
+        }, 90);
+        var f2 = feltEl(); if (f2) f2.classList.remove("kh-drop-hot");
+        drag = null;
+        return;
+      }
+    }
+    cleanup(true);
+  }
+  function onCancel(){ cleanup(true); }
+  function onClickCapture(e){
+    if (Date.now() < suppressUntil){
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }
+  var mh = document.getElementById("myHand");
+  if (mh){
+    mh.addEventListener("pointerdown", onDown);
+    mh.addEventListener("click", onClickCapture, true);
+    mh.addEventListener("dblclick", onClickCapture, true);
+  }
+  window.addEventListener("pointermove", onMove, { passive: false });
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onCancel);
 })();
 </script>
 </body>
