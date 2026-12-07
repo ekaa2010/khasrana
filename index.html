@@ -27182,7 +27182,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 134;
+    var APP_VERSION = 135;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -30302,6 +30302,15 @@ var khThrow = (function(){
     ];
     try { el.animate(frames, { duration: dur, easing: "cubic-bezier(.3,.7,.3,1)", fill: "forwards" }); } catch(e){}
   }
+  // v135: an opponent's card leaves a tiny seat-back row (~25px) — at that
+  // size a face is an unreadable blob that reads as the card's back. Grow
+  // the source around its centre to a readable face size before flying.
+  function bigSrc(src, to){
+    if (!to || src.width >= to.width * 0.78) return src;
+    var w = to.width * 0.8, h = to.height * 0.8;
+    var cx = src.left + src.width / 2, cy = src.top + src.height / 2;
+    return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
+  }
   function play(job){
     var to = null, targetEl = null;
     if (!job.isCap){
@@ -30316,8 +30325,13 @@ var khThrow = (function(){
     if (job.isCap && job.capSnaps && job.capSnaps.length){ collectPlay(job, to); return; }
     var clone = faceCardEl(job.card);
     if (targetEl) targetEl.style.visibility = "hidden";
-    fly(clone, job.src, to, job.isCap, function(){ if (targetEl) targetEl.style.visibility = ""; });
-    if (targetEl) setTimeout(function(){ targetEl.style.visibility = ""; }, 700);
+    var reveal = function(){
+      if (!targetEl) return;
+      targetEl.style.animation = "none"; // no dealIn fade-pop: the face is simply there
+      targetEl.style.visibility = "";
+    };
+    fly(clone, bigSrc(job.src, to), to, job.isCap, reveal, 420);
+    if (targetEl) setTimeout(reveal, 800);
   }
   // Capture: the played card flies to the taken group; the taken cards
   // gather into a stack; the stack flies to the capturer's pile.
@@ -30337,7 +30351,7 @@ var khThrow = (function(){
     // Slow, readable phases (rashed's note: the first cut was far too fast):
     // throw 420ms -> the taken cards sit a beat -> gather 340ms -> the stack
     // rests a beat -> collect flight 560ms to the pile.
-    fly(played, job.src, to, false, function(){
+    fly(played, bigSrc(job.src, (job.capSnaps && job.capSnaps[0]) ? job.capSnaps[0].rect : to), to, false, function(){
       var gx = job.capC ? job.capC.x : (to.left + to.width / 2);
       var gy = job.capC ? job.capC.y : (to.top + to.height / 2);
       setTimeout(function(){
