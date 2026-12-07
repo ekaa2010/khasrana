@@ -18597,7 +18597,8 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
         render();
       } else {
         S.busy = true; render();
-        setTimeout(function(){ S.busy = false; if (!S.over) aiMove(); }, (typeof khThrow !== "undefined" && khThrow.waitMs) ? khThrow.waitMs(950) : 950);
+        if (typeof khThrow !== "undefined" && khThrow.scheduleBot) khThrow.scheduleBot(function(){ S.busy = false; if (!S.over) aiMove(); }, 950);
+        else setTimeout(function(){ S.busy = false; if (!S.over) aiMove(); }, 950);
       }
     }
 
@@ -27182,7 +27183,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 135;
+    var APP_VERSION = 136;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -30227,6 +30228,21 @@ var khThrow = (function(){
   var lastKey = null;
   var busyUntil = 0;
   function waitMs(min){ var r = busyUntil - Date.now(); return Math.max(min, r > 0 ? r : 0); }
+  // v136: fire the bot's move only when the collection has landed AND any
+  // pending/running deal shuffle has finished — never mid-animation.
+  function scheduleBot(cb, min){
+    var t0 = Date.now();
+    var iv = setInterval(function(){
+      var now = Date.now();
+      if (now - t0 < (min || 0) && busyUntil <= now) return;
+      if (busyUntil > now) return;
+      var du = 0;
+      try { du = (window.khDealUntil && window.khDealUntil()) || 0; } catch(e){}
+      if (du > now && now - t0 < 7000) return;
+      clearInterval(iv);
+      cb();
+    }, 150);
+  }
   function R(el){ return el ? el.getBoundingClientRect() : null; }
   function floorEl(id){ return document.querySelector('#floorCards .card[data-id="' + id + '"]'); }
   function seatRect(seat){ return seat ? R(document.getElementById("seat-" + seat)) : null; }
@@ -30442,7 +30458,7 @@ var khThrow = (function(){
       else if (capC){ job.capC = capC; job.isCap = true; job.capSnaps = []; play(job); }
     }, 0);
   }
-  return { arm: arm, armOnline: armOnline, waitMs: waitMs, busyUntil: function(){ return busyUntil; } };
+  return { arm: arm, armOnline: armOnline, waitMs: waitMs, scheduleBot: scheduleBot, busyUntil: function(){ return busyUntil; } };
 })();
 </script>
 <style id="kh132drag-css">
@@ -30631,7 +30647,28 @@ var khThrow = (function(){
     } catch(e){}
     return "";
   }
+  var dealWaitTimer = null;
+  var dealUntil = 0;
+  window.khDealUntil = function(){ return dealUntil; };
   function runDeal(mode, withFloor){
+    // v136: never overlap the capture-collection animation — if a take is
+    // still being gathered/collected, hold the shuffle until it lands,
+    // then deal. If a play happens meanwhile, the deal moment has passed.
+    try {
+      var bu = 0;
+      try { if (window.khThrow && khThrow.busyUntil) bu = khThrow.busyUntil() || 0; } catch(e){}
+      if (bu > Date.now()){
+        if (dealWaitTimer) return;
+        var keyS = cancelKey(mode);
+        dealUntil = bu + 80 + (withFloor ? 3600 : 2000);
+        dealWaitTimer = setTimeout(function(){
+          dealWaitTimer = null;
+          if (cancelKey(mode) !== keyS) return;
+          runDeal(mode, withFloor);
+        }, bu - Date.now() + 80);
+        return;
+      }
+    } catch(e){}
     if (running) return;
     var felt = document.querySelector(".felt");
     if (!felt) return;
@@ -30639,6 +30676,7 @@ var khThrow = (function(){
     var totalHands = T.mine.length + T.seats.reduce(function(a, b){ return a + b.length; }, 0);
     if (totalHands < 4) return;
     running = true;
+    dealUntil = Date.now() + (withFloor ? 3600 : 2000);
     var key0 = cancelKey(mode);
     var hidden = [];
     function hide(el){ if (el && el.style.visibility !== "hidden"){ el.style.visibility = "hidden"; hidden.push(el); } }
@@ -30656,6 +30694,7 @@ var khThrow = (function(){
     var done = false;
     function finish(){
       if (done) return; done = true;
+      dealUntil = 0;
       if (layer.parentNode) layer.parentNode.removeChild(layer);
       hidden.forEach(reveal);
       running = false;
