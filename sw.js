@@ -16,14 +16,15 @@
      fallback. Pre-cached shell assets are cache-first.
    The cache name carries the app version; on activate every older
    cache is deleted, so an upgrade can never serve a stale shell. */
-var CACHE = "khasrana-v136";
+var CACHE = "khasrana-v140";
 var SHELL = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
   "/icon-192.png",
   "/icon-512.png",
-  "/maskable-512.png"
+  "/maskable-512.png",
+  "/assets/basra/basra-overlay.js"
 ];
 
 self.addEventListener("install", function (e) {

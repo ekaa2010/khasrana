@@ -18531,10 +18531,24 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
         if (isBasra){
           addBasra(p, basraPts);
           if (p !== 0) S.oppBasras++;   // awards: Basras my opponents eat in my matches
-          // 🐸 v57: the Frog Prince mocks EVERY Basra victim — human or computer
-          playIbla3();
+          // 🐸 Basra Cinematic FX: the scene owns the moment (voice once,
+          // at its own beat, via the event). Fallback = the v57 behaviour.
           var victimSeat = S.players[p].seat;
-          setTimeout(function(){ showFrog(victimSeat); }, 60);
+          var fxDone = false;
+          if (window.KHBasraFX){
+            try {
+              var curMatchFx = S;
+              var fxKind = KHBasraFX.classify({ isBasra: true, basraPts: basraPts, wasTrap: wasTrap, isKomi: isKomi(card) });
+              if (fxKind){
+                window.__khFxUntil = Date.now() + ((KHBasraFX.timings[fxKind] || {}).duration || 0);
+                var myFxUntil = window.__khFxUntil;
+                var fxPr = KHBasraFX.play({ isBasra: true, basraPts: basraPts, wasTrap: wasTrap, isKomi: isKomi(card), seat: victimSeat, lossEl: document.getElementById("loss-" + victimSeat), theme: document.documentElement.dataset.skin, voice: playIbla3, isCurrent: function(){ return S === curMatchFx && !!document.querySelector(".felt") && !document.hidden; } });
+                if (fxPr && fxPr.then) fxPr.then(function(){ if (window.__khFxUntil === myFxUntil) window.__khFxUntil = 0; });
+                fxDone = true;
+              }
+            } catch(e){ fxDone = false; }
+          }
+          if (!fxDone){ playIbla3(); setTimeout(function(){ showFrog(victimSeat); }, 60); }
           if (wasTrap){
             log("🔥 " + who + " خد الكومي المحروق بالـ" + cardName(card) + " — بصرة إجباري! أي ورقة كانت هتاخده، ودي " + basraPts + " خسارة عليه.", "basra-ev");
             banner(p === 0
@@ -21347,9 +21361,22 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
       playCardSound();
       if (le.isBasra && le.player !== mySeat) onlineOppBasras++;   // awards: an opponent ate a Basra in my match
       if (le.isBasra){
-        playIbla3();
         var seat = relSeat(le.player);
-        setTimeout(function(){ showFrog(seat); }, 60);
+        var fxDoneOn = false;
+        if (window.KHBasraFX && [10, 30].indexOf(le.basraPts) >= 0){
+          try {
+            var curRoomFx = roomCode, expectedKeyFx = lastEventKey;
+            var fxKindOn = KHBasraFX.classify({ isBasra: true, basraPts: le.basraPts, wasTrap: le.wasTrap, isKomi: isKomi(le.card) });
+            if (fxKindOn){
+              window.__khFxUntil = Date.now() + ((KHBasraFX.timings[fxKindOn] || {}).duration || 0);
+              var myFxUntilOn = window.__khFxUntil;
+              var fxPrOn = KHBasraFX.play({ isBasra: true, basraPts: le.basraPts, wasTrap: le.wasTrap, isKomi: isKomi(le.card), seat: seat, lossEl: document.getElementById("loss-" + seat), theme: document.documentElement.dataset.skin, voice: playIbla3, isCurrent: function(){ return roomCode === curRoomFx && lastEventKey === expectedKeyFx && !document.hidden; } });
+              if (fxPrOn && fxPrOn.then) fxPrOn.then(function(){ if (window.__khFxUntil === myFxUntilOn) window.__khFxUntil = 0; });
+              fxDoneOn = true;
+            }
+          } catch(e){ fxDoneOn = false; }
+        }
+        if (!fxDoneOn){ playIbla3(); setTimeout(function(){ showFrog(seat); }, 60); }
       } else if (le.kind === "capture") playCaptureSound();
     }
 
@@ -27183,7 +27210,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 136;
+    var APP_VERSION = 140;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -30238,6 +30265,7 @@ var khThrow = (function(){
       if (busyUntil > now) return;
       var du = 0;
       try { du = (window.khDealUntil && window.khDealUntil()) || 0; } catch(e){}
+      try { var cu = window.__khFxUntil || 0; if (cu > du) du = cu; } catch(e){}
       if (du > now && now - t0 < 7000) return;
       clearInterval(iv);
       cb();
@@ -30352,6 +30380,20 @@ var khThrow = (function(){
   // Capture: the played card flies to the taken group; the taken cards
   // gather into a stack; the stack flies to the capturer's pile.
   function collectPlay(job, to){
+    // v140 polish (rashed): while a Basra cinematic is running, the collection
+    // waits for the scene to finish — no flying cards cross the prince, the
+    // seal or the victim's portrait. It still runs exactly once, and the
+    // bot/deal gates keep waiting through the extended busy window.
+    var fxu = window.__khFxUntil || 0, nowD = Date.now();
+    if (fxu > nowD + 30){
+      var remain = busyUntil - nowD; if (remain < 0) remain = 0;
+      busyUntil = fxu + remain;
+      setTimeout(function(){ collectPlayNow(job, to); }, fxu - nowD);
+      return;
+    }
+    collectPlayNow(job, to);
+  }
+  function collectPlayNow(job, to){
     var played = faceCardEl(job.card);
     var group = [];
     job.capSnaps.forEach(function(sn){
@@ -30657,6 +30699,7 @@ var khThrow = (function(){
     try {
       var bu = 0;
       try { if (window.khThrow && khThrow.busyUntil) bu = khThrow.busyUntil() || 0; } catch(e){}
+      try { if ((window.__khFxUntil || 0) > bu) bu = window.__khFxUntil; } catch(e){}
       if (bu > Date.now()){
         if (dealWaitTimer) return;
         var keyS = cancelKey(mode);
@@ -30876,6 +30919,17 @@ var khThrow = (function(){
     }
   }, 120);
 })();
+</script>
+
+<script src="assets/basra/basra-overlay.js"></script>
+<script id="kh138fx-init">
+/* Basra Cinematic FX (KHASRANA_BASRA_PACK): local assets only, no CDN.
+   Init early, preload ONLY the current theme's models at idle. */
+window.addEventListener("load", function(){
+  setTimeout(function(){
+    try { if (window.KHBasraFX){ KHBasraFX.init({ base: "assets/basra/" }); KHBasraFX.preload(); } } catch(e){}
+  }, 2600);
+});
 </script>
 </body>
 </html>
