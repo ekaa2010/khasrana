@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.ekaa2010.khasrana"
-    android:versionCode="133"
-    android:versionName="133">
+    android:versionCode="134"
+    android:versionName="134">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
