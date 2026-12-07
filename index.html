@@ -18597,7 +18597,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
         render();
       } else {
         S.busy = true; render();
-        setTimeout(function(){ S.busy = false; if (!S.over) aiMove(); }, 950);
+        setTimeout(function(){ S.busy = false; if (!S.over) aiMove(); }, (typeof khThrow !== "undefined" && khThrow.waitMs) ? khThrow.waitMs(950) : 950);
       }
     }
 
@@ -27182,7 +27182,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 133;
+    var APP_VERSION = 134;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
@@ -30216,21 +30216,22 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
 })();
 </script>
 <script id="kh131throw">
-/* v131 — card throw animation. Every played card flies from its player's
-   hand/seat to its place on the table: the human's double-tap play, bot
-   plays, and online plays (via the state's lastEvent). Presentation only —
-   the two hooks snapshot geometry around the game's own play paths; no
-   state, rules, timing or network behaviour changes. */
+/* v131 throw + v134 — every played card flies FACE-UP from its player's
+   hand/seat to the table (v134 fix: bot/opponent cards no longer fly as
+   backs). On a capture, the taken cards no longer vanish: clones of them
+   gather into a stack where they lay, then fly to the capturer's pile.
+   Presentation only — hooks snapshot geometry around the game's own play
+   paths; no state, rules, timing or network behaviour changes. */
 var khThrow = (function(){
   var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var lastKey = null;
+  var busyUntil = 0;
+  function waitMs(min){ var r = busyUntil - Date.now(); return Math.max(min, r > 0 ? r : 0); }
   function R(el){ return el ? el.getBoundingClientRect() : null; }
   function floorEl(id){ return document.querySelector('#floorCards .card[data-id="' + id + '"]'); }
   function seatRect(seat){ return seat ? R(document.getElementById("seat-" + seat)) : null; }
-  // A bot/opponent flight starts from one of the seat's real card backs
-  // (card-sized), never from the whole seat box.
   function seatCardRect(seat){
-    if (!seat) return null;
+    if (seat === null || seat === undefined || seat === "") return null;
     var seatEl = document.getElementById("seat-" + seat);
     var b = null;
     if (seatEl) b = seatEl.querySelector(".card.back");
@@ -30247,8 +30248,32 @@ var khThrow = (function(){
     rs.forEach(function(r){ x1 = Math.min(x1, r.left); y1 = Math.min(y1, r.top); x2 = Math.max(x2, r.right); y2 = Math.max(y2, r.bottom); });
     return { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
   }
-  function fly(clone, from, to, fadeOut, done){
+  function pileCounts(){
+    var out = {};
+    ["me", "top", "left", "right"].forEach(function(n){
+      var el = document.getElementById("pile-" + n);
+      if (el) out[n] = parseInt(el.textContent, 10) || 0;
+    });
+    return out;
+  }
+  function pileTarget(before, gained, seatName){
+    var names = ["me", "top", "left", "right"];
+    for (var i = 0; i < names.length; i++){
+      var el = document.getElementById("pile-" + names[i]);
+      if (el && before[names[i]] !== undefined && ((parseInt(el.textContent, 10) || 0) - before[names[i]]) === gained){
+        return R(document.getElementById("pilebox-" + names[i])) || R(el);
+      }
+    }
+    if (seatName){
+      var fb = R(document.getElementById("pilebox-" + seatName));
+      if (fb) return fb;
+      return seatRect(seatName);
+    }
+    return null;
+  }
+  function fly(clone, from, to, fadeOut, done, job_dur){
     clone.style.position = "fixed"; clone.style.zIndex = "9999"; clone.style.pointerEvents = "none";
+    clone.style.animation = "none";
     clone.style.margin = "0"; clone.style.left = from.left + "px"; clone.style.top = from.top + "px";
     clone.style.width = from.width + "px"; clone.style.height = from.height + "px";
     document.body.appendChild(clone);
@@ -30262,35 +30287,20 @@ var khThrow = (function(){
       { transform: "translate(" + dx + "px," + dy + "px) rotate(" + rot + "deg) scale(" + sc + ")", opacity: 1 }
     ];
     if (fadeOut) frames.push({ transform: "translate(" + dx + "px," + dy + "px) rotate(" + rot + "deg) scale(" + (sc * 0.7) + ")", opacity: 0 });
+    var dur = job_dur || (fadeOut ? 430 : 320);
     var anim = null;
-    try { anim = clone.animate(frames, { duration: fadeOut ? 430 : 320, easing: "cubic-bezier(.25,.7,.3,1)", fill: "forwards" }); } catch(e){}
+    try { anim = clone.animate(frames, { duration: dur, easing: "cubic-bezier(.25,.7,.3,1)", fill: "forwards" }); } catch(e){}
     var finished = false;
     var fin = function(){ if (finished) return; finished = true; if (clone.parentNode) clone.parentNode.removeChild(clone); if (done) done(); };
     if (anim && anim.finished) anim.finished.then(fin).catch(fin);
-    setTimeout(fin, (fadeOut ? 430 : 320) + 120);
+    setTimeout(fin, dur + 120);
   }
-  // The skin's card-back artwork is scoped to .stage, so a body-level clone
-  // would fall back to the old emerald back. Copy the resolved back art from
-  // a real back on the table so the flying card matches the active design.
-  function paintBack(clone){
-    try {
-      var donor = document.querySelector("#stage .card.back");
-      if (!donor) return;
-      var cs = getComputedStyle(donor);
-      clone.style.backgroundImage = cs.backgroundImage;
-      clone.style.backgroundColor = cs.backgroundColor;
-      clone.style.backgroundSize = cs.backgroundSize;
-      clone.style.backgroundPosition = cs.backgroundPosition;
-      clone.style.backgroundRepeat = cs.backgroundRepeat;
-      clone.style.borderColor = cs.borderColor;
-      var df = donor.querySelector(".back-frame"), cf = clone.querySelector(".back-frame");
-      if (df && cf){
-        var fs = getComputedStyle(df);
-        cf.style.backgroundImage = fs.backgroundImage;
-        cf.style.backgroundColor = fs.backgroundColor;
-        cf.style.borderColor = fs.borderColor;
-      }
-    } catch(e){}
+  function moveEl(el, dx, dy, dur, scaleTo, fade){
+    var frames = [
+      { transform: "translate(0px,0px) scale(1)", opacity: 1 },
+      { transform: "translate(" + dx + "px," + dy + "px) scale(" + (scaleTo || 1) + ")", opacity: fade ? 0 : 1 }
+    ];
+    try { el.animate(frames, { duration: dur, easing: "cubic-bezier(.3,.7,.3,1)", fill: "forwards" }); } catch(e){}
   }
   function play(job){
     var to = null, targetEl = null;
@@ -30303,28 +30313,80 @@ var khThrow = (function(){
       job.isCap = true;
     }
     if (!to) return;
-    var clone = job.face ? faceCardEl(job.card) : backCardEl();
-    if (!job.face) paintBack(clone);
+    if (job.isCap && job.capSnaps && job.capSnaps.length){ collectPlay(job, to); return; }
+    var clone = faceCardEl(job.card);
     if (targetEl) targetEl.style.visibility = "hidden";
     fly(clone, job.src, to, job.isCap, function(){ if (targetEl) targetEl.style.visibility = ""; });
     if (targetEl) setTimeout(function(){ targetEl.style.visibility = ""; }, 700);
   }
+  // Capture: the played card flies to the taken group; the taken cards
+  // gather into a stack; the stack flies to the capturer's pile.
+  function collectPlay(job, to){
+    var played = faceCardEl(job.card);
+    var group = [];
+    job.capSnaps.forEach(function(sn){
+      var c = sn.node.cloneNode(true);
+      c.style.cssText += ";position:fixed;z-index:9999;pointer-events:none;margin:0;animation:none;left:" + sn.rect.left + "px;top:" + sn.rect.top + "px;width:" + sn.rect.width + "px;height:" + sn.rect.height + "px;";
+      document.body.appendChild(c);
+      group.push(c);
+    });
+    var all = group.concat([played]);
+    var cleaned = false;
+    function cleanup(){ if (cleaned) return; cleaned = true; all.forEach(function(c){ if (c.parentNode) c.parentNode.removeChild(c); }); }
+    setTimeout(cleanup, 3200);
+    // Slow, readable phases (rashed's note: the first cut was far too fast):
+    // throw 420ms -> the taken cards sit a beat -> gather 340ms -> the stack
+    // rests a beat -> collect flight 560ms to the pile.
+    fly(played, job.src, to, false, function(){
+      var gx = job.capC ? job.capC.x : (to.left + to.width / 2);
+      var gy = job.capC ? job.capC.y : (to.top + to.height / 2);
+      setTimeout(function(){
+        all.forEach(function(c, idx){
+          var r = R(c); if (!r) return;
+          setTimeout(function(){ moveEl(c, (gx - (r.left + r.width / 2)) + idx * 1.5, (gy - (r.top + r.height / 2)) - idx * 1.5, 340, 1, false); }, idx * 45);
+        });
+        setTimeout(function(){
+          var target = pileTarget(job.pilesBefore || {}, group.length + 1, job.actorSeat);
+          if (!target){ all.forEach(function(c){ moveEl(c, 0, 0, 260, 0.8, true); }); setTimeout(cleanup, 300); return; }
+          var tx = target.left + target.width / 2, ty = target.top + target.height / 2;
+          all.forEach(function(c, idx){
+            var r = R(c); if (!r) return;
+            setTimeout(function(){ moveEl(c, tx - (r.left + r.width / 2), ty - (r.top + r.height / 2), 560, 0.5, false); }, idx * 40);
+          });
+          setTimeout(cleanup, 760);
+        }, 340 + all.length * 45 + 220);
+      }, 260);
+    }, 420);
+  }
+  function snapshotCaptured(ids){
+    var snaps = [];
+    (ids || []).forEach(function(id){
+      var e = floorEl(id);
+      if (e) snaps.push({ node: e, rect: R(e) });
+    });
+    return snaps;
+  }
   function arm(p, card, capture){
     if (reduced || !card) return;
-    var src = null, face = false;
+    var src = null;
     if (p === 0){
       var el = document.querySelector('.card.face[data-id="' + card.id + '"]');
-      if (el){ src = R(el); face = true; }
+      if (el) src = R(el);
     }
-    if (!src && typeof S !== "undefined" && S && S.players && S.players[p]) src = seatCardRect(S.players[p].seat);
+    var actorSeat = null;
+    if (typeof S !== "undefined" && S && S.players && S.players[p]) actorSeat = S.players[p].seat;
+    if (!src && actorSeat) src = seatCardRect(actorSeat);
     if (!src) return;
-    var capC = null;
+    var capC = null, capSnaps = [];
     if (capture && capture.length){
+      var nGrp = capture.length + 1;
+      busyUntil = Date.now() + 420 + 260 + 340 + nGrp * 45 + 220 + (nGrp - 1) * 40 + 560;
       var rs = [];
       capture.forEach(function(fc){ var e = floorEl(fc.id); if (e) rs.push(R(e)); });
       if (rs.length) capC = centre(rs);
+      capSnaps = snapshotCaptured(capture.map(function(fc){ return fc.id; }));
     }
-    var job = { card: card, src: src, face: face, capC: capC, isCap: !!capC };
+    var job = { card: card, src: src, capC: capC, isCap: !!capC, capSnaps: capSnaps, pilesBefore: pileCounts(), actorSeat: actorSeat };
     setTimeout(function(){ play(job); }, 0);
   }
   function armOnline(m){
@@ -30334,22 +30396,39 @@ var khThrow = (function(){
     var key = (m.round || 0) + "|" + le.player + "|" + le.card.id + "|" + le.kind;
     if (key === lastKey) return;
     lastKey = key;
-    var src = null, face = false;
+    var src = null;
     if (typeof mySeat !== "undefined" && le.player === mySeat){
       var el = document.querySelector('.card.face[data-id="' + le.card.id + '"]');
-      if (el){ src = R(el); face = true; }
+      if (el) src = R(el);
     }
-    if (!src && typeof relSeat === "function") src = seatCardRect(relSeat(le.player));
+    var actorSeatName = null;
+    if (!src && typeof relSeat === "function"){ actorSeatName = relSeat(le.player); src = seatCardRect(actorSeatName); }
     if (!src) return;
-    var fr = R(document.getElementById("floorCards"));
-    var capC = fr ? { x: fr.left + fr.width / 2, y: fr.top + fr.height / 2 } : null;
-    var job = { card: le.card, src: src, face: face, capC: null, isCap: false };
+    var isCap = (le.kind === "capture" || le.kind === "burn-komi") && (le.captured || 0) > 0;
+    var capSnaps = [], capC = null;
+    if (isCap){
+      var newIds = {};
+      (m.floor || []).forEach(function(c){ newIds[c.id] = 1; });
+      var capIds = [];
+      document.querySelectorAll('#floorCards .card').forEach(function(e){
+        var id = +e.dataset.id;
+        if (!newIds[id]) capIds.push(id);
+      });
+      capSnaps = snapshotCaptured(capIds);
+      if (capSnaps.length) capC = centre(capSnaps.map(function(sn){ return sn.rect; }));
+    }
+    if (!capC){
+      var fr = R(document.getElementById("floorCards"));
+      if (fr) capC = { x: fr.left + fr.width / 2, y: fr.top + fr.height / 2 };
+    }
+    var job = { card: le.card, src: src, capC: isCap ? capC : null, isCap: isCap, capSnaps: capSnaps, pilesBefore: pileCounts(), actorSeat: (typeof mySeat !== "undefined" && le.player === mySeat) ? "me" : actorSeatName };
     setTimeout(function(){
-      if (floorEl(job.card.id)) play(job);
-      else if (capC){ job.capC = capC; job.isCap = true; play(job); }
+      if (floorEl(job.card.id) && !job.isCap) play(job);
+      else if (job.isCap) play(job);
+      else if (capC){ job.capC = capC; job.isCap = true; job.capSnaps = []; play(job); }
     }, 0);
   }
-  return { arm: arm, armOnline: armOnline };
+  return { arm: arm, armOnline: armOnline, waitMs: waitMs, busyUntil: function(){ return busyUntil; } };
 })();
 </script>
 <style id="kh132drag-css">
