@@ -19413,6 +19413,51 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
+    /* v156 — player names. Same rules as the server (chatfilter.js
+       nameBlocked / cleanPlayerName) and the database guard
+       (kh_name_blocked / kh_clean_name): every name that reaches the screen
+       from another player — leaderboard, friends, profile card, invites —
+       is cleaned here too, whatever the database or a peer sent. Keep the
+       three copies in step. */
+    var khNames = (function(){
+      var AR = ["شرموط","شرميط","قحب","قواد","معرص","عرصا","متناك","منيوك","منايك","كسخت","كسم","طياز","خوال","خولات","نياك","انكح","زبر","ابنالكلب","ابنالقحبه","ابنالشرموطه","ابنالعرص","ابنالخول","ابنالمتناكه","ابنالوسخه","ابنالحرام","ابنالكحبه","يلعن","لعنه","ملعون","كسامك","كسابوك","طيزك","طيزها"];
+      var LAT = ["fuck","motherfucker","bitch","whore","slut","cunt","dickhead","asshole","bastard","nigger","nigga","faggot","porn","pussy","kosomak","kosom","sharmoota","sharmouta","sharmuta","khawal"];
+      var LINK_RE = /(https?:\/\/|www\.|t\.me|wa\.me|discord\.gg|bit\.ly|tinyurl\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|[a-z0-9-]{2,}\.(com|net|org|io|me|gg|ly|tv|info|xyz|site|online|app|dev|co|eg|club|link|live|top|buzz|pro|fun)(\b|\/))/i;
+      function normAr(s){
+        return s.replace(/[ً-ٰٟ]/g, "").replace(/ـ/g, "")
+          .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+          .replace(/ؤ/g, "و").replace(/ئ/g, "ي");
+      }
+      function collapse(s){ return s.replace(/(.)\1{2,}/g, "$1"); }
+      function squash(s){ return s.replace(/[\s.\-_~*•·,،/\\|()[\]{}<>:;"'!؟?@#^+=]+/g, ""); }
+      function hasLink(raw){
+        var low = String(raw || "").toLowerCase();
+        if (LINK_RE.test(low)) return true;
+        var sq = squash(normAr(low));
+        if (sq.indexOf("دوتكوم") >= 0 || sq.indexOf("دوتنت") >= 0) return true;
+        return /[a-z0-9-]{2,}(dot|دوت)(com|net|كوم|نت)/.test(sq);
+      }
+      function blocked(name){
+        var raw = String(name || "");
+        if (hasLink(raw)) return true;
+        var norm = normAr(raw.toLowerCase());
+        var sq = collapse(squash(norm));
+        var i;
+        for (i = 0; i < AR.length; i++) if (sq.indexOf(collapse(AR[i])) >= 0) return true;
+        var toks = norm.split(/[^\p{L}\p{N}]+/u);
+        for (i = 0; i < toks.length; i++) if (toks[i] && LAT.indexOf(collapse(toks[i])) >= 0) return true;
+        return LAT.indexOf(sq) >= 0;
+      }
+      function clean(n, fallback, max){
+        var fb = fallback === undefined ? "لاعب" : fallback;
+        var s = String(n == null ? "" : n)
+          .replace(/[\u0000-\u001F\u007F-\u009F​‎‏‪-‮⁠⁦-⁩﻿]/g, "")
+          .replace(/\s+/g, " ").trim();
+        s = Array.from(s).slice(0, max || 20).join("").trim();
+        return (!s || blocked(s)) ? fb : s;
+      }
+      return { blocked: blocked, clean: clean };
+    })();
     function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
     function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
     function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
@@ -24460,7 +24505,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
         if (played < 1) return;   // the board is for players with at least one match
         var losses = (typeof r.losses === "number" && r.losses >= 0) ? Math.floor(r.losses) : Math.max(0, played - wins - lbNum(r.ties));
         out.push({
-          uid: p.id, name: p.username || p.display_name || "لاعب", username: p.username || "",
+          uid: p.id, name: khNames.clean(p.username || p.display_name), username: p.username || "",
           avatar: p.avatar || null, photoUrl: p.photo_url || null,
           played: played, wins: wins, losses: losses, level: levelOf(played),
           points: played + 3 * wins, rate: played ? wins / played : 0
@@ -24589,7 +24634,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
       // v117: the board shows the @username; the display name only
       // stands in for a player who has no username yet.
       if (!e) return "";
-      return e.username ? ("@" + e.username) : (e.name || "");
+      return e.username ? ("@" + khNames.clean(e.username)) : khNames.clean(e.name, "");
     }
     function lbRowEl(e, rank){
       var row = document.createElement("div");
@@ -25793,6 +25838,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
       acctSetErr("acctSetupErr", "");
       if (u.length < 3 || u.length > 20){ acctSetErr("acctSetupErr", "اسم المستخدم لازم من 3 لـ 20 حرف"); return; }
       if (/\s/.test(u)){ acctSetErr("acctSetupErr", "اسم المستخدم من غير مسافات"); return; }
+      if (khNames.blocked(u) || khNames.clean(u, "") !== u){ acctSetErr("acctSetupErr", "اسم المستخدم مش مناسب — اختر اسم تاني"); return; }
       // v112: offline guest — the username is saved on this device
       // only (same shape rules as online setup; NO server uniqueness
       // check, NO profile POST — the identity lives here only).
@@ -25861,6 +25907,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
             return;
           }
           if (res && res.status === 409) acctSetErr("acctSetupErr", "اسم المستخدم ده اتاخد دلوقتي — اختر اسم تاني وجرّب");
+        else if (res && (res.status === 400 || /username_not_allowed|profiles_username_shape/.test(JSON.stringify(res.data || "")))) acctSetErr("acctSetupErr", "اسم المستخدم مش مناسب — اختر اسم تاني");
           else acctSetErr("acctSetupErr", "مش قادر أحفظ البروفايل — اتأكد من النت وجرّب تاني");
         });
       }).catch(function(){
@@ -28230,7 +28277,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
       var nm = document.createElement("div");
       nm.className = "fr-name";
       // v117: the headline IS the @username — no duplicate handle in the sub-line.
-      nm.textContent = profile.username ? ("@" + profile.username) : (profile.display_name || "لاعب");
+      nm.textContent = profile.username ? ("@" + khNames.clean(profile.username)) : khNames.clean(profile.display_name);
       var sub = document.createElement("div");
       sub.className = "fr-sub";
       var pst = (profile.settings && typeof profile.settings === "object") ? profile.settings.stats : null;
@@ -28243,7 +28290,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
       // Tapping the row (not its action buttons) opens his profile sheet.
       row.addEventListener("click", function(e){
         if (e.target && e.target.closest && e.target.closest("button")) return;
-        plOpen({ uid: profile.id, name: profile.username || profile.display_name || "لاعب", avatar: profile.avatar, photoUrl: profile.photo_url });
+        plOpen({ uid: profile.id, name: khNames.clean(profile.username || profile.display_name), avatar: profile.avatar, photoUrl: profile.photo_url });
       });
       return row;
     }
@@ -28482,7 +28529,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
            ignored silently — no banner, no home-screen count. */
         if (!inv.fromUid || frRelationTo(inv.fromUid) !== "friends") return;
         if (roomCode && roomCode === code) return;   // already in that room
-        var fromName = String(inv.fromName || "صاحبك").slice(0, 40);
+        var fromName = khNames.clean(inv.fromName, "صاحبك", 40);
         frPendingInvite = { code: code, fromName: fromName };
         frShowInviteBanner();
         ensureAudio(); playCardSound();
@@ -28657,10 +28704,10 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
         var p = rows[0];
         // v117: the headline carries the @username when there is one,
         // so the plUser line stays empty in that case.
-        if (p.username){ $("plName").textContent = "@" + p.username; $("plUser").textContent = ""; }
+        if (p.username){ $("plName").textContent = "@" + khNames.clean(p.username); $("plUser").textContent = ""; }
         else {
-          if (p.display_name) $("plName").textContent = p.display_name;
-          $("plUser").textContent = p.username ? "@" + p.username : "";
+          if (p.display_name) $("plName").textContent = khNames.clean(p.display_name);
+          $("plUser").textContent = p.username ? "@" + khNames.clean(p.username) : "";
         }
         paintAvatarEx($("plAvatar"), p.avatar || plTarget.avatar, p.photo_url || plTarget.photoUrl, (p.username || p.display_name || plTarget.name || "؟").charAt(0));
         kingMark($("plAvatar"), plTarget.uid, p.username || null);
