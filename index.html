@@ -17999,37 +17999,39 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
     /* ---- Can `cards` be fully partitioned into groups each summing to V? ----
        A single card equal to V is a group of one. Face cards (value null) or
        cards worth more than V can never be covered. */
-    var _budget = 0;
-    function partitionable(cards, V){
-      var vals = [];
-      for (var i = 0; i < cards.length; i++){
-        var v = cards[i].value;
-        if (v === null || v > V) return false;
-        vals.push(v);
+    function partitionable(cards, V) {
+      if (!Number.isInteger(V) || V < 1 || V > 10) return false;
+      const counts = Array(V + 1).fill(0);
+      let total = 0;
+      for (const card of cards) {
+        const v = card.value;
+        if (!Number.isInteger(v) || v < 1 || v > V) return false;
+        counts[v]++; total += v;
       }
-      var total = 0; for (var k = 0; k < vals.length; k++) total += vals[k];
       if (total % V !== 0) return false;
-      var n = vals.length, full = (1 << n) - 1, memo = {};
-      _budget = 60000;
-      function solve(mask){
-        if (mask === full) return true;
-        if (memo[mask]) return false;
-        if (--_budget < 0) return false;
-        var i = 0; while (mask & (1 << i)) i++;
-        var rest = [];
-        for (var j = i + 1; j < n; j++) if (!(mask & (1 << j))) rest.push(j);
-        var found = false;
-        (function enumSub(idx, sum, chosen){
-          if (found || _budget < 0) return;
-          _budget--;
-          if (sum === V){ if (solve(mask | chosen | (1 << i))) found = true; return; }
-          if (sum > V || idx >= rest.length) return;
-          var jj = rest[idx];
-          enumSub(idx + 1, sum + vals[jj], chosen | (1 << jj));
-          enumSub(idx + 1, sum, chosen);
-        })(0, vals[i], 0);
-        if (!found) memo[mask] = true;
-        return found;
+      const failed = new Set();
+      function solve(rem) {
+        if (rem === 0 && counts.every(c => c === 0)) return true;
+        const key = rem + ':' + counts.join(',');
+        if (failed.has(key)) return false;
+        if (rem === 0) {
+          let v = V;
+          while (v > 0 && !counts[v]) v--;
+          counts[v]--;
+          const ok = solve(V - v);
+          counts[v]++;
+          if (ok) return true;
+        } else {
+          for (let v = rem; v >= 1; v--) {
+            if (!counts[v]) continue;
+            counts[v]--;
+            const ok = solve(rem - v);
+            counts[v]++;
+            if (ok) return true;
+          }
+        }
+        failed.add(key);
+        return false;
       }
       return solve(0);
     }
@@ -27304,7 +27306,7 @@ html[data-skin="a23"] #startSetup .mini-table .dot.me{background:#7fe3ff;box-sha
        path NEVER reloads the page (see the download-button handler):
        a failure shows the progress screen's error state with a retry
        button instead of silently restarting the app. */
-    var APP_VERSION = 155;
+    var APP_VERSION = 156;
     /* Every user-visible «current version» text is derived from
        APP_VERSION here (not hard-coded in the markup), so bumping the
        number above can never leave a stale version behind again: the
