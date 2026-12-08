@@ -398,9 +398,10 @@
     panel.classList.remove('khx-native-result'); title.classList.remove('khx-native-hide-title');
     if (!winnerSeatPos) return; // tie or unknown: preserve original native result.
     var route = winnerSeatPos === 'me' ? 'match-win' : 'match-defeat';
+    var resultSkin = skinNow(), themedResult = resultSkin !== 'cafe';
     var image = document.createElement('img'); image.className = 'khx-native-illustration';
     image.alt = route === 'match-win' ? 'كسبت الماتش!' : 'الماتش خلص';
-    image.onload = function () { if (!image.isConnected) return; panel.classList.add('khx-native-result'); title.classList.add('khx-native-hide-title'); };
+    image.onload = function () { if (!image.isConnected) return; panel.classList.add('khx-native-result'); if (!themedResult) title.classList.add('khx-native-hide-title'); };
     image.onerror = function () { image.remove(); };
     panel.insertBefore(image, title);
     if(route==='match-defeat'){
@@ -431,7 +432,7 @@
       var a=seat&&$('#seat-'+seat+' .avatar');if(!a||card.querySelector('.khx-result-avatar'))return;
       var copy=cloneNativeAvatar(a,'khx-result-avatar');card.prepend(copy);
     });
-    image.src = ASSET_BASE + 'locked/' + route + '.webp';
+    image.src = ASSET_BASE + (themedResult ? 'theme-assets/' + resultSkin + '/frog.webp' : 'locked/' + route + '.webp');
   }
 
   /* ---------- actions ---------- */
